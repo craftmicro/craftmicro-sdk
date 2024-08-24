@@ -7,7 +7,7 @@ namespace craft {
 	/**
 	 * Calculate and output performance benchmark data to serial. Default is 0
 	 **/
-	#define CRAFTMICRO_BENCHMARK 1
+	#define CRAFTMICRO_BENCHMARK 0
 
 	/**
 	 * Use double-precision floating point. Default is 'float' (single precision)

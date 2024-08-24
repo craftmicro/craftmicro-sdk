@@ -91,7 +91,7 @@ namespace craft {
          * prepare to render the next line
          * @param ry The y position in local coordinates
          */
-        void beginLine(int16_t ry);
+        void beginLine(int16_t ry) override;
 
         /**
          * Read a pixel from the sprite and advance position

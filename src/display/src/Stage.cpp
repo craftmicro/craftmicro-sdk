@@ -42,8 +42,15 @@ namespace craft {
         // Calculate the updated area of the display (the dirty area)
         renderBounds->set(_dirtyBounds);
         renderBounds->clip(&display->_rect);
-        //Serial.println("Render bounds");
-        //Serial.printf("  %d,%d %dx%d\n", renderBounds->x, renderBounds->y, renderBounds->width, renderBounds->height);
+
+        /*
+        Serial.println("Stage bounds");
+        Serial.printf("  %d,%d %dx%d\n", display->_rect.x, display->_rect.y, display->_rect.width, display->_rect.height);
+        Serial.println("Render bounds");
+        Serial.printf("  %d,%d %dx%d\n", renderBounds->x, renderBounds->y, renderBounds->width, renderBounds->height);
+        Serial.println("Dirty bounds");
+        Serial.printf("  %d,%d %dx%d\n", _dirtyBounds->x, _dirtyBounds->y, _dirtyBounds->width, _dirtyBounds->height);
+        */
 
         // TODO: Handle this. For now do nothing
         if (_displayListDepth == 0) {}
@@ -117,7 +124,7 @@ namespace craft {
                     );
                     list = list->next();
                 }
-            } */
+            }*/
 
             // For this line, remove the display objects that are complete, and set the
             // start read position for those that aren't. Skip the first one because it's
