@@ -93,7 +93,7 @@ namespace craft {
         /**
          * @brief The color from the previous call to calcPixel
          */
-        color888 _rc = 0;
+        color8888 _rc = 0;
 
         /**
          * @brief The alpha from the previous call to calcPixel

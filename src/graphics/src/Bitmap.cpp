@@ -110,7 +110,7 @@ namespace craft {
     }
 
     /**
-     * Use getAccessor5565 on a tilemap to choose the correct data access function.
+     * Use getAccessor5565 to choose the correct data access function.
      */
     access5565 getAccessor5565(PixelFormat pixelFormat) {
         switch (pixelFormat) {
@@ -176,7 +176,7 @@ namespace craft {
     }
 
     /**
-     * Use getAccessor8565 on a tilemap to choose the correct data access function.
+     * Use getAccessor8565 to choose the correct data access function.
      */
     access8565 getAccessor8565(PixelFormat pixelFormat) {
         switch (pixelFormat) {
@@ -262,7 +262,7 @@ namespace craft {
     }
 
     /**
-     * Use getAccessorARGB on a tilemap to choose the correct data access function.
+     * Use getAccessorARGB to choose the correct data access function.
      */
     typedef void (*accessARGB)(uint8_t*, uint8_t&, uint8_t&, uint8_t&, uint8_t&);
     accessARGB getAccessorARGB(PixelFormat pixelFormat) {
@@ -354,7 +354,7 @@ namespace craft {
     }
 
     /**
-     * Use getAccessor8888 on a tilemap to choose the correct data access function.
+     * Use getAccessor8888 to choose the correct data access function.
      */
     access8888 getAccessor8888(PixelFormat pixelFormat) {
         switch (pixelFormat) {

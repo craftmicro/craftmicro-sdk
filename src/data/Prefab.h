@@ -1,10 +1,10 @@
 #pragma once
 
-#include "graphics/Bitmap.h"
+#include "Pixmap.h"
 
 namespace craft {
 
-    #define CRAFTMICRO_PREFAB_MAGIC 0x63B570
+    #define CRAFTMICRO_PREFAB_MAGIC 0xB57066
     #define CRAFTMICRO_PREFAB_VERSION 0x01
 
     enum class PrefabTransformFlag {
@@ -72,7 +72,7 @@ namespace craft {
      */
     struct PrefabMapData {
         // Header
-        //   First 3 bytes are cµp (craft micro prefab: 0x63, 0xB5, 0x70)
+        //   First 3 bytes are µpf (craft micro prefab: 0xB57066)
         //   The 4th byte is the version (current 0x01)
         uint32_t header;
         // The number of prefabs
@@ -80,7 +80,7 @@ namespace craft {
         // Offset to each prefab
         uint16_t* prefabOffsets;
         // The prefabs
-        uint8_t* prefabData __attribute__((aligned(4))); // Aligned to 4-byte boundary
+        uint8_t* prefabData;
     };
 
     /*

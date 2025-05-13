@@ -2,26 +2,36 @@
 
 namespace craft {
 
-    Sprite* Sprite::Create(const TilemapData* tilemapData, uint16_t tileIndex) {
+    Sprite* Sprite::Create(const PixmapData* pixmapData, uint16_t tileIndex) {
         Sprite* sprite = MemoryPool<Sprite>::Create();
-        sprite->set(tilemapData, tileIndex);
+        sprite->set(pixmapData, tileIndex);
         return sprite;
     }
 
     void Sprite::reset() {
-        tilemapData = nullptr;
+        Pixmap::reset();
         tileIndex = 0;
-        _getPixelAs8888 = nullptr;
     }
 
-    void Sprite::set(const TilemapData* tilemapData, uint16_t tileIndex) {
+    void Sprite::set(const PixmapData* pixmapData, uint16_t tileIndex) {
         reset();
-        if (tilemapData) {
-            this->tilemapData = tilemapData;
+        if (pixmapData) {
+            Pixmap::set(pixmapData);
             this->tileIndex = tileIndex;
-            width(tilemapData->tileWidth);
-            height(tilemapData->tileHeight);
-            _getPixelAs8888 = getAccessor8888(tilemapData->pixelFormat);
+            width(pixmapData->tileWidth);
+            height(pixmapData->tileHeight);
+
+            Serial.println("Sprite::set");
+            Serial.print("width: ");
+            Serial.println(width());
+            Serial.print("height: ");
+            Serial.println(height());
+            Serial.print("tileIndex: ");
+            Serial.println(tileIndex);
+            Serial.print("Palette length: ");
+            Serial.println(paletteLength);
+            Serial.print("PixelFormat: ");
+            Serial.println((int)pixelFormat);
         }
         dirty();
     }
@@ -36,25 +46,25 @@ namespace craft {
     void Sprite::beginLine(int16_t ry) {
         switch (transform) {
             case Transform::FlipH:
-                _dataOffset = (tileIndex * tilemapData->tileHeight + ry + 1) * tilemapData->tileWidth - renderBounds->x - 1;
+                _dataOffset = (tileIndex * pixmapData->tileHeight + ry + 1) * pixmapData->tileWidth - renderBounds->x - 1;
                 _dataStep = -1;
                 break;
             case Transform::FlipV:
-                _dataOffset = ((tileIndex + 1) * tilemapData->tileHeight - ry - 1) * tilemapData->tileWidth + renderBounds->x;
+                _dataOffset = ((tileIndex + 1) * pixmapData->tileHeight - ry - 1) * pixmapData->tileWidth + renderBounds->x;
                 _dataStep = 1;
                 break;
             case Transform::FlipH | Transform::FlipV:
-                _dataOffset = ((tileIndex + 1) * tilemapData->tileHeight - ry) * tilemapData->tileWidth - renderBounds->x - 1;
+                _dataOffset = ((tileIndex + 1) * pixmapData->tileHeight - ry) * pixmapData->tileWidth - renderBounds->x - 1;
                 _dataStep = -1;
                 break;
             default:
-                _dataOffset = (tileIndex * tilemapData->tileHeight + ry) * tilemapData->tileWidth + renderBounds->x;
+                _dataOffset = (tileIndex * pixmapData->tileHeight + ry) * pixmapData->tileWidth + renderBounds->x;
                 _dataStep = 1;
         }
     }
 
     void Sprite::calcPixel(int16_t rx, int16_t ry) {
-        _getPixelAs8888((uint8_t*)tilemapData->data, _dataOffset, _rc);
+        _rc = getPixel(_dataOffset);
         _dataOffset += _dataStep;
         switch (blendMode) {
             case BlendMode::Stamp:
