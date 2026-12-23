@@ -27,7 +27,7 @@ namespace craft {
         int y = hasFramebuffer ? _y : 0;
         int index = (y * width + x) * 3;
         for (int py = 0; py < pixelScale; py++) {
-            for (int px = 0; px < pixelScale; px++) {
+            for (int px = 0; px < pixelScale * 3; px += 3) {
                 bf[index + px + 0] = r;
                 bf[index + px + 1] = g;
                 bf[index + px + 2] = b;

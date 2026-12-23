@@ -14,8 +14,10 @@ namespace craft {
         this->lastMicros = micros() - _renderDeltaMicrosMax;
 
         this->stage = new Stage();
-        this->stage->width(this->display->_rect.width);
-        this->stage->height(this->display->_rect.height);
+        if (this->display) {
+            this->stage->width(this->display->_rect.width);
+            this->stage->height(this->display->_rect.height);
+        }
         this->messenger = new Messenger();
         this->tweens = new Tween();
         this->input = new Input(this->messenger);
@@ -60,7 +62,7 @@ namespace craft {
             stage->update(renderDeltaSecs, true);
 
             // Render the stage
-            stage->render(display);
+            if (display) stage->render(display);
 
             // User render functions
             messenger->sendMessage(Event::update_render);

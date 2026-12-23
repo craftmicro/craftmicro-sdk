@@ -1,4 +1,5 @@
 #include "../Map.h"
+#include <assert.h>
 
 namespace craft {
 

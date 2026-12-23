@@ -1,4 +1,5 @@
 #include "../Pixmap.h"
+#include <assert.h>
 
 namespace craft {
 

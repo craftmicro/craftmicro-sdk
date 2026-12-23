@@ -7,7 +7,7 @@ namespace craft {
     /**
      * Fuzzy color-mask filter
      */
-    class FuzzyColorMaskFilter : public Filter, public MemoryPool<Filter> {
+    class FuzzyColorMaskFilter : public Filter, public MemoryPool<FuzzyColorMaskFilter> {
     public:
         /**
          * @brief Construct a new Fuzzy Color Mask Filter object

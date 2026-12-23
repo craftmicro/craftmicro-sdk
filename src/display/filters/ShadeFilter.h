@@ -7,7 +7,7 @@ namespace craft {
     /**
      * Shade (lighten and darken) filter
      */
-    class ShadeFilter : public Filter, public MemoryPool<Filter> {
+    class ShadeFilter : public Filter, public MemoryPool<ShadeFilter> {
     public:
         /**
          * @brief Construct a new Shade Filter object

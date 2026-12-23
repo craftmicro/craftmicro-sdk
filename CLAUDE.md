@@ -10,29 +10,29 @@ Craft Micro SDK is a C++ library for graphical apps on microcontrollers, built o
 
 ## Commands
 
-Unit tests use Catch and run on the host. They cover only `src/utils/FixedPointMath.h`; everything that includes `Common.h` needs `Arduino.h` and cannot be compiled this way.
+Development is on macOS. The toolchain comes from Homebrew: `brew install platformio meson ninja doxygen fontforge pillow`.
+
+Unit tests use Catch and run on the host. All SDK sources are compiled against a minimal Arduino stand-in, `test/arduino/Arduino.h`; extend it if new code uses more of the framework.
 
 ```bash
-# Without Meson
-clang++ -std=c++14 -Isrc -Itest test/main.cpp test/utils/FixedPointMath.cpp -o /tmp/craftUnitTests && /tmp/craftUnitTests
-
-# One test case, by name ("General", "Comparison" or "Mathematics")
-/tmp/craftUnitTests "Mathematics"
-
-# With Meson (add new test files to test_files in test/meson.build)
-cd test && meson setup build && meson test -C build
+cd test
+meson setup build             # once; build/ may already exist from Windows, use another name if Meson rejects it
+meson test -C build           # build and run everything
+./build/craftUnitTests "Pixel stack"   # one test case, by name (after building)
 ```
 
-An existing `test/build` directory may be an untracked Windows build. Use a different build directory name if Meson rejects it.
+Add new test files to `test_files` in `test/meson.build`.
 
-Build the library on hardware with PlatformIO, from a project that references this checkout:
+The host tests do not prove that code compiles for a board (for example, the stand-in can hide a missing include), so also build firmware with PlatformIO:
 
 ```bash
 pio run -d ../sdk-testing/TTGO-T-Display-S3-PIO                      # compile
 pio run -d ../sdk-testing/TTGO-T-Display-S3-PIO -t upload -t monitor # flash and open serial
 ```
 
-The `platformio.ini` files in `../sdk-testing` contain absolute Windows paths (`D:\Projects\craftmicro\...` or `C:\Projects\craftmicro\...`) in `lib_extra_dirs` and `build_flags`. Change these to local paths before building on another machine.
+Projects in `../sdk-testing` use this checkout through `lib_deps = symlink://../../craftmicro-sdk`. Do not use `lib_extra_dirs = ../..`: PlatformIO then compiles the sibling folders as libraries. ESP32 projects pin `espressif32@^6.10.0` (Arduino core 2), because TFT_eSPI 2.5.43 does not compile for the original ESP32 on newer versions.
+
+Of the `../sdk-testing` sketches that use the SDK, only `TTGO-T-Display-S3-PIO` and `003-sprite` currently compile. The others use the display classes removed in v0.2.0, `TilemapData`, or other old APIs.
 
 Convert images (`.png`, `.bmp`, `.jpg`), `.bdf` fonts and `.xm` music in `resources/` to C headers (requires Pillow; conversion options are encoded in the filename, e.g. `gui-controls.t-10x10.p-RGB565.png`):
 
@@ -40,7 +40,7 @@ Convert images (`.png`, `.bmp`, `.jpg`), `.bdf` fonts and `.xm` music in `resour
 python3 scripts/build_resources.py
 ```
 
-`docs/` is Doxygen output generated from `docs/Doxyfile`, which also contains absolute Windows paths. Do not edit the HTML by hand.
+`docs/` is Doxygen output. Regenerate it with `cd docs && doxygen Doxyfile`; do not edit the HTML by hand.
 
 ## Architecture
 
@@ -58,11 +58,11 @@ Headers are in `src/<module>/` and their implementations are in `src/<module>/sr
 
 Objects implement `IDrawable`: `beginRender`, `beginLine`, `calcPixel`/`skipPixel`, `endRender`. Objects that advance a data offset per pixel (such as `Sprite`) must implement `skipPixel` as well as `calcPixel`. Otherwise they lose their position when an opaque object covers them. Masks are child objects whose `mask` property is set. `Filter`s form a linked list on the object.
 
-**Object lifetime.** Display objects and filters use `MemoryPool<T>`: create them with `Type::Create(...)` and release them with `recycle()`, not `new`/`delete`. Override `reset()` to restore defaults. Pooling is currently inactive: `Common.h` defines `CRAFTMICRO_OBJECT_REUSE`, but `MemoryPool.h` tests `MAC_OBJECT_REUSE`, so `recycle()` deletes the object.
+**Object lifetime.** Display objects and filters use `MemoryPool<T>`: create them with `Type::Create(...)` and release them with `recycle()`, not `new`/`delete`. `recycle()` runs the destructor and keeps the memory, and `Create()` constructs a new object in it, so constructors and destructors must be complete; `reset()` is not used for recycling. `T` must be the class itself (`class TintFilter : public Filter, public MemoryPool<TintFilter>`).
 
 **Image data.** There are two formats, both stored as `const` data in generated headers:
 
-- `Pixmap` (`data/Pixmap.h`): bitmap with optional palette and tiles, drawn by `Sprite`. Pixels are stored tile by tile. Palette indexes are packed most significant bit first, using the smallest bit width that fits the palette (any width from 1 to 8, not only 1, 2, 4 and 8 as the header comment says), so an index can cross a byte boundary.
+- `Pixmap` (`data/Pixmap.h`): bitmap with optional palette and tiles, drawn by `Sprite`. Pixels are stored tile by tile. Palette indexes are packed most significant bit first, using the smallest bit width that fits the palette (any width from 1 to 8), so an index can cross a byte boundary.
 - `PlySprite` (`display/Sprite.h`): layered animation made of reusable parts.
 
 Both are exported from Aseprite by the Lua scripts in `scripts/aseprite/`. The writer (`pixmap.lua`) and reader (`data/src/Pixmap.cpp`) must be changed together. Aseprite runs its own copy of the script from its scripts folder, so copy edits in both directions.
@@ -86,5 +86,5 @@ In the author's workspace this repo sits beside other separate git repos and unv
 
 - `../sdk-testing`: unversioned PlatformIO projects that build against this checkout. `TTGO-T-Display-S3-PIO` is the one used for the Pixmap work.
 - `../craftmicro-examples`: public example projects, one per board. They normally pin a released SDK tag in `lib_deps`, so they do not test local changes.
-- `../craftmicro-fonts`: fonts converted to PackedBDF, the SDK's font format. `convert_fonts.py` must be run with FontForge's Python (`ffpython`).
+- `../craftmicro-fonts`: fonts converted to PackedBDF, the SDK's font format. Run `python3 convert_fonts.py` with Homebrew's Python, which can import FontForge.
 - `../craftmicro-website`: craftmicro.io, including a copy of these docs. Merging a pull request to its `main` deploys the site over FTP.

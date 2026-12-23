@@ -7,7 +7,7 @@ namespace craft {
     /**
      * Tint filter
      */
-    class TintFilter : public Filter, public MemoryPool<Filter> {
+    class TintFilter : public Filter, public MemoryPool<TintFilter> {
     public:
         /**
          * @brief Construct a new Tint Filter object

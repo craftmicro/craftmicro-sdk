@@ -10,6 +10,13 @@
   - Replace Tilemap with Pixmap
   - Create Aseprite script to export palette and non-palette pixmaps
 - Start maps and prefabs (for tiled level building)
+- Fixed: Recycled objects were deleted instead of re-used (`CRAFTMICRO_OBJECT_REUSE` had no effect)
+- Fixed: Pixmaps with a 256 color palette
+- Fixed: Wrong colors where more than 16 objects overlap
+- Fixed: RGB888 displays with a pixel scale above 1
+- Fixed: Crash when creating an `App` without a display
+- Fixed: Pixmap did not compile for Teensy
+- Unit tests cover rendering, pixmaps and the memory pool
 
 ## v0.3.0
 
