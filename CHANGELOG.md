@@ -17,6 +17,10 @@
 - Added `RadialGradient` and `ConicalGradient` (issue 94). Both read colors from a lookup table of 256 entries (1 KB of memory per gradient)
   - `examples/006-gradient` switches between the linear, radial and conical gradients every 5 seconds
 - Fixed: `LinearGradient::Create` did not release the two default stops, so each call lost memory
+- Added audio: `AudioSource` and `AudioOutput` base classes (`audio/Audio.h`), and audio adapters in `extras/adapters`
+  - `Teensy3_DAC_audio.h`: output on the two DAC pins of a Teensy 3.5 or 3.6
+  - `ESP32_USB_stream_audio.h`: sends audio over USB to a computer, for boards without audio hardware
+  - `libxm_music.h`: plays XM, MOD and S3M music from flash with [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm)
 - The `scripts` folder moved to `extras/scripts`
 - Display adapters are now in `extras/adapters` (not compiled with the SDK)
   - `examples/TFT_eSPI_display.h` moved there. Its class is now `craft::TFTeSPIDisplay`

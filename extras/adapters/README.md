@@ -1,15 +1,20 @@
-# Craft Micro SDK - Display adapters
+# Craft Micro SDK - Adapters
+
+An adapter connects Craft Micro to hardware or to another library. The adapters in this folder are not compiled as part of the SDK, so the SDK does not depend on any other library. Use one by including its header in your sketch.
+
+- [Display adapters](#display-adapters)
+- [Audio adapters](#audio-adapters)
+
+## Display adapters
 
 Craft Micro does not drive a display itself. A display adapter is a small class, derived from `craft::Display`, that passes the pixels that Craft Micro produces to a display library.
-
-The adapters in this folder are not compiled as part of the SDK, so the SDK does not depend on any display library. Use one by including its header in your sketch.
 
 | Adapter | Class | Display library | Tested on |
 |---|---|---|---|
 | `TFT_eSPI_display.h` | `craft::TFTeSPIDisplay` | [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | LilyGo T-Display S3 |
 | `ILI9341_t3_display.h` | `craft::ILI9341t3Display` | [ILI9341_t3](https://github.com/PaulStoffregen/ILI9341_t3) | Teensy 3.6 with a 320x240 ILI9341 |
 
-## Using an adapter
+### Using a display adapter
 
 **PlatformIO.** Add this folder to the include path, and add the display library to `lib_deps`:
 
@@ -40,7 +45,7 @@ void loop() {
 }
 ```
 
-## Writing an adapter
+### Writing a display adapter
 
 Derive a class from `craft::Display` and, in its constructor, set `width`, `height`, `pixelFormat` (RGB565 or RGB888) and `pixelScale`. Then do one of these:
 
@@ -53,3 +58,77 @@ Derive a class from `craft::Display` and, in its constructor, set `width`, `heig
 `drawBegin` and `drawEnd` are called once for each area of the display that changed, so more than once per frame.
 
 Pixels in RGB565 are `uint16_t` values in the processor's byte order. Most displays expect the high byte first, so check whether the display library swaps the bytes of a pixel block, or must be told to.
+
+## Audio adapters
+
+Audio has two sides, and each is a small class:
+
+- An **audio output**, derived from `craft::AudioOutput`, sends audio to hardware.
+- An **audio source**, derived from `craft::AudioSource`, produces the audio. The output asks its source for more whenever it needs it.
+
+| Adapter | Class | Kind | Needs | Tested on |
+|---|---|---|---|---|
+| `Teensy3_DAC_audio.h` | `craft::Teensy3DacAudio` | Output: the two DAC pins (A21 left, A22 right), 12-bit | Teensy 3.5 or 3.6 | Teensy 3.6 |
+| `ESP32_USB_stream_audio.h` | `craft::ESP32UsbStreamAudio` | Output: sends the audio over the USB serial port to a computer, which plays it. For development on boards without audio hardware | ESP32 | LilyGo T-Display S3 |
+| `libxm_music.h` | `craft::XmMusic` | Source: XM, MOD and S3M tracker music, played from flash | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) | Teensy 3.6, LilyGo T-Display S3 |
+
+The ESP32-S3 has no analogue output pins and no Bluetooth Classic, so it cannot send audio to ordinary Bluetooth speakers. There is no adapter yet for an I2S amplifier or DAC board, which is the usual audio hardware for an ESP32.
+
+### Using the audio adapters
+
+**PlatformIO.** Add this folder to the include path, and add craftmicro-libxm to `lib_deps`:
+
+```ini
+build_flags =
+    -I"<path to craftmicro-sdk>/extras/adapters"
+    -DXM_SAMPLE_TYPE=int8_t
+lib_deps = https://github.com/craftmicro/craftmicro-libxm.git
+```
+
+craftmicro-libxm is written in C23 and needs GCC 14 or newer. On ESP32 use `platform = espressif32@9.0.0` or newer.
+
+Convert the music to a flash image on a computer, with the script in craftmicro-libxm. The options given to the script must match the sketch's `build_flags` (here, 8-bit samples):
+
+```bash
+SAMPLE_TYPE=int8_t sh fastmix/tools/pack.sh song.xm song.h song
+```
+
+Then create the music and the output:
+
+```cpp
+#include <CraftMicro.h>
+#include "libxm_music.h"
+#include "Teensy3_DAC_audio.h"
+#include "song.h"
+
+using namespace craft;
+
+Teensy3DacAudio audio(44100);
+XmMusic* music;
+
+void setup() {
+    music = new XmMusic(song, song_size);
+    if (music->isValid()) audio.begin(music);
+}
+
+void loop() {
+    // The audio continues by itself, also while the sketch draws
+}
+```
+
+`isValid()` is false if the image was made with other libxm options than the sketch was compiled with, or if there is not enough memory.
+
+`audio.underruns` counts the times the output had no audio to play (each is a click or a gap), and `audio.loadPermille` is the processor time spent producing audio in units of 0.1%.
+
+To hear `ESP32UsbStreamAudio` on a Mac, build and run `fastmix/tools/usb_listen_macos.c` from craftmicro-libxm (the command is at the top of that file). The sketch must call `Serial.begin` and must not print while the output runs.
+
+### Writing an audio adapter
+
+**An output.** Derive a class from `craft::AudioOutput`, set `sampleRate`, and implement:
+
+- `begin(AudioSource* source)`: call `source->setSampleRate(sampleRate)`, then start the hardware. Return false if it could not start.
+- `end()`: stop the hardware. The source must not be used after this returns.
+
+While it runs, the output calls `source->generate(buffer, frames)` to get audio: 16-bit signed stereo, left sample then right sample for each frame. The output must keep itself supplied from a timer interrupt or a task, and not rely on the sketch's `loop`, because drawing a frame can take longer than the audio it has buffered. Ask for blocks of a few hundred frames: many small blocks take more processor time. Count missing audio in `underruns`.
+
+**A source.** Derive a class from `craft::AudioSource` and implement `setSampleRate` and `generate`. `generate` is called from an interrupt or another task: it must not wait, allocate memory or print.

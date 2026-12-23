@@ -1,0 +1,138 @@
+#pragma once
+
+/**
+ * Craft Micro audio source that plays XM, MOD and S3M tracker music with
+ * craftmicro-libxm.
+ * https://github.com/craftmicro/craftmicro-libxm
+ *
+ * The music is played from flash: only the playback state is in RAM
+ * (typically 3 kB to 40 kB). Convert a module to a flash image on a computer
+ * with the script in craftmicro-libxm:
+ *
+ *     SAMPLE_TYPE=int8_t sh fastmix/tools/pack.sh song.xm song.h song
+ *
+ * The script and the sketch must use the same libxm options. With the command
+ * above, add -DXM_SAMPLE_TYPE=int8_t to the sketch's build_flags. If they
+ * differ, isValid() returns false.
+ *
+ * craftmicro-libxm is written in C23 and needs GCC 14 or newer. On ESP32 that
+ * is PlatformIO platform espressif32 9.0.0 or newer.
+ *
+ * Tested with craftmicro-libxm 0.1.0 on:
+ *   - Teensy 3.6
+ *   - LilyGo T-Display S3 (ESP32-S3)
+ */
+
+#include <CraftMicro.h>
+#include <stdlib.h>
+// libxm's headers are C and use "restrict", which is not a C++ keyword
+#define restrict __restrict
+#include <xm.h>
+#include <xm_fastmix.h>
+#include <xm_flash.h>
+#undef restrict
+
+namespace craft {
+
+    /**
+     * @brief Tracker music (XM, MOD or S3M) played from a flash image
+     */
+    class XmMusic : public AudioSource {
+    public:
+        /**
+         * @brief Construct a new XmMusic object
+         *
+         * @param image     A flash image made by craftmicro-libxm's pack.sh. It
+         *                  must exist for as long as this object does
+         * @param size      The size of the image in bytes
+         * @param rampFrames    The number of frames over which a volume change
+         *                  or a new note is faded, to avoid clicks. 0 (off) or
+         *                  a power of two up to 4096
+         */
+        XmMusic(const void* image, uint32_t size, uint16_t rampFrames = 256) {
+            _rampFrames = rampFrames;
+            if (!xm_flash_check(image, size)) return;
+            uint32_t bytes = xm_flash_size(image);
+            _pool = (char*)malloc(bytes);
+            if (!_pool) return;
+            _ctx = xm_flash_create(_pool, image);
+            _mixPool = malloc(xm_fastmix_size(_ctx));
+            if (!_mixPool) {
+                _ctx = nullptr;
+                return;
+            }
+            ramBytes = bytes + xm_fastmix_size(_ctx);
+            setSampleRate(44100);
+        }
+
+        ~XmMusic() {
+            free(_mixPool);
+            free(_pool);
+        }
+
+        /**
+         * @brief Check that the music can be played
+         *
+         * @return false if the image was made with other libxm options than
+         *         this sketch was compiled with, if it is damaged, or if
+         *         there was not enough memory
+         */
+        bool isValid() {
+            return _ctx != nullptr;
+        }
+
+        void setSampleRate(uint32_t sampleRate) override {
+            if (!_ctx) return;
+            xm_set_sample_rate(_ctx, (uint16_t)sampleRate);
+            _mix = xm_fastmix_create(_mixPool, _ctx, _rampFrames);
+        }
+
+        void generate(int16_t* out, uint32_t frames) override {
+            if (_mix) {
+                xm_fastmix_generate(_mix, out, frames);
+            }
+            else {
+                memset(out, 0, frames * 2 * sizeof(int16_t));
+            }
+        }
+
+        /**
+         * @brief Get the playback position
+         *
+         * @param position  Receives the index in the song's pattern order (can be nullptr)
+         * @param pattern   Receives the pattern number (can be nullptr)
+         * @param row       Receives the row in the pattern (can be nullptr)
+         */
+        void getPosition(uint8_t* position, uint8_t* pattern, uint8_t* row) {
+            if (_ctx) xm_get_position(_ctx, position, pattern, row, nullptr);
+        }
+
+        /**
+         * @brief The number of channels in the music (0 if not valid)
+         */
+        uint8_t channels() {
+            return _ctx ? xm_get_number_of_channels(_ctx) : 0;
+        }
+
+        /**
+         * @brief The libxm context, for calling libxm's own functions. Do not
+         * call them while an output is playing this music
+         */
+        xm_context_t* context() {
+            return _ctx;
+        }
+
+        /**
+         * @brief The RAM used by this music, in bytes
+         */
+        uint32_t ramBytes = 0;
+
+    protected:
+        char* _pool = nullptr;
+        void* _mixPool = nullptr;
+        xm_context_t* _ctx = nullptr;
+        xm_fastmix_t* _mix = nullptr;
+        uint16_t _rampFrames;
+    };
+
+} // namespace craft
