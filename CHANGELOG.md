@@ -21,6 +21,13 @@
 - Fixed: One wrong pixel of a gradient to the right of an opaque object above it
 - Fixed: An object that moved off the display caused its last area to be redrawn every frame
 - Fixed: `examples/TFT_eSPI_display.h` did not compile when included before `using namespace craft`
+- Fixed: `Text` never finished calculating its size when a word was wider than the text area. The word is now split
+- Fixed: `Text` drew characters from memory after the end of its string when the last line was taller than the line height
+- Fixed: Crash when a `Text` object was rendered before its text was set
+- Fixed: `Text` kept the old line height and size after its font was changed
+- Fixed: A linear gradient that starts inside its box drew the first color up to the second stop
+- Fixed: A false release reading while a button was down sent `down` twice with no `up` between them
+- Fixed: Examples `004-button` and `010-fonts` did not compile
 - Adding missing `skipPixel` method to `Sprite`
 - Created Pixmap as a generic image format
   - Replace Tilemap with Pixmap

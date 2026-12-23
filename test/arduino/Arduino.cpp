@@ -10,4 +10,5 @@ uint32_t micros() {
 uint32_t millis() { return micros() / 1000; }
 void delay(uint32_t) {}
 void pinMode(int, int) {}
-int digitalRead(int) { return LOW; }
+int testPinState[64] = {};
+int digitalRead(int pin) { return ((pin >= 0) && (pin < 64)) ? testPinState[pin] : LOW; }

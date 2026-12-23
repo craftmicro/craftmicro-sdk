@@ -149,8 +149,11 @@ namespace craft {
                 b += stop->db * t;
                 a += stop->da * 255.0f * t;
             }
-            if ((s < last) && (_dx > 0)) {
-                float_t n = (_stops[s + 1]->position - pos) / _dx;
+            // The run ends at the next change: the first stop if the position is before
+            // it (the first stop's color is used up to there), otherwise the next stop
+            bool before = pos < stop->position;
+            if ((_dx > 0) && (before || (s < last))) {
+                float_t n = ((before ? stop->position : _stops[s + 1]->position) - pos) / _dx;
                 if (n < run) run = (int32_t)n + 1;
             }
             if (run > count) run = count;

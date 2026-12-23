@@ -8,8 +8,6 @@ namespace craft {
 
     /**
      * @brief A gradient stop
-     * XXX: Pool/recycle
-     *
      **/
     class GradientStop : public MemoryPool<GradientStop> {
     public:

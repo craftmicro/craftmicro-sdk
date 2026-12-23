@@ -245,3 +245,65 @@ TEST_CASE("Bump filter when part of the object is redrawn") {
     app.update();
     REQUIRE(display.pixels == whole);
 }
+
+#include "display/Text.h"
+#include "../../examples/resources/font_PixelSix.h"
+
+TEST_CASE("Text with a word that is wider than the text area") {
+    // Before the fix, the size calculation returned to the start of the word on
+    // every pass and never finished
+    Text* text = Text::Create(&PixelSix);
+    text->width(12);
+    text->text("ab ABCDEFGHIJKLMNOP cd");
+    float_t lineHeight = PixelSix.line_space;
+    // The long word is split over several lines, and all text is counted
+    REQUIRE(text->height() > lineHeight * 3);
+    REQUIRE(text->height() < lineHeight * 30);
+
+    // A text area that is narrower than one character still finishes
+    text->width(1);
+    REQUIRE(text->height() >= lineHeight * 3);
+    text->recycle();
+}
+
+#include "display/LinearGradient.h"
+
+TEST_CASE("Linear gradient that starts and ends inside the box") {
+    // The gradient runs from x = 10 (black) to x = 30 (white). Pixels before the
+    // first stop have the first color, and the color changes from the first stop on.
+    // Before the fix, the first color continued up to the second stop.
+    TestDisplay display(40, 1, 1, true);
+    App app(&display);
+    Box* box = Box::Create(0, 0, 40, 1);
+    LinearGradient* gradient = LinearGradient::Create(3);
+    gradient->stop(0, 0x000000, 1.0, 0.0)->stop(1, 0x808080, 1.0, 0.5)->stop(2, 0xffffff, 1.0, 1.0);
+    gradient->position(10, 0, 30, 0);
+    box->gradient = gradient;
+    app.stage->addChild(box);
+    app.update();
+    auto at = [&](int x) { return (int)display.pixels[x * 3]; };
+    REQUIRE(at(0) == 0);
+    REQUIRE(at(9) == 0);
+    REQUIRE(at(15) > 50);
+    REQUIRE(at(15) < 80);
+    REQUIRE(at(20) > 118);
+    REQUIRE(at(20) < 138);
+    REQUIRE(at(25) > 180);
+    REQUIRE(at(25) < 205);
+    REQUIRE(at(31) == 255);
+    REQUIRE(at(39) == 255);
+}
+
+TEST_CASE("Text that has no string") {
+    // Before the fix, a Text object was read through a null pointer if it was
+    // rendered before text() was called
+    TestDisplay display(20, 20, 1, true);
+    App app(&display);
+    Text* text = Text::Create(&PixelSix);
+    text->width(20);
+    app.stage->addChild(text);
+    app.update();
+    text->text(nullptr);
+    app.update();
+    REQUIRE(text->height() >= 0);
+}

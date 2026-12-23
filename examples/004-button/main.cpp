@@ -1,6 +1,6 @@
 #include <CraftMicro.h>
 #include "TFT_eSPI_display.h"
-#include "resources/font_PixelSix008.h"
+#include "resources/font_PixelSix.h"
 
 using namespace craft;
 
@@ -64,7 +64,7 @@ void setup() {
     app->stage->addChild(box);
 
     // Create a text area to show click types
-    text = Text::Create(&PixelSix008);
+    text = Text::Create(&PixelSix);
     text->text(S("Press the button"));
     text->width(app->stage->width() - 20);
     text->x(10);

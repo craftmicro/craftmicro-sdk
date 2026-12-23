@@ -37,6 +37,8 @@ namespace craft {
         if (_font) delete _font;
         _font = new Font(font);
 
+        // The line height and the text area size depend on the font
+        _needsCalc = true;
         dirty();
     }
 
@@ -87,7 +89,7 @@ namespace craft {
      * @param t The text string
      */
     void Text::text(const char* t) {
-        _text = t;
+        _text = t ? t : "";
         _needsCalc = true;
         dirty();
     }
@@ -172,8 +174,7 @@ namespace craft {
         // Calculate how many lines of text this is
         uint16_t lines = (uint16_t)(renderBounds->y / _lineHeight);
 
-        // Calculate where the next line will start
-        // XXX: Line spacing
+        // Calculate where the next line will start. The line height includes the line spacing
         _nextLineY = lines * _lineHeight;
 
         // Ignore glyphs for specified number of lines
@@ -195,7 +196,7 @@ namespace craft {
         if (_endOfText && !_glyphs) return;
 
         // Check if we are starting a new line of glyphs, and add them if we are
-        if (ry >= _nextLineY) {
+        if (!_endOfText && (ry >= _nextLineY)) {
             _prepareLine(false);
             _nextLineY += _lineHeight;
         }
@@ -281,7 +282,6 @@ namespace craft {
         int16_t lineWidth = 0;
         int16_t lineWidthAtEndChar = 0;
         GlyphInfo* glyph = 0;
-        bool ignoreRest __attribute__((unused)) = false;
         char c = 0;
 
         lineWidth = 0;
@@ -333,25 +333,22 @@ namespace craft {
 
             // Are we wider than the text area?
             if ((lineWidth + charWidth) > (int)_localBounds->width()) {
-                // See if character wrap is set
-                if (_wrap == TextWrap::character) {
+                // Wrap at this character if character wrap is set, or if the line has
+                // no earlier wrap point (a single word that is wider than the text area).
+                // At least one character is always kept so that every line makes progress.
+                if ((_wrap == TextWrap::character) || (endCharIndex <= startCharIndex)) {
                     _charIndex--;
                     if (_charIndex == startCharIndex) _charIndex++;
                     endCharIndex = _charIndex;
                     lineWidthAtEndChar = lineWidth;
                     break; // next line
                 }
-                // Wrap if there is a suitable point earlier in this line to wrap to
-                else if (endCharIndex > 0) {
+                // Wrap at the last wrap point in this line
+                else {
                     // Start next line
                     _justWrapped = true;
                     _charIndex = endCharIndex;
                     break; // next line
-                }
-                // Long single word on line. Add the current glyph (will be
-                // clipped) and skip the rest until a wrap.
-                else {
-                    ignoreRest = true;
                 }
             }
 
@@ -440,7 +437,8 @@ namespace craft {
             int16_t charWidth = 0;
             int16_t lineHeight = _lineHeight;
             int32_t index = 0;
-            int16_t wrapIndex = 0;
+            int32_t wrapIndex = 0;
+            int32_t lineStart = 0; // Index of the first character of the current line
             bool justWrapped = false; // Wrap without newline just occured
             char c = 0;
             while (true) {
@@ -453,14 +451,17 @@ namespace craft {
                 else if (c == '\t') { // tab
                     charWidth = justWrapped ? 0 : _font->spaceWidth() * _tabWidth;
                     wrapIndex = index;
+                    if (justWrapped) lineStart = index;
                 }
                 else if (c == ' ') { // space
                     charWidth = justWrapped ? 0 : _font->spaceWidth();
                     wrapIndex = index;
+                    if (justWrapped) lineStart = index;
                 }
                 else if (c == '\n') { // newline
                     justWrapped = false;
                     wrapIndex = index;
+                    lineStart = index;
 
                     charWidth = 0;
                     lineWidth = 0;
@@ -476,30 +477,29 @@ namespace craft {
 
                 // Are we wider than the text area?
                 if ((lineWidth + charWidth) > (int)_localBounds->width()) {
-                    // See if character wrap is set
-                    if (_wrap == TextWrap::character) {
+                    // Wrap at this character if character wrap is set, or if the line has
+                    // no earlier wrap point (a single word that is wider than the text area).
+                    // At least one character is always kept so that every line makes progress.
+                    if ((_wrap == TextWrap::character) || (wrapIndex <= lineStart)) {
                         index--;
-                        if (index == wrapIndex) index++;
+                        if (index == lineStart) index++;
                         wrapIndex = index;
+                        lineStart = index;
 
                         charWidth = 0;
                         lineWidth = 0;
                         lineHeight += _lineHeight;
                     }
-                    // Wrap if there is a suitable point earlier in this line to wrap to
-                    else if (wrapIndex > 0) {
+                    // Wrap at the last wrap point in this line
+                    else {
                         // Start next line
                         justWrapped = true;
                         index = wrapIndex;
+                        lineStart = index;
 
                         charWidth = 0;
                         lineWidth = 0;
                         lineHeight += _lineHeight;
-                    }
-                    // Long single word on line. Add the current glyph (will be
-                    // clipped) and skip the rest until a wrap.
-                    else {
-                        // Ignore
                     }
                 }
 

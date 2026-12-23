@@ -36,7 +36,7 @@ Text* heading;
 Text* body;
 int fontIndex = 0;
 int fontCount = 12;
-uint32_t time = 0;
+uint32_t nextChange = 0;
 FontEntry fonts[12] = {
     {
         S("alkhemikal"),
@@ -112,13 +112,13 @@ void setup() {
     body->color(Color8888::White);
     app->stage->addChild(body);
 
-    time = millis();
+    nextChange = millis();
 }
 
 void loop() {
     // Every 5 seconds, change the font
-    if (millis() > time) {
-        time = millis() + 5000;
+    if (millis() > nextChange) {
+        nextChange = millis() + 5000;
 
         app->stage->dirty(); // Force redraw
 
