@@ -216,14 +216,11 @@ namespace craft {
                             buttonClickType = craft::ClickType::hold;
                         }
                         else if (buttonState != OPEN) {
-                            if (ip->time < TIME_PRESS) {
-                                ip->state = craft::PinState::psUp1DB;
-                                ip->time = 0;
-                            }
-                            else {
-                                ip->state = craft::PinState::psPress1DB;
-                                ip->time = 0;
-                            }
+                            // Remember how long the button was down, in case the release
+                            // is found to be a false reading
+                            ip->downTime = ip->time;
+                            ip->state = (ip->time < TIME_PRESS) ? craft::PinState::psUp1DB : craft::PinState::psPress1DB;
+                            ip->time = 0;
                         }
                         break;
 
@@ -245,7 +242,11 @@ namespace craft {
                                 ip->time = 0;
                             }
                             else {
-                                ip->state = craft::PinState::psRest; // cancel
+                                // The button is still down, so the release was a false reading.
+                                // Continue the press. Going to rest here would send a second
+                                // 'down' event with no 'up' event between them
+                                ip->state = craft::PinState::psDown1;
+                                ip->time += ip->downTime;
                             }
                         }
                         break;
@@ -272,8 +273,11 @@ namespace craft {
                                 ip->state = craft::PinState::psRest;
                             }
                             else {
-                                // XXX: Maybe go back to down1 as if release never happened?
-                                ip->state = craft::PinState::psRest; // cancel
+                                // The button is still down, so the release was a false reading.
+                                // Continue the press. Going to rest here would send a second
+                                // 'down' event with no 'up' event between them
+                                ip->state = craft::PinState::psDown1;
+                                ip->time += ip->downTime;
                             }
                         }
                         break;
@@ -301,14 +305,9 @@ namespace craft {
                             buttonClickType = craft::ClickType::click_hold;
                         }
                         else if (buttonState != OPEN) {
-                            if (ip->time < TIME_PRESS) {
-                                ip->state = craft::PinState::psUp2DB;
-                                ip->time = 0;
-                            }
-                            else {
-                                ip->state = craft::PinState::psPress2DB;
-                                ip->time = 0;
-                            }
+                            ip->downTime = ip->time;
+                            ip->state = (ip->time < TIME_PRESS) ? craft::PinState::psUp2DB : craft::PinState::psPress2DB;
+                            ip->time = 0;
                         }
                         break;
 
@@ -321,8 +320,11 @@ namespace craft {
                                 ip->state = craft::PinState::psRest;
                             }
                             else {
-                                // XXX: Maybe return to down2 as if LOW was never detected?
-                                ip->state = craft::PinState::psRest; // cancel
+                                // The button is still down, so the release was a false reading.
+                                // Continue the press. Going to rest here would send a second
+                                // 'down' event with no 'up' event between them
+                                ip->state = craft::PinState::psDown2;
+                                ip->time += ip->downTime;
                             }
                         }
                         break;
@@ -336,8 +338,11 @@ namespace craft {
                                 ip->state = craft::PinState::psRest;
                             }
                             else {
-                                // XXX: Maybe go back to down2 as if release never happened?
-                                ip->state = craft::PinState::psRest; // cancel
+                                // The button is still down, so the release was a false reading.
+                                // Continue the press. Going to rest here would send a second
+                                // 'down' event with no 'up' event between them
+                                ip->state = craft::PinState::psDown2;
+                                ip->time += ip->downTime;
                             }
                         }
                         break;

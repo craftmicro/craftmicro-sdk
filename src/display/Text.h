@@ -165,7 +165,7 @@ namespace craft {
         virtual void endRender();
 
     protected:
-        const char* _text = 0;				// The text string
+        const char* _text = "";				// The text string. Never null
         Font* _font = 0;				// The font to use
         color888 _color = 0;			// The color of the text
 

@@ -28,6 +28,9 @@ void delay(uint32_t ms);
 void pinMode(int pin, int mode);
 int digitalRead(int pin);
 
+// Value that digitalRead returns for each pin. Tests set this to simulate a button
+extern int testPinState[64];
+
 struct SerialStub {
     void begin(int) {}
     operator bool() { return true; }

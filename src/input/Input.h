@@ -180,6 +180,7 @@ namespace craft {
         PinType pinType;
         PinState state;
         float_t time;
+        float_t downTime;   // How long the button was down when a release was first read
         InputMap* mappings;
         struct InputPinS* next;
     } InputPin;
