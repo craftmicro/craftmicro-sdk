@@ -2,6 +2,15 @@
 
 namespace craft {
 
+    /**
+     * Convert 16.16 fixed point to a byte, limited to 0 - 255
+     */
+    static inline uint32_t clampByte(int32_t fixed) {
+        if (fixed < 0) return 0;
+        if (fixed > 0xffffff) return 255;
+        return fixed >> 16;
+    }
+
     LinearGradient* LinearGradient::Create(uint8_t numStops) {
         LinearGradient* g = MemoryPool<LinearGradient>::Create();
         g->_numStops = numStops;
@@ -105,6 +114,71 @@ namespace craft {
             _stops[_activeStop]->update(_pos);
         }
         _pos += _dx;
+    }
+
+    bool LinearGradient::isOpaque() {
+        for (uint8_t i = 0; i < _numStops; i++) {
+            if (_stops[i]->alpha < 1) return false;
+        }
+        return true;
+    }
+
+    void LinearGradient::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
+        // Position along the gradient (0.0 at the start point, 1.0 at the end point) of
+        // the first pixel. _pos0 is the position at the local origin.
+        float_t pos = _pos0 + ry * _dy + rx * _dx;
+        uint8_t last = _numStops - 1;
+        uint8_t s = 0;
+        while (count > 0) {
+            // Find the stop that this position is in
+            while ((s < last) && (pos >= _stops[s + 1]->position)) s++;
+            GradientStop* stop = _stops[s];
+
+            // Color at this position, and the number of pixels until the next stop
+            float_t r = (float_t)((stop->color >> 16) & 0xff);
+            float_t g = (float_t)((stop->color >> 8) & 0xff);
+            float_t b = (float_t)(stop->color & 0xff);
+            float_t a = stop->alpha * 255.0f;
+            float_t t = 0;
+            int32_t run = count;
+            bool inside = (s < last) && (pos > stop->position);
+            if (inside) {
+                t = (pos - stop->position) * stop->step;
+                r += stop->dr * t;
+                g += stop->dg * t;
+                b += stop->db * t;
+                a += stop->da * 255.0f * t;
+            }
+            if ((s < last) && (_dx > 0)) {
+                float_t n = (_stops[s + 1]->position - pos) / _dx;
+                if (n < run) run = (int32_t)n + 1;
+            }
+            if (run > count) run = count;
+
+            // Step the color along the run in 16.16 fixed point
+            int32_t fr = (int32_t)(r * 65536.0f), fg = (int32_t)(g * 65536.0f), fb = (int32_t)(b * 65536.0f), fa = (int32_t)(a * 65536.0f);
+            int32_t ir = 0, ig = 0, ib = 0, ia = 0;
+            if ((s < last) && (pos >= stop->position)) {
+                float_t k = stop->step * _dx * 65536.0f;
+                ir = (int32_t)(stop->dr * k);
+                ig = (int32_t)(stop->dg * k);
+                ib = (int32_t)(stop->db * k);
+                ia = (int32_t)(stop->da * 255.0f * k);
+            }
+            if ((ir | ig | ib | ia) == 0) {
+                color8888 c = ((uint32_t)(fa >> 16) << 24) | ((uint32_t)(fr >> 16) << 16) | ((uint32_t)(fg >> 16) << 8) | (uint32_t)(fb >> 16);
+                for (int32_t i = 0; i < run; i++) *out++ = c;
+            }
+            else {
+                // The last pixel of a run can step slightly past the next stop. Clamp to the valid range
+                for (int32_t i = 0; i < run; i++) {
+                    *out++ = ((uint32_t)clampByte(fa) << 24) | ((uint32_t)clampByte(fr) << 16) | ((uint32_t)clampByte(fg) << 8) | (uint32_t)clampByte(fb);
+                    fr += ir; fg += ig; fb += ib; fa += ia;
+                }
+            }
+            pos += run * _dx;
+            count -= run;
+        }
     }
 
     void LinearGradient::skipPixel(int16_t rx, int16_t ry) {

@@ -95,6 +95,15 @@ namespace craft {
         void calcPixel(int16_t rx, int16_t ry) override;
 
         /**
+         * Read a run of pixels from the sprite
+         * @param rx    The X position of the first pixel in local coordinates
+         * @param ry    The Y position in local coordinates
+         * @param count The number of pixels
+         * @param out   (out) The ARGB pixels
+         */
+        void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) override;
+
+        /**
          * @brief Advance position without calculating pixel
          * @param rx The x position in local coordinates
          * @param ry The y position in local coordinates
@@ -242,6 +251,15 @@ namespace craft {
          * @param ry The y position in local coordinates
          */
         void calcPixel(int16_t rx, int16_t ry);
+
+        /**
+         * Read a run of pixels from the sprite
+         * @param rx    The X position of the first pixel in local coordinates
+         * @param ry    The Y position in local coordinates
+         * @param count The number of pixels
+         * @param out   (out) The ARGB pixels
+         */
+        void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) override;
 
         /**
          * @brief Get the index of the animation by name

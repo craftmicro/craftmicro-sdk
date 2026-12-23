@@ -16,12 +16,14 @@ namespace craft {
          * The render sweep for each frame is:
          * 		beginRender
          * 			beginLine y
-         * 			.   calcPixel|skipPixel x ... x2
+         * 			.   renderSpan x ... x2
          *			.
          *          .
          * 			beginLine y2
-         * 				calcPixel|skipPixel x ... x2
+         * 				renderSpan x ... x2
          * 		endRender
+         * The sweep runs once for each dirty area that the object is in, so it can run more
+         * than once per frame. The default renderSpan calls calcPixel for each pixel.
          * @param updateArea The area of the display being updated
          */
         virtual void beginRender(ClipRect* updateArea) {}
@@ -57,7 +59,49 @@ namespace craft {
         }
 
         /**
+         * @brief Calculate a run of pixels on the current line
+         *
+         * Called by the renderer once per line, after beginLine, for the part of the line
+         * that is being drawn. Writes one ARGB pixel for each position from rx to
+         * rx + count - 1. The alpha of each pixel is in the top 8 bits (0 = transparent,
+         * 255 = opaque).
+         *
+         * The default calls calcPixel for each position, so an object only needs to
+         * implement calcPixel. Override this as well to draw faster: it removes one virtual
+         * call and one floating point conversion per pixel.
+         *
+         * @param rx    The X position of the first pixel in local coordinates
+         * @param ry    The Y position in local coordinates
+         * @param count The number of pixels
+         * @param out   (out) The pixels
+         */
+        virtual void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
+            for (int16_t i = 0; i < count; i++) {
+                calcPixel(rx + i, ry);
+                out[i] = (alphaToByte(_ra) << 24) | (_rc & 0xffffff);
+            }
+        }
+
+        /**
+         * @brief Report whether every pixel written by renderSpan is fully opaque
+         *
+         * If true, the renderer skips blending for this object. Only return true if the
+         * alpha of every pixel is 255.
+         */
+        virtual bool isOpaque() { return false; }
+
+        /**
+         * @brief Convert an alpha from 0.0 - 1.0 to 0 - 255
+         */
+        static inline uint32_t alphaToByte(float_t a) {
+            if (a <= 0) return 0;
+            if (a >= 1) return 255;
+            return (uint32_t)(a * 255.0f + 0.5f);
+        }
+
+        /**
          * @brief Skip the pixel at the current position
+         * @deprecated The renderer no longer calls this. It always asks for every pixel of a run.
          * If the object is not being drawn (for example, it is masked by a higher object) then
          * skipPixel will be called instead of calcPixel. Some implementations may require some
          * processing, even if the pixel is not being rendered.

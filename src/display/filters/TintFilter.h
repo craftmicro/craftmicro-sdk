@@ -33,6 +33,23 @@ namespace craft {
         }
 
         /**
+         * @brief Apply the filter to a run of pixels
+         *
+         * @param rx    The X position of the first pixel in local coordinates
+         * @param ry    The Y position in local coordinates
+         * @param count The number of pixels
+         * @param px    (in/out) The ARGB pixels
+         */
+        void filterSpan(int16_t rx, int16_t ry, int16_t count, color8888* px) override {
+            for (int16_t i = 0; i < count; i++) {
+                // The filter has no effect on a transparent pixel
+                color8888 c = px[i];
+                if ((c >> 24) == 0) continue;
+                px[i] = (c & 0xff000000) | (tint(c, color, _a) & 0xffffff);
+            }
+        }
+
+        /**
          * @brief The color to tint
          *
          */

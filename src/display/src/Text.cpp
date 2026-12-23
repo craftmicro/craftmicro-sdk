@@ -239,6 +239,23 @@ namespace craft {
         }
     }
 
+    void Text::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
+        color8888 c = _color & 0xffffff;
+        for (int16_t i = 0; i < count; i++) out[i] = c;
+        int16_t rx2 = rx + count - 1;
+
+        // Draw the part of each glyph that is on this line and in this run
+        GlyphInfo* g = _glyphs;
+        while (g) {
+            if (g->bounds->containsY(ry)) {
+                int16_t x = max(rx, g->bounds->x);
+                int16_t x2 = min(rx2, g->bounds->x2);
+                if (x <= x2) _font->getPixels(g, x, x2 - x + 1, c, out + (x - rx));
+            }
+            g = g->next();
+        }
+    }
+
     /**
      * @brief Called every frame to begin rendering this object
      */

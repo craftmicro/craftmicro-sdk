@@ -96,6 +96,10 @@ namespace craft {
         // Get a pixel from the pixmap data by offset
         color8888 getPixel(uint32_t offset);
 
+        // Get a run of pixels from the pixmap data. The offset of the first pixel is 'offset'
+        // and the offset changes by 'step' for each pixel after it.
+        void getPixels(uint32_t offset, int32_t step, int32_t count, color8888* out);
+
     private:
         // Pixel accessor
         _pixmapGetPixel _getPixel;

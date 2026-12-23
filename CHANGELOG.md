@@ -5,6 +5,22 @@
 - Performance improvements (39520)
   - Implemented pixel stack in render pipeline
   - Improvements to pixel draw routine
+- Renderer rewritten for speed (measured with `test/benchmark`, see `examples/012-benchmark`)
+  - Display adapters can send a block of pixels in one call: override `drawPixels565` or `drawPixels888`
+  - Lines are collected in a transfer buffer (`Display::bufferPixels`, default 4096 pixels) and sent together
+  - Objects draw a run of pixels per line (`renderSpan`) instead of one pixel per call. `calcPixel` still works
+  - Filters can process a run of pixels (`filterSpan`). `filterPixel` still works
+  - Alpha is blended with integers
+  - Up to `CRAFTMICRO_DIRTY_AREAS` separate dirty areas are redrawn, not one area that contains all changes
+  - `drawBegin` and `drawEnd` can now be called more than once per frame (once per dirty area)
+  - `skipPixel` is no longer called by the renderer
+- Fixed: `BumpFilter` read the wrong part of its normal map when only part of the object was redrawn
+- `examples/resources/normalmap.h` converted from Tilemap to Pixmap
+- Fixed: An object set to not visible stayed on the display
+- Fixed: Gradients were drawn in the wrong position when only part of the box was redrawn
+- Fixed: One wrong pixel of a gradient to the right of an opaque object above it
+- Fixed: An object that moved off the display caused its last area to be redrawn every frame
+- Fixed: `examples/TFT_eSPI_display.h` did not compile when included before `using namespace craft`
 - Adding missing `skipPixel` method to `Sprite`
 - Created Pixmap as a generic image format
   - Replace Tilemap with Pixmap

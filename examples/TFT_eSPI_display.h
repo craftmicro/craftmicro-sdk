@@ -7,7 +7,7 @@
  *
  * Make sure you follow the instructions for TFT_eSPI to set up your display
  */
-class TFTDisplay : public Display {
+class TFTDisplay : public craft::Display {
 public:
     TFT_eSPI tft = TFT_eSPI();
 
@@ -21,18 +21,20 @@ public:
         tft.init();
         tft.setRotation(rotation);
         tft.fillScreen(TFT_BLACK);
+        // pushPixels sends the bytes of each pixel in memory order unless this is set
+        tft.setSwapBytes(true);
 
         this->pixelScale = pixelScale;
-        pixelFormat = PixelFormat::RGB565;
+        pixelFormat = craft::PixelFormat::RGB565;
         width = tft.width();
         height = tft.height();
     }
-    void drawBegin(ClipRect* rect) override {
+    void drawBegin(craft::ClipRect* rect) override {
         tft.startWrite();
         tft.setAddrWindow(rect->x, rect->y, rect->width, rect->height);
     }
-    inline void draw565(color565 color) override {
-        tft.pushBlock(color, 1);
+    void drawPixels565(const uint16_t* data, int count) override {
+        tft.pushPixels(data, count);
     }
     void drawEnd() override {
         tft.endWrite();

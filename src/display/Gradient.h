@@ -100,6 +100,20 @@ namespace craft {
         }
 
         /**
+         * @brief Calculate a run of pixels on the current line
+         * @param rx    The X position of the first pixel in local coordinates
+         * @param ry    The Y position in local coordinates
+         * @param count The number of pixels
+         * @param out   (out) The ARGB pixels
+         */
+        void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) override {
+            for (int16_t i = 0; i < count; i++) {
+                calcPixel(rx + i, ry);
+                out[i] = (alphaToByte(ra) << 24) | (rc & 0xffffff);
+            }
+        }
+
+        /**
          * @brief The color value result of calcPixel
          */
         color888 rc;

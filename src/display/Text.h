@@ -150,6 +150,15 @@ namespace craft {
         virtual void calcPixel(int16_t rx, int16_t ry);
 
         /**
+         * @brief Calculate a run of pixels on the current line
+         * @param rx    The X position of the first pixel in local coordinates
+         * @param ry    The Y position in local coordinates
+         * @param count The number of pixels
+         * @param out   (out) The ARGB pixels
+         */
+        void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) override;
+
+        /**
          * @brief End the render cycle for the current frame
          * @see beginRender
          */

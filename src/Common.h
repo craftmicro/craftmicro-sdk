@@ -24,6 +24,20 @@ namespace craft {
 	#define CRAFTMICRO_OBJECT_REUSE 1
 
 	/**
+	 * The maximum number of separate areas of the display that are redrawn in one frame.
+	 * Objects that change in different parts of the display are redrawn as separate areas,
+	 * so that the unchanged pixels between them are not sent to the display. Areas that
+	 * are close together are merged. Each area uses 12 bytes.
+	 */
+	#define CRAFTMICRO_DIRTY_AREAS 8
+
+	/**
+	 * Two dirty areas are merged into one if that adds this many pixels or fewer. Opening a
+	 * separate area on the display has a fixed cost, so very close areas are faster as one.
+	 */
+	#define CRAFTMICRO_DIRTY_MERGE_PIXELS 128
+
+	/**
 	* XXX: Implement this flag
 	* Use DMA for memory operations where possible
 	*/

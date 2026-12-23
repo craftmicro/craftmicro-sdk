@@ -41,6 +41,12 @@ tests = executable('craftUnitTests',
     include_directories: inc
 )
 
+# Render benchmark (run manually: ./build/craftBenchmark)
+benchmark_exe = executable('craftBenchmark',
+    ['./benchmark/main.cpp', './arduino/Arduino.cpp'] + sdk_files,
+    include_directories: [inc, include_directories('./../examples')]
+)
+
 # Run tests
 test(
     'Unit Tests',

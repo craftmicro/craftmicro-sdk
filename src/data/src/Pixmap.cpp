@@ -63,6 +63,33 @@ namespace craft {
         }
     }
 
+    void Pixmap::getPixels(uint32_t offset, int32_t step, int32_t count, color8888* out) {
+        const uint8_t* data = (const uint8_t*)pixmapData->data;
+        if (palette) {
+            // Palette indexes are packed from the most significant bit and can cross a byte boundary
+            uint32_t width = _paletteIndexWidth;
+            uint32_t mask = _paletteIndexMask;
+            int32_t bits = width * offset;
+            int32_t bitStep = (int32_t)width * step;
+            while (count--) {
+                uint32_t byteOffset = bits >> 3;
+                int32_t shift = 16 - (bits & 7) - width;
+                // The second byte is read only if the index reaches into it, because it
+                // can be past the end of the data
+                uint32_t word = data[byteOffset] << 8;
+                if (shift < 8) word |= data[byteOffset + 1];
+                *out++ = palette[(word >> shift) & mask];
+                bits += bitStep;
+            }
+        }
+        else {
+            while (count--) {
+                _getPixelAs8888((uint8_t*)data, offset, *out++);
+                offset += step;
+            }
+        }
+    }
+
     color8888 Pixmap::getPixel(uint32_t offset) {
         uint32_t result = 0;
         _getPixel((uint8_t*)pixmapData->data, palette, _getPixelAs8888, _paletteIndexWidth, _paletteIndexMask, offset, result);

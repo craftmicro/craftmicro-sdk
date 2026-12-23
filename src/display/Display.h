@@ -3,10 +3,10 @@
 #include "Common.h"
 #include "geom/ClipRect.h"
 #include "graphics/Bitmap.h"
+#include "graphics/Color8888.h"
+#include "graphics/Color565.h"
 
 namespace craft {
-
-    typedef void (*drawFunc)(int x, int y, uint32_t color, int pixelScale, bool hasFramebuffer, void* buffer, int width);
 
     /**
      * Display base class
@@ -60,7 +60,18 @@ namespace craft {
         void* framebuffer = nullptr;
 
         /**
-         * @brief Called at the start of a frame when drawing to the display
+         * @brief The size of the transfer buffer, in display pixels. Not used if a framebuffer is supplied.
+         *
+         * The stage renders as many lines as fit in this buffer, then sends them to the display with
+         * one call to drawPixels565 or drawPixels888. A larger buffer means fewer, larger transfers.
+         * Memory used is 2 bytes per pixel for RGB565 and 3 bytes per pixel for RGB888. The buffer is
+         * never smaller than one line (width * pixelScale pixels). Set this before the display is
+         * passed to App.
+         */
+        int bufferPixels = 4096;
+
+        /**
+         * @brief Called when drawing to an area of the display starts. Can be called more than once per frame
          *
          * @param area The area of the display that will be updated
          */
@@ -79,6 +90,36 @@ namespace craft {
          * @param color The color to draw
          */
         virtual void draw888(uint32_t color) {}
+
+        /**
+         * @brief Draw a run of pixels to the display, in RGB565.
+         *
+         * Override this if the display driver can send a block of pixels in one call
+         * (this is much faster than one call per pixel). The default calls draw565
+         * for each pixel.
+         *
+         * @param data  The pixels. Only valid during the call
+         * @param count The number of pixels
+         */
+        virtual void drawPixels565(const uint16_t* data, int count) {
+            while (count--) draw565(*data++);
+        }
+
+        /**
+         * @brief Draw a run of pixels to the display, in RGB888.
+         *
+         * Override this if the display driver can send a block of pixels in one call.
+         * The default calls draw888 for each pixel.
+         *
+         * @param data  The pixels, 3 bytes each in the order red, green, blue. Only valid during the call
+         * @param count The number of pixels
+         */
+        virtual void drawPixels888(const uint8_t* data, int count) {
+            while (count--) {
+                draw888(to8888(data[0], data[1], data[2]));
+                data += 3;
+            }
+        }
 
         /**
          * @brief Called at the end of a frame when drawing to the display
@@ -105,46 +146,59 @@ namespace craft {
         bool _hasFramebuffer = false;
 
         /**
-         * @brief Start x position of the line buffer
+         * @brief The transfer buffer (if there is no framebuffer)
          */
-        int _x;
+        void* _buffer = nullptr;
 
         /**
-         * @brief Current line
+         * @brief The number of display pixels that fit in the transfer buffer
          */
-        int _y;
+        int _bufferCapacity = 0;
 
         /**
-         * @brief Width of the current drawing rect
+         * @brief Left edge and width of the area being drawn, in display pixels
          */
-        int _w;
+        int _x = 0;
+        int _w = 0;
 
         /**
-         * @brief Called when rendering a frame is about to start
+         * @brief The number of stage lines that fit in the transfer buffer for the area being drawn
+         */
+        int _bandLines = 1;
+
+        /**
+         * @brief The number of stage lines currently in the transfer buffer
+         */
+        int _bandCount = 0;
+
+        /**
+         * @brief Called when rendering to an area of the display is about to start
          *
-         * @param area The area of the display to update
+         * @param area The area of the display to update, in stage pixels
          */
         void _drawBegin(ClipRect* area);
 
         /**
-         * @brief Called when rendering a line is about to start
+         * @brief Write one line of the area being drawn
+         *
+         * Lines must be written in order from the top of the area. The line is converted to
+         * the pixel format of the display and scaled by pixelScale.
+         *
+         * @param y     The line, in stage pixels
+         * @param line  The pixels of the line, from the left edge of the area. Alpha is ignored
+         * @param count The number of pixels (the width of the area in stage pixels)
          */
-        void _lineBegin(int y);
+        void _drawLine(int y, const color8888* line, int count);
 
         /**
-         * @brief Called when rendering a line has ended to flush the line to the display
+         * @brief Called when rendering to an area of the display has ended
          */
-        void _lineFlush();
+        void _drawEnd();
 
         /**
-         * @brief The draw function to use based on the pixelFormat
+         * @brief Send the lines in the transfer buffer to the display
          */
-        drawFunc _drawFunc;
-
-        /**
-         * @brief Draw a pixel to the display
-         */
-        void _draw(int x, color8888 color);
+        void _flush();
     };
 
 } // namespace craft

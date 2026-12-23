@@ -3,6 +3,7 @@
 #include "display/App.h"
 #include "display/Box.h"
 #include "display/Pixel.h"
+#include "display/filters/BumpFilter.h"
 
 using namespace craft;
 
@@ -90,4 +91,157 @@ TEST_CASE("Repeated rendering") {
         above->recycle();
         below->recycle();
     }
+}
+
+namespace {
+    // Display with no framebuffer. Stores what is sent, and counts the areas that are updated
+    class WindowDisplay : public Display {
+    public:
+        int w, h;
+        std::vector<uint8_t> pixels;
+        std::vector<ClipRect> windows;
+        int cursor = 0;
+        WindowDisplay(int w, int h, int buffer) : w(w), h(h) {
+            pixelFormat = PixelFormat::RGB888;
+            width = w;
+            height = h;
+            bufferPixels = buffer;
+            pixels.resize(w * h * 3);
+        }
+        void drawBegin(ClipRect* area) override {
+            windows.push_back(*area);
+            cursor = 0;
+        }
+        void drawPixels888(const uint8_t* data, int count) override {
+            ClipRect& a = windows.back();
+            while (count--) {
+                int x = a.x + cursor % a.width;
+                int y = a.y + cursor / a.width;
+                for (int i = 0; i < 3; i++) pixels[(y * w + x) * 3 + i] = *data++;
+                cursor++;
+            }
+        }
+        bool is(int x, int y, uint32_t color) {
+            uint8_t* p = &pixels[(y * w + x) * 3];
+            return (to8888(p[0], p[1], p[2]) & 0xffffff) == color;
+        }
+    };
+}
+
+TEST_CASE("Hidden object is erased") {
+    TestDisplay display(12, 6, 1, true);
+    App app(&display);
+    app.stage->backgroundColor(0x000000);
+    Box* box = Box::Create(2, 1, 4, 3);
+    box->color = 0xff0000;
+    app.stage->addChild(box);
+    app.update();
+    REQUIRE(display.pixels[(1 * 12 + 2) * 3] == 0xff);
+    box->visible(false);
+    app.update();
+    REQUIRE(display.pixels == solid(12 * 6, 0, 0, 0));
+    app.update();
+    REQUIRE(display.pixels == solid(12 * 6, 0, 0, 0));
+    box->visible(true);
+    app.update();
+    REQUIRE(display.pixels[(1 * 12 + 2) * 3] == 0xff);
+}
+
+TEST_CASE("Separate dirty areas") {
+    for (int buffer : { 1, 64, 100000 }) {
+        CAPTURE(buffer);
+        WindowDisplay display(100, 80, buffer);
+        App app(&display);
+        app.stage->backgroundColor(0x000000);
+        Box* a = Box::Create(2, 2, 4, 4);
+        a->color = 0xff0000;
+        Box* b = Box::Create(90, 70, 4, 4);
+        b->color = 0x00ff00;
+        app.stage->addChild(a);
+        app.stage->addChild(b);
+        app.update();
+        REQUIRE(display.windows.size() == 1);
+
+        // Nothing changed: nothing is sent
+        display.windows.clear();
+        app.update();
+        REQUIRE(display.windows.empty());
+
+        // Two objects far apart move by one pixel: two small areas are sent, not the area that contains both
+        a->x(3);
+        b->x(91);
+        app.update();
+        REQUIRE(display.windows.size() == 2);
+        int sent = 0;
+        for (ClipRect& w : display.windows) sent += w.width * w.height;
+        REQUIRE(sent == 2 * 5 * 4);
+        REQUIRE(display.is(2, 2, 0x000000));
+        REQUIRE(display.is(3, 2, 0xff0000));
+        REQUIRE(display.is(6, 5, 0xff0000));
+        REQUIRE(display.is(90, 70, 0x000000));
+        REQUIRE(display.is(94, 73, 0x00ff00));
+
+        app.stage->removeChild(a);
+        app.stage->removeChild(b);
+        a->recycle();
+        b->recycle();
+    }
+}
+
+TEST_CASE("Half-transparent object over opaque object") {
+    TestDisplay display(4, 1, 1, true);
+    App app(&display);
+    app.stage->backgroundColor(0x000000);
+    Box* below = Box::Create(0, 0, 4, 1);
+    below->color = 0xffffff;
+    Box* above = Box::Create(1, 0, 2, 1);
+    above->color = 0x000000;
+    above->alpha = 0.5;
+    app.stage->addChild(below);
+    app.stage->addChild(above);
+    app.update();
+    REQUIRE(display.pixels[0] == 0xff);
+    REQUIRE(display.pixels[3] >= 0x7e);
+    REQUIRE(display.pixels[3] <= 0x81);
+    REQUIRE(display.pixels[9] == 0xff);
+}
+
+TEST_CASE("Bump filter when part of the object is redrawn") {
+    // Normal map of 8 x 4 pixels in RGB888. The horizontal slope (red) is different in every column
+    std::vector<uint8_t> data;
+    for (int y = 0; y < 4; y++) {
+        for (int x = 0; x < 8; x++) data.insert(data.end(), { uint8_t(x * 36), 0x7f, 0xff });
+    }
+    PixmapData normals = {
+        (uint32_t(CRAFTMICRO_PIXMAP_MAGIC) << 8) | CRAFTMICRO_PIXMAP_VERSION, uint32_t(PixelFormat::RGB888), 0,
+        8, 4, 8, 4, nullptr, data.data()
+    };
+
+    TestDisplay display(12, 6, 1, true);
+    App app(&display);
+    app.stage->backgroundColor(0x000000);
+    Box* box = Box::Create(2, 1, 8, 4);
+    box->color = 0x808080;
+    Light* light = Light::Create(LightType::Directional);
+    light->update();
+    box->filters = BumpFilter::Create(&normals, 0, light);
+    app.stage->addChild(box);
+    Box* dot = Box::Create(7, 3, 1, 1);
+    dot->color = 0xff0000;
+    dot->visible(false);
+    app.stage->addChild(dot);
+
+    // Whole stage is drawn. The filter darkens the left of the box and lightens the right
+    app.update();
+    std::vector<uint8_t> whole = display.pixels;
+    REQUIRE(whole[(1 * 12 + 2) * 3] < 0x60);
+    REQUIRE(whole[(1 * 12 + 9) * 3] > 0xa0);
+
+    // Show then hide a dot over the box, so that one pixel in the middle of the box is redrawn
+    dot->visible(true);
+    app.update();
+    REQUIRE(display.pixels != whole);
+    dot->visible(false);
+    app.update();
+    REQUIRE(display.pixels == whole);
 }

@@ -84,9 +84,21 @@ namespace craft {
         color888 _backgroundColor = 0;
 
         /**
-         * Area of the display that is dirty
+         * The areas of the display that are dirty. They can overlap.
          */
-        ClipRect* _dirtyBounds;
+        ClipRect _dirtyAreas[CRAFTMICRO_DIRTY_AREAS];
+        uint8_t _dirtyCount = 0;
+
+        /**
+         * The area of the display, in stage pixels, during a render
+         */
+        ClipRect _displayRect;
+
+        /**
+         * @brief Add an area to the dirty areas. Merges it with areas that are close to it
+         * @param area The area in stage pixels. Can extend past the display
+         */
+        void _addDirty(ClipRect* area);
 
         /**
          * Increments as the display list is traversed. Used to calculate
@@ -101,15 +113,48 @@ namespace craft {
         DisplayList* _displayList;
 
         /**
-         * Ordered list of visible display objects to be rendered
-         * on the current scan line.
+         * The display objects on the current line, ordered from the bottom to the top
          */
-        DisplayList* _renderList;
+        DisplayObject** _active = nullptr;
+        uint16_t _activeCount = 0;
+        uint16_t _activeCapacity = 0;
 
         /**
-         * Area of the display that is dirty
+         * Line buffers, each the width of the stage. They are allocated when first needed.
+         *   _line:      The colors of the line being composited
+         *   _span:      The pixels of one object on the line
+         *   _maskSpan:  The pixels of one mask on the line
+         *   _maskAlpha: The combined alpha of all masks of one object on the line
          */
-        ClipRect* _scaledRenderBounds;
+        color8888* _line = nullptr;
+        color8888* _span = nullptr;
+        color8888* _maskSpan = nullptr;
+        uint8_t* _maskAlpha = nullptr;
+        uint16_t _lineCapacity = 0;
+
+        /**
+         * @brief Render one rectangular area of the stage to the display
+         * @param display The display
+         * @param area    The area, in stage pixels
+         */
+        void _renderArea(Display* display, ClipRect* area);
+
+        /**
+         * @brief Check whether every pixel of an object is drawn fully opaque
+         * @param object The object
+         * @return true if the object is opaque and has no alpha, filters or masks
+         */
+        bool _isSolid(DisplayObject* object);
+
+        /**
+         * @brief Apply the masks of an object to a run of its pixels
+         * @param object The object that has masks
+         * @param x      The global x coordinate of the first pixel
+         * @param y      The global y coordinate
+         * @param count  The number of pixels
+         * @param px     (in/out) The pixels of the object
+         */
+        void _applyMasks(DisplayObject* object, int16_t x, int16_t y, int16_t count, color8888* px);
 
         /**
          * @brief Traverse through display objects and insert into display list
@@ -120,8 +165,9 @@ namespace craft {
          * @param px			The x-coordinate
          * @param py			The y-coordinate
          * @param isMask		True to force the child to be processed as a mask
+         * @param hidden		True if a parent is not visible. The child is not drawn
          */
-        void _traverse(Display* display, DisplayObject* child, bool forceDirty, Matrix* t, bool isMask);
+        void _traverse(Display* display, DisplayObject* child, bool forceDirty, Matrix* t, bool isMask, bool hidden = false);
 
         /**
          * Clear a DisplayList
