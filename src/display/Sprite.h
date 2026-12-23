@@ -1,7 +1,7 @@
 #pragma once
 
 #include "display/DisplayObject.h"
-#include "graphics/Bitmap.h"
+#include "data/Pixmap.h"
 
 namespace craft {
 
@@ -27,13 +27,13 @@ namespace craft {
     /**
      * A sprite
      */
-    class Sprite : public DisplayObject, public MemoryPool<Sprite> {
+    class Sprite : public Pixmap, public DisplayObject, public MemoryPool<Sprite> {
     public:
         /**
          * Create a new object or take one from the pool
          * @return The new or recycled object
          */
-        static Sprite* Create(const TilemapData* tilemapData, uint16_t tileIndex = 0);
+        static Sprite* Create(const PixmapData* pixmapData, uint16_t tileIndex = 0);
 
         /**
          * @brief Reset the sprite back to defaults
@@ -48,13 +48,7 @@ namespace craft {
         void update(float_t dt, boolean isRenderUpdate = false) override;
 
         /**
-         * The tilemap that contains the sprite bitmap data.
-         * Do not change directly. Use set() to change this.
-         */
-        const TilemapData* tilemapData;
-
-        /**
-         * The index of the tile within the tilemap.
+         * The index of the tile within the pixmap.
          */
         uint16_t tileIndex;
 
@@ -81,17 +75,17 @@ namespace craft {
         bool smoothing = false;
 
         /**
-         * Set the tilemap and the tileIndex that the sprite uses.
-         * @param tilemap 	The tilemap to use
+         * Set the pixmap and the tileIndex that the sprite uses.
+         * @param pixmap 	The pixmap to use
          * @param tileIndex The index of the active tile
          */
-        void set(const TilemapData* tilemapData, uint16_t tileIndex = 0);
+        void set(const PixmapData* pixmapData, uint16_t tileIndex = 0);
 
         /**
          * prepare to render the next line
          * @param ry The y position in local coordinates
          */
-        void beginLine(int16_t ry);
+        void beginLine(int16_t ry) override;
 
         /**
          * Read a pixel from the sprite and advance position
@@ -108,11 +102,6 @@ namespace craft {
         void skipPixel(int16_t rx, int16_t ry) override;
 
     protected:
-        /**
-         * Pixel accessor for correct tilemap pixel format
-         */
-        access8888 _getPixelAs8888;
-
         /**
          * Current offset into the pixel data
          */
@@ -202,7 +191,7 @@ namespace craft {
 
         /**
          * Set the data and the animation that the sprite uses.
-         * @param tilemap 	The ply sprite data to use
+         * @param data 	    The ply sprite data to use
          * @param animation The index of the active animation
          * @param start     True if the animation should start immediately from the beginning
          */

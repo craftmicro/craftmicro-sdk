@@ -11,21 +11,23 @@
 namespace craft {
 
     /**
-     * Pixel formats
+     * Pixel format
      **/
-    enum class PixelFormat {
+    enum class PixelFormat : uint32_t {
         Unknown = 0,
-        RGB565 = 1,			// 5 bits red, 6 bits green, 5 bits blue
-        ARGB4444 = 2,		// 4 bits alpha, 4 bits each color channel (16 bits total)
-        ARGB6666 = 3,		// 6 bits alpha, 6 bits each color channel (24 bits total)
-        ARGB8565 = 4,		// 565 with leading 8-bit alpha (24 bits total)
-        RGB888 = 5,			// 24-bit color, no alpha
-        ARGB8888 = 6,		// 32-bit color with leading b-bit alpha
-        Indexed = 7,		// Indexed color (0-255)
-        Mono = 8,			// Mono (on/off) color
-        Grayscale8 = 9,		// 256 levels of gray (intensity)
-        Grayscale4 = 10,	// 16 levels of gray (intensity)
-        Grayscale2 = 11		// 4 levels of gray (intensity)
+        RGB565 = 1,			// 2 bytes: 5 bits red, 6 bits green, 5 bits blue
+        ARGB4444 = 2,		// 2 bytes: 4 bits alpha, 4 bits each color channel (16 bits total)
+        ARGB6666 = 3,		// 3 bytes: 6 bits alpha, 6 bits each color channel (24 bits total)
+        ARGB8565 = 4,		// 3 bytes: 565 with leading 8-bit alpha (24 bits total)
+        RGB888 = 5,			// 3 bytes: 24-bit color, no alpha
+        ARGB8888 = 6,		// 4 bytes: 32-bit color with leading b-bit alpha
+        Indexed = 7,		// DEPRECATED. Use Palette instead. 1 byte: Indexed color (0-255)
+        Mono = 8,			// 1 bit: Mono (on/off) color
+        Grayscale8 = 9,		// 1 byte: 256 levels of gray (intensity)
+        Grayscale4 = 10,	// 4 bits: 16 levels of gray (intensity)
+        Grayscale2 = 11,	// 2 bits: 4 levels of gray (intensity)
+
+        Palette = 128,	    // Flag. If set, uses a palette
     };
 
     /**
@@ -50,32 +52,6 @@ namespace craft {
      * @return             The width in number of bytes
      */
     uint8_t pixelFormatByteWidth(PixelFormat pixelFormat);
-
-    /**
-     * Holds details of a bitmap in flash memory
-     **/
-    typedef struct BitmapS {
-        PixelFormat pixelFormat;			// The format of each pixel
-        uint32_t transparentColor;			// For non-alpha pixel formats, the color to treat as fully transparent. Usually fuchsia.
-        uint32_t dataSize;					// The total number of bytes in the data
-        uint32_t width;						// Width of bitmap
-        uint32_t height;					// height of bitmap
-        const uint8_t* data __attribute__((aligned(4))); // Data, aligned to 4-byte boundary
-    } BitmapData;
-
-    /**
-     * Holds details of a tile map in flash memory
-     **/
-    typedef struct TilemapS {
-        PixelFormat pixelFormat;			// The format of each pixel
-        uint32_t transparentColor;			// For non-alpha pixel formats, the color to treat as fully transparent. Usually fuchsia.
-        uint32_t dataSize;					// The total number of bytes in the data
-        const uint8_t* data __attribute__((aligned(4))); // Data, aligned to 4-byte boundary
-        uint32_t tileWidth;					// Width of each tile in the map
-        uint32_t tileHeight;				// height of each tile in the map
-        uint32_t tileCount;					// Number of tiles in the map
-        uint32_t tileStride;				// Stride of each tile in bytes
-    } TilemapData;
 
     /**
      *  ######   #####  ######

@@ -16,10 +16,11 @@ namespace craft {
          * The render sweep for each frame is:
          * 		beginRender
          * 			beginLine y
-         * 				calcPixel|calcMaskPixel|skipPixel x ... x2
-         *			...
+         * 			.   calcPixel|skipPixel x ... x2
+         *			.
+         *          .
          * 			beginLine y2
-         * 				calcPixel|calcMaskPixel|skipPixel x ... x2
+         * 				calcPixel|skipPixel x ... x2
          * 		endRender
          * @param updateArea The area of the display being updated
          */
@@ -92,7 +93,7 @@ namespace craft {
         /**
          * @brief The color from the previous call to calcPixel
          */
-        color888 _rc = 0;
+        color8888 _rc = 0;
 
         /**
          * @brief The alpha from the previous call to calcPixel

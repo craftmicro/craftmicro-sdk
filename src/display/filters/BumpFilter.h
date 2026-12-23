@@ -20,9 +20,9 @@ namespace craft {
          * @param lightSource The light source
          * @return BumpFilter* The new bunmp filter object
          */
-        static BumpFilter* Create(const TilemapData* tilemapData, uint16_t tileIndex, Light* lightSource) {
+        static BumpFilter* Create(const PixmapData* pixmapData, uint16_t tileIndex, Light* lightSource) {
             BumpFilter* f = MemoryPool<BumpFilter>::Create();
-            f->map->set(tilemapData, tileIndex);
+            f->map->set(pixmapData, tileIndex);
             f->light = lightSource;
             return f;
         }

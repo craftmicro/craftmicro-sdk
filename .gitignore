@@ -5,3 +5,6 @@ building/
 
 # Ignore IDE files
 .vscode
+
+# Ignore build files
+__pycache__/

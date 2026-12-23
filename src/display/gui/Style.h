@@ -34,9 +34,9 @@ namespace craft {
         /**
          * Panel colors
          */
-        color888 panelBackgroundColor[2] = { 0x1c1d1e, 0x222324 };
-        color888 panelBorderColor[2] = { 0x121314, 0x18191a };
-        color888 panelHighlightColor[2] = { 0x202122, 0x262728 };
+        color888 panelBackgroundColor[2] = {0x1c1d1e, 0x222324};
+        color888 panelBorderColor[2] = {0x121314, 0x18191a};
+        color888 panelHighlightColor[2] = {0x202122, 0x262728};
 
         /**
          * Fonts
@@ -56,8 +56,8 @@ namespace craft {
         /**
          * Icon bitmaps
          */
-        const TilemapData* controls = nullptr;
-        const TilemapData* icons = nullptr;
+        const PixmapData* controls = nullptr;
+        const PixmapData* icons = nullptr;
 
         /**
          * Icon colors

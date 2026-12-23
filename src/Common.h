@@ -7,7 +7,7 @@ namespace craft {
 	/**
 	 * Calculate and output performance benchmark data to serial. Default is 0
 	 **/
-	#define CRAFTMICRO_BENCHMARK 1
+	#define CRAFTMICRO_BENCHMARK 0
 
 	/**
 	 * Use double-precision floating point. Default is 'float' (single precision)
@@ -30,12 +30,6 @@ namespace craft {
 	#define CRAFTMICRO_USE_DMA 0
 
 	/**
-	 * The Display SPI is automatically detected on some hardware (Kinetisk and ESP32)
-	 * However, it can be set manually if required.
-	 */
-		//#define CRAFTMICRO_DISPLAY_SPI 1
-
-		/**
 	 * @brief Maximum title length for GUI widgets (default 32)
 	 */
 	#define CRAFTMICRO_GUI_MAX_TITLE_LEN 32

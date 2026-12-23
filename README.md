@@ -44,9 +44,9 @@ _Minimum requirements are as-yet untested. This section will be updated as new d
 
 To keep memory usage low, this SDK uses a linebuffer (double-buffered) instead of a full framebuffer for rendering graphics to the screen. This only requires 6 * display_width bytes of RAM. E.g. A 320 width displays scaled to 4x4 pixels (resulting in 80 pixels) requires a 480 byte linebuffer.
 
-## Licence
+## License
 
-The software components of this project are released under the **[MIT licence](https://en.wikipedia.org/wiki/MIT_License)**.
+The software components of this project are released under the **[MIT license](https://en.wikipedia.org/wiki/MIT_License)**.
 
 ## Acknowledgements
 
