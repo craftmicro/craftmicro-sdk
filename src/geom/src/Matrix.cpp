@@ -32,9 +32,8 @@ namespace craft {
     }
 
     void Matrix::apply(float_t scaleX, float_t scaleY, float_t rotation, float_t tx, float_t ty, float_t ox, float_t oy) {
-        Matrix* m = new Matrix(scaleX, scaleY, rotation, tx, ty, ox, oy);
-        concat(m);
-        delete m;
+        Matrix m(scaleX, scaleY, rotation, tx, ty, ox, oy);
+        concat(&m);
     }
 
     void Matrix::transform(Point* p) {

@@ -214,6 +214,26 @@ namespace craft {
         }
     }
 
+    void Font::getPixels(GlyphInfo* glyph, int16_t x, int16_t count, color8888 color, color8888* out) {
+        uint32_t index = glyph->dataOffset + (x - glyph->bounds->x) * _bpp;
+        const uint8_t* data = glyph->charData;
+        color &= 0xffffff;
+        if (_bpp == 1) {
+            while (count--) {
+                *out++ = (data[index >> 3] & (0x80 >> (index & 7))) ? (color | 0xff000000) : color;
+                index++;
+            }
+        }
+        else {
+            while (count--) {
+                uint8_t shift = (8 - (index & 7) - _bpp);
+                uint32_t b = (data[index >> 3] >> shift) & _mask;
+                *out++ = (((b * 255) / _mask) << 24) | color;
+                index += _bpp;
+            }
+        }
+    }
+
     /**
      * @brief Fetch a single bit
      * @param p Pointer to the data

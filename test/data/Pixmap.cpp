@@ -36,5 +36,14 @@ TEST_CASE("Pixmap palette") {
             actual[i] = pixmap.getPixel(i);
         }
         REQUIRE(actual == expected);
+
+        // Reading a run of pixels gives the same result, in both directions and from any start
+        std::vector<color8888> run(size);
+        pixmap.getPixels(0, 1, size, run.data());
+        REQUIRE(run == expected);
+        pixmap.getPixels(size - 1, -1, size, run.data());
+        REQUIRE(run == std::vector<color8888>(expected.rbegin(), expected.rend()));
+        pixmap.getPixels(1, 1, size - 1, run.data());
+        REQUIRE(std::vector<color8888>(run.begin(), run.end() - 1) == std::vector<color8888>(expected.begin() + 1, expected.end()));
     }
 }

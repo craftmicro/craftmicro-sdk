@@ -60,6 +60,20 @@ namespace craft {
         }
     }
 
+    void Box::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
+        if (gradient) {
+            gradient->renderSpan(rx, ry, count, out);
+        }
+        else {
+            color8888 c = 0xff000000 | color;
+            while (count--) *out++ = c;
+        }
+    }
+
+    bool Box::isOpaque() {
+        return gradient ? gradient->isOpaque() : true;
+    }
+
     void Box::skipPixel(int16_t rx, int16_t ry) {
         if (gradient) gradient->skipPixel(rx, ry);
     }

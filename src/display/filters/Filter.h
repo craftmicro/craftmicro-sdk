@@ -35,6 +35,25 @@ namespace craft
         virtual void filterPixel(int16_t rx, int16_t ry, float_t& a, color888& c) {}
 
         /**
+         * @brief Apply the filter to a run of pixels on the current line
+         *
+         * The default calls filterPixel for each pixel. Override this as well to filter faster.
+         *
+         * @param rx    The X position of the first pixel in local coordinates
+         * @param ry    The Y position in local coordinates
+         * @param count The number of pixels
+         * @param px    (in/out) The ARGB pixels, with alpha in the top 8 bits
+         */
+        virtual void filterSpan(int16_t rx, int16_t ry, int16_t count, color8888* px) {
+            for (int16_t i = 0; i < count; i++) {
+                float_t a = (px[i] >> 24) * (1.0f / 255.0f);
+                color8888 c = px[i];
+                filterPixel(rx + i, ry, a, c);
+                px[i] = (alphaToByte(a) << 24) | (c & 0xffffff);
+            }
+        }
+
+        /**
          * @brief Recycle the filter back to the pool
          */
         virtual void recycle() {}

@@ -2,15 +2,45 @@
 
 namespace craft {
 
+    /**
+     * Blend a run of ARGB pixels over a run of opaque pixels
+     */
+    static inline void blendSpan(color8888* dst, const color8888* src, int16_t count) {
+        while (count--) {
+            color8888 s = *src++;
+            uint32_t a = s >> 24;
+            if (a == 255) *dst = s;
+            else if (a) {
+                // Scale alpha to 0 - 256 so that the divide is a shift
+                a += a >> 7;
+                uint32_t ia = 256 - a;
+                color8888 d = *dst;
+                uint32_t rb = (((s & 0xff00ff) * a + (d & 0xff00ff) * ia) >> 8) & 0xff00ff;
+                uint32_t g = (((s & 0x00ff00) * a + (d & 0x00ff00) * ia) >> 8) & 0x00ff00;
+                *dst = rb | g;
+            }
+            dst++;
+        }
+    }
+
+    /**
+     * Multiply the alpha of an ARGB pixel by an alpha from 0 - 255
+     */
+    static inline color8888 scaleAlpha(color8888 c, uint32_t alpha) {
+        uint32_t a = ((c >> 24) * (alpha + (alpha >> 7))) >> 8;
+        return (a << 24) | (c & 0xffffff);
+    }
+
     Stage::Stage() {
-        _dirtyBounds = new ClipRect();
-        _scaledRenderBounds = new ClipRect();
         id = 0;
     }
 
     Stage::~Stage() {
-        delete _dirtyBounds;
-        delete _scaledRenderBounds;
+        delete[] _active;
+        delete[] _line;
+        delete[] _span;
+        delete[] _maskSpan;
+        delete[] _maskAlpha;
     }
 
     void Stage::update(float_t dt, boolean isRenderUpdate) {
@@ -21,7 +51,6 @@ namespace craft {
     }
 
     void Stage::render(Display* display) {
-        //Serial.println("Stage::render");
         #if CRAFTMICRO_BENCHMARK
         uint32_t start = micros();
         #endif
@@ -29,199 +58,37 @@ namespace craft {
         // Init stage to match display
         _localBounds->setSize(display->_rect.width, display->_rect.height);
 
-        // Build display list. At the same time, determine the area of the display that is dirty
+        // Build display list. At the same time, determine the areas of the display that are dirty.
         // The display list is a list of all visible display objects (both with 'visibility' flag
         // set to true, and at least partially visible on the display) ordered from top to bottom
         // and left to right.
-        if (_dirty) _dirtyBounds->set(&display->_rect);
-        else _dirtyBounds->clear();
+        _displayRect.set(&display->_rect);
+        _dirtyCount = 0;
+        if (_dirty) _addDirty(&_displayRect);
         _displayListDepth = 0;
         _displayList = DisplayList::Create(this);
         if (_children) _traverse(display, _children, _dirty, _transform, _children->mask != MaskType::none);
 
-        // Calculate the updated area of the display (the dirty area)
-        renderBounds->set(_dirtyBounds);
-        renderBounds->clip(&display->_rect);
-
-        /*
-        Serial.println("Stage bounds");
-        Serial.printf("  %d,%d %dx%d\n", display->_rect.x, display->_rect.y, display->_rect.width, display->_rect.height);
-        Serial.println("Render bounds");
-        Serial.printf("  %d,%d %dx%d\n", renderBounds->x, renderBounds->y, renderBounds->width, renderBounds->height);
-        Serial.println("Dirty bounds");
-        Serial.printf("  %d,%d %dx%d\n", _dirtyBounds->x, _dirtyBounds->y, _dirtyBounds->width, _dirtyBounds->height);
-        */
-
-        // TODO: Handle this. For now do nothing
-        if (_displayListDepth == 0) {}
-        if (renderBounds->isEmpty()) {
-            _recycleList(_renderList);
-            _recycleList(_displayList);
-            _dirty = false;
-            return;
+        if (_dirtyCount) {
+            // Allocate the line buffers
+            if (_lineCapacity < display->_rect.width) {
+                delete[] _line;
+                delete[] _span;
+                delete[] _maskSpan;
+                delete[] _maskAlpha;
+                _maskSpan = nullptr;
+                _maskAlpha = nullptr;
+                _lineCapacity = display->_rect.width;
+                _line = new color8888[_lineCapacity];
+                _span = new color8888[_lineCapacity];
+            }
+            // Render each dirty area
+            for (uint8_t i = 0; i < _dirtyCount; i++) {
+                renderBounds->set(&_dirtyAreas[i]);
+                _renderArea(display, renderBounds);
+            }
         }
 
-        /* Debug display list and render bounds
-        Serial.println("DisplayList");
-        DisplayList* debugNode = _displayList->next();
-        while (debugNode) {
-            Serial.printf(
-                "  ID %d: %d,%d %dx%d (d=%d) (m=%d,%d)\n",
-                debugNode->object->id,
-                debugNode->object->globalBounds->x,
-                debugNode->object->globalBounds->y,
-                debugNode->object->globalBounds->width,
-                debugNode->object->globalBounds->height,
-                debugNode->object->depth,
-                (debugNode->object->mask != MaskType::none),
-                debugNode->object->_hasMask
-            );
-            debugNode = debugNode->next();
-        }
-        Serial.println("Render bounds");
-        Serial.printf("  %d,%d %dx%d\n", renderBounds->x, renderBounds->y, renderBounds->width, renderBounds->height);
-        */
-
-        // Render the display list to the display
-        _scaledRenderBounds->setPosAndSize(
-            renderBounds->x * display->pixelScale,
-            renderBounds->y * display->pixelScale,
-            renderBounds->width * display->pixelScale,
-            renderBounds->height * display->pixelScale
-        );
-        display->_drawBegin(_scaledRenderBounds);
-
-        Filter* filter;
-        DisplayList* head = _displayList->next();
-        DisplayList* next;
-        _renderList = DisplayList::Create(this); // Start with just stage (this)
-        float_t localx;
-        float_t localy;
-        PixelStack* pixelStack = new PixelStack();
-        for (uint16_t y = renderBounds->y; y <= renderBounds->y2; y++) {
-
-            //Serial.printf("\nStart line y=%d\n", y);
-
-            // For this line, grab the active display objects and add to the render list
-            // in reverse order (stage at the end)
-            while (head && (head->object->globalBounds->y <= y)) {
-                _renderList->insertByDepth(head->object);
-                _beginRender(head->object);
-                head = head->next();
-            }
-
-            /* Debug render list
-            if (y == renderBounds->y) {
-                Serial.println("RenderList\n");
-                DisplayList* list = _renderList;
-                while (list) {
-                    Serial.printf("  ID:%d at y=%d, x=%d (%dx%d) with d=%d is masked %d\n",
-                        list->object->id,
-                        int16_t(list->object->y()), int16_t(list->object->x()),
-                        int16_t(list->object->width()), int16_t(list->object->height()),
-                        list->object->depth,
-                        list->object->_hasMask
-                    );
-                    list = list->next();
-                }
-            }*/
-
-            // For this line, remove the display objects that are complete, and set the
-            // start read position for those that aren't. Skip the first one because it's
-            // the stage.
-            DisplayList* node = _renderList->next();
-            while (node) {
-                // Todo precalculate BR corner (x2 and y2) 
-                if (y > node->object->globalBounds->y2) {
-                    _endRender(node->object);
-                    next = node->next();
-                    node->remove()->recycle();
-                    node = next;
-                }
-                else {
-                    _beginLine(node->object, y);
-                    node = node->next();
-                }
-            }
-
-            // Step pixels in this line
-            display->_lineBegin(y);
-            for (uint16_t x = renderBounds->x; x <= renderBounds->x2; x++) {
-
-                // Step through the objects in the display buffer
-                node = _renderList->next();
-                while (node) {
-                    if (node->object->globalBounds->containsX(x)) {
-
-                        // Calculate color and alpha
-                        localx = node->object->globalToLocalX(x);
-                        localy = node->object->globalToLocalY(y);
-                        node->object->calcPixel(localx, localy);
-                        node->object->_ra *= node->object->alpha;
-
-                        // Apply filters
-                        filter = node->object->filters;
-                        while (filter) {
-                            filter->filterPixel(localx, localy, node->object->_ra, node->object->_rc);
-                            filter = filter->next();
-                        }
-
-                        // Calculate masking
-                        if (node->object->_hasMask) {
-                            DisplayObject* child = node->object->firstChild();
-                            float_t ma = 0;
-                            while (child) {
-                                if (child->mask != MaskType::none && child->visible()) {
-                                    if ((child->alpha > 0) && child->globalBounds->contains(x, y)) {
-                                        localx = child->globalToLocalX(x);
-                                        localy = child->globalToLocalY(y);
-                                        child->calcPixel(localx, localy);
-                                        if (child->mask == MaskType::inverse) child->_ra = 1 - child->_ra;
-                                        child->_ra *= child->alpha;
-                                        ma = (1 - child->_ra) * ma + child->_ra;
-                                    }
-                                    else if (child->mask == MaskType::inverse) {
-                                        ma = 1;
-                                    }
-                                }
-                                child = child->next();
-                            }
-                            node->object->_ra *= ma;
-                        }
-
-                        // Push pixel to buffer. Skip remaining objects if pixel is solid because
-                        // all objects below are hidden.
-                        if (pixelStack->push(node->object->_rc, node->object->_ra)) {
-                            node = node->next();
-                            while (node) {
-                                if (node->object->globalBounds->containsX(x)) {
-                                    localx = node->object->globalToLocalX(x);
-                                    localy = node->object->globalToLocalY(y);
-                                    node->object->skipPixel(localx, localy);
-                                }
-                                node = node->next();
-                            }
-                            break;
-                        }
-                    }
-                    node = node->next();
-                }
-
-                // Debug the render bounds
-                if (debug && ((y == renderBounds->y) || (y == renderBounds->y2) || (x == renderBounds->x) || (x == renderBounds->x2))) {
-                    pixelStack->push(this->debugColor, 0.5f);
-                }
-
-                // Draw the pixel stack
-                display->_draw(x, pixelStack->flatten(this->_backgroundColor));
-            }
-            display->_lineFlush();
-        }
-        display->drawEnd();
-
-        delete pixelStack;
-        _recycleList(_renderList);
-        _renderList = 0;
         _recycleList(_displayList);
         _displayList = 0;
         _dirty = false;
@@ -229,6 +96,176 @@ namespace craft {
         #if CRAFTMICRO_BENCHMARK
         Serial.printf("Stage render time: %d\n", micros() - start);
         #endif
+    }
+
+    bool Stage::_isSolid(DisplayObject* object) {
+        return !object->filters && !object->_hasMask && (object->alpha >= 1) && object->isOpaque();
+    }
+
+    void Stage::_renderArea(Display* display, ClipRect* area) {
+        display->_drawBegin(area);
+
+        DisplayList* head = _displayList->next();
+        _activeCount = 0;
+        for (int16_t y = area->y; y <= area->y2; y++) {
+
+            // Add the display objects that start on or before this line to the active
+            // list, which is ordered by depth (the lowest object first)
+            while (head && (head->object->globalBounds->y <= y)) {
+                DisplayObject* object = head->object;
+                head = head->next();
+                // Skip objects that are not in this area
+                ClipRect* bounds = object->globalBounds;
+                if ((bounds->y2 < y) || (bounds->x > area->x2) || (bounds->x2 < area->x)) continue;
+                if (_activeCount == _activeCapacity) {
+                    _activeCapacity += 16;
+                    DisplayObject** grown = new DisplayObject * [_activeCapacity];
+                    for (uint16_t i = 0; i < _activeCount; i++) grown[i] = _active[i];
+                    delete[] _active;
+                    _active = grown;
+                }
+                uint16_t i = _activeCount++;
+                while ((i > 0) && (_active[i - 1]->depth > object->depth)) {
+                    _active[i] = _active[i - 1];
+                    i--;
+                }
+                _active[i] = object;
+                _beginRender(object);
+            }
+
+            // Remove the display objects that are complete
+            uint16_t kept = 0;
+            for (uint16_t i = 0; i < _activeCount; i++) {
+                if (y > _active[i]->globalBounds->y2) _endRender(_active[i]);
+                else _active[kept++] = _active[i];
+            }
+            _activeCount = kept;
+
+            // Find the highest opaque object that covers the whole line. Everything below
+            // it is hidden, so drawing starts from it
+            color8888* line = _line;
+            uint16_t first = 0;
+            bool covered = false;
+            for (uint16_t i = _activeCount; i > 0; i--) {
+                DisplayObject* object = _active[i - 1];
+                ClipRect* bounds = object->globalBounds;
+                if ((bounds->x <= area->x) && (bounds->x2 >= area->x2) && _isSolid(object)) {
+                    first = i - 1;
+                    covered = true;
+                    break;
+                }
+            }
+
+            // Otherwise start the line with the background color
+            if (!covered) {
+                for (int16_t i = 0; i < area->width; i++) line[i] = _backgroundColor;
+            }
+
+            // Draw each object over the line, from the lowest to the highest
+            for (uint16_t i = 0; i < _activeCount; i++) {
+                DisplayObject* object = _active[i];
+                ClipRect* bounds = object->globalBounds;
+                int16_t x = max(area->x, bounds->x);
+                int16_t x2 = min(area->x2, bounds->x2);
+                // Hidden objects still need to know that the line has changed
+                _beginLine(object, y);
+                if ((x > x2) || (i < first)) continue;
+                int16_t count = x2 - x + 1;
+                int16_t lx = x - bounds->x;
+                int16_t ly = y - bounds->y;
+
+                // An opaque object with no effects replaces the line. No blending is needed
+                if (_isSolid(object)) {
+                    object->renderSpan(lx, ly, count, line + (x - area->x));
+                    continue;
+                }
+
+                // Get the pixels of the object
+                object->renderSpan(lx, ly, count, _span);
+
+                // Apply the alpha of the object
+                if (object->alpha < 1) {
+                    uint32_t alpha = alphaToByte(object->alpha);
+                    for (int16_t n = 0; n < count; n++) _span[n] = scaleAlpha(_span[n], alpha);
+                }
+
+                // Apply filters
+                Filter* filter = object->filters;
+                while (filter) {
+                    filter->filterSpan(lx, ly, count, _span);
+                    filter = filter->next();
+                }
+
+                // Apply masks
+                if (object->_hasMask) _applyMasks(object, x, y, count, _span);
+
+                blendSpan(line + (x - area->x), _span, count);
+            }
+
+            // Debug the render bounds
+            if (debug) {
+                color8888 c = (debugColor & 0xffffff) | 0x80000000;
+                if ((y == area->y) || (y == area->y2)) {
+                    for (int16_t i = 0; i < area->width; i++) blendSpan(line + i, &c, 1);
+                }
+                else {
+                    blendSpan(line, &c, 1);
+                    blendSpan(line + area->width - 1, &c, 1);
+                }
+            }
+
+            display->_drawLine(y, line, area->width);
+        }
+        display->_drawEnd();
+
+        // End the objects that reach the bottom of the area, and those below it
+        for (uint16_t i = 0; i < _activeCount; i++) _endRender(_active[i]);
+        _activeCount = 0;
+    }
+
+    void Stage::_applyMasks(DisplayObject* object, int16_t x, int16_t y, int16_t count, color8888* px) {
+        if (!_maskSpan) {
+            _maskSpan = new color8888[_lineCapacity];
+            _maskAlpha = new uint8_t[_lineCapacity];
+        }
+        // Combine the alpha of all the masks. Starts with nothing visible
+        uint8_t* ma = _maskAlpha;
+        for (int16_t i = 0; i < count; i++) ma[i] = 0;
+        int16_t x2 = x + count - 1;
+        DisplayObject* child = object->firstChild();
+        while (child) {
+            if (child->mask != MaskType::none && child->visible()) {
+                bool inverse = child->mask == MaskType::inverse;
+                ClipRect* bounds = child->globalBounds;
+                int16_t cx = max(x, bounds->x);
+                int16_t cx2 = min(x2, bounds->x2);
+                if ((child->alpha > 0) && bounds->containsY(y) && (cx <= cx2)) {
+                    int16_t n = cx2 - cx + 1;
+                    child->renderSpan(cx - bounds->x, y - bounds->y, n, _maskSpan);
+                    uint32_t alpha = alphaToByte(child->alpha);
+                    uint8_t* m = ma + (cx - x);
+                    for (int16_t i = 0; i < n; i++) {
+                        uint32_t a = _maskSpan[i] >> 24;
+                        if (inverse) a = 255 - a;
+                        a = (a * (alpha + (alpha >> 7))) >> 8;
+                        // Same as: ma = (1 - a) * ma + a
+                        m[i] = m[i] + ((a * (255 - m[i]) + 127) / 255);
+                    }
+                    // Outside an inverse mask, everything is visible
+                    if (inverse) {
+                        for (int16_t i = 0; i < (cx - x); i++) ma[i] = 255;
+                        for (int16_t i = cx2 - x + 1; i < count; i++) ma[i] = 255;
+                    }
+                }
+                else if (inverse) {
+                    for (int16_t i = 0; i < count; i++) ma[i] = 255;
+                }
+            }
+            child = child->next();
+        }
+        for (int16_t i = 0; i < count; i++) {
+            if (ma[i] != 255) px[i] = scaleAlpha(px[i], ma[i]);
+        }
     }
 
     void Stage::_beginRender(DisplayObject* object) {
@@ -303,34 +340,96 @@ namespace craft {
         return _backgroundColor;
     }
 
-    void Stage::_traverse(Display* display, DisplayObject* child, bool forceDirty, Matrix* t, bool isMask) {
+    void Stage::_addDirty(ClipRect* area) {
+        ClipRect n(area);
+        n.clip(&_displayRect);
+        if (n.isEmpty()) return;
+
+        while (true) {
+            // Merge with any area where that adds few pixels. The merged area is larger, so
+            // check the remaining areas again.
+            bool merged = true;
+            while (merged) {
+                merged = false;
+                for (uint8_t i = 0; i < _dirtyCount; i++) {
+                    ClipRect u(&n);
+                    u.grow(&_dirtyAreas[i]);
+                    int32_t extra = (int32_t)u.width * u.height
+                        - (int32_t)n.width * n.height
+                        - (int32_t)_dirtyAreas[i].width * _dirtyAreas[i].height;
+                    if (extra <= CRAFTMICRO_DIRTY_MERGE_PIXELS) {
+                        n.set(&u);
+                        _dirtyAreas[i].set(&_dirtyAreas[--_dirtyCount]);
+                        merged = true;
+                        break;
+                    }
+                }
+            }
+            if (_dirtyCount < CRAFTMICRO_DIRTY_AREAS) break;
+
+            // No space left. Merge with the area that adds the fewest pixels
+            uint8_t best = 0;
+            int32_t bestExtra = INT32_MAX;
+            for (uint8_t i = 0; i < _dirtyCount; i++) {
+                ClipRect u(&n);
+                u.grow(&_dirtyAreas[i]);
+                int32_t extra = (int32_t)u.width * u.height - (int32_t)_dirtyAreas[i].width * _dirtyAreas[i].height;
+                if (extra < bestExtra) {
+                    bestExtra = extra;
+                    best = i;
+                }
+            }
+            n.grow(&_dirtyAreas[best]);
+            _dirtyAreas[best].set(&_dirtyAreas[--_dirtyCount]);
+        }
+        _dirtyAreas[_dirtyCount++].set(&n);
+    }
+
+    void Stage::_traverse(Display* display, DisplayObject* child, bool forceDirty, Matrix* t, bool isMask, bool hidden) {
         // Step all children
         while (child) {
 
+            // An object that is not visible, or is inside one that is not visible, is not drawn.
+            // If it was drawn before, redraw the area where it was.
+            if (hidden || !child->visible() || (child->alpha <= 0)) {
+                if (!child->cleanBounds->isEmpty()) {
+                    _addDirty(child->cleanBounds);
+                    child->cleanBounds->clear();
+                }
+                // A mask that is hidden changes how its parent is drawn
+                if ((child->mask != MaskType::none) && child->isDirty() && child->parent() && !hidden) {
+                    _addDirty(child->parent()->globalBounds);
+                }
+                child->_dirty = false;
+                if (child->hasChildren()) _traverse(display, child->firstChild(), false, t, isMask, true);
+                child = child->next();
+                continue;
+            }
+
             // Mask
-            if (child->mask != MaskType::none && child->visible()) {
+            if (child->mask != MaskType::none) {
                 child->parent()->_hasMask = true;
             }
 
             // Force dirty?
             if (forceDirty) child->dirty();
 
-            // If not visible and not dirty, skip to next child
-            else if ((!child->visible() || (child->alpha <= 0)) && !child->isDirty()) {
-                child = child->next();
-                continue;
-            }
-
             // Get child to calculate global bounds
             child->transform(t);
 
             // If child is dirty, include it's old position
             if (child->isDirty() && !child->cleanBounds->isEmpty()) {
-                _dirtyBounds->grow(child->cleanBounds);
+                _addDirty(child->cleanBounds);
+                child->cleanBounds->clear();
+            }
+
+            // A mask is not drawn itself. If it changed, its parent must be redrawn
+            if (child->mask != MaskType::none) {
+                if (child->isDirty()) _addDirty(child->parent()->globalBounds);
             }
 
             // Check if on the display and is not a mask
-            if (child->globalBounds->overlaps(&display->_rect) && child->mask == MaskType::none && !isMask) {
+            else if (child->globalBounds->overlaps(&display->_rect) && !isMask) {
 
                 // Calculate depth
                 child->depth = ++_displayListDepth;
@@ -339,22 +438,14 @@ namespace craft {
                 _displayList->insertByPosition(child);
 
                 // Add current position to screen dirty area
-                if (child->isDirty()) {
-                    _dirtyBounds->grow(child->globalBounds);
-                    child->cleanBounds->set(child->globalBounds);
-
-                    /* Debug transforms
-                    Serial.printf("Traversing child ID:%d\n", child->id);
-                    Serial.printf("  Local bounds %.2f,%.2f %.2fx%.2f\n", child->_localBounds->p1.x, child->_localBounds->p1.y, child->_localBounds->width(), child->_localBounds->height());
-                    Serial.printf("  Transform %.2f,%.2f, Offset %.2f,%.2f\n", child->_transform->tx, child->_transform->ty, child->_ox, child->_oy);
-                    Serial.printf("  Global bounds %d,%d %dx%d\n", child->globalBounds->x, child->globalBounds->y, child->globalBounds->width, child->globalBounds->height);
-                    */
-                }
-
+                if (child->isDirty()) _addDirty(child->globalBounds);
+                child->cleanBounds->set(child->globalBounds);
             }
 
-            // Recurse
-            if (child->hasChildren()) _traverse(display, child->firstChild(), child->isDirty(), child->_transform, isMask || child->mask != MaskType::none);
+            // Recurse. The dirty flag is used here, then cleared
+            bool wasDirty = child->isDirty();
+            child->_dirty = false;
+            if (child->hasChildren()) _traverse(display, child->firstChild(), wasDirty, child->_transform, isMask || child->mask != MaskType::none);
 
             // Next sibling
             child = child->next();

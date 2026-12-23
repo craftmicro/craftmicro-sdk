@@ -3,6 +3,7 @@
 #include "Common.h"
 #include "display/PackedBDF.h"
 #include "display/GlyphInfo.h"
+#include "graphics/Color.h"
 
 namespace craft {
 
@@ -72,6 +73,19 @@ namespace craft {
          * @return float_t The pixel value (0.0 - 1.0)
          */
         float_t getPixel(GlyphInfo* glyph, int16_t x);
+
+        /**
+         * @brief Fetch a run of pixels on the current line of a glyph
+         *
+         * @see beginLine
+         *
+         * @param glyph The glyph info object containing the character details
+         * @param x     The x position of the first pixel in local coordinates
+         * @param count The number of pixels
+         * @param color The color of the text (alpha is ignored)
+         * @param out   (out) The ARGB pixels. The alpha of each pixel is the glyph coverage
+         */
+        void getPixels(GlyphInfo* glyph, int16_t x, int16_t count, color8888 color, color8888* out);
 
     protected:
 

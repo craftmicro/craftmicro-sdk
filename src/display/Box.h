@@ -80,6 +80,20 @@ namespace craft {
         void calcPixel(int16_t rx, int16_t ry) override;
 
         /**
+         * Calculate a run of pixels on the current line
+         * @param rx    The X position of the first pixel in local coordinates
+         * @param ry    The Y position in local coordinates
+         * @param count The number of pixels
+         * @param out   (out) The ARGB pixels
+         */
+        void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) override;
+
+        /**
+         * True if the box has no transparent pixels
+         */
+        bool isOpaque() override;
+
+        /**
          * Skip a pixel
          * @param rx The x position in local coordinates
          * @param ry The y position in local coordinates

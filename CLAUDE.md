@@ -48,15 +48,17 @@ Headers are in `src/<module>/` and their implementations are in `src/<module>/sr
 
 **Main loop.** The sketch creates an `App` with a `Display`, and calls `app->update()` from `loop()`. Each call updates input, messenger and stage. Tweens, a second stage update (`isRenderUpdate = true`) and `Stage::render` run only at the render rate (30 fps by default). `App` sends `Event::update_all` and `Event::update_render` through `Messenger` so that sketches can run their own code at each rate.
 
-**Display adapter.** The application subclasses `Display` and sets `pixelFormat` (RGB565 or RGB888), `width`, `height` and `pixelScale`. It then does one of two things: it supplies a full `framebuffer`, or it implements `drawBegin`, `draw565`/`draw888` and `drawEnd`, in which case the SDK allocates a line buffer. `examples/TFT_eSPI_display.h` is the reference adapter.
+**Display adapter.** The application subclasses `Display` and sets `pixelFormat` (RGB565 or RGB888), `width`, `height` and `pixelScale`. It then does one of two things: it supplies a full `framebuffer`, or it implements `drawBegin`, `drawPixels565`/`drawPixels888` (a block of pixels per call) and `drawEnd`, in which case the SDK allocates a transfer buffer of `bufferPixels` pixels (at least one line). `drawBegin`/`drawEnd` are called once per dirty area, so more than once per frame. `examples/TFT_eSPI_display.h` is the reference adapter.
 
-**Rendering** (`display/src/Stage.cpp`). There is no full framebuffer by default; the stage composites each pixel in scanline order:
+**Rendering** (`display/src/Stage.cpp`). There is no full framebuffer by default; the stage composites one line at a time and sends as many lines as fit in the transfer buffer in one call:
 
-1. `_traverse` walks the display tree, computes global bounds, grows a single dirty rectangle, and builds a display list sorted by position.
-2. Only the dirty rectangle is redrawn. Any change to an object's appearance must call `dirty()` or it will not appear.
-3. For each pixel, active objects are evaluated from top to bottom: `calcPixel` writes colour to `_rc` and alpha to `_ra`, then filters are applied, then masks. Results go to a `PixelStack`, which stops at the first fully opaque pixel and blends the stack.
+1. `_traverse` walks the display tree, computes global bounds, collects up to `CRAFTMICRO_DIRTY_AREAS` dirty rectangles (`_addDirty` merges close ones), clears each object's dirty flag, and builds a display list sorted by position.
+2. Only the dirty rectangles are redrawn, each by `_renderArea`. Any change to an object's appearance must call `dirty()` or it will not appear.
+3. For each line, active objects are drawn from bottom to top: `renderSpan` writes a run of ARGB pixels (alpha 0-255 in the top byte), then object alpha, filters (`filterSpan`) and masks are applied, and the run is blended onto the line with integer maths. An object whose `isOpaque()` is true and that has no alpha, filters or masks writes straight to the line.
 
-Objects implement `IDrawable`: `beginRender`, `beginLine`, `calcPixel`/`skipPixel`, `endRender`. Objects that advance a data offset per pixel (such as `Sprite`) must implement `skipPixel` as well as `calcPixel`. Otherwise they lose their position when an opaque object covers them. Masks are child objects whose `mask` property is set. `Filter`s form a linked list on the object.
+Objects implement `IDrawable`: `beginRender`, `beginLine`, `renderSpan`, `endRender`. The default `renderSpan` calls the older per-pixel `calcPixel`, and the default `filterSpan` calls `filterPixel`; override the span methods for speed. A span can start at any x, so `renderSpan` must compute its data position from `rx`, not from state left by the previous call. `skipPixel` is no longer called. Masks are child objects whose `mask` property is set. `Filter`s form a linked list on the object.
+
+Measure render changes with the host benchmark: `meson compile -C build && ./build/craftBenchmark [image folder]` in `test/`. It renders `examples/012-benchmark/BenchmarkScene.h` and reports processor time, pixels sent and display calls per frame. It cannot time the bus transfer, which is usually the slowest step on hardware.
 
 **Object lifetime.** Display objects and filters use `MemoryPool<T>`: create them with `Type::Create(...)` and release them with `recycle()`, not `new`/`delete`. `recycle()` runs the destructor and keeps the memory, and `Create()` constructs a new object in it, so constructors and destructors must be complete; `reset()` is not used for recycling. `T` must be the class itself (`class TintFilter : public Filter, public MemoryPool<TintFilter>`).
 
@@ -71,7 +73,7 @@ Both are exported from Aseprite by the Lua scripts in `scripts/aseprite/`. The w
 
 ### Tilemap to Pixmap migration
 
-`Pixmap` replaces the older `TilemapData`, which no longer exists in `src/`. These still use it: `scripts/images/tilemap_to_h.py` generates `craft::TilemapData`, and `gui_controls.h`, `gui_icons.h` and `normalmap.h` in `examples/resources/` declare it. Examples 003, 007 and 008 include `asterix.h`, `obelix.h` or `dogmatix.h`, which are not in `examples/resources/`; Pixmap versions are in `../sdk-testing/TTGO-T-Display-S3-PIO/src/`.
+`Pixmap` replaces the older `TilemapData`, which no longer exists in `src/`. These still use it: `scripts/images/tilemap_to_h.py` generates `craft::TilemapData`, and `gui_controls.h` and `gui_icons.h` in `examples/resources/` declare it. The sprite and normal map headers in `examples/resources/` are Pixmaps.
 
 ## Code style
 

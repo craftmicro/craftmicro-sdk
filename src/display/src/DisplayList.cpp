@@ -49,29 +49,13 @@ namespace craft {
      * @param compare The compare function
      */
     void DisplayList::_insert(DisplayObject* object, displayObjectCompareFunc compare) {
-        DisplayList* item;
-
-        // If no next item, add as next item
-        if (!_next) {
-            item = DisplayList::Create(object);
-            after(item);
-            return;
+        // Walk down the list while the object sorts lower than the next item.
+        // This is a loop, not recursion, so that a long list cannot overflow the stack.
+        DisplayList* at = this;
+        while (at->_next && (compare(object, at->next()->object) < 0)) {
+            at = at->next();
         }
-
-        // See where to insert
-        int d = compare(object, next()->object);
-        // If lower, move down the list
-        if (d < 0) {
-            next()->_insert(object, compare);
-            return;
-        }
-        // If higher than next item, insert before next item (after this one)
-        else {
-            item = DisplayList::Create(object);
-            after(item);
-            return;
-        }
-
+        at->after(DisplayList::Create(object));
     }
 
 } // namespace craft

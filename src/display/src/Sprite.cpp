@@ -64,6 +64,38 @@ namespace craft {
         }
     }
 
+    void Sprite::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
+        // Offset of the first pixel in the data, and the direction to step
+        int32_t tw = pixmapData->tileWidth;
+        int32_t th = pixmapData->tileHeight;
+        int32_t offset;
+        int32_t step = 1;
+        switch (transform) {
+            case Transform::FlipH:
+                offset = (tileIndex * th + ry + 1) * tw - rx - 1;
+                step = -1;
+                break;
+            case Transform::FlipV:
+                offset = ((tileIndex + 1) * th - ry - 1) * tw + rx;
+                break;
+            case Transform::FlipH | Transform::FlipV:
+                offset = ((tileIndex + 1) * th - ry) * tw - rx - 1;
+                step = -1;
+                break;
+            default:
+                offset = (tileIndex * th + ry) * tw + rx;
+        }
+        getPixels(offset, step, count, out);
+        if (blendMode == BlendMode::Stamp) {
+            // The blue channel of the pixmap is the alpha of the stamp color
+            color8888 c = color & 0xffffff;
+            while (count--) {
+                *out = ((*out & 255) << 24) | c;
+                out++;
+            }
+        }
+    }
+
     void Sprite::skipPixel(int16_t rx, int16_t ry) {
         _dataOffset += _dataStep;
     }
@@ -256,6 +288,36 @@ namespace craft {
                     _rc = c;
                     _ra = 1.0; //(_rc >> 24) / 255.0;
                 }
+            }
+        }
+    }
+
+    void PlySprite::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
+        for (int16_t i = 0; i < count; i++) out[i] = 0;
+        if (!_frame) return;
+        int16_t rx2 = rx + count - 1;
+
+        // Draw each layer that is on this line, from the lowest to the highest
+        for (int i = 0; i < _frame->layerCount; i++) {
+            const PlySpriteLayer* layer = &_frame->layerData[i];
+            const PlySpritePart* part = &_data->partData[layer->partIndex];
+            int partWidth = part->width;
+            int partHeight = part->height;
+            if (layer->orientation & Transform::Rotate90) {
+                partWidth = part->height;
+                partHeight = part->width;
+            }
+            if (ry < layer->y || ry >= (layer->y + partHeight)) continue;
+            int16_t x = max((int)rx, (int)layer->x);
+            int16_t x2 = min((int)rx2, layer->x + partWidth - 1);
+            if (x > x2) continue;
+            const uint8_t* p = part->partData + layer->start + (ry - layer->y) * layer->strideY + (x - layer->x) * layer->strideX;
+            color8888* o = out + (x - rx);
+            for (; x <= x2; x++) {
+                color8888 c = _data->paletteData[*p];
+                if (c >> 24) *o = c | 0xff000000;
+                p += layer->strideX;
+                o++;
             }
         }
     }
