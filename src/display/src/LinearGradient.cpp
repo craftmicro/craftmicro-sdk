@@ -13,9 +13,7 @@ namespace craft {
 
     LinearGradient* LinearGradient::Create(uint8_t numStops) {
         LinearGradient* g = MemoryPool<LinearGradient>::Create();
-        g->_numStops = numStops;
-        g->_stops = new GradientStop * [numStops];
-        while (numStops--) g->_stops[numStops] = GradientStop::Create();
+        g->_setStops(numStops);
         return g;
     }
 
@@ -114,13 +112,6 @@ namespace craft {
             _stops[_activeStop]->update(_pos);
         }
         _pos += _dx;
-    }
-
-    bool LinearGradient::isOpaque() {
-        for (uint8_t i = 0; i < _numStops; i++) {
-            if (_stops[i]->alpha < 1) return false;
-        }
-        return true;
     }
 
     void LinearGradient::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
