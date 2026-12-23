@@ -229,23 +229,25 @@ pack = function(data, bits)
         return output
     end
     -- Values that are less than 1 byte
-    local bitIndex = 0
-    local index = 0
+    local bitIndex = 0 -- offset into byte
+    local outIndex = 1 -- offset into output
     local mask = (1 << bits) - 1
+    local count = 0
+    output[outIndex] = 0
     for k,v in pairs(data) do
-        local byte = 0
-        if bitIndex ~= 0 then
-            byte = output[index]
-        else
-            index = index + 1
+        v = v & mask -- ensure value is within range
+        output[outIndex] = output[outIndex] | (v << (8 - bitIndex - bits))
+        bitIndex = bitIndex + bits
+        if bitIndex >= 8 then
+            outIndex = outIndex + 1
+            bitIndex = bitIndex - 8
+            output[outIndex] = (v << (8 - bitIndex)) & 255
         end
-        local shift = 8 - bitIndex - bits
-        byte = byte | ((v & mask) << shift)
-        output[index] = byte
-        bitIndex = (bitIndex + bits) % 8
     end
     return output
 end
+
+
 
 -- Bit unpacking
 unpack = function(data, bits, max)
@@ -266,18 +268,20 @@ unpack = function(data, bits, max)
     else
         local bitIndex = 0
         local index = 1
-        while index <= #data do
-            local mask = (1 << bits) - 1
-            local shift = 8 - bitIndex - bits
-            local value = (data[index] >> shift) & mask
-            output[#output + 1] = value
-            if #output >= max then
-                -- Can happen because bits may not fill entire last byte
-                return output
+        local bitMask = (1 << bits) - 1
+        while #output < max do
+            local bitOffset = 8 - (bitIndex & 7) - bits
+            local value = 0
+            if bitOffset < 0 then
+                value = ((data[index] << -bitOffset) | (data[index + 1] >> 8 + bitOffset)) & bitMask
+            else
+                value = (data[index] >> bitOffset) & bitMask
             end
-            bitIndex = (bitIndex + bits) % 8
-            if bitIndex == 0 then
+            output[#output + 1] = value
+            bitIndex = bitIndex + bits
+            if bitIndex >= 8 then
                 index = index + 1
+                bitIndex = bitIndex - 8
             end
         end
     end
@@ -296,7 +300,7 @@ renderByteArray = function(data, tabs)
         end
         output = output.."0x"..string.format("%02x", v)
         count = count + 1
-        if count < #data then
+        if count <= #data then
             output = output..","
         end
         if count % 16 == 0 then
@@ -550,6 +554,12 @@ if tostring(dlg.data.file) ~= "" then
     -- Find the PixmapData object
     local start = string.find(content, "PixmapData")
     if start == nil then return app.alert("ERROR: could not find PixmapData object in file") end
+    -- Find the = after the start
+    finish = string.find(content, "=", start)
+    if finish == nil then return app.alert("ERROR: could not find PixmapData object name in file") end
+    local name = trim(string.sub(content, start + 11, finish - 1))
+    log("  Found "..name)
+
     start = string.find(content, "{", start)
     if start == nil then return app.alert("ERROR: could not find start of PixmapData object in file") end
 
@@ -631,6 +641,7 @@ if tostring(dlg.data.file) ~= "" then
 
     -- Create a new sprite
     local sprite = Sprite(width, height)
+    sprite.filename = name
     local cel = sprite.cels[1]
     local image = Image(width, height, ColorMode.RGBA)
     local tilesx = math.ceil(width / tileWidth)
@@ -647,4 +658,12 @@ if tostring(dlg.data.file) ~= "" then
         end
     end
     cel.image = image
+    if isIndexed then
+        local paletteObj = Palette(#palette)
+        for k,v in pairs(palette) do
+            paletteObj:setColor(k - 1, v)
+        end
+        sprite:setPalette(paletteObj)
+        app.command.changePixelFormat{format="indexed"}
+    end
 end

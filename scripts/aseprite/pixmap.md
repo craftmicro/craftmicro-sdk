@@ -19,7 +19,7 @@ bytes, but result in fewer colors being possible.
 
 - Run the script and select the export options
 - Click 'save pixmap'
-- The pixmap header file will be generated in the same folder as the aseprite file
+- The pixmap header file will be generated in the same folder as the image file
 
 ## To load a pixmap
 

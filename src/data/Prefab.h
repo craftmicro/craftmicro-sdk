@@ -16,7 +16,7 @@ namespace craft {
         Stamp = 0x00010000,
         Alpha = 0x00100000,
         Tint = 0x01000000,
-        Reserved = 0x10000000
+        Wrap = 0x10000000,
     };
 
     struct PrefabItemData {
@@ -33,13 +33,15 @@ namespace craft {
         //   0x00000100 Rotate 90
         //   0x00001000 Rotate 180
         //   0x00001100 Rotate 270
-        //   0x00010000 Stamp (transformData lower 3 bytes is the stamp color)
-        //   0x00100000 Alpha (transformData upper byte is the alpha value)
-        //   0x01000000 Tint (transformData is the color and alpha is the amount)
-        //   0x10000000 Reserved
-        //   Cannot be stamp and tint at same time (tint is ignored)
+        //   0x00010000 Stamp (transformData[0] lower 3 bytes is the stamp color)
+        //   0x00100000 Alpha (transformData[0] upper byte is the alpha value)
+        //   0x01000000 Tint (transformData[0] is the color and alpha is the amount)
+        //   0x01010000 Reserved (Cannot be stamp and tint at same time. Tint is ignored)
+        //   0x10000000 Wrap (wrap pixels around if position is set. Default is crop)
         uint8_t transforms;
         // Data for transforms
+        //   0: Stamp, alpha, tint data
+        //   1-2: Reserved
         uint32_t transformData[3];
     };
 
@@ -56,10 +58,10 @@ namespace craft {
         // The 4 high bytes (size >> 4) + 1 are the width, the 4 low bytes (size & 0x0F) + 1 are the
         // height. The size is between 1 and 16 tiles in each direction.
         uint8_t size;
-        // Offsets into the prefabData array
-        uint16_t* prefabDataOffsets;
+        // Reserved
+        uint8_t reserved[3];
         // The prefab tiles
-        uint8_t* prefabData __attribute__((aligned(4))); // Aligned to 4-byte boundary
+        PrefabTileData* prefabData;
     };
 
     /**
@@ -96,13 +98,13 @@ namespace craft {
         ? - %4 | ?                     | Prefab data
         -------|-----------------------|-------------------------
 
-        Prefab format
+        PrefabData format
         -------|-----------------------|-------------------------
         offset | size                  | description
         -------|-----------------------|-------------------------
         0      | 1                     | Width (0xf0) and height (0x0f) of the prefab, in tiles
-        1      | 1                     | Offset to each tile in the data
-        ?      | 2 * Width * Height    | Tile data
+        1      | 2 * width * height    | Offset to each tile in the data
+        ?      | 8 * Width * Height    | Tile data
         -------|-----------------------|-------------------------
 
         Prefab tile format

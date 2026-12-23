@@ -20,18 +20,6 @@ namespace craft {
             this->tileIndex = tileIndex;
             width(pixmapData->tileWidth);
             height(pixmapData->tileHeight);
-
-            Serial.println("Sprite::set");
-            Serial.print("width: ");
-            Serial.println(width());
-            Serial.print("height: ");
-            Serial.println(height());
-            Serial.print("tileIndex: ");
-            Serial.println(tileIndex);
-            Serial.print("Palette length: ");
-            Serial.println(paletteLength);
-            Serial.print("PixelFormat: ");
-            Serial.println((int)pixelFormat);
         }
         dirty();
     }

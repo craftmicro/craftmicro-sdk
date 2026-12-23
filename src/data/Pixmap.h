@@ -64,7 +64,7 @@ namespace craft {
     } PixmapData;
 
     // Used internally by the pixmap
-    typedef void(*_pixmapGetPixel)(uint8_t*, color8888*, access8888, accessBits, uint32_t, uint32_t&);
+    typedef void(*_pixmapGetPixel)(uint8_t*, color8888*, access8888, uint8_t, uint8_t, uint32_t, uint32_t&);
 
     /**
      * @brief Class for accessing a pixmap
@@ -103,7 +103,10 @@ namespace craft {
         access8888 _getPixelAs8888;
 
         // Data accessor for color index from palette
-        accessBits _getPaletteIndex;
+        uint8_t _paletteIndexWidth = 0;
+
+        // Mask for palette index
+        uint8_t _paletteIndexMask = 0;
     };
 
 }

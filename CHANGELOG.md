@@ -6,6 +6,10 @@
   - Implemented pixel stack in render pipeline
   - Improvements to pixel draw routine
 - Adding missing `skipPixel` method to `Sprite`
+- Created Pixmap as a generic image format
+  - Replace Tilemap with Pixmap
+  - Create Aseprite script to export palette and non-palette pixmaps
+- Start maps and prefabs (for tiled level building)
 
 ## v0.3.0
 
