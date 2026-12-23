@@ -83,7 +83,7 @@ def processXmFilesFromFolder(folder_path):
 # If called directly as as script
 if __name__ == '__main__':
 	# Process all files in the resources folder
-	folder_path = path.normpath(path.join(path.dirname(path.abspath(__file__)), '../../resources/'))
+	folder_path = path.normpath(path.join(path.dirname(path.abspath(__file__)), '../../../resources/'))
 	processXmFilesFromFolder(folder_path)
 	# Wait before exit for user to read messages
 	print()

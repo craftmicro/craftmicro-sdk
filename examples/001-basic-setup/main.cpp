@@ -7,7 +7,7 @@ App* app;
 
 void setup() {
     // Create a new application
-    app = new App(new TFTDisplay());
+    app = new App(new TFTeSPIDisplay());
 
     // Set background color
     app->stage->backgroundColor(Color8888::SaddleBrown);

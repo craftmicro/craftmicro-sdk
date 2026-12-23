@@ -4,7 +4,7 @@ from os import path
 ### Compile resources to c header files
 ###
 
-folder_path = path.normpath(path.join(path.dirname(path.abspath(__file__)), '../resources/'))
+folder_path = path.normpath(path.join(path.dirname(path.abspath(__file__)), '../../resources/'))
 
 ###
 ### FONTS

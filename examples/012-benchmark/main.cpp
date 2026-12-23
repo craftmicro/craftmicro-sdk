@@ -24,7 +24,7 @@ uint32_t totalMicros = 0;
 
 void setup() {
     // Create a new application
-    app = new App(new TFTDisplay(1, BENCHMARK_PIXEL_SCALE));
+    app = new App(new TFTeSPIDisplay(1, BENCHMARK_PIXEL_SCALE));
     app->serialBegin(true);
 
     // Render on every update, so that each call to app->update() is one frame

@@ -7,7 +7,7 @@ you might need in your Craft Micro project.
 
 The simplest way to do this is to place all your resources into
 the `resources` folder (back one from this folder) and then run
-`build_resources.py` from the `scripts` folder.
+`build_resources.py` from the `extras/scripts` folder.
 
 It will step through each file in the resources and convert them
 to header files. The following files are processed:

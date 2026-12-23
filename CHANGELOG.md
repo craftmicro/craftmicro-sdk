@@ -14,6 +14,11 @@
   - Up to `CRAFTMICRO_DIRTY_AREAS` separate dirty areas are redrawn, not one area that contains all changes
   - `drawBegin` and `drawEnd` can now be called more than once per frame (once per dirty area)
   - `skipPixel` is no longer called by the renderer
+- The `scripts` folder moved to `extras/scripts`
+- Display adapters are now in `extras/adapters` (not compiled with the SDK)
+  - `examples/TFT_eSPI_display.h` moved there. Its class is now `craft::TFTeSPIDisplay`
+  - Added `ILI9341_t3_display.h` for an ILI9341 display on a Teensy
+- Removed the global type name `ILI9341_t3_font_t` (an alias of `craft::packedbdf_t`), which conflicted with the ILI9341_t3 library
 - Fixed: `BumpFilter` read the wrong part of its normal map when only part of the object was redrawn
 - `examples/resources/normalmap.h` converted from Tilemap to Pixmap
 - Fixed: An object set to not visible stayed on the display
