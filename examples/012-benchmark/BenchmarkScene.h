@@ -23,6 +23,10 @@ enum class BenchmarkMode {
  *
  * All animation is driven by a frame counter, not by time, so that every run draws
  * the same frames.
+ *
+ * There are two layouts. A stage less than 120 pixels high (for example a 320x170
+ * display at pixel scale 2) gets the compact layout, which has smaller boxes, shorter
+ * text and no row of plain sprites. Times from the two layouts are not comparable.
  */
 class BenchmarkScene {
 public:
@@ -43,6 +47,9 @@ public:
     craft::Box* bumpBox;
     craft::Light* light;
 
+    // Centre and radius of the circle that the half-transparent box moves around
+    int boxCx, boxCy, boxRx, boxRy;
+
     /**
      * @brief Build the scene on the stage of the given app
      */
@@ -52,6 +59,7 @@ public:
         Stage* stage = app->stage;
         int w = stage->width();
         int h = stage->height();
+        bool compact = h < 120;
         stage->backgroundColor(Color8888::SaddleBrown);
 
         // Gradient background that covers most of the stage (example 006)
@@ -69,20 +77,21 @@ public:
 
         // Paragraph of text (example 002)
         text = Text::Create(&PixelSix);
-        text->text(S("All children, except one, grow up. They soon know that they will grow up, and the way Wendy knew was this. One day when she was two years old she was playing in a garden."));
-        text->width(w - 20);
-        text->x(10);
-        text->y(8);
+        if (compact) text->text(S("All children, except one, grow up."));
+        else text->text(S("All children, except one, grow up. They soon know that they will grow up, and the way Wendy knew was this. One day when she was two years old she was playing in a garden."));
+        text->width(compact ? 72 : w - 20);
+        text->x(compact ? 8 : 10);
+        text->y(compact ? 6 : 8);
         text->color(Color8888::White);
         stage->addChild(text);
 
         // Row of sprites with filters (example 007)
-        int rowY = h / 2 + 20;
+        int rowY = compact ? h - 5 : h / 2 + 20;
         for (int i = 0; i < 5; i++) {
             filtered[i] = Sprite::Create(&asterix, 0);
             stage->addChild(filtered[i]);
             filtered[i]->origin(OriginType::centerBottom, true);
-            filtered[i]->x(20 + i * 24);
+            filtered[i]->x(compact ? 14 + i * 16 : 20 + i * 24);
             filtered[i]->y(rowY);
         }
         hsvFilter = new HSVFilter(0, 0, 0);
@@ -95,33 +104,36 @@ public:
         filtered[4]->filters->add(new ShadeFilter(0.5));
 
         // Masked and inverse-masked boxes (example 008)
-        maskBox = Box::Create(w - 150, rowY - 70, 60, 70);
+        if (compact) maskBox = Box::Create(92, rowY - 44, 23, 44);
+        else maskBox = Box::Create(w - 150, rowY - 70, 60, 70);
         maskBox->color = Color8888::Orange;
         stage->addChild(maskBox);
         Sprite* mask = Sprite::Create(&asterix, 0);
         maskBox->addChild(mask);
         mask->origin(OriginType::centerBottom, true);
-        mask->x(30);
-        mask->y(60);
+        mask->x(compact ? 11 : 30);
+        mask->y(compact ? 44 : 60);
         mask->mask = MaskType::mask;
 
-        inverseMaskBox = Box::Create(w - 80, rowY - 70, 70, 70);
+        if (compact) inverseMaskBox = Box::Create(118, rowY - 57, 38, 57);
+        else inverseMaskBox = Box::Create(w - 80, rowY - 70, 70, 70);
         inverseMaskBox->color = Color8888::IndianRed;
         stage->addChild(inverseMaskBox);
         Sprite* inverseMask = Sprite::Create(&obelix, 0);
         inverseMaskBox->addChild(inverseMask);
         inverseMask->origin(OriginType::centerBottom, true);
-        inverseMask->x(40);
-        inverseMask->y(65);
+        inverseMask->x(compact ? 19 : 40);
+        inverseMask->y(compact ? 56 : 65);
         inverseMask->mask = MaskType::inverse;
         Sprite* dog = Sprite::Create(&dogmatix, 0);
         inverseMaskBox->addChild(dog);
         dog->origin(OriginType::centerBottom, true);
-        dog->x(8);
-        dog->y(65);
+        dog->x(compact ? 7 : 8);
+        dog->y(compact ? 56 : 65);
 
         // Box with a bump map that is lit by a rotating light (example 009)
-        bumpBox = Box::Create(w / 2 - 36, rowY - 62, 32, 32);
+        if (compact) bumpBox = Box::Create(84, 4, 32, 32);
+        else bumpBox = Box::Create(w / 2 - 36, rowY - 62, 32, 32);
         bumpBox->color = Color8888::Orange;
         stage->addChild(bumpBox);
         light = Light::Create(LightType::Directional);
@@ -129,8 +141,8 @@ public:
         light->update();
         bumpBox->filters = BumpFilter::Create(&normalmap, 0, light);
 
-        // Plain sprites along the bottom (example 003)
-        for (int i = 0; i < 6; i++) {
+        // Plain sprites along the bottom (example 003). The compact layout has no room for them
+        for (int i = 0; i < (compact ? 0 : 6); i++) {
             Sprite* s = Sprite::Create((i & 1) ? &obelix : &asterix, 0);
             stage->addChild(s);
             s->origin(OriginType::centerBottom, true);
@@ -144,11 +156,16 @@ public:
         stage->addChild(ninjaSprite);
         ninjaSprite->origin(OriginType::center, true);
         ninjaSprite->x(20);
-        ninjaSprite->y(h - 70);
+        ninjaSprite->y(compact ? 24 : h - 70);
         ninjaSprite->animation(S("Walk"));
 
         // Half-transparent box that moves over the text (example 005)
-        movingBox = Box::Create(w - 50, 10, 30, 30);
+        int boxSize = compact ? 16 : 30;
+        boxCx = compact ? w - 32 : w - 60;
+        boxCy = compact ? 10 : 24;
+        boxRx = compact ? 14 : 20;
+        boxRy = compact ? 5 : 14;
+        movingBox = Box::Create(boxCx + boxRx, boxCy, boxSize, boxSize);
         movingBox->color = Color8888::PaleGoldenrod;
         movingBox->alpha = 0.5;
         stage->addChild(movingBox);
@@ -187,8 +204,8 @@ public:
 
         // Move the half-transparent box around a circle
         float_t a = frame * 0.08f;
-        movingBox->x(w - 60 + cosf(a) * 20);
-        movingBox->y(24 + sinf(a) * 14);
+        movingBox->x(boxCx + cosf(a) * boxRx);
+        movingBox->y(boxCy + sinf(a) * boxRy);
 
         // Rotate the light on the bump map
         light->direction = frame * 0.05f;
