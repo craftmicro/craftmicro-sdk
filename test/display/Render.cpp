@@ -294,6 +294,72 @@ TEST_CASE("Linear gradient that starts and ends inside the box") {
     REQUIRE(at(39) == 255);
 }
 
+TEST_CASE("Radial gradient") {
+    // Center at x = 20, outer edge at x = 30. Black at the center, white at the edge
+    TestDisplay display(41, 1, 1, true);
+    App app(&display);
+    Box* box = Box::Create(0, 0, 41, 1);
+    RadialGradient* gradient = RadialGradient::Create(2);
+    gradient->stop(0, 0x000000, 1.0, 0.0)->stop(1, 0xffffff, 1.0, 1.0);
+    gradient->position(20, 0, 30, 0);
+    box->gradient = gradient;
+    app.stage->addChild(box);
+    app.update();
+    auto at = [&](int x) { return (int)display.pixels[x * 3]; };
+    REQUIRE(at(20) == 0);
+    REQUIRE(at(25) > 118);
+    REQUIRE(at(25) < 138);
+    // The same distance on each side of the center has the same color
+    REQUIRE(at(15) == at(25));
+    REQUIRE(at(12) == at(28));
+    // The color increases with distance, up to the outer edge
+    REQUIRE(at(22) < at(24));
+    REQUIRE(at(24) < at(28));
+    REQUIRE(at(30) == 255);
+    // Beyond the outer edge the last color continues
+    REQUIRE(at(0) == 255);
+    REQUIRE(at(40) == 255);
+
+    // A change to a stop after rendering appears in the next frame
+    gradient->stop(0, 0xffffff, 1.0, 0.0);
+    box->dirty();
+    app.update();
+    REQUIRE(at(20) == 255);
+}
+
+TEST_CASE("Conical gradient") {
+    // Center in the middle of the box. Black at the start direction, changing to
+    // white over one clockwise turn
+    TestDisplay display(21, 21, 1, true);
+    App app(&display);
+    Box* box = Box::Create(0, 0, 21, 21);
+    ConicalGradient* gradient = ConicalGradient::Create(2);
+    gradient->stop(0, 0x000000, 1.0, 0.0)->stop(1, 0xffffff, 1.0, 1.0);
+    gradient->position(10, 10, 20, 10);
+    box->gradient = gradient;
+    app.stage->addChild(box);
+    app.update();
+    auto at = [&](int x, int y) { return (int)display.pixels[(y * 21 + x) * 3]; };
+    auto near = [](int value, int expected) { return (value >= expected - 3) && (value <= expected + 3); };
+    // Right of center is the start. Below is a quarter turn, left a half, above three quarters
+    REQUIRE(at(20, 10) == 0);
+    REQUIRE(near(at(10, 20), 64));
+    REQUIRE(near(at(0, 10), 128));
+    REQUIRE(near(at(10, 0), 191));
+    REQUIRE(near(at(20, 20), 32));
+    // Just before the end of the turn the color is close to the last stop
+    REQUIRE(at(20, 9) > 240);
+
+    // Change the start direction to below the center. All positions move a quarter turn
+    gradient->position(10, 10, 10, 20);
+    box->dirty();
+    app.update();
+    REQUIRE(at(10, 20) == 0);
+    REQUIRE(near(at(0, 10), 64));
+    REQUIRE(near(at(10, 0), 128));
+    REQUIRE(near(at(20, 10), 191));
+}
+
 TEST_CASE("Text that has no string") {
     // Before the fix, a Text object was read through a null pointer if it was
     // rendered before text() was called

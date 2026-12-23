@@ -14,6 +14,9 @@
   - Up to `CRAFTMICRO_DIRTY_AREAS` separate dirty areas are redrawn, not one area that contains all changes
   - `drawBegin` and `drawEnd` can now be called more than once per frame (once per dirty area)
   - `skipPixel` is no longer called by the renderer
+- Added `RadialGradient` and `ConicalGradient` (issue 94). Both read colors from a lookup table of 256 entries (1 KB of memory per gradient)
+  - `examples/006-gradient` switches between the linear, radial and conical gradients every 5 seconds
+- Fixed: `LinearGradient::Create` did not release the two default stops, so each call lost memory
 - The `scripts` folder moved to `extras/scripts`
 - Display adapters are now in `extras/adapters` (not compiled with the SDK)
   - `examples/TFT_eSPI_display.h` moved there. Its class is now `craft::TFTeSPIDisplay`

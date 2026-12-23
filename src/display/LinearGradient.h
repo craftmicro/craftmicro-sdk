@@ -56,11 +56,6 @@ namespace craft {
         void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) override;
 
         /**
-         * @brief True if all stops are fully opaque
-         */
-        bool isOpaque() override;
-
-        /**
          * @brief Advance a pixel without calculating it
          *
          * @param rx The x position in local coordinates

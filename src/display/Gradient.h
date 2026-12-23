@@ -68,6 +68,10 @@ namespace craft {
 
         /**
          * @brief Specify the start and end points
+         *
+         * Linear gradient: position 0.0 is at x,y and position 1.0 is at x2,y2.
+         * Radial gradient: x,y is the center and x2,y2 is a point on the outer edge.
+         * Conical gradient: x,y is the center and position 0.0 is in the direction of x2,y2.
          */
         void position(float_t x, float_t y, float_t x2, float_t y2);
 
@@ -86,6 +90,11 @@ namespace craft {
          *
          */
         void reverse();
+
+        /**
+         * @brief True if all stops are fully opaque
+         */
+        bool isOpaque() override;
 
         /**
          * Read a pixel
@@ -124,6 +133,33 @@ namespace craft {
     protected:
 
         /**
+         * @brief The number of entries in the color lookup table
+         */
+        static const int16_t lutSize = 256;
+
+        /**
+         * @brief Replace the stops with a new set of default stops
+         * @param numStops The number of stops. Must be at least 2
+         */
+        void _setStops(uint8_t numStops);
+
+        /**
+         * @brief Calculate the color lookup table from the stops
+         *
+         * The table holds the ARGB color at lutSize positions, evenly spaced from 0.0 to
+         * 1.0. It is allocated on the first call (4 bytes per entry), and calculated again
+         * only if the stops changed since the last call. Gradients that need
+         * a calculation for every pixel (radial, conical) use it so that the calculation
+         * gives only a position, and the color is read from the table.
+         */
+        void _buildLut();
+
+        /**
+         * @brief Color lookup table, or null if not used. See _buildLut
+         */
+        color8888* _lut = nullptr;
+
+        /**
          * @brief The number of stops
          */
         uint8_t _numStops = 0;
@@ -142,6 +178,12 @@ namespace craft {
          * @brief Flag to indicate if stops need recalculating
          */
         bool _needsCalc = true;
+
+        /**
+         * @brief Flag to indicate that the stops changed, so the color lookup table (if
+         * used) is out of date. A change of position does not set it
+         */
+        bool _needsLut = true;
 
         /**
          * @brief Flag to indicate whether the stops are reversed

@@ -11,6 +11,8 @@
 #include "display/Box.h"
 // Gradients
 #include "display/LinearGradient.h"
+#include "display/RadialGradient.h"
+#include "display/ConicalGradient.h"
 // Filters
 #include "display/filters/TintFilter.h"
 #include "display/filters/ColorMaskFilter.h"

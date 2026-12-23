@@ -3,10 +3,52 @@
 namespace craft {
 
     Gradient::Gradient(uint8_t numStops) {
+        _setStops(numStops);
+    }
+
+    void Gradient::_setStops(uint8_t numStops) {
+        if (_stops) {
+            for (uint8_t i = 0; i < _numStops; i++) _stops[i]->recycle();
+            delete[] _stops;
+        }
         numStops = max(uint8_t(2), numStops);
         _numStops = numStops;
         _stops = new GradientStop * [numStops];
         while (numStops--) _stops[numStops] = GradientStop::Create();
+        _needsCalc = true;
+        _needsLut = true;
+    }
+
+    bool Gradient::isOpaque() {
+        for (uint8_t i = 0; i < _numStops; i++) {
+            if (_stops[i]->alpha < 1) return false;
+        }
+        return true;
+    }
+
+    void Gradient::_buildLut() {
+        if (_lut && !_needsLut) return;
+        _needsLut = false;
+        if (!_lut) _lut = new color8888[lutSize];
+        uint8_t last = _numStops - 1;
+        uint8_t s = 0;
+        for (int16_t i = 0; i < lutSize; i++) {
+            float_t pos = (float_t)i / (float_t)(lutSize - 1);
+            while ((s < last) && (pos >= _stops[s + 1]->position)) s++;
+            GradientStop* a = _stops[s];
+            float_t t = 0;
+            GradientStop* b = a;
+            if ((s < last) && (pos > a->position)) {
+                b = _stops[s + 1];
+                t = (pos - a->position) / (b->position - a->position);
+            }
+            float_t u = 1 - t;
+            uint32_t r = (uint32_t)(((a->color >> 16) & 0xff) * u + ((b->color >> 16) & 0xff) * t + 0.5);
+            uint32_t g = (uint32_t)(((a->color >> 8) & 0xff) * u + ((b->color >> 8) & 0xff) * t + 0.5);
+            uint32_t bl = (uint32_t)((a->color & 0xff) * u + (b->color & 0xff) * t + 0.5);
+            uint32_t al = alphaToByte(a->alpha * u + b->alpha * t);
+            _lut[i] = (al << 24) | (r << 16) | (g << 8) | bl;
+        }
     }
 
     Gradient::~Gradient() {
@@ -52,6 +94,11 @@ namespace craft {
             delete[] _stops;
         }
         _stops = nullptr;
+        _numStops = 0;
+        // Release the color lookup table
+        if (_lut) delete[] _lut;
+        _lut = nullptr;
+        _needsLut = true;
     }
 
     void Gradient::position(float_t x, float_t y, float_t x2, float_t y2) {
@@ -71,6 +118,7 @@ namespace craft {
      */
     Gradient* Gradient::stop(uint8_t index, color888 color, float_t alpha, float_t position) {
         _needsCalc = true;
+        _needsLut = true;
         if (_reverse) index = _numStops - index - 1;
         _stops[index]->color = color;
         _stops[index]->alpha = alpha;
