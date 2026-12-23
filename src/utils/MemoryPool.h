@@ -1,9 +1,18 @@
 #pragma once
 
+#include <new>
+#include "Common.h"
+
 namespace craft {
 
     /**
      * @brief Base class for memory pooled objects
+     *
+     * T must be the class that inherits from the pool. Recycling an object destroys it
+     * and keeps its memory. The next call to Create constructs a new object in that
+     * memory, so a re-used object always starts with default values.
+     *
+     * Set CRAFTMICRO_OBJECT_REUSE to 0 to release the memory instead of keeping it.
      */
     template <class T> class MemoryPool {
     public:
@@ -21,50 +30,50 @@ namespace craft {
          * Create factory method. Uses memory pool for object re-use.
          */
         static T* Create() {
-            T* obj;
             if (_pool) {
-                obj = _pool;
-                _pool = obj->_poolNext;
+                void* memory = _pool;
+                _pool = _pool->next;
+                return ::new (memory) T();
             }
-            else {
-                obj = new T();
-            }
-            return obj;
+            return new T();
         }
 
         /**
          * Return this object to the pool
          */
         virtual void recycle() {
-            #ifdef MAC_OBJECT_REUSE
-            this->reset();
-            this->_poolNext = _pool;
-            _pool = (T*)this;
+            T* obj = static_cast<T*>(this);
+            #if CRAFTMICRO_OBJECT_REUSE
+            obj->~T();
+            _pool = ::new ((void*)obj) FreeBlock{ _pool };
             #else
-            delete (T*)this;
+            delete obj;
             #endif
         }
 
         /**
-         * Frees all objects in the memory pool
+         * Frees all unused memory held by the pool
          */
         static void Destroy() {
-            T* obj;
-            while (*_pool) {
-                obj = _pool;
-                _pool = obj->_poolNext;
-                delete obj;
+            while (_pool) {
+                void* memory = _pool;
+                _pool = _pool->next;
+                ::operator delete(memory);
             }
         }
 
     protected:
 
-        static T* _pool;
-        T* _poolNext = nullptr;
+        // Written into the memory of a recycled object to link it to the next one
+        struct FreeBlock {
+            FreeBlock* next;
+        };
+
+        static FreeBlock* _pool;
 
     };
 
     template <class T>
-    T* MemoryPool<T>::_pool = nullptr;
+    typename MemoryPool<T>::FreeBlock* MemoryPool<T>::_pool = nullptr;
 
 } // namespace craft

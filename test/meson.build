@@ -16,17 +16,28 @@ add_project_arguments(
     language : 'cpp',
 )
 
+# SDK sources, built against the Arduino stand-in in ./arduino
+sdk_files = run_command(
+    'find', meson.current_source_dir() / '../src', '-name', '*.cpp',
+    check: true
+).stdout().strip().split('\n')
+
 # Build tests
 test_files = [
     './main.cpp',
+    './arduino/Arduino.cpp',
+    './data/Pixmap.cpp',
+    './display/Render.cpp',
     './utils/FixedPointMath.cpp',
+    './utils/MemoryPool.cpp',
 ]
 inc = include_directories(
     '.',
+    './arduino',
     './../src'
 )
 tests = executable('craftUnitTests',
-    test_files,
+    test_files + sdk_files,
     include_directories: inc
 )
 

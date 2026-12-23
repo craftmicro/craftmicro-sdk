@@ -16,11 +16,17 @@ namespace craft {
 
     bool PixelStack::push(color888 color, float_t alpha) {
         if (length >= capacity) {
+            capacity += 16;
+            color888* newC = new color888[capacity];
+            float_t* newA = new float_t[capacity];
+            for (uint16_t i = 0; i < length; i++) {
+                newC[i] = c[i];
+                newA[i] = a[i];
+            }
             delete[] c;
             delete[] a;
-            capacity += 16;
-            c = new color888[capacity];
-            a = new float_t[capacity];
+            c = newC;
+            a = newA;
         }
         c[length] = color;
         a[length] = alpha;

@@ -7,7 +7,7 @@ namespace craft {
     /**
      * Hue Saturation Value filter
      */
-    class HSVFilter : public Filter, public MemoryPool<Filter> {
+    class HSVFilter : public Filter, public MemoryPool<HSVFilter> {
 
     public:
         /**

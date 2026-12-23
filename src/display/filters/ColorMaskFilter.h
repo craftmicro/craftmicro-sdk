@@ -8,7 +8,7 @@ namespace craft {
      * Color-mask filter
      * Makes a specifc color transparent
      */
-    class ColorMaskFilter : public Filter, public MemoryPool<Filter> {
+    class ColorMaskFilter : public Filter, public MemoryPool<ColorMaskFilter> {
     public:
         /**
          * @brief Construct a new Color Mask Filter object

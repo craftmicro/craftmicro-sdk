@@ -55,8 +55,9 @@ namespace craft {
         // determined by the size of the palette. The possible bit lengths are:
         //     1 bit: up to 2 colors
         //     2 bits: up to 4 colors
-        //     4 bits: up to 16 colors
-        //     8 bits: up to 256 colors
+        //     3 bits: up to 8 colors
+        //     ... and so on, to 8 bits: up to 256 colors
+        // Indexes are packed from the most significant bit and can cross a byte boundary.
         // If the data is not indexed, the pixels are stored as raw pixel data. The format of the
         // pixel data is determined by the pixel format.
         const uint8_t* data;
@@ -80,8 +81,8 @@ namespace craft {
         // The pixmap that contains the pixel data.
         const PixmapData* pixmapData = nullptr;
 
-        // The size of the palette
-        uint8_t paletteLength = 0;
+        // The size of the palette (up to 256)
+        uint16_t paletteLength = 0;
 
         // The palette for the pixmap.
         color8888* palette = nullptr;

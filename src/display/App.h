@@ -34,12 +34,13 @@ namespace craft {
         ~App();
 
         /**
-         * The drawing buffer object
+         * The display. Null for non-graphical apps.
          */
-        Display* display;
+        Display* display = nullptr;
 
         /**
-         * The stage for rendering graphics
+         * The stage for rendering graphics. Always exists, but has no size and is not
+         * rendered if there is no display.
          */
         Stage* stage;
 
