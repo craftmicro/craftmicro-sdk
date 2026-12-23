@@ -98,6 +98,9 @@ namespace craft {
          * (this is much faster than one call per pixel). The default calls draw565
          * for each pixel.
          *
+         * Each call holds one or more whole rows of the area given to drawBegin, in
+         * order from the top.
+         *
          * @param data  The pixels. Only valid during the call
          * @param count The number of pixels
          */

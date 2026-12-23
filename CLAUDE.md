@@ -37,7 +37,7 @@ Of the `../sdk-testing` sketches that use the SDK, only `TTGO-T-Display-S3-PIO` 
 Convert images (`.png`, `.bmp`, `.jpg`), `.bdf` fonts and `.xm` music in `resources/` to C headers (requires Pillow; conversion options are encoded in the filename, e.g. `gui-controls.t-10x10.p-RGB565.png`):
 
 ```bash
-python3 scripts/build_resources.py
+python3 extras/scripts/build_resources.py
 ```
 
 `docs/` is Doxygen output. Regenerate it with `cd docs && doxygen Doxyfile`; do not edit the HTML by hand.
@@ -48,7 +48,7 @@ Headers are in `src/<module>/` and their implementations are in `src/<module>/sr
 
 **Main loop.** The sketch creates an `App` with a `Display`, and calls `app->update()` from `loop()`. Each call updates input, messenger and stage. Tweens, a second stage update (`isRenderUpdate = true`) and `Stage::render` run only at the render rate (30 fps by default). `App` sends `Event::update_all` and `Event::update_render` through `Messenger` so that sketches can run their own code at each rate.
 
-**Display adapter.** The application subclasses `Display` and sets `pixelFormat` (RGB565 or RGB888), `width`, `height` and `pixelScale`. It then does one of two things: it supplies a full `framebuffer`, or it implements `drawBegin`, `drawPixels565`/`drawPixels888` (a block of pixels per call) and `drawEnd`, in which case the SDK allocates a transfer buffer of `bufferPixels` pixels (at least one line). `drawBegin`/`drawEnd` are called once per dirty area, so more than once per frame. `examples/TFT_eSPI_display.h` is the reference adapter.
+**Display adapter.** The application subclasses `Display` and sets `pixelFormat` (RGB565 or RGB888), `width`, `height` and `pixelScale`. It then does one of two things: it supplies a full `framebuffer`, or it implements `drawBegin`, `drawPixels565`/`drawPixels888` (a block of pixels per call) and `drawEnd`, in which case the SDK allocates a transfer buffer of `bufferPixels` pixels (at least one line). `drawBegin`/`drawEnd` are called once per dirty area, so more than once per frame. Adapters are in `extras/adapters/` (one header per display library; not compiled with the SDK, and not on the include path unless the project adds it). `TFT_eSPI_display.h` there is the reference adapter.
 
 **Rendering** (`display/src/Stage.cpp`). There is no full framebuffer by default; the stage composites one line at a time and sends as many lines as fit in the transfer buffer in one call:
 
@@ -67,13 +67,13 @@ Measure render changes with the host benchmark: `meson compile -C build && ./bui
 - `Pixmap` (`data/Pixmap.h`): bitmap with optional palette and tiles, drawn by `Sprite`. Pixels are stored tile by tile. Palette indexes are packed most significant bit first, using the smallest bit width that fits the palette (any width from 1 to 8), so an index can cross a byte boundary.
 - `PlySprite` (`display/Sprite.h`): layered animation made of reusable parts.
 
-Both are exported from Aseprite by the Lua scripts in `scripts/aseprite/`. The writer (`pixmap.lua`) and reader (`data/src/Pixmap.cpp`) must be changed together. Aseprite runs its own copy of the script from its scripts folder, so copy edits in both directions.
+Both are exported from Aseprite by the Lua scripts in `extras/scripts/aseprite/`. The writer (`pixmap.lua`) and reader (`data/src/Pixmap.cpp`) must be changed together. Aseprite runs its own copy of the script from its scripts folder, so copy edits in both directions.
 
 **Incomplete areas.** The GUI library (`GuiApp`, `display/gui/`) is listed as not working in the changelog. `Prefab` and `Map` are the beginning of tiled level support; `Map` only validates its header.
 
 ### Tilemap to Pixmap migration
 
-`Pixmap` replaces the older `TilemapData`, which no longer exists in `src/`. These still use it: `scripts/images/tilemap_to_h.py` generates `craft::TilemapData`, and `gui_controls.h` and `gui_icons.h` in `examples/resources/` declare it. The sprite and normal map headers in `examples/resources/` are Pixmaps.
+`Pixmap` replaces the older `TilemapData`, which no longer exists in `src/`. These still use it: `extras/scripts/images/tilemap_to_h.py` generates `craft::TilemapData`, and `gui_controls.h` and `gui_icons.h` in `examples/resources/` declare it. The sprite and normal map headers in `examples/resources/` are Pixmaps.
 
 ## Code style
 

@@ -10,6 +10,9 @@
  *
  * Original documentation on the ILI9341_t3 font data format:
  * https://forum.pjrc.com/threads/54316-ILI9341_t-font-structure-format
+ *
+ * The name ILI9341_t3_font_t is not declared here, because that would conflict with
+ * the ILI9341_t3 library when a sketch uses both.
  */
 namespace craft {
 
@@ -34,5 +37,3 @@ namespace craft {
     } packedbdf_t;
 
 } // namespace craft
-
-typedef craft::packedbdf_t ILI9341_t3_font_t;

@@ -429,7 +429,7 @@ def processFontFilesFromFolder(folder_path):
 # If called directly (ignored if run by another script)
 if __name__ == '__main__':
 	# Process all files in the resources folder
-	folder_path = path.normpath(path.join(path.dirname(path.abspath(__file__)), '../../resources/'))
+	folder_path = path.normpath(path.join(path.dirname(path.abspath(__file__)), '../../../resources/'))
 	processFontFilesFromFolder(folder_path)
 	# Wait before exit for user to read messages
 	print()
