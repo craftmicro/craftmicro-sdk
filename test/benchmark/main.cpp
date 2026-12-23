@@ -18,8 +18,10 @@
 using namespace craft;
 
 #define BUS_HZ 40000000.0
+#ifndef WIDTH
 #define WIDTH 320
 #define HEIGHT 240
+#endif
 #define WARMUP_FRAMES 5
 #define TIMED_FRAMES 200
 #define RUNS 5

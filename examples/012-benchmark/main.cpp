@@ -4,6 +4,12 @@
 
 using namespace craft;
 
+// Pixel scale of the display. At 2, the stage is half the display size in each direction
+// and the scene uses its compact layout
+#ifndef BENCHMARK_PIXEL_SCALE
+#define BENCHMARK_PIXEL_SCALE 1
+#endif
+
 // Number of frames to time in each mode
 #define BENCHMARK_FRAMES 100
 
@@ -18,7 +24,7 @@ uint32_t totalMicros = 0;
 
 void setup() {
     // Create a new application
-    app = new App(new TFTDisplay(1, 1));
+    app = new App(new TFTDisplay(1, BENCHMARK_PIXEL_SCALE));
     app->serialBegin(true);
 
     // Render on every update, so that each call to app->update() is one frame
