@@ -103,7 +103,7 @@ Then create the music and the output:
 
 using namespace craft;
 
-Teensy3DacAudio audio(44100);
+Teensy3DacAudio audio;  // 24000 frames per second; pass 48000 for a music player
 XmMusic* music;
 
 void setup() {
@@ -120,7 +120,9 @@ void loop() {
 
 `audio.underruns` counts the times the output had no audio to play (each is a click or a gap), and `audio.loadPermille` is the processor time spent producing audio in units of 0.1%.
 
-To hear `ESP32UsbStreamAudio` on a Mac, build and run `fastmix/tools/usb_listen_macos.c` from craftmicro-libxm (the command is at the top of that file). The sketch must call `Serial.begin` and must not print while the output runs.
+The outputs play 24000 frames per second unless the sketch passes another rate to the constructor. That is enough for a game, and producing the audio takes about half the processor time of 48000. Pass 48000 where sound quality matters more, such as in a music player. At 24000 an analogue output needs a low-pass filter (around 10 kHz) after the DAC pins, or it adds noise above 12 kHz.
+
+To hear `ESP32UsbStreamAudio` on a Mac, build and run `fastmix/tools/usb_listen_macos.c` from craftmicro-libxm (the command is at the top of that file). The stream carries its sample rate, and the listener plays at that rate. The sketch must call `Serial.begin` and must not print while the output runs.
 
 ### Writing an audio adapter
 

@@ -9,10 +9,11 @@
  * On a Mac, play the stream with usb_listen_macos.c from craftmicro-libxm
  * (fastmix/tools). The stream is a sequence of packets:
  *
- *     char magic[4]            "XMPK"
+ *     char magic[4]            "XMP2"
  *     uint16_t frames          frames in this packet
  *     uint16_t loadPermille    processor time spent producing audio, in 0.1%
  *     uint32_t ramBytes        a number chosen by the sketch (see ramBytes)
+ *     uint32_t sampleRate      frames per second
  *     int16_t samples[frames * 2]
  *
  * The audio is produced by a task on the other core than the Arduino loop.
@@ -42,9 +43,10 @@ namespace craft {
          *
          * Serial.begin must be called before begin().
          *
-         * @param sampleRate    Frames per second. usb_listen_macos.c plays 48000
+         * @param sampleRate    Frames per second. 24000 is enough for a game and
+         *                      takes about half the processor time of 48000
          */
-        ESP32UsbStreamAudio(uint32_t sampleRate = 48000) {
+        ESP32UsbStreamAudio(uint32_t sampleRate = 24000) {
             this->sampleRate = sampleRate;
         }
 
@@ -91,6 +93,7 @@ namespace craft {
             uint16_t frames;
             uint16_t loadPermille;
             uint32_t ramBytes;
+            uint32_t sampleRate;
             int16_t samples[CHUNK * 2];
         };
 
@@ -104,8 +107,9 @@ namespace craft {
         }
 
         void _run() {
-            memcpy(_packet.magic, "XMPK", 4);
+            memcpy(_packet.magic, "XMP2", 4);
             _packet.frames = CHUNK;
+            _packet.sampleRate = sampleRate;
             int64_t start = esp_timer_get_time();
             uint64_t sent = 0;
             uint32_t generateMicros = 0;
