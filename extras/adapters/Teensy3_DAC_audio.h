@@ -34,8 +34,19 @@ namespace craft {
          *
          * @param sampleRate    Frames per second. 24000 is enough for a game and
          *                      takes about half the processor time of 48000
+         * @param internalReference    false: the DAC uses the 3.3 V supply as
+         *                      its reference. Its output is up to 3.3 V peak to
+         *                      peak (1.2 V RMS), which is more than many
+         *                      amplifier and line inputs accept, and it contains
+         *                      any noise that is on the supply, for example from
+         *                      a display. true: the DAC uses the processor's
+         *                      1.2 V reference. Its output is up to 1.2 V peak
+         *                      to peak (0.42 V RMS, a normal line level) and
+         *                      does not follow the supply. With true, analogRead
+         *                      also measures against 1.2 V instead of 3.3 V
          */
-        Teensy3DacAudio(uint32_t sampleRate = 24000) {
+        Teensy3DacAudio(uint32_t sampleRate = 24000, bool internalReference = false) {
+            _internalReference = internalReference;
             this->sampleRate = sampleRate;
         }
 
@@ -50,6 +61,7 @@ namespace craft {
             _head = _tail = 0;
             _instance() = this;
             analogWriteResolution(12);
+            if (_internalReference) analogReference(INTERNAL);
             _fill();
             if (!_fillTimer.begin(_fillInterrupt, 2000)) return false;
             _fillTimer.priority(255);
@@ -81,6 +93,7 @@ namespace craft {
         volatile uint16_t _head = 0;
         volatile uint16_t _tail = 0;
         AudioSource* _source = nullptr;
+        bool _internalReference = false;
         IntervalTimer _sampleTimer;
         IntervalTimer _fillTimer;
         uint32_t _generateMicros = 0;
