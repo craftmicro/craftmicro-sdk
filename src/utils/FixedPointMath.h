@@ -16,10 +16,14 @@ namespace craft {
      */
     class Number {
     public:
-        // Internal value of the number
+        /**
+         * @brief Internal value of the number: the real value multiplied by 2^radixBits
+         */
         FPM_TYPE value = 0;
 
-        // Radix bits
+        /**
+         * @brief Radix bits: the number of bits of the value that hold the fractional part
+         */
         unsigned char radixBits = 0;
 
         /**
@@ -370,6 +374,11 @@ namespace craft {
             return neg ? -n : n;
         }
 
+        /**
+         * @brief Divide
+         *
+         * The result will have the higher precision of the two operands
+         */
         Number operator / (Number& other) {
             Number a(*this);
             Number b(other);

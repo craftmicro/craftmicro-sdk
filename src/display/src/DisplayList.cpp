@@ -33,7 +33,7 @@ namespace craft {
         this->_insert(object, &compareDisplayObjectByDepth);
     }
 
-    /**
+    /*
      * Inserts an object into the list into sorted order by position
      * Assumes object is visible and on the display.
      * @param object The object to insert

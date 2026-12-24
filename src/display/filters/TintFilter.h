@@ -5,7 +5,7 @@
 namespace craft {
 
     /**
-     * Tint filter
+     * @brief A filter that tints each pixel with a color by a fixed amount.
      */
     class TintFilter : public Filter, public MemoryPool<TintFilter> {
     public:
@@ -73,6 +73,9 @@ namespace craft {
 
     protected:
 
+        /**
+         * @brief The amount of tint (0.0 - 1.0)
+         */
         float_t _a;
 
     };

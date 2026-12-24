@@ -109,7 +109,7 @@ namespace craft {
         _y2 = y2;
     }
 
-    /**
+    /*
      * @brief Set or change a gradient stop
      *
      * @param color The color of the stop

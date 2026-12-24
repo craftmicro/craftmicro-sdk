@@ -3,7 +3,9 @@
 namespace craft {
 
     /**
-     * Double-linked list. Inherit from this object to add list functionallity.
+     * @brief An item of a doubly linked list. Inherit from this class to add list functionallity.
+     *
+     * T must be the class that inherits from LinkedList.
      */
     template <class T> class LinkedList {
     public:

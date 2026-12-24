@@ -5,7 +5,7 @@
 namespace craft {
 
     /**
-     * A radial gradient
+     * @brief A gradient whose color changes with the distance from a center point.
      *
      * The color changes with the distance from the center. Set the center and a point
      * on the outer edge with position(centerX, centerY, edgeX, edgeY). Stop position 0.0

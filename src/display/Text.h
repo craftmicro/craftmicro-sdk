@@ -9,7 +9,7 @@
 namespace craft {
 
     /**
-     * Text alignment
+     * @brief Horizontal alignment of the lines in a Text
      */
     enum class TextAlign {
         left,
@@ -18,7 +18,7 @@ namespace craft {
     };
 
     /**
-     * Text wrap
+     * @brief Where a Text breaks a line that is wider than the text area
      */
     enum class TextWrap {
         word,
@@ -27,7 +27,9 @@ namespace craft {
     };
 
     /**
-     * A text area
+     * @brief A display object that draws a text string with a packed BDF font.
+     * The text area has a width and a height. Each is either set, or calculated
+     * from the text string. Lines are aligned and wrapped inside the text area.
      */
     class Text : public DisplayObject, public MemoryPool<Text> {
     public:
@@ -44,6 +46,7 @@ namespace craft {
 
         /**
          * Create a new object or take one from the pool
+         * @param font The font to use
          * @return The new or recycled object
          */
         static Text* Create(const packedbdf_t* font);
@@ -143,7 +146,7 @@ namespace craft {
         virtual void beginLine(int16_t ry);
 
         /**
-         * Read a pixel from the sprite and advance position
+         * Read a pixel from the text and advance position
          * @param rx The x position in local coordinates
          * @param ry The y position in local coordinates
          */
@@ -165,25 +168,25 @@ namespace craft {
         virtual void endRender();
 
     protected:
-        const char* _text = "";				// The text string. Never null
-        Font* _font = 0;				// The font to use
-        color888 _color = 0;			// The color of the text
+        const char* _text = "";				///< The text string. Never null
+        Font* _font = 0;				///< The font to use
+        color888 _color = 0;			///< The color of the text
 
-        bool _needsCalc = false;		// Need to recaculate text area metrics
-        bool _endOfText = false;		// Have reached the end of the text string
+        bool _needsCalc = false;		///< True if the text area size must be calculated again
+        bool _endOfText = false;		///< True if rendering has reached the end of the text string
 
-        float_t _lineSpacing = 1.25f;		// Spacing from one line of text to the next, based on font line height
-        int16_t _lineHeight = 0;		// Linme height in pixels calculated from font size and lineSpacing
-        TextAlign _align = TextAlign::left;	// Horizontal text alignment
-        TextWrap _wrap = TextWrap::word;	// Type of wrapping
-        bool _autoWidth = true;		// Text area width set automatically cased on text
-        bool _autoHeight = true;		// Text area height set automatically based on text
-        uint8_t _tabWidth = 4;			// number of spaces in tab
+        float_t _lineSpacing = 1.25f;		///< Distance from one line of text to the next, as a multiple of the font line height
+        int16_t _lineHeight = 0;		///< Line height in pixels (the font line height multiplied by _lineSpacing)
+        TextAlign _align = TextAlign::left;	///< Horizontal text alignment
+        TextWrap _wrap = TextWrap::word;	///< Type of wrapping
+        bool _autoWidth = true;		///< True if the text area width is calculated from the text
+        bool _autoHeight = true;		///< True if the text area height is calculated from the text
+        uint8_t _tabWidth = 4;			///< Number of spaces in a tab
 
-        GlyphInfo* _glyphs = 0;			// List of glyphs currently being rendered
-        int16_t _nextLineY = 0;			// Start y position of the next line
-        int32_t _charIndex = 0;			// Current character index
-        bool _justWrapped = false; 	// Unforced wrap just occured
+        GlyphInfo* _glyphs = 0;			///< List of glyphs currently being rendered
+        int16_t _nextLineY = 0;			///< Start y position of the next line
+        int32_t _charIndex = 0;			///< Index of the current character in the text string
+        bool _justWrapped = false; 	///< True if the previous line ended with a wrap that was not caused by a line break character
 
         /**
          * @brief Calculate the size of the text area based on the text string

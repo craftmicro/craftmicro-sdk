@@ -8,7 +8,7 @@
 namespace craft {
 
     /**
-     * A rectangle
+     * @brief A display object that draws a rectangle filled with a color or a gradient.
      */
     class Box : public DisplayObject, public MemoryPool<Box> {
     public:
@@ -18,7 +18,22 @@ namespace craft {
          * @return The new or recycled object
          */
         static Box* Create();
+
+        /**
+         * Create a new object or take one from the pool, and set its position and size
+         * @param x The x coordinate
+         * @param y The y coordinate
+         * @param w The width
+         * @param h The height
+         * @return The new or recycled object
+         */
         static Box* Create(int16_t x, int16_t y, int16_t w, int16_t h);
+
+        /**
+         * Create a new object or take one from the pool, and set its position and size
+         * @param rect The position and size are copied from this rectangle
+         * @return The new or recycled object
+         */
         static Box* Create(ClipRect* rect);
 
         /**
@@ -37,11 +52,12 @@ namespace craft {
         void reset();
 
         /**
-         * @brief Provide the points that define the shape
-         * If the first and last points are different, the are automatically joined
+         * @brief Set the position and size of the box
          *
-         * @param points An array of points
-         * @param len The number of points
+         * @param x The x coordinate
+         * @param y The y coordinate
+         * @param w The width
+         * @param h The height
          */
         void set(int16_t x, int16_t y, int16_t w, int16_t h);
 

@@ -5,7 +5,7 @@
 namespace craft {
 
     /**
-     * A conical gradient
+     * @brief A gradient whose color changes with the angle around a center point.
      *
      * The color changes with the angle around the center. Set the center and the
      * direction of the first stop with position(centerX, centerY, x2, y2): stop position

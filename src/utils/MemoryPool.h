@@ -64,15 +64,26 @@ namespace craft {
 
     protected:
 
-        // Written into the memory of a recycled object to link it to the next one
+        /**
+         * @brief Written into the memory of a recycled object to link it to the next one
+         */
         struct FreeBlock {
+            /**
+             * @brief The next recycled block of memory in the pool, or null
+             */
             FreeBlock* next;
         };
 
+        /**
+         * @brief The first recycled block of memory, or null if the pool is empty
+         *
+         * There is one pool for each class T.
+         */
         static FreeBlock* _pool;
 
     };
 
+    /** @brief The first recycled block of memory of class T, or null if the pool is empty */
     template <class T>
     typename MemoryPool<T>::FreeBlock* MemoryPool<T>::_pool = nullptr;
 

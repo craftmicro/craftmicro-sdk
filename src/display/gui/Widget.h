@@ -18,8 +18,9 @@ namespace craft {
     } WidgetType;
 
     /**
-     * The GUI widget base class
-     * Provides functionallity common to all GUI widgets.
+     * @brief The base class of all GUI widgets.
+     * Provides functionality common to all GUI widgets: a style, a title, an icon
+     * and the arrangement of child widgets.
      */
     class Widget : public DisplayObject {
     public:
@@ -61,9 +62,8 @@ namespace craft {
         virtual void title(char* title = nullptr, char* acronym = nullptr);
 
         /**
-         * @brief Change the icon
-         * @see style->icons
-         * @param index The index of the icon
+         * @brief The index of the icon in the icons pixmap of the style
+         * @see Style::icons
          */
         int icon = -1;
 

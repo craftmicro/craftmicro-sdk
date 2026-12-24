@@ -18,27 +18,41 @@ namespace craft {
         void reset() override;
 
         /**
-         * @brief update the stop
+         * @brief Calculate r, g, b and a for a position along the gradient
+         * @param pos The position along the gradient
          */
         void update(float_t pos);
 
+        /** @brief The color of the stop */
         color888 color = 0;
+        /** @brief The alpha at the stop (0.0 - 1.0) */
         float_t alpha = 1.0;
+        /** @brief The position of the stop along the gradient (0.0 - 1.0) */
         float_t position = 0.0;
+        /** @brief The position of the next stop minus the position of this stop */
         float_t distance = 0.0;
+        /** @brief 1.0 divided by distance */
         float_t step = 0.0;
+        /** @brief The red component calculated by update (0.0 - 255.0) */
         float_t r = 0.0;
+        /** @brief The green component calculated by update (0.0 - 255.0) */
         float_t g = 0.0;
+        /** @brief The blue component calculated by update (0.0 - 255.0) */
         float_t b = 0.0;
+        /** @brief The alpha calculated by update (0.0 - 1.0) */
         float_t a = 0.0;
+        /** @brief The red component of the next stop minus the red component of this stop */
         float_t dr = 0.0;
+        /** @brief The green component of the next stop minus the green component of this stop */
         float_t dg = 0.0;
+        /** @brief The blue component of the next stop minus the blue component of this stop */
         float_t db = 0.0;
+        /** @brief The alpha of the next stop minus the alpha of this stop */
         float_t da = 0.0;
     };
 
     /**
-     * A gradient
+     * @brief Base class for gradients. A gradient is a list of color stops that a Box uses as its fill.
      */
     class Gradient : public IDrawable {
 
@@ -190,16 +204,25 @@ namespace craft {
          */
         bool _reverse = false;
 
+        /** @brief The x coordinate of the first point. Set by position */
         float_t _x = 0;
+        /** @brief The y coordinate of the first point. Set by position */
         float_t _y = 0;
+        /** @brief The x coordinate of the second point. Set by position */
         float_t _x2 = 0;
+        /** @brief The y coordinate of the second point. Set by position */
         float_t _y2 = 0;
 
+        /** @brief The y coordinate of the update area when the stops were last calculated (linear gradient) */
         float_t _y0 = 0;
 
+        /** @brief The gradient position at the local origin (linear gradient) */
         float_t _pos0 = 0;
+        /** @brief The gradient position of the current pixel (linear gradient) */
         float_t _pos = 0;
+        /** @brief The change in gradient position for each pixel in the x direction (linear gradient) */
         float_t _dx = 0;
+        /** @brief The change in gradient position for each line in the y direction (linear gradient) */
         float_t _dy = 0;
     };
 

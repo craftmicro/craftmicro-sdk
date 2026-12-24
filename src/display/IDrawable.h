@@ -7,21 +7,23 @@
 namespace craft {
 
     /**
-     * An interface for all drawable objects
+     * @brief The interface that the renderer uses to read pixels from an object (display objects, filters and gradients).
      */
     class IDrawable {
     public:
         /**
          * @brief Begin the render sweep for the current frame
+         *
          * The render sweep for each frame is:
-         * 		beginRender
-         * 			beginLine y
-         * 			.   renderSpan x ... x2
-         *			.
-         *          .
-         * 			beginLine y2
-         * 				renderSpan x ... x2
-         * 		endRender
+         * @code
+         * beginRender
+         *     beginLine y
+         *         renderSpan x ... x2
+         *     (beginLine and renderSpan for each line between y and y2)
+         *     beginLine y2
+         *         renderSpan x ... x2
+         * endRender
+         * @endcode
          * The sweep runs once for each dirty area that the object is in, so it can run more
          * than once per frame. The default renderSpan calls calcPixel for each pixel.
          * @param updateArea The area of the display being updated
@@ -29,7 +31,7 @@ namespace craft {
         virtual void beginRender(ClipRect* updateArea) {}
 
         /**
-         * @Brief Initialise the next line to be read for rendering
+         * @brief Initialise the next line to be read for rendering
          *
          * Identified the y coordinate in local space at which the next line of pixels
          * will be read (@see readPixel). In the same sweep, ry will always be 1 greater

@@ -62,7 +62,7 @@ namespace craft {
 
     /**
  * Clamp alpha to range 0.0 - 1.0
- * @param  alpha 		The value to clamp
+ * @param  a 		The value to clamp
  * @return       The clamped value in the range 0.0 - 1.0
  */
     inline alpha_t alphaClamp(alpha_t a) {
@@ -84,6 +84,7 @@ namespace craft {
      * @param	r		(out) Red component
      * @param	g		(out) Green component
      * @param	b		(out) Blue component
+     * @param	a		(out) Alpha component
      **/
     inline void toRGBA(color8888 color, uint8_t& r, uint8_t& g, uint8_t& b, uint8_t& a) {
         a = color >> 24;

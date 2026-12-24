@@ -5,7 +5,7 @@
 namespace craft {
 
     /**
-     * A linear gradient
+     * @brief A gradient whose color changes along the straight line between two points.
      */
     class LinearGradient : public Gradient, public MemoryPool<LinearGradient> {
     public:

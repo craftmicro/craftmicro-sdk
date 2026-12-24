@@ -24,7 +24,7 @@
 namespace craft {
 
     /**
-     * The main stage object
+     * @brief The root display object. It holds the tree of display objects and renders the changed areas to the display.
      */
     class Stage : public DisplayObject {
     public:
@@ -89,6 +89,10 @@ namespace craft {
          * The areas of the display that are dirty. They can overlap.
          */
         ClipRect _dirtyAreas[CRAFTMICRO_DIRTY_AREAS];
+
+        /**
+         * The number of entries of _dirtyAreas that are in use
+         */
         uint8_t _dirtyCount = 0;
 
         /**
@@ -118,20 +122,41 @@ namespace craft {
          * The display objects on the current line, ordered from the bottom to the top
          */
         DisplayObject** _active = nullptr;
+
+        /**
+         * The number of objects in _active
+         */
         uint16_t _activeCount = 0;
+
+        /**
+         * The number of objects that the memory allocated for _active can hold
+         */
         uint16_t _activeCapacity = 0;
 
         /**
-         * Line buffers, each the width of the stage. They are allocated when first needed.
-         *   _line:      The colors of the line being composited
-         *   _span:      The pixels of one object on the line
-         *   _maskSpan:  The pixels of one mask on the line
-         *   _maskAlpha: The combined alpha of all masks of one object on the line
+         * Line buffer: the colors of the line being composited. The line buffers are each
+         * the width of the stage. They are allocated when first needed.
          */
         color8888* _line = nullptr;
+
+        /**
+         * Line buffer: the pixels of one object on the line
+         */
         color8888* _span = nullptr;
+
+        /**
+         * Line buffer: the pixels of one mask on the line
+         */
         color8888* _maskSpan = nullptr;
+
+        /**
+         * Line buffer: the combined alpha of all masks of one object on the line
+         */
         uint8_t* _maskAlpha = nullptr;
+
+        /**
+         * The number of pixels that each allocated line buffer can hold
+         */
         uint16_t _lineCapacity = 0;
 
         /**
@@ -164,8 +189,7 @@ namespace craft {
          * @param display 		The display (for accessing display size)
          * @param child 		The display object to process
          * @param forceDirty	True to force the child to be redrawn
-         * @param px			The x-coordinate
-         * @param py			The y-coordinate
+         * @param t				The global transform of the parent of the child
          * @param isMask		True to force the child to be processed as a mask
          * @param hidden		True if a parent is not visible. The child is not drawn
          */

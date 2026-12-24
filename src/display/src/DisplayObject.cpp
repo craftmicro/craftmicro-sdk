@@ -93,7 +93,7 @@ namespace craft {
         _added(child);
     }
 
-    /**
+    /*
      * Remove a child from the list
      * @param 	child 		The widget to remove
      */
@@ -123,7 +123,7 @@ namespace craft {
         }
     }
 
-    /**
+    /*
      * Remove a child from the list by ID
      * @param 	id 		The ID of the widget to remove
      */
@@ -197,7 +197,7 @@ namespace craft {
         return 0;
     }
 
-    /**
+    /*
      * Return a child from the list by ID
      * @param 	id 		The ID of the widget
      */
@@ -354,7 +354,7 @@ namespace craft {
         _dirty = true;
     }
 
-    /**
+    /*
      * @brief Set the x coordinate
      * @param value The x coordinate
      */
@@ -370,7 +370,7 @@ namespace craft {
         return _localBounds->p1.x;
     }
 
-    /**
+    /*
      * @brief Set the y coordinate
      * @param value The y coordinate
      */
@@ -386,7 +386,7 @@ namespace craft {
         return _localBounds->p1.y;
     }
 
-    /**
+    /*
      * @brief Set the rotation, in degrees
      * @param s The new rotation, in degrees
      */
@@ -395,7 +395,7 @@ namespace craft {
         dirty();
     }
 
-    /**
+    /*
      * @brief Adjust the rotation by a value in degrees
      * @param s The adjustment, in degrees
      */
@@ -501,10 +501,10 @@ namespace craft {
         return _dirty;
     }
 
-    /**
+    /*
      * @brief Set the global transform of the display object
      *
-     * @param x The global transformation matrix
+     * @param t The parent transformation matrix
      */
     void DisplayObject::transform(Matrix* t) {
         _transform->copy(t);
@@ -524,7 +524,7 @@ namespace craft {
         return x - (float_t)(globalBounds->x);
     }
 
-    /**
+    /*
      * @brief Convert a global Y coordinate to a local coord
      *
      * @param x The global Y coordinate

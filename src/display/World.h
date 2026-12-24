@@ -5,14 +5,31 @@
 
 namespace craft {
 
+    /**
+     * @brief A display object for a tiled level stored in a Map. This class is incomplete: it has no implementation.
+     */
     class World extends DisplayObject {
     public:
+        /**
+         * @brief The map
+         */
         const Map* map;
 
+        /**
+         * @brief Construct a new World object
+         * @param map The map
+         */
         World(const Map* map);
+
+        /**
+         * @brief Destroy the World object
+         */
         ~World();
 
-        // Set viewport
+        /**
+         * @brief Set the viewport
+         * @param viewport The viewport
+         */
         void setViewport(Rect* viewport);
 
         /**

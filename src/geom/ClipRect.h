@@ -9,7 +9,9 @@
 namespace craft {
 
     /**
-     * A clipping rectangle class
+     * @brief A rectangle with integer coordinates, used to limit drawing to an area
+     *
+     * x2 and y2 are inclusive: width is x2 - x + 1 and height is y2 - y + 1.
      */
     class ClipRect {
 
@@ -258,7 +260,7 @@ namespace craft {
 
         /**
          * Return true if the clip rect contains the specified Y coord
-         * @param  px  	Y coord to test
+         * @param  py  	Y coord to test
          * @return   True if point within rect
          */
         bool containsY(int16_t py) {

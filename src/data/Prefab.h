@@ -7,60 +7,92 @@ namespace craft {
     #define CRAFTMICRO_PREFAB_MAGIC 0xB57066
     #define CRAFTMICRO_PREFAB_VERSION 0x01
 
+    /**
+     * @brief Transforms that can be applied to an item of a prefab tile
+     */
     enum class PrefabTransformFlag {
-        FlipX = 0x00000001,
-        FlipY = 0x00000010,
-        Rotate90 = 0x00000100,
-        Rotate180 = 0x00001000,
-        Rotate270 = 0x00001100,
-        Stamp = 0x00010000,
-        Alpha = 0x00100000,
-        Tint = 0x01000000,
-        Wrap = 0x10000000,
+        FlipX = 0x00000001, ///< Flip horizontally
+        FlipY = 0x00000010, ///< Flip vertically
+        Rotate90 = 0x00000100, ///< Rotate by 90 degrees
+        Rotate180 = 0x00001000, ///< Rotate by 180 degrees
+        Rotate270 = 0x00001100, ///< Rotate by 270 degrees
+        Stamp = 0x00010000, ///< Stamp. The lower 3 bytes of transformData[0] are the stamp color
+        Alpha = 0x00100000, ///< Alpha. The upper byte of transformData[0] is the alpha value
+        Tint = 0x01000000, ///< Tint. transformData[0] is the color, and its alpha is the amount
+        Wrap = 0x10000000, ///< Wrap pixels around if a position offset is set. The default is to crop
     };
 
+    /**
+     * @brief One item (a tile of the tilemap, with an offset and transforms) in a prefab tile
+     */
     struct PrefabItemData {
-        // The bitmap tile index in the tilemap
+        /**
+         * The bitmap tile index in the tilemap
+         */
         uint16_t index;
-        // The x and y offset
-        //   (p >> 4) - 8 is the x offset
-        //   (p & 0x0F) - 8 is the y offset
-        //   The default is 0x88 (no offset)
+        /**
+         * The x and y offset:
+         *   - (p >> 4) - 8 is the x offset
+         *   - (p & 0x0F) - 8 is the y offset
+         *   - The default is 0x88 (no offset)
+         */
         int8_t position;
-        // Transform flags
-        //   0x00000001 Flip X
-        //   0x00000010 Flip Y
-        //   0x00000100 Rotate 90
-        //   0x00001000 Rotate 180
-        //   0x00001100 Rotate 270
-        //   0x00010000 Stamp (transformData[0] lower 3 bytes is the stamp color)
-        //   0x00100000 Alpha (transformData[0] upper byte is the alpha value)
-        //   0x01000000 Tint (transformData[0] is the color and alpha is the amount)
-        //   0x01010000 Reserved (Cannot be stamp and tint at same time. Tint is ignored)
-        //   0x10000000 Wrap (wrap pixels around if position is set. Default is crop)
+        /**
+         * Transform flags:
+         *   - 0x00000001 Flip X
+         *   - 0x00000010 Flip Y
+         *   - 0x00000100 Rotate 90
+         *   - 0x00001000 Rotate 180
+         *   - 0x00001100 Rotate 270
+         *   - 0x00010000 Stamp (transformData[0] lower 3 bytes is the stamp color)
+         *   - 0x00100000 Alpha (transformData[0] upper byte is the alpha value)
+         *   - 0x01000000 Tint (transformData[0] is the color and alpha is the amount)
+         *   - 0x01010000 Reserved (Cannot be stamp and tint at same time. Tint is ignored)
+         *   - 0x10000000 Wrap (wrap pixels around if position is set. Default is crop)
+         */
         uint8_t transforms;
-        // Data for transforms
-        //   0: Stamp, alpha, tint data
-        //   1-2: Reserved
+        /**
+         * Data for transforms:
+         *   - 0: Stamp, alpha, tint data
+         *   - 1-2: Reserved
+         */
         uint32_t transformData[3];
     };
 
+    /**
+     * @brief One tile of a prefab. A tile is a list of items
+     */
     struct PrefabTileData {
-        // The number of items in this tile
+        /**
+         * The number of items in this tile
+         */
         uint8_t count;
-        // Reserved
+        /**
+         * Reserved
+         */
         uint8_t reserved[3];
-        // The tile items. Each is 16 bytes long
+        /**
+         * The tile items. Each is 16 bytes long
+         */
         PrefabItemData* items;
     };
 
+    /**
+     * @brief One prefab: a rectangle of prefab tiles, from 1 to 16 tiles in each direction
+     */
     struct PrefabData {
-        // The 4 high bytes (size >> 4) + 1 are the width, the 4 low bytes (size & 0x0F) + 1 are the
-        // height. The size is between 1 and 16 tiles in each direction.
+        /**
+         * The 4 high bytes (size >> 4) + 1 are the width, the 4 low bytes (size & 0x0F) + 1 are the
+         * height. The size is between 1 and 16 tiles in each direction.
+         */
         uint8_t size;
-        // Reserved
+        /**
+         * Reserved
+         */
         uint8_t reserved[3];
-        // The prefab tiles
+        /**
+         * The prefab tiles
+         */
         PrefabTileData* prefabData;
     };
 
@@ -73,15 +105,23 @@ namespace craft {
      *       prefabs[index - tilemap.tileCount]
      */
     struct PrefabMapData {
-        // Header
-        //   First 3 bytes are µpf (craft micro prefab: 0xB57066)
-        //   The 4th byte is the version (current 0x01)
+        /**
+         * Header:
+         *   - First 3 bytes are µpf (craft micro prefab: 0xB57066)
+         *   - The 4th byte is the version (current 0x01)
+         */
         uint32_t header;
-        // The number of prefabs
+        /**
+         * The number of prefabs
+         */
         uint16_t prefabCount;
-        // Offset to each prefab
+        /**
+         * Offset to each prefab
+         */
         uint16_t* prefabOffsets;
-        // The prefabs
+        /**
+         * The prefabs
+         */
         uint8_t* prefabData;
     };
 
