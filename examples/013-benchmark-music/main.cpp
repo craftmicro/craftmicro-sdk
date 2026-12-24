@@ -41,6 +41,11 @@ using namespace craft;
 #define BENCHMARK_PIXEL_SCALE 1
 #endif
 
+// Volume of the music, 0.0 to 1.0
+#ifndef MUSIC_VOLUME
+#define MUSIC_VOLUME 1.0f
+#endif
+
 App* app;
 BenchmarkScene* scene;
 XmMusic* music;
@@ -52,7 +57,9 @@ typedef TFTeSPIDisplay ExampleDisplay;
 ESP32UsbStreamAudio audio;
 #else
 typedef ILI9341t3Display ExampleDisplay;
-Teensy3DacAudio audio;
+// true: the DAC uses its internal 1.2 V reference, so that noise which the
+// display puts on the 3.3 V supply does not reach the audio
+Teensy3DacAudio audio(24000, true);
 #endif
 
 // Called once per rendered frame, before the frame is drawn
@@ -87,7 +94,7 @@ void setup() {
     // Start the music. It repeats when it reaches its end
     music = new XmMusic(napping_on_a_cloud, napping_on_a_cloud_size);
     music->setRepeat(true);
-    music->setVolume(0.8f);
+    music->setVolume(MUSIC_VOLUME);
     if (music->isValid()) audio.begin(music);
 }
 

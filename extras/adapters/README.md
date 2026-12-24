@@ -130,6 +130,8 @@ Call `setRepeat` and `setResetVolumeOnRepeat` before the output's `begin`.
 
 The outputs play 24000 frames per second unless the sketch passes another rate to the constructor. That is enough for a game, and producing the audio takes about half the processor time of 48000. Pass 48000 where sound quality matters more, such as in a music player. At 24000 an analogue output needs a low-pass filter (around 10 kHz) after the DAC pins, or it adds noise above 12 kHz.
 
+`Teensy3DacAudio` takes a second argument, `internalReference`. With `false` (the default) the DAC uses the 3.3 V supply as its reference: its output is up to 3.3 V peak to peak (1.2 V RMS), which overdrives many amplifier and line inputs and sounds distorted, and it contains any noise on the supply, for example a repeating thump from a display that is redrawn. With `true` the DAC uses the processor's 1.2 V reference: its output is up to 1.2 V peak to peak (0.42 V RMS, a normal line level) and does not follow the supply. Use `true` when the sketch also drives a display. Its cost is that `analogRead` then also measures against 1.2 V.
+
 To hear `ESP32UsbStreamAudio` on a Mac, build and run `fastmix/tools/usb_listen_macos.c` from craftmicro-libxm (the command is at the top of that file). The stream carries its sample rate, and the listener plays at that rate. The sketch must call `Serial.begin` and must not print while the output runs.
 
 ### Writing an audio adapter
