@@ -120,6 +120,14 @@ void loop() {
 
 `audio.underruns` counts the times the output had no audio to play (each is a click or a gap), and `audio.loadPermille` is the processor time spent producing audio in units of 0.1%.
 
+`XmMusic` has these settings:
+
+- `setVolume(0.0 to 1.0)`: the volume of this music. It is separate from the volume that the music sets with its own commands, and can be changed while the music plays.
+- `setRepeat(false)`: play the music once. By default it plays again when it reaches its end. Jumps that the composer put in the music are always followed. `isFinished()` tells when music with repeat off has ended.
+- `setResetVolumeOnRepeat(false)`: keep the music's own volume when it repeats. Some music lowers its own volume at its end to fade out and never raises it again, so by default each new pass starts at the music's initial volume.
+
+Call `setRepeat` and `setResetVolumeOnRepeat` before the output's `begin`.
+
 The outputs play 24000 frames per second unless the sketch passes another rate to the constructor. That is enough for a game, and producing the audio takes about half the processor time of 48000. Pass 48000 where sound quality matters more, such as in a music player. At 24000 an analogue output needs a low-pass filter (around 10 kHz) after the DAC pins, or it adds noise above 12 kHz.
 
 To hear `ESP32UsbStreamAudio` on a Mac, build and run `fastmix/tools/usb_listen_macos.c` from craftmicro-libxm (the command is at the top of that file). The stream carries its sample rate, and the listener plays at that rate. The sketch must call `Serial.begin` and must not print while the output runs.

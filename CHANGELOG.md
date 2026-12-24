@@ -17,8 +17,11 @@
 - Added `RadialGradient` and `ConicalGradient` (issue 94). Both read colors from a lookup table of 256 entries (1 KB of memory per gradient)
   - `examples/006-gradient` switches between the linear, radial and conical gradients every 5 seconds
 - Fixed: `LinearGradient::Create` did not release the two default stops, so each call lost memory
+- Fixed: after a pause longer than one frame period (for example the part of `setup()` after the `App` was created), the app rendered on every update until it had caught up, so the first frames were drawn too fast
 - Added audio: `AudioSource` and `AudioOutput` base classes (`audio/Audio.h`), and audio adapters in `extras/adapters`
   - The audio outputs play 24000 frames per second unless the sketch passes another rate
+  - `examples/013-benchmark-music` draws the benchmark scene at 30 frames per second while music plays. The music is "Napping on a Cloud" by congusbongus (CC0)
+  - `XmMusic` has a volume (`setVolume`), can play once or repeat (`setRepeat`, `isFinished`), and by default sets the music's own volume back when it repeats (`setResetVolumeOnRepeat`)
   - `Teensy3_DAC_audio.h`: output on the two DAC pins of a Teensy 3.5 or 3.6
   - `ESP32_USB_stream_audio.h`: sends audio over USB to a computer, for boards without audio hardware
   - `libxm_music.h`: plays XM, MOD and S3M music from flash with [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm)
