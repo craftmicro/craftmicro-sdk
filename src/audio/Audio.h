@@ -70,7 +70,7 @@ namespace craft {
         /**
          * @brief The sample rate of the output, in frames per second
          */
-        uint32_t sampleRate = 44100;
+        uint32_t sampleRate = 24000;
 
         /**
          * @brief The number of times the output needed audio and had none

@@ -32,9 +32,10 @@ namespace craft {
          *
          * Only one can be used at a time.
          *
-         * @param sampleRate    Frames per second
+         * @param sampleRate    Frames per second. 24000 is enough for a game and
+         *                      takes about half the processor time of 48000
          */
-        Teensy3DacAudio(uint32_t sampleRate = 44100) {
+        Teensy3DacAudio(uint32_t sampleRate = 24000) {
             this->sampleRate = sampleRate;
         }
 
@@ -70,7 +71,7 @@ namespace craft {
         }
 
     protected:
-        // Frames in the ring buffer. A power of two. 1024 frames is 23 ms at 44100
+        // Frames in the ring buffer. A power of two. 1024 frames is 43 ms at 24000
         static const uint16_t RING_FRAMES = 1024;
 
         // The ring buffer holds frames that were generated and not yet played.

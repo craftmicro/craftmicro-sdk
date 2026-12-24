@@ -18,6 +18,7 @@
   - `examples/006-gradient` switches between the linear, radial and conical gradients every 5 seconds
 - Fixed: `LinearGradient::Create` did not release the two default stops, so each call lost memory
 - Added audio: `AudioSource` and `AudioOutput` base classes (`audio/Audio.h`), and audio adapters in `extras/adapters`
+  - The audio outputs play 24000 frames per second unless the sketch passes another rate
   - `Teensy3_DAC_audio.h`: output on the two DAC pins of a Teensy 3.5 or 3.6
   - `ESP32_USB_stream_audio.h`: sends audio over USB to a computer, for boards without audio hardware
   - `libxm_music.h`: plays XM, MOD and S3M music from flash with [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm)

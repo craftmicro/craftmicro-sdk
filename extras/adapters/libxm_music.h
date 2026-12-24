@@ -62,7 +62,7 @@ namespace craft {
                 return;
             }
             ramBytes = bytes + xm_fastmix_size(_ctx);
-            setSampleRate(44100);
+            setSampleRate(24000);
         }
 
         ~XmMusic() {
