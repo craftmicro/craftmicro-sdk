@@ -70,9 +70,9 @@ Audio has two sides, and each is a small class:
 |---|---|---|---|---|
 | `Teensy3_DAC_audio.h` | `craft::Teensy3DacAudio` | Output: the two DAC pins (A21 left, A22 right), 12-bit | Teensy 3.5 or 3.6 | Teensy 3.6 |
 | `ESP32_USB_stream_audio.h` | `craft::ESP32UsbStreamAudio` | Output: sends the audio over the USB serial port to a computer, which plays it. For development on boards without audio hardware | ESP32 | LilyGo T-Display S3 |
-| `libxm_music.h` | `craft::XmMusic` | Source: XM, MOD and S3M tracker music, played from flash | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) | Teensy 3.6, LilyGo T-Display S3 |
+| `libxm_music.h` | `craft::XmMusic` | Source: XM, MOD and S3M tracker music, played from flash | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) 0.4.0 | Teensy 3.6, LilyGo T-Display S3 |
 
-| `libxm_sfx.h` | `craft::XmSfx` | Source: sound effects made from WAV files, played from flash and mixed with music | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) 0.3.0 | Teensy 3.6, LilyGo T-Display S3 |
+| `libxm_sfx.h` | `craft::XmSfx` | Source: sound effects made from WAV files, played from flash and mixed with music | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) 0.4.0 | Teensy 3.6, LilyGo T-Display S3 |
 
 The ESP32-S3 has no analogue output pins and no Bluetooth Classic, so it cannot send audio to ordinary Bluetooth speakers. There is no adapter yet for an I2S amplifier or DAC board, which is the usual audio hardware for an ESP32.
 
@@ -124,11 +124,63 @@ void loop() {
 
 `XmMusic` has these settings:
 
-- `setVolume(0.0 to 1.0)`: the volume of this music. It is separate from the volume that the music sets with its own commands, and can be changed while the music plays.
+- `setVolume(0.0 to 1.0, fadeSeconds)`: the volume of this music. It is separate from the volume that the music sets with its own commands, and can be changed while the music plays. The optional second argument is the time over which the volume moves to the new value.
 - `setRepeat(false)`: play the music once. By default it plays again when it reaches its end. Jumps that the composer put in the music are always followed. `isFinished()` tells when music with repeat off has ended.
 - `setResetVolumeOnRepeat(false)`: keep the music's own volume when it repeats. Some music lowers its own volume at its end to fade out and never raises it again, so by default each new pass starts at the music's initial volume.
 
 Call `setRepeat` and `setResetVolumeOnRepeat` before the output's `begin`.
+
+`restart()` starts the music again from its beginning. Call it only while no output is playing that music.
+
+### Adaptive music
+
+Adaptive music changes while it plays, to follow the game, without changing to another module. `XmMusic` supports two ways, which can be combined:
+
+- **Layers.** The composer keeps each part of the music (for example bass, melody, drums) in channels of its own. The sketch switches parts on and off, or sets their volume. A part that is off keeps playing silently, so it is at the right place when it is switched on.
+- **Sections.** The song is divided into parts of its pattern order (for example village, travelling, battle). The music repeats the section it is in until the sketch asks for another one.
+
+Describe the layers, the mixes (which layers are heard) and the sections in a JSON file with the module's name, next to the module (`song.xm` and `song.json`). `pack.sh` then adds names and a table to the header. Channels are numbered from 1 and positions of the pattern order from 0, as a tracker shows them:
+
+```json
+{
+  "rows_per_beat": 4,
+  "beats_per_bar": 4,
+  "layers":   { "bass": [1], "lead": [2], "drums": [4, 7], "brass": [5, 6] },
+  "mixes":    { "calm":   ["bass", "lead"],
+                "battle": { "bass": 1, "lead": 0.5, "drums": 1, "brass": 1 } },
+  "sections": { "intro":   { "positions": [0, 1], "next": "village" },
+                "village": [2, 5],
+                "battle":  [6, 9] }
+}
+```
+
+```c++
+#include "song.h"   // made by pack.sh with the name "song"
+
+XmMusic music(song, song_size);
+music.setAdaptive(&song_adaptive);
+music.setMix(SONG_MIX_CALM);
+music.setSection(SONG_SECTION_INTRO);
+audio.begin(&music);
+...
+// A battle starts: more layers over half a second, and the battle section
+// from the next bar
+music.setMix(SONG_MIX_BATTLE, 0.5, XmMusic::nextBar);
+music.setSection(SONG_SECTION_BATTLE, XmMusic::nextBar);
+...
+// One layer directly
+music.setChannels(song_layers[SONG_LAYER_DRUMS], 0.0, 2.0);   // fade out over 2 s
+```
+
+A change takes effect at `XmMusic::now`, `nextRow`, `nextBeat`, `nextBar` or `nextPattern`. A file does not say how many rows a beat or a bar has, so the description does (`rows_per_beat`, `beats_per_bar`; a section can have its own). Bars are counted from the start of each pattern. `setSection` takes two options, combined with `|`: `XmMusic::keepRow` starts the new section at the row the music is at, for sections that are variations of the same music, and `XmMusic::fadeNotes` fades out the notes that are sounding at the jump.
+
+For the composer:
+
+- Keep each layer in the same channels for the whole song.
+- When a section starts, its tempo, BPM and global volume are set to the values they have at that place when the song is played from its start, so a section sounds the same whichever section came before it. Other state is not set: `pack.sh` prints a warning for a note with no instrument number that depends on what was played before its section. Give such a note its instrument number.
+- A section can end with a jump back to its own start, so that it also repeats in the tracker.
+
+With sections, the music has no end: `setRepeat` and `setResetVolumeOnRepeat` have no effect and `isFinished()` stays false. Only the first 32 channels can be controlled. The functions can be called while the music plays, from one task. Each call waits in a queue of 15 until the next audio is produced; a function returns `false` when the queue is full.
 
 The outputs play 24000 frames per second unless the sketch passes another rate to the constructor. That is enough for a game, and producing the audio takes about half the processor time of 48000. Pass 48000 where sound quality matters more, such as in a music player. At 24000 an analogue output needs a low-pass filter (around 10 kHz) after the DAC pins, or it adds noise above 12 kHz.
 
@@ -169,6 +221,8 @@ XmMusic* next = new XmMusic(level2, level2_size);
 effects.setMusic(next);
 delete song;
 ```
+
+`setMusic` changes the music at once. `changeMusic(next, seconds)` fades the playing music out over that time and then starts the other music; the effects are not faded. It returns immediately, and the previous music is in use until `isChangingMusic()` returns false, so delete it only after that.
 
 The third constructor argument is the number of slots: the number of effects that can sound at the same time. It is an ordinary argument, so one effects image can be used with fewer slots on a slower board. Each slot uses about 0.9 kB of RAM (`ramBytes` gives the total). When every slot is in use, a new effect cuts the one that started first, but an effect played with `XmSfx::priority` is cut only when every slot plays a priority effect and the new one has priority too.
 

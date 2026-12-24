@@ -30,7 +30,13 @@
  *     effects.setMusic(next);     // returns when the old music is not used any more
  *     delete song;
  *
- * Tested with craftmicro-libxm 0.3.0 on:
+ * Or fade the old music out first, without waiting in the sketch:
+ *
+ *     effects.changeMusic(next, 1.5);      // fade out over 1.5 s, then start next
+ *     ...
+ *     if (!effects.isChangingMusic()) delete song;    // in a later loop()
+ *
+ * Needs craftmicro-libxm 0.4.0 or newer. Tested with 0.4.0 on:
  *   - Teensy 3.6
  *   - LilyGo T-Display S3 (ESP32-S3)
  */
@@ -137,10 +143,45 @@ namespace craft {
          */
         void setMusic(AudioSource* music) {
             if (music) music->setSampleRate(_sampleRate);
+            // Stop a change that changeMusic started, and let a generate()
+            // that is in the middle of it finish
+            _changing.store(false);
+            while (_generating.load()) yield();
             _music.store(music);
             // generate() may be running in another task with the previous
             // music. (In an interrupt it cannot be: this code would not run.)
             while (_generating.load()) yield();
+        }
+
+        /**
+         * @brief Fade out the music that is playing, then start other music
+         *
+         * It returns at once; the fade and the change happen while the
+         * output plays. The effects are not faded. The previous music is
+         * used until isChangingMusic returns false; do not delete it before.
+         * Calling it again during a fade replaces the music that will start.
+         *
+         * @param music     The music to start, or nullptr for none. It plays
+         *                  from where it is: a new XmMusic from its beginning,
+         *                  one that played before from where it stopped
+         *                  (call its restart() first to start it again)
+         * @param fadeSeconds   The duration of the fade-out
+         */
+        void changeMusic(AudioSource* music, float_t fadeSeconds) {
+            if (music) music->setSampleRate(_sampleRate);
+            if (fadeSeconds < 0) fadeSeconds = 0;
+            uint32_t frames = (uint32_t)(fadeSeconds * _sampleRate);
+            _fadeStep = frames ? 65536 / frames + 1 : 65536;
+            _nextMusic.store(music);
+            _changing.store(true);
+        }
+
+        /**
+         * @brief Check whether a change started by changeMusic is still in
+         * progress. With no output playing it stays in progress
+         */
+        bool isChangingMusic() {
+            return _changing.load();
         }
 
         /**
@@ -260,6 +301,28 @@ namespace craft {
             else {
                 memset(out, 0, frames * 2 * sizeof(int16_t));
             }
+            if (_changing.load()) {
+                // Fade the music out, one step per frame. When it is silent,
+                // or if there is no music, the next music takes its place
+                // and plays from the next call on
+                const int32_t step = (int32_t)_fadeStep;
+                uint32_t i = 0;
+                if (music) {
+                    for (; i < frames && _fade > 0; i++) {
+                        _fade -= step;
+                        if (_fade < 0) _fade = 0;
+                        const int32_t gain = _fade >> 4;
+                        out[i * 2] = (int16_t)((out[i * 2] * gain) >> 12);
+                        out[i * 2 + 1] = (int16_t)((out[i * 2 + 1] * gain) >> 12);
+                    }
+                }
+                if (!music || _fade == 0) {
+                    memset(out + i * 2, 0, (frames - i) * 2 * sizeof(int16_t));
+                    _music.store(_nextMusic.load());
+                    _fade = 65536;
+                    _changing.store(false);
+                }
+            }
             if (_sfx) xm_sfx_mix(_sfx, out, frames);
             _generating.store(false);
         }
@@ -300,6 +363,11 @@ namespace craft {
         // interrupt or in another task
         std::atomic<AudioSource*> _music{ nullptr };
         std::atomic<bool> _generating{ false };
+        // A change of music with a fade-out
+        std::atomic<AudioSource*> _nextMusic{ nullptr };
+        std::atomic<bool> _changing{ false };
+        volatile uint32_t _fadeStep = 65536;    // Per frame, in 1/65536
+        int32_t _fade = 65536;                  // Gain of the music; used by generate() only
     };
 
 } // namespace craft
