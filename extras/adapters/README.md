@@ -72,7 +72,7 @@ Audio has two sides, and each is a small class:
 | `ESP32_USB_stream_audio.h` | `craft::ESP32UsbStreamAudio` | Output: sends the audio over the USB serial port to a computer, which plays it. For development on boards without audio hardware | ESP32 | LilyGo T-Display S3 |
 | `libxm_music.h` | `craft::XmMusic` | Source: XM, MOD and S3M tracker music, played from flash | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) | Teensy 3.6, LilyGo T-Display S3 |
 
-| `libxm_sfx.h` | `craft::XmSfx` | Source: sound effects made from WAV files, played from flash and mixed with music | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) 0.2.0 | LilyGo T-Display S3 |
+| `libxm_sfx.h` | `craft::XmSfx` | Source: sound effects made from WAV files, played from flash and mixed with music | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) 0.2.0 | Teensy 3.6, LilyGo T-Display S3 |
 
 The ESP32-S3 has no analogue output pins and no Bluetooth Classic, so it cannot send audio to ordinary Bluetooth speakers. There is no adapter yet for an I2S amplifier or DAC board, which is the usual audio hardware for an ESP32.
 
