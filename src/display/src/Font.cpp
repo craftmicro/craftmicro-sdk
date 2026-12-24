@@ -137,13 +137,6 @@ namespace craft {
         return g;
     }
 
-    /**
-     * Prepare to render the next line
-     * @param glyph The glyph info object containing the character details
-     * @param y The y position in local coordinates
-     */
-    void beginLine(GlyphInfo* glyph, int16_t y);
-
     /*
      * Prepare to render the next line
      */
