@@ -7,7 +7,7 @@
 namespace craft {
 
     /**
-     * Bump (normal map) filter
+     * @brief A filter that lightens and darkens pixels using a normal map and a light source.
      */
     class BumpFilter : public Filter, public MemoryPool<BumpFilter> {
     public:
@@ -15,7 +15,7 @@ namespace craft {
         /**
          * @brief Construct a new Bump Filter object or grab one from, the pool
          *
-         * @param tilemap 	The tilemap to use
+         * @param pixmapData The pixmap that contains the normal map
          * @param tileIndex The index of the active tile
          * @param lightSource The light source
          * @return BumpFilter* The new bunmp filter object

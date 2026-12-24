@@ -4,6 +4,11 @@
 
 namespace craft {
 
+    /**
+     * @brief The preset input modes that can be passed to Input::setMode
+     *
+     * The description of each mode lists the pins (p1 to p6) that setMode expects.
+     */
     enum class InputType {
 
         /**
@@ -113,93 +118,125 @@ namespace craft {
 
     };
 
+    /**
+     * @brief The actions of a button or analogue input that can be mapped to an event
+     */
     enum class ClickType {
-        none = 0,
+        none = 0, ///< No action. In Input::unmap this means all click types
 
         // Normal digital button actions
-        click = 1, // Short click and release
-        dbl_click = 2, // Two quick clicks in succession
-        press = 3, // XXX A longer press and release (not common. See hold)
-        hold = 4, // Hold down
-        click_press = 5, // XXX A quick click then a longer press and release (not common. See click_hold)
-        click_hold = 6, // A quick click, then hold down
+        click = 1, ///< Short click and release
+        dbl_click = 2, ///< Two quick clicks in succession
+        press = 3, ///< XXX A longer press and release (not common. See hold)
+        hold = 4, ///< Hold down
+        click_press = 5, ///< XXX A quick click then a longer press and release (not common. See click_hold)
+        click_hold = 6, ///< A quick click, then hold down
 
         // Other digital button actions
-        down = 10, // Any time a button goes from off to on
-        up = 11, // Any time a button goes on to off
+        down = 10, ///< Any time a button goes from off to on
+        up = 11, ///< Any time a button goes on to off
 
         // Normal analogue actions
-        move = 20, // For analogue inputs, this is any movement over the threshhold
-        move_positive = 21, // For analogue inputs, this is any positive movement over over the threshhold
-        move_negative = 22, // For analogue inputs, this is any negative movement over over the threshhold
+        move = 20, ///< For analogue inputs, this is any movement over the threshhold
+        move_positive = 21, ///< For analogue inputs, this is any positive movement over over the threshhold
+        move_negative = 22, ///< For analogue inputs, this is any negative movement over over the threshhold
 
         // Other analogue actions
-        release = 30  // For analogue inputs, this is a return to neutral
+        release = 30  ///< For analogue inputs, this is a return to neutral
 
-    };
-
-    enum class PinType {
-        digital,
-        digitalNC,
-        analog, // Analogue, 0=off, >0 is on
-        analog_mid  // Analogue, middle=off, away from middle is on (+ve and -ve)
-    };
-
-    typedef uint8_t pin;
-
-    enum class PinState {
-        psRest, 					// Resting state
-        psDown1DB,					// Button down, debounce period
-        psDown1,					// Down
-        psUp1DB,					// Button up, debounce period
-        psUp1,						// Up after debounce
-        psPress1DB,					// Button up after press, debounce period
-        psDown2DB,					// Button down second time, debounce period
-        psDown2,					// Down second time
-        psUp2DB,					// Button up, debounce period
-        psPress2DB,					// Button up after second press, debounce period
-        psHold,						// Hold button down (first or second click)
-        psLastDB,					// Button up, debounce period. Rest after
     };
 
     /**
-     * An input mapping
+     * @brief The electrical type of an input pin
+     */
+    enum class PinType {
+        digital, ///< Digital. The button is down when the pin reads HIGH
+        digitalNC, ///< Digital. The button is down when the pin reads LOW
+        analog, ///< Analogue, 0=off, >0 is on
+        analog_mid  ///< Analogue, middle=off, away from middle is on (+ve and -ve)
+    };
+
+    /**
+     * @brief A pin number
+     */
+    typedef uint8_t pin;
+
+    /**
+     * @brief The states of a digital pin while Input::update detects clicks, presses and holds
+     */
+    enum class PinState {
+        psRest, 					///< Resting state
+        psDown1DB,					///< Button down, debounce period
+        psDown1,					///< Down
+        psUp1DB,					///< Button up, debounce period
+        psUp1,						///< Up after debounce
+        psPress1DB,					///< Button up after press, debounce period
+        psDown2DB,					///< Button down second time, debounce period
+        psDown2,					///< Down second time
+        psUp2DB,					///< Button up, debounce period
+        psPress2DB,					///< Button up after second press, debounce period
+        psHold,						///< Hold button down (first or second click)
+        psLastDB,					///< Button up, debounce period. Rest after
+    };
+
+    /**
+     * @brief A mapping from one click type on a pin to an event
      */
     typedef struct InputMapS {
-        ClickType clickType;
-        uint32_t event;
-        uint16_t threshhold;
-        struct InputMapS* next;
+        ClickType clickType; ///< The click type that sends the event
+        uint32_t event; ///< The event that is sent through the Messenger
+        uint16_t threshhold; ///< Threshhold for an analogue pin, as passed to Input::map
+        struct InputMapS* next; ///< The next mapping of the same pin, or null
     } InputMap;
 
     /**
-     * A listening pin
+     * @brief A pin that Input reads, with its current state and its mappings
      */
     typedef struct InputPinS {
-        uint8_t pin;
-        PinType pinType;
-        PinState state;
-        float_t time;
-        float_t downTime;   // How long the button was down when a release was first read
-        InputMap* mappings;
-        struct InputPinS* next;
+        uint8_t pin; ///< The pin number
+        PinType pinType; ///< The electrical type of the pin
+        PinState state; ///< The current state of click detection
+        float_t time; ///< Seconds counted in the current state
+        float_t downTime;   ///< How long the button was down when a release was first read
+        InputMap* mappings; ///< The first mapping of this pin, or null
+        struct InputPinS* next; ///< The next pin, or null
     } InputPin;
 
     /**
-     * Handle input
+     * @brief Reads input pins and sends an event when a mapped button action occurs
+     *
+     * Each mapped pin is read in update(). Clicks, double clicks, presses and holds
+     * are detected from how long the pin stays in each state, and the event of each
+     * matching mapping is sent through the Messenger.
      */
     class Input {
 
     public:
 
+        /**
+         * Seconds to wait after a pin changes before the pin is read again to confirm the change
+         */
         static constexpr float_t TIME_DEBOUNCE = 0.03f;
+
+        /**
+         * Seconds. A button released after less than this time is a click. Otherwise it is a press
+         */
         static constexpr float_t TIME_PRESS = 0.6f;
+
+        /**
+         * Seconds that a button must stay down to be a hold
+         */
         static constexpr float_t TIME_HOLD = 0.6f;
+
+        /**
+         * Seconds after a button is released in which a second push starts a double click.
+         * If there is no second push in this time, a click is sent
+         */
         static constexpr float_t TIME_DBLCLICK = 0.2f;
 
         /**
          * Constructor
-         *
+         * @param messenger The messenger that the input events are sent through
          */
         Input(Messenger* messenger);
 
@@ -208,6 +245,12 @@ namespace craft {
          * as well, or instead of, setting the mode. See the definition for InputType for the
          * pins that should be specified when calling this method.
          * @param mode 		The input mode
+         * @param p1 		First pin of the mode (see InputType)
+         * @param p2 		Second pin of the mode, if the mode has one
+         * @param p3 		Third pin of the mode, if the mode has one
+         * @param p4 		Fourth pin of the mode, if the mode has one
+         * @param p5 		Fifth pin of the mode, if the mode has one
+         * @param p6 		Sixth pin of the mode, if the mode has one
          */
         void setMode(InputType mode, pin p1 = 0, pin p2 = 0, pin p3 = 0, pin p4 = 0, pin p5 = 0, pin p6 = 0);
 
@@ -250,7 +293,7 @@ namespace craft {
         /**
          * Remove a pin mapping from a pin.
          * @param  	pin 		The pin to unmap
-         * @param 	ClickType 	The click type to unmap. If 0 will unmap all clickTypes for pin
+         * @param 	clickType 	The click type to unmap. If ClickType::none will unmap all clickTypes for pin
          * @return     The input for chaining
          */
         Input* unmap(pin pin, ClickType clickType = craft::ClickType::none);
@@ -269,7 +312,8 @@ namespace craft {
         void setActive(bool state);
 
         /**
-         * Update inputs
+         * Update inputs: read each mapped pin and send the events of the actions that are detected
+         * @param dt Seconds since the previous call
          */
         void update(float_t dt);
 

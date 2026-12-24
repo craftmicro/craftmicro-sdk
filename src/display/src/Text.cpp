@@ -63,9 +63,8 @@ namespace craft {
         dirty();
     }
 
-    /**
-     * @brief Set the text alignment
-     * @param align The alignment
+    /*
+     * Set the text alignment
      */
     void Text::align(TextAlign a) {
         if (_align == a) return;
@@ -164,9 +163,8 @@ namespace craft {
         DisplayObject::transform(t);
     }
 
-    /**
-     * @brief Called every frame to begin rendering this object
-     * @param y The global y coordinate
+    /*
+     * Begin the render sweep for the current frame
      */
     void Text::beginRender(ClipRect* updateArea) {
         DisplayObject::beginRender(updateArea);
@@ -187,9 +185,8 @@ namespace craft {
         }
     }
 
-    /**
+    /*
      * Prepare to render the next line
-     * @param ry The local y coordinate
      */
     void Text::beginLine(int16_t ry) {
         // Exit early if we have no more characters to render
@@ -219,10 +216,8 @@ namespace craft {
         }
     }
 
-    /**
-     * Read a pixel from the object and advance position
-     * @param c (out) color
-     * @param a (out) alpha
+    /*
+     * Read a pixel from the text and advance position
      */
     void Text::calcPixel(int16_t rx, int16_t ry) {
         _ra = 0;

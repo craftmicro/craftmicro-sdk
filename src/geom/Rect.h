@@ -8,7 +8,7 @@
 namespace craft {
 
     /**
-     * A float rectangle class
+     * @brief A rectangle with floating point coordinates
      */
     class Rect {
 

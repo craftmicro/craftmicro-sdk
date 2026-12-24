@@ -8,7 +8,9 @@
 namespace craft {
 
     /**
-     * Display list that stores a list of display objects in render order.
+     * @brief One character of a font: its character code, its bounds and the position of its pixel data.
+     * Font fills it in. Text keeps the glyphs of the line being rendered in a linked list,
+     * sorted by x position.
      */
     class GlyphInfo : public LinkedList<GlyphInfo>, public MemoryPool<GlyphInfo> {
 
@@ -17,6 +19,8 @@ namespace craft {
         /**
          * Create factory method. Uses memory pool
          * for object re-use.
+         * @param c The character code
+         * @return The new or recycled object
          */
         static GlyphInfo* Create(char c) {
             GlyphInfo* obj = MemoryPool<GlyphInfo>::Create();
@@ -40,11 +44,9 @@ namespace craft {
         void reset();
 
         /**
-         * @brief Set the glyph to a new character and position
+         * @brief Set the character code of the glyph
          *
          * @param c 	The character code
-         * @param x 	The x position
-         * @param baseline The y position of the baseline
          */
         void set(char c);
 

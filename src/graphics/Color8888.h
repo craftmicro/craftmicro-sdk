@@ -203,6 +203,7 @@ namespace craft {
      * @param	r		Red component
      * @param	g		Green component
      * @param	b		Blue component
+     * @param	a		Alpha 0.0 - 1.0
      * @return		The RGB888 color
      **/
     inline color8888 to8888(
@@ -231,7 +232,7 @@ namespace craft {
 
     /**
      * Converts RGB565 format to RGB8888 32bit format
-     * @param	color	The RGB565 color to convert
+     * @param	c		The RGB565 color to convert
      * @return		The RGB888 color
      **/
     inline color8888 to8888(uint16_t c) {
@@ -252,6 +253,8 @@ namespace craft {
     /**
      * Converts mono (1-bit) to RGB8888 32bit format
      * @param  c 	The mono value (0-1)
+     * @param  lo 	The color to return when the mono value is 0
+     * @param  hi 	The color to return when the mono value is 1
      * @return		The RGB888 color
      */
     inline color8888 monoTo8888(uint8_t c, color8888 lo = Color8888::Black, color8888 hi = Color8888::White) {
@@ -370,6 +373,14 @@ namespace craft {
         g += ((bg & 0x00ff00) - g) * a >> 8;
         return (rb & 0xff00ff) | (g & 0xff00);
     }
+    /**
+     * Blend two ARGB8888 pixels. Calls blend888 with the same arguments, so the alpha
+     * channels of fg and bg are not used and the alpha channel of the result is 0.
+     * @param	fg		First color in ARGB 32-bit
+     * @param	bg		Second color in ARGB 32-bit
+     * @param	alpha	Alpha 0.0 - 1.0. The result is fg when alpha is 0.0, and is closer to bg when alpha is larger
+     * @return       Blended color
+     */
     // XXX: fg and bg can have alpha value. premultiply alpha, then blend?
     inline color8888 blend8888(color8888 fg, color8888 bg, alpha_t alpha) {
         return blend888(fg, bg, alpha);
@@ -378,9 +389,9 @@ namespace craft {
     /**
      * Calculate the pre-multiplied value of a 32-bit RGB color to the two
      * split components required for 888 fast blending.
-     * @param color  	RGB888 color
-     * @param color  	(out) RB split component
-     * @param color  	(out) G split component
+     * @param c  	RGB888 color
+     * @param rb  	(out) RB split component
+     * @param g  	(out) G split component
      */
     inline void prepare888(color888 c, uint32_t& rb, uint32_t& g) {
         rb = c & 0xff00ff;

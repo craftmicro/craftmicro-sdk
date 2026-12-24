@@ -6,7 +6,7 @@
 namespace craft {
 
     /**
-     * A shape (polygon)
+     * @brief A display object for a polygon that is defined by an array of points.
      */
     class Shape : public DisplayObject, public MemoryPool<Shape> {
 
@@ -17,6 +17,13 @@ namespace craft {
          * @return The new or recycled object
          */
         static Shape* Create();
+
+        /**
+         * Create a new object or take one from the pool, and pass the points to set
+         * @param points An array of points
+         * @param len The number of points
+         * @return The new or recycled object
+         */
         static Shape* Create(Point** points, uint16_t len);
 
         /**

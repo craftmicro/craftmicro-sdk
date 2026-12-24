@@ -232,7 +232,7 @@ namespace craft {
 
     /**
      * Convert 32-bit ARGB to 16-bit RGB565 format and 8-bit alpha
-     * @param	colour		The ARGB 32-bit colour
+     * @param	c			The ARGB 32-bit colour
      * @param	alpha 		(out) The 8-bit alpha (0-255)
      **/
     inline color565 to565a8(color8888 c, uint8_t& alpha) {
@@ -353,11 +353,17 @@ namespace craft {
 
     /**
      * Calculate the pre-multiplied value of alpha for fast blending. Converts to range 0-31
-     * @param alpha  	Alpha value 0-255
+     * @param a  	Alpha value 0-255
+     * @return The alpha value 0-31
      */
     inline uint8_t alpha5bit(uint8_t a) {
         return a >> 3;
     }
+    /**
+     * Calculate the pre-multiplied value of alpha for fast blending. Converts to range 0-31
+     * @param a  	Alpha value 0.0 - 1.0. Values outside this range are clamped
+     * @return The alpha value 0-31
+     */
     inline uint8_t alpha5bit(alpha_t a) {
         return (uint8_t)(alphaClamp(a) * 31);
     }

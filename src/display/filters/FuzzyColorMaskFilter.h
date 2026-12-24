@@ -5,7 +5,7 @@
 namespace craft {
 
     /**
-     * Fuzzy color-mask filter
+     * @brief A filter that makes pixels transparent when their color is within a threshold of the mask color.
      */
     class FuzzyColorMaskFilter : public Filter, public MemoryPool<FuzzyColorMaskFilter> {
     public:
@@ -98,9 +98,24 @@ namespace craft {
         }
 
     protected:
+        /**
+         * @brief The red component of the mask color
+         */
         uint8_t _r;
+
+        /**
+         * @brief The green component of the mask color
+         */
         uint8_t _g;
+
+        /**
+         * @brief The blue component of the mask color
+         */
         uint8_t _b;
+
+        /**
+         * @brief The threshold (0.0 - 1.0)
+         */
         float_t _t;
 
         /**

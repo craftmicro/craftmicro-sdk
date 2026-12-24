@@ -6,7 +6,7 @@
 namespace craft {
 
     /**
-     * Point float_t class
+     * @brief A 2D point with floating point coordinates
      */
     class Point {
     public:

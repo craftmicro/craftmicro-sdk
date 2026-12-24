@@ -51,7 +51,8 @@ namespace craft {
     } Event;
 
     /**
-     * Listener. An object that is listening for a message.
+     * @brief An object that listens for events sent by a Messenger.
+     *
      * Inherit from this class to be able to listen for events.
      */
     class Listener {
@@ -68,9 +69,10 @@ namespace craft {
     };
 
     /**
-     * Listener that fires a callback.
-     * Example usage:
+     * @brief A Listener that calls a callback function when it receives an event.
      *
+     * Example usage:
+     * @code
      * // Define the callback function
      * bool handleTheEvent( uint32_t event, void* data ) {
      * 		// Do something
@@ -85,7 +87,7 @@ namespace craft {
      *
      * // Add the listener to listen for the "action_play" event
      * messenger->addListener( Event::action_play, listener );
-     *
+     * @endcode
      */
     class CallbackListener : public Listener {
     public:
@@ -117,30 +119,65 @@ namespace craft {
     };
 
     /**
-     * Listener item. Holds details of a single listener in a linked list.
+     * @brief One entry in a Messenger's linked list of listeners: an event, a listener and its message data.
      */
     class ListenerItem : public LinkedList<ListenerItem> {
     public:
+        /**
+         * @brief Construct a new Listener Item object
+         *
+         * @param event The event that the listener is listening for
+         * @param listener The listener
+         * @param messageData The data to pass to the listener with the event
+         */
         ListenerItem(uint32_t event, Listener* listener, void* messageData);
 
+        /**
+         * The event that the listener is listening for
+         */
         uint32_t event;
+
+        /**
+         * The listener whose listen method is called
+         */
         Listener* listener;
+
+        /**
+         * The data that is passed to the listen method
+         */
         void* messageData;
     };
 
     /**
-     * Timer item. A special listener that is triggered on a timer
+     * @brief One entry in a Messenger's linked list of timers. Its listener is called each time the trigger time has passed.
      */
     class TimerItem : public ListenerItem {
     public:
+        /**
+         * @brief Construct a new Timer Item object
+         *
+         * @param event The event that is passed to the listener
+         * @param triggerTime The time between calls to the listener, in the units of the time passed to Messenger::update (App passes seconds)
+         * @param listener The listener
+         * @param messageData The data to pass to the listener with the event
+         */
         TimerItem(uint32_t event, float_t triggerTime, Listener* listener, void* messageData);
 
+        /**
+         * The time between calls to the listener
+         */
         float_t triggerTime;
+
+        /**
+         * The time accumulated since the listener was last called
+         */
         float_t currentTime;
     };
 
     /**
-     * Listener functionality (events and callbacks). The listen method is called on the Listener
+     * @brief Sends events to the listeners that are registered for them, and runs timers.
+     *
+     * The listen method is called on the Listener
      * when an event it is interested in is fired.
      */
     class Messenger {

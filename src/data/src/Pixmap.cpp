@@ -3,10 +3,35 @@
 
 namespace craft {
 
+    /**
+     * @brief Read one pixel of a pixmap that has no palette
+     *
+     * @param data Pointer to the pixel data
+     * @param palette Not used
+     * @param c_accessor The function that reads a stored pixel and converts it to color8888
+     * @param bitWidth Not used
+     * @param bitMask Not used
+     * @param offset The offset of the pixel, in pixels, from the start of the pixel data
+     * @param result (out) The color of the pixel
+     */
     void _pixmapGetPixelFromData(uint8_t* data, color8888* palette, access8888 c_accessor, uint8_t bitWidth, uint8_t bitMask, uint32_t offset, uint32_t& result) {
         c_accessor(data, offset, result);
     }
 
+    /**
+     * @brief Read one pixel of a pixmap that has a palette
+     *
+     * Reads the palette index of the pixel and returns the palette color at that index.
+     * Indexes are packed from the most significant bit and can cross a byte boundary.
+     *
+     * @param data Pointer to the pixel data (packed palette indexes)
+     * @param palette The palette as color8888 values
+     * @param c_accessor Not used
+     * @param bitWidth The width of one palette index, in bits
+     * @param bitMask The bit mask of one palette index
+     * @param offset The offset of the pixel, in pixels, from the start of the pixel data
+     * @param result (out) The color of the pixel
+     */
     void _pixmapGetPixelFromPalette(uint8_t* data, color8888* palette, access8888 c_accessor, uint8_t bitWidth, uint8_t bitMask, uint32_t offset, uint32_t& result) {
         uint32_t bits = bitWidth * offset;
         uint32_t byteOffset = bits >> 3;

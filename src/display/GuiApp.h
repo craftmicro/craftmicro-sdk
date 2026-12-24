@@ -8,6 +8,10 @@
 namespace craft {
 
     /**
+     * @brief An App that creates a base Window for GUI widgets.
+     * The constructor creates the window with the size of the stage, sets its
+     * style and adds it to the stage.
+     *
      * Intention:
      *
      * Window:
@@ -28,7 +32,6 @@ namespace craft {
          * @param title             A title for the application (displayed in main window)
          * @param acronym           A short acronym when the full title cannot be displayed. Max 4 characters.
          * @param icon              Index of the icon (0 for no icon)
-         * @param bufferHeight      The height of the line buffer, in lines. Default = 1. Full framebuffer = 0.
          */
         GuiApp(Display* display, Style* style, char* title, char* acronym = nullptr, int icon = 0);
 

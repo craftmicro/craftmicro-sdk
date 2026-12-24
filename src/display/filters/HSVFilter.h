@@ -5,7 +5,7 @@
 namespace craft {
 
     /**
-     * Hue Saturation Value filter
+     * @brief A filter that adds an amount to the hue, saturation and value of each pixel.
      */
     class HSVFilter : public Filter, public MemoryPool<HSVFilter> {
 
@@ -68,8 +68,19 @@ namespace craft {
             v = 0;
         }
 
+        /**
+         * @brief The amount added to the hue
+         */
         float_t h = 0;
+
+        /**
+         * @brief The amount added to the saturation
+         */
         float_t s = 0;
+
+        /**
+         * @brief The amount added to the value
+         */
         float_t v = 0;
 
     };

@@ -5,7 +5,11 @@
 
 namespace craft {
 
+    /**
+     * @brief The type of a light
+     */
     enum class LightType {
+        /// The light has the same direction and strength at every position
         Directional,
         /*
         Point,
@@ -14,7 +18,7 @@ namespace craft {
     };
 
     /**
-     * Light class
+     * @brief A light source.
      *
      * Used as a light source for any objects that require one (@see BumpFilter)
      */
@@ -89,8 +93,19 @@ namespace craft {
         void calc(int16_t rx, int16_t ry, float_t& s, float_t& dx, float_t& dy);
 
     protected:
+        /**
+         * @brief The attenuation squared. Calculated by update
+         */
         float_t _a = 0;
+
+        /**
+         * @brief The cosine of the direction. Calculated by update
+         */
         float_t _dx = 0;
+
+        /**
+         * @brief The sine of the direction. Calculated by update
+         */
         float_t _dy = 0;
     };
 

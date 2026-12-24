@@ -2,7 +2,7 @@
 
 namespace craft {
 
-    /**
+    /*
      * Create the Tween item
      */
     TweenItem::TweenItem(float_t* property, float_t from, float_t to, float_t seconds, EasingFunction ease, TweenCallback callback, void* callbackData) {
@@ -29,7 +29,7 @@ namespace craft {
         return next;
     }
 
-    /**
+    /*
      * Add an Tween
      */
     void Tween::addTween(float_t* property, float_t from, float_t to, float_t seconds, EasingFunction ease, TweenCallback callback, void* callbackData) {
@@ -38,7 +38,7 @@ namespace craft {
         _tweens = item;
     }
 
-    /**
+    /*
      * Remove all tweens for a property
      */
     void Tween::removeTween(float_t* property) {
@@ -59,8 +59,8 @@ namespace craft {
         }
     }
 
-    /**
-     * Trigger an event
+    /*
+     * Update all tweens
      */
     void Tween::update(float_t dt) {
         TweenItem* item = _tweens;

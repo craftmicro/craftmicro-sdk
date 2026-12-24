@@ -11,7 +11,7 @@ namespace craft {
     typedef int (*displayObjectCompareFunc)(DisplayObject*, DisplayObject*);
 
     /**
-     * Display list that stores a list of display objects in render order.
+     * @brief Display list that stores a list of display objects in render order.
      */
     class DisplayList : public LinkedList<DisplayList>, public MemoryPool<DisplayList> {
     public:

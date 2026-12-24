@@ -5,6 +5,35 @@ difficult to keep track of the current state of the library. This file is for
 recording what's currently being worked on (before it gets moved to the
 CHANGELOG).
 
+## 24 December 2026
+
+Possible code faults, found while the documentation comments were being
+written. None is confirmed or fixed. Look at each one later:
+
+- `get888as5565` and `get888as8565` (`graphics/src/Bitmap.cpp`) read blue from
+  `p[1]`, which is the green byte, not from `p[2]`
+- `get565asARGB` (`graphics/src/Bitmap.cpp`) contains the term
+  `((p[0] & 0b11) >> 6)`, which is always 0
+- `getAccessorForBits` (`data/src/Data.cpp`) returns `get8bits` for 32, 24 and
+  16 bits
+- `PrefabTransformFlag` (`data/Prefab.h`) has values up to `0x10000000`, but
+  `PrefabItemData::transforms` is a `uint8_t`
+- `display/World.h` is not valid C++ (`class World extends DisplayObject`, no
+  `;` after the class) and has no `.cpp`
+- `Map::goToSection` (`data/Map.h`) and `Menu::remove` (`display/gui/Menu.h`)
+  are declared but have no implementation
+- `display/src/Font.cpp` declares a free function
+  `void beginLine(GlyphInfo* glyph, int16_t y);` that is never defined
+- `blend8888` (`graphics/Color8888.h`) calls `blend888`, so the alpha byte of
+  its result is 0
+- `Light::_a` is calculated by `update()` but `calc()` does not use it
+- `Borders::inset`, `PlySpriteAnim::repeats` and `packedbdf_t::cap_height` are
+  not read by any SDK code. `Font` checks `packedbdf_t::unicode` but returns 0
+  either way
+- `Style`'s `panelBackgroundColor`, `panelBorderColor` and
+  `panelHighlightColor` each have two values, and only
+  `panelBackgroundColor[0]` is read
+
 ## 14 May 2025
 
 I am fixing the Aseprite lua script tha reads back pixmaps. Working through the

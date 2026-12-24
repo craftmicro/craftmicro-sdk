@@ -8,7 +8,8 @@ namespace craft
 {
 
     /**
-     * Filter base class
+     * @brief Base class for filters.
+     *
      * A filter is used to modify pixels of a display object just before rendering them.
      *
      * A filter is treated as a display object. All the render methods of IDrawable are

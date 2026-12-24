@@ -55,11 +55,8 @@ namespace craft {
         return false;
     }
 
-    /**
-     * @brief Return the pixel width of a character
-     *
-     * @param c 	The ordinal character code
-     * @return uint8_t The width, in pixels (0 if not found)
+    /*
+     * Return the pixel width of a character (0 if not found)
      */
     uint8_t Font::charWidth(uint16_t c) {
         uint32_t bitoffset;
@@ -142,15 +139,13 @@ namespace craft {
 
     /**
      * Prepare to render the next line
+     * @param glyph The glyph info object containing the character details
      * @param y The y position in local coordinates
      */
     void beginLine(GlyphInfo* glyph, int16_t y);
 
-    /**
-     * @Brief Prepare to render the next line
-     *
-     * @param glyph The glyph info object containing the character details
-     * @param y The local y coordinate
+    /*
+     * Prepare to render the next line
      */
     void Font::beginLine(GlyphInfo* glyph, int16_t y) {
         // Check if render has started
@@ -193,14 +188,8 @@ namespace craft {
         }
     }
 
-    /**
-     * @brief Fetch a pixel on the current line at the specified x coordinate
-     *
-     * @see beginLine
-     *
-     * @param glyph The glyph info object containing the character details
-     * @param x The x position in local coordinates
-     * @return float_t The pixel value (0.0 - 1.0)
+    /*
+     * Fetch a pixel on the current line at the specified x coordinate
      */
     float_t Font::getPixel(GlyphInfo* glyph, int16_t x) {
         uint32_t index = glyph->dataOffset + (x - glyph->bounds->x) * _bpp;

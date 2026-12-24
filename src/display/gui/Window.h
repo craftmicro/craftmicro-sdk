@@ -7,7 +7,8 @@
 namespace craft {
 
     /**
-     * A GUI window
+     * @brief A GUI widget with a background and a menu.
+     * A window can contain other widgets.
      */
     class Window : public Widget, public MemoryPool<Window> {
     private:

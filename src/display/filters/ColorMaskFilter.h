@@ -5,8 +5,7 @@
 namespace craft {
 
     /**
-     * Color-mask filter
-     * Makes a specifc color transparent
+     * @brief A filter that makes pixels of one specific color transparent.
      */
     class ColorMaskFilter : public Filter, public MemoryPool<ColorMaskFilter> {
     public:

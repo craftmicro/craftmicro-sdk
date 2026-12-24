@@ -93,7 +93,12 @@ namespace craft {
         /**
          * @brief Transform an offset point using the matrix
          *
+         * The origin is subtracted from the point, the point is transformed, and the
+         * origin is added back.
+         *
          * @param p (out) The point to transform
+         * @param originX X coordinate of the origin
+         * @param originY Y coordinate of the origin
          */
         void transform(Point* p, float_t originX, float_t originY);
 
@@ -109,7 +114,8 @@ namespace craft {
          * @brief Transform a point using the matrix and return a Point with the new values
          *
          * @param x The X coordinate
-         * @param x The Y coordinate
+         * @param y The Y coordinate
+         * @return Point* A new Point (allocated with new) with the transformed coordinates
          */
         Point* transform(float_t x, float_t y);
 
@@ -123,7 +129,12 @@ namespace craft {
         /**
          * @brief Transform an offset point using the inverse matrix
          *
+         * The matrix is translated by (ox, oy), the point is transformed by the inverse
+         * of that matrix, and the matrix is translated back by (-ox, -oy).
+         *
          * @param p (out) The point to transform
+         * @param ox X offset added to the matrix translation during the transform
+         * @param oy Y offset added to the matrix translation during the transform
          */
         void inverseTransform(Point* p, float_t ox, float_t oy);
 
@@ -139,7 +150,8 @@ namespace craft {
          * @brief Transform the point using the inverse matrix and return a Point with the new values
          *
          * @param x The X coordinate
-         * @param x The Y coordinate
+         * @param y The Y coordinate
+         * @return Point* A new Point (allocated with new) with the transformed coordinates
          */
         Point* inverseTransform(float_t x, float_t y);
 

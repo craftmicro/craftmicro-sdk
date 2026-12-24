@@ -8,18 +8,23 @@
 namespace craft {
 
     /**
-     * A font class that implements the packed BDF format
+     * @brief Reads the glyph sizes and glyph pixels of a font in the packed BDF format.
+     * Text uses it to draw characters.
      */
     class Font {
     public:
 
         /**
          * @brief Construct a new Font object
+         *
+         * @param font The packed BDF font data
          */
         Font(const packedbdf_t* font);
 
         /**
          * @brief Get the line height
+         *
+         * @return uint8_t The line height, in pixels
          */
         uint8_t lineHeight();
 
@@ -27,7 +32,7 @@ namespace craft {
          * @brief Return the pixel width of a character
          *
          * @param c 	The ordinal character code
-         * @return uint8_t The width, in pixels
+         * @return uint8_t The width, in pixels (0 if the character is not in the font)
          */
         uint8_t charWidth(uint16_t c);
 
@@ -56,7 +61,7 @@ namespace craft {
         GlyphInfo* glyphInfo(uint16_t c);
 
         /**
-         * @Brief Prepare to render the next line
+         * @brief Prepare to render the next line
          *
          * @param glyph The glyph info object containing the character details
          * @param y The local y coordinate

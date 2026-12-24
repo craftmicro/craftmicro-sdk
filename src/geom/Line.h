@@ -9,7 +9,7 @@
 namespace craft {
 
     /**
-     * Line segment
+     * @brief A line segment between a start point (x, y) and an end point (x2, y2)
      */
     class Line {
     public:
@@ -137,12 +137,34 @@ namespace craft {
         }
 
     protected:
+        /**
+         * @brief Calculate x * y2 - y * x2 for this line
+         *
+         * This is the determinant of the 2x2 matrix whose rows are the start point and the end point.
+         *
+         * @return double The determinant
+         */
         inline double determinant() {
             return this->x * this->y2 - this->y * this->x2;
         }
+        /**
+         * @brief Calculate the determinant of the 2x2 matrix with rows (a, b) and (c, d)
+         *
+         * @param a Value in row 1, column 1
+         * @param b Value in row 1, column 2
+         * @param c Value in row 2, column 1
+         * @param d Value in row 2, column 2
+         * @return double a * d - b * c
+         */
         static inline double Determinant(float_t a, float_t b, float_t c, float_t d) {
             return a * d - b * c;
         }
+        /**
+         * @brief Calculate x * y2 - y * x2 for a line
+         *
+         * @param line The line
+         * @return double The determinant of the 2x2 matrix whose rows are the start point and the end point of the line
+         */
         static inline double Determinant(Line* line) {
             return line->x * line->y2 - line->y * line->x2;
         }

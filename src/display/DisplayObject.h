@@ -37,7 +37,7 @@ namespace craft {
     };
 
     /**
-     * The base class for all display objects (@see Stage)
+     * @brief The base class for all display objects. A display object has a position, a size and child objects, and is drawn by the Stage.
      */
     class DisplayObject : public Listener, public IDrawable {
         friend class Stage;
@@ -228,7 +228,7 @@ namespace craft {
 
         /**
          * @brief Set the x coordinate
-         * @param value The new width
+         * @param value The x coordinate
          */
         virtual void x(float_t value);
 
@@ -239,7 +239,7 @@ namespace craft {
 
         /**
          * @brief Set the y coordinate
-         * @param value The new width
+         * @param value The y coordinate
          */
         virtual void y(float_t value);
 
@@ -302,13 +302,13 @@ namespace craft {
 
         /**
          * @brief Set the rotation, in degrees
-         * @param s The new rotation, in degrees
+         * @param r The new rotation, in degrees
          */
         virtual void rotation(float_t r);
 
         /**
          * @brief Adjust the rotation by a value in degrees
-         * @param s The adjustment, in degrees
+         * @param r The adjustment, in degrees
          */
         virtual void rotate(float_t r);
 
@@ -342,7 +342,7 @@ namespace craft {
         /**
          * @brief Convert a global Y coordinate to a local coord
          *
-         * @param x The global Y coordinate
+         * @param y The global Y coordinate
          * @return float_t The local Y coordinate
          */
         float_t globalToLocalY(float_t y);
@@ -474,12 +474,28 @@ namespace craft {
         Matrix* _transform;
 
         /**
-         * List of children
+         * The parent object, or 0 if this object has no parent
          **/
         DisplayObject* _parent = 0;
+
+        /**
+         * The first child in the list of children, or 0 if there are no children
+         */
         DisplayObject* _children = 0;
+
+        /**
+         * The last child in the list of children. addChild adds a child after this one
+         */
         DisplayObject* _childrenTop = 0;
+
+        /**
+         * The next object in the parent's list of children
+         */
         DisplayObject* _next = 0;
+
+        /**
+         * The previous object in the parent's list of children
+         */
         DisplayObject* _prev = 0;
 
     }; // class

@@ -2,7 +2,7 @@
 
 namespace craft {
 
-    /**
+    /*
      * Constructor
      *
      */
@@ -10,7 +10,7 @@ namespace craft {
         _messenger = messenger;
     }
 
-    /**
+    /*
      * Sets the input mode to one of the preset modes. Additional mappings can be added
      * as well, or instead of, setting the mode. See the definition for InputType for the
      * pins that should be specified when calling this method.
@@ -30,7 +30,7 @@ namespace craft {
         }
     }
 
-    /**
+    /*
      * Sets analogue joystick pins. These are mapped automatically to the events for
      * input_up, input_down, input_left and input_right with a threshhold of 50%.
      * @param up    Pin to use for up
@@ -42,7 +42,7 @@ namespace craft {
 
     }
 
-    /**
+    /*
      * Sets D-Pad pins. These are mapped automatically to the events for
      * input_up, input_down, input_left and input_right.
      * @param up    Pin to use for up
@@ -54,7 +54,7 @@ namespace craft {
 
     }
 
-    /**
+    /*
      * Map a specific pin to an input event. Multiple events can be mapped to the same pin, as long
      * as a different clickType is used for each. Examples:
      * 		map( 12, digital, click, input_select ); // Map a click on pin 12 to the 'select' event
@@ -103,7 +103,7 @@ namespace craft {
         return this;
     }
 
-    /**
+    /*
      * Remove a pin mapping from a pin.
      * @param  	pin 		The pin to unmap
      * @param 	ClickType 	The click type to unmap. If 0 will unmap all clickTypes for pin
@@ -136,7 +136,7 @@ namespace craft {
         return this;
     }
 
-    /**
+    /*
      * Remove all pin mappings
      * @return     The input for chaining
      */
@@ -158,7 +158,7 @@ namespace craft {
         return this;
     }
 
-    /**
+    /*
      * Set the active state of the Input object. If false will not fire input events, but will
      * still process pins when update() is called.
      * @param 	state 	true if active, false if not active
@@ -167,7 +167,7 @@ namespace craft {
         _active = state;
     }
 
-    /**
+    /*
      * Update inputs
      */
     void Input::update(float_t dt) {

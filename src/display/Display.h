@@ -9,7 +9,7 @@
 namespace craft {
 
     /**
-     * Display base class
+     * @brief Base class for a display adapter. A subclass sends the pixels to the display hardware.
      *
      * To use this class, you must subclass it and provide all properties:
      * - pixelFormat
@@ -159,9 +159,13 @@ namespace craft {
         int _bufferCapacity = 0;
 
         /**
-         * @brief Left edge and width of the area being drawn, in display pixels
+         * @brief Left edge of the area being drawn, in display pixels
          */
         int _x = 0;
+
+        /**
+         * @brief Width of the area being drawn, in display pixels
+         */
         int _w = 0;
 
         /**

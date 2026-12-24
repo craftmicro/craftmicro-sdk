@@ -5,14 +5,14 @@
 namespace craft {
 
     /**
-     * Shade (lighten and darken) filter
+     * @brief A filter that lightens or darkens each pixel by a fixed amount.
      */
     class ShadeFilter : public Filter, public MemoryPool<ShadeFilter> {
     public:
         /**
          * @brief Construct a new Shade Filter object
          *
-         * @param shade The amount to shade by (-1.0 is fully dark, 1.0 is fully light)
+         * @param amount The amount to shade by (-1.0 is fully dark, 1.0 is fully light)
          */
         ShadeFilter(float_t amount) {
             _a = (amount < -1.0) ? -1.0 : (amount > 1.0) ? 1.0 : amount;
@@ -66,6 +66,9 @@ namespace craft {
 
     protected:
 
+        /**
+         * @brief The amount to shade by (-1.0 to 1.0). Negative darkens, positive lightens
+         */
         float_t _a;
 
     };
