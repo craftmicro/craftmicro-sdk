@@ -1,0 +1,22 @@
+{
+  "rows_per_beat": 4,
+  "beats_per_bar": 4,
+  "layers": {
+    "chords": [1],
+    "drums": [2],
+    "bass": [3],
+    "lead": [4]
+  },
+  "mixes": {
+    "beat": ["drums"],
+    "groove": ["drums", "bass"],
+    "chords": ["drums", "bass", "chords"],
+    "full": ["drums", "bass", "chords", "lead"]
+  },
+  "sections": {
+    "intro": [2, 3],
+    "build": [7, 7],
+    "solo": [14, 15],
+    "main": [9, 10]
+  }
+}

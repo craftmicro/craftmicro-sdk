@@ -33,6 +33,7 @@
   - `XmSfx::changeMusic` fades out the music that is playing and then starts other music, without waiting in the sketch
   - Changed: `XmMusic` keeps its position and its mixer when an output starts with the sample rate the music already has. Before, notes that were sounding were cut
   - `examples/014-sound-effects` plays five effects (all CC0) over the music: a loop, repeats at a rising pitch, panning that moves, a pitch that changes while the effect plays, and replacing the music
+  - `examples/015-adaptive-music` goes through four sections of a song, and four mixes in one of them, and shows on the display which section and mix play
 - The `scripts` folder moved to `extras/scripts`
 - Display adapters are now in `extras/adapters` (not compiled with the SDK)
   - `examples/TFT_eSPI_display.h` moved there. Its class is now `craft::TFTeSPIDisplay`
