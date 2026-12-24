@@ -18,7 +18,7 @@
  * craftmicro-libxm is written in C23 and needs GCC 14 or newer. On ESP32 that
  * is PlatformIO platform espressif32 9.0.0 or newer.
  *
- * Tested with craftmicro-libxm 0.1.0 on:
+ * Tested with craftmicro-libxm 0.3.0 on:
  *   - Teensy 3.6
  *   - LilyGo T-Display S3 (ESP32-S3)
  */

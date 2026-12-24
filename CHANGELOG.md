@@ -26,7 +26,8 @@
   - `Teensy3_DAC_audio.h`: output on the two DAC pins of a Teensy 3.5 or 3.6
   - `ESP32_USB_stream_audio.h`: sends audio over USB to a computer, for boards without audio hardware
   - `libxm_music.h`: plays XM, MOD and S3M music from flash with [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm)
-  - `libxm_sfx.h`: plays sound effects made from WAV files, mixed with music (`XmSfx`). The music can be replaced while effects play. Needs craftmicro-libxm 0.2.0
+  - `libxm_sfx.h`: plays sound effects made from WAV files, mixed with music (`XmSfx`). The music can be replaced while effects play. Needs craftmicro-libxm 0.3.0
+  - The images in `examples/resources` (`napping_on_a_cloud.h`, `sfx.h`) are made again for craftmicro-libxm 0.3.0, whose default options changed to use less RAM. Images made with an older version are rejected (`isValid()` is false)
   - `examples/014-sound-effects` plays five effects (all CC0) over the music: a loop, repeats at a rising pitch, panning that moves, a pitch that changes while the effect plays, and replacing the music
 - The `scripts` folder moved to `extras/scripts`
 - Display adapters are now in `extras/adapters` (not compiled with the SDK)
