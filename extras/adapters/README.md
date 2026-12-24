@@ -139,6 +139,8 @@ Adaptive music changes while it plays, to follow the game, without changing to a
 - **Layers.** The composer keeps each part of the music (for example bass, melody, drums) in channels of its own. The sketch switches parts on and off, or sets their volume. A part that is off keeps playing silently, so it is at the right place when it is switched on.
 - **Sections.** The song is divided into parts of its pattern order (for example village, travelling, battle). The music repeats the section it is in until the sketch asks for another one.
 
+`examples/015-adaptive-music` is a complete sketch that uses both, and `examples/resources/adaptive_music` is the folder its music was made from.
+
 Describe the layers, the mixes (which layers are heard) and the sections in a JSON file with the module's name, next to the module (`song.xm` and `song.json`). `pack.sh` then adds names and a table to the header. Channels are numbered from 1 and positions of the pattern order from 0, as a tracker shows them:
 
 ```json
