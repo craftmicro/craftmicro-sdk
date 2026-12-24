@@ -1,0 +1,10 @@
+{
+  "defaults": { "normalize": true },
+  "effects": {
+    "drop": { "single": true },
+    "engine": { "loop": true },
+    "explosion": { "priority": true },
+    "success": { "priority": true },
+    "waves": { "loop": true, "crossfade": 0.5, "volume": 48 }
+  }
+}
