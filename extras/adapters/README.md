@@ -72,7 +72,7 @@ Audio has two sides, and each is a small class:
 | `ESP32_USB_stream_audio.h` | `craft::ESP32UsbStreamAudio` | Output: sends the audio over the USB serial port to a computer, which plays it. For development on boards without audio hardware | ESP32 | LilyGo T-Display S3 |
 | `libxm_music.h` | `craft::XmMusic` | Source: XM, MOD and S3M tracker music, played from flash | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) | Teensy 3.6, LilyGo T-Display S3 |
 
-| `libxm_sfx.h` | `craft::XmSfx` | Source: sound effects made from WAV files, played from flash and mixed with music | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) 0.2.0 | Teensy 3.6, LilyGo T-Display S3 |
+| `libxm_sfx.h` | `craft::XmSfx` | Source: sound effects made from WAV files, played from flash and mixed with music | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) 0.3.0 | Teensy 3.6, LilyGo T-Display S3 |
 
 The ESP32-S3 has no analogue output pins and no Bluetooth Classic, so it cannot send audio to ordinary Bluetooth speakers. There is no adapter yet for an I2S amplifier or DAC board, which is the usual audio hardware for an ESP32.
 
@@ -118,7 +118,7 @@ void loop() {
 }
 ```
 
-`isValid()` is false if the image was made with other libxm options than the sketch was compiled with, or if there is not enough memory.
+`isValid()` is false if the image was made with other libxm options than the sketch was compiled with, or if there is not enough memory. An image made with a craftmicro-libxm older than 0.3.0 is also rejected, because the library's default options changed in that version: make the image again.
 
 `audio.underruns` counts the times the output had no audio to play (each is a click or a gap), and `audio.loadPermille` is the processor time spent producing audio in units of 0.1%.
 
@@ -170,7 +170,7 @@ effects.setMusic(next);
 delete song;
 ```
 
-The third constructor argument is the number of slots: the number of effects that can sound at the same time. It is an ordinary argument, so one effects image can be used with fewer slots on a slower board. Each slot uses about 1.2 kB of RAM (`ramBytes` gives the total). When every slot is in use, a new effect cuts the one that started first, but an effect played with `XmSfx::priority` is cut only when every slot plays a priority effect and the new one has priority too.
+The third constructor argument is the number of slots: the number of effects that can sound at the same time. It is an ordinary argument, so one effects image can be used with fewer slots on a slower board. Each slot uses about 0.9 kB of RAM (`ramBytes` gives the total). When every slot is in use, a new effect cuts the one that started first, but an effect played with `XmSfx::priority` is cut only when every slot plays a priority effect and the new one has priority too.
 
 `examples/014-sound-effects` is a complete sketch, and `examples/resources/sfx` is the folder its effects image was made from.
 

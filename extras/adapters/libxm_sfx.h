@@ -30,7 +30,7 @@
  *     effects.setMusic(next);     // returns when the old music is not used any more
  *     delete song;
  *
- * Tested with craftmicro-libxm 0.2.0 on:
+ * Tested with craftmicro-libxm 0.3.0 on:
  *   - Teensy 3.6
  *   - LilyGo T-Display S3 (ESP32-S3)
  */
