@@ -31,8 +31,8 @@
  *     delete song;
  *
  * Tested with craftmicro-libxm 0.2.0 on:
+ *   - Teensy 3.6
  *   - LilyGo T-Display S3 (ESP32-S3)
- * It compiles for the Teensy 3.6 and has not been run on it.
  */
 
 #include <CraftMicro.h>
