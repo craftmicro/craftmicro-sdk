@@ -72,6 +72,8 @@ Audio has two sides, and each is a small class:
 | `ESP32_USB_stream_audio.h` | `craft::ESP32UsbStreamAudio` | Output: sends the audio over the USB serial port to a computer, which plays it. For development on boards without audio hardware | ESP32 | LilyGo T-Display S3 |
 | `libxm_music.h` | `craft::XmMusic` | Source: XM, MOD and S3M tracker music, played from flash | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) | Teensy 3.6, LilyGo T-Display S3 |
 
+| `libxm_sfx.h` | `craft::XmSfx` | Source: sound effects made from WAV files, played from flash and mixed with music | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) 0.2.0 | LilyGo T-Display S3 |
+
 The ESP32-S3 has no analogue output pins and no Bluetooth Classic, so it cannot send audio to ordinary Bluetooth speakers. There is no adapter yet for an I2S amplifier or DAC board, which is the usual audio hardware for an ESP32.
 
 ### Using the audio adapters
@@ -133,6 +135,46 @@ The outputs play 24000 frames per second unless the sketch passes another rate t
 `Teensy3DacAudio` takes a second argument, `internalReference`. With `false` (the default) the DAC uses the 3.3 V supply as its reference: its output is up to 3.3 V peak to peak (1.2 V RMS), which overdrives many amplifier and line inputs and sounds distorted, and it contains any noise on the supply, for example a repeating thump from a display that is redrawn. With `true` the DAC uses the processor's 1.2 V reference: its output is up to 1.2 V peak to peak (0.42 V RMS, a normal line level) and does not follow the supply. Use `true` when the sketch also drives a display. Its cost is that `analogRead` then also measures against 1.2 V.
 
 To hear `ESP32UsbStreamAudio` on a Mac, build and run `fastmix/tools/usb_listen_macos.c` from craftmicro-libxm (the command is at the top of that file). The stream carries its sample rate, and the listener plays at that rate. The sketch must call `Serial.begin` and must not print while the output runs.
+
+### Sound effects
+
+`XmSfx` plays sound effects, and mixes them with music. Put the effects as WAV files in one folder and convert the folder to a flash image with the script in craftmicro-libxm, using the same options as for the music:
+
+```bash
+SAMPLE_TYPE=int8_t sh fastmix/tools/sfx_pack.sh my_wav_folder src/sfx.h sfx
+```
+
+The effects are numbered in alphabetical order of the file names, and the header has a name for each number: `SFX_COIN` for `coin.wav`. An optional `sfx.json` in the folder sets the volume, loop, sample rate and other properties of each effect; the top of `fastmix/tools/sfx_build.py` in craftmicro-libxm describes it.
+
+The output plays the `XmSfx`, and the `XmSfx` plays the music:
+
+```cpp
+#include "libxm_music.h"
+#include "libxm_sfx.h"
+#include "sfx.h"
+
+XmSfx effects(sfx, sfx_size, 8);   // up to 8 effects at the same time
+XmMusic* song = new XmMusic(level1, level1_size);
+effects.setMusic(song);
+audio.begin(&effects);
+
+effects.play(SFX_COIN, XmSfx::single);             // a repeat cuts the previous coin
+effects.play(SFX_ALARM, XmSfx::priority);          // not cut by other effects
+uint32_t engine = effects.play(SFX_ENGINE, XmSfx::none, 0.8, -0.5);   // volume, pan
+effects.setPitch(engine, 7);                       // 7 semitones higher, while it plays
+effects.stop(engine);
+
+// Other music, while the effects continue
+XmMusic* next = new XmMusic(level2, level2_size);
+effects.setMusic(next);
+delete song;
+```
+
+The third constructor argument is the number of slots: the number of effects that can sound at the same time. It is an ordinary argument, so one effects image can be used with fewer slots on a slower board. Each slot uses about 1.2 kB of RAM (`ramBytes` gives the total). When every slot is in use, a new effect cuts the one that started first, but an effect played with `XmSfx::priority` is cut only when every slot plays a priority effect and the new one has priority too.
+
+`examples/014-sound-effects` is a complete sketch, and `examples/resources/sfx` is the folder its effects image was made from.
+
+An effect ends when its sample ends. An effect whose sample loops (`"loop": true` in `sfx.json`) plays until the sketch stops it. `play`, `stop`, `setPitch` and `setVolumePan` can be called while the output runs; call them from one task only. Up to 15 of these calls are held between two blocks of audio; `play` returns 0 if there is no room.
 
 ### Writing an audio adapter
 
