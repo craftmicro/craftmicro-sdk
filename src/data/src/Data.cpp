@@ -36,9 +36,9 @@ namespace craft {
 
     accessBits getAccessorForBits(uint8_t bits) {
         switch (bits) {
-            case 32: return get8bits;
-            case 24: return get8bits;
-            case 16: return get8bits;
+            case 32: return get32bits;
+            case 24: return get24bits;
+            case 16: return get16bits;
             case 8: return get8bits;
             case 4: return get4bits;
             case 2: return get2bits;

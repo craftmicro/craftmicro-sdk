@@ -7,23 +7,14 @@ CHANGELOG).
 
 ## 24 December 2026
 
-Possible code faults, found while the documentation comments were being
-written. None is confirmed or fixed. Look at each one later:
+Unfinished code, found while the documentation comments were being written.
+None of these causes a fault now, because nothing uses them. (Five real faults
+from the same search are fixed; see the CHANGELOG.)
 
-- `get888as5565` and `get888as8565` (`graphics/src/Bitmap.cpp`) read blue from
-  `p[1]`, which is the green byte, not from `p[2]`
-- `get565asARGB` (`graphics/src/Bitmap.cpp`) contains the term
-  `((p[0] & 0b11) >> 6)`, which is always 0
-- `getAccessorForBits` (`data/src/Data.cpp`) returns `get8bits` for 32, 24 and
-  16 bits
-- `PrefabTransformFlag` (`data/Prefab.h`) has values up to `0x10000000`, but
-  `PrefabItemData::transforms` is a `uint8_t`
 - `display/World.h` is not valid C++ (`class World extends DisplayObject`, no
   `;` after the class) and has no `.cpp`
 - `Map::goToSection` (`data/Map.h`) and `Menu::remove` (`display/gui/Menu.h`)
   are declared but have no implementation
-- `display/src/Font.cpp` declares a free function
-  `void beginLine(GlyphInfo* glyph, int16_t y);` that is never defined
 - `blend8888` (`graphics/Color8888.h`) calls `blend888`, so the alpha byte of
   its result is 0
 - `Light::_a` is calculated by `update()` but `calc()` does not use it

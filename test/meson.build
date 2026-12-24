@@ -28,6 +28,7 @@ test_files = [
     './arduino/Arduino.cpp',
     './data/Pixmap.cpp',
     './display/Render.cpp',
+    './graphics/Bitmap.cpp',
     './input/Input.cpp',
     './utils/FixedPointMath.cpp',
     './utils/MemoryPool.cpp',

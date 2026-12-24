@@ -17,6 +17,10 @@
 - Added `RadialGradient` and `ConicalGradient` (issue 94). Both read colors from a lookup table of 256 entries (1 KB of memory per gradient)
   - `examples/006-gradient` switches between the linear, radial and conical gradients every 5 seconds
 - Fixed: `LinearGradient::Create` did not release the two default stops, so each call lost memory
+- Fixed: `get888as5565` and `get888as8565` copied green into blue
+- Fixed: `get565asARGB` gave 252 for full green, not 255
+- Fixed: `getAccessorForBits` returned the 8-bit function for 16, 24 and 32 bits
+- Fixed: the values of `PrefabTransformFlag` were written as hexadecimal numbers and did not fit the 8 bits of `PrefabItemData::transforms`. They are now one bit each
 - Fixed: after a pause longer than one frame period (for example the part of `setup()` after the `App` was created), the app rendered on every update until it had caught up, so the first frames were drawn too fast
 - Added audio: `AudioSource` and `AudioOutput` base classes (`audio/Audio.h`), and audio adapters in `extras/adapters`
   - The audio outputs play 24000 frames per second unless the sketch passes another rate

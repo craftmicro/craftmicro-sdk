@@ -11,15 +11,15 @@ namespace craft {
      * @brief Transforms that can be applied to an item of a prefab tile
      */
     enum class PrefabTransformFlag {
-        FlipX = 0x00000001, ///< Flip horizontally
-        FlipY = 0x00000010, ///< Flip vertically
-        Rotate90 = 0x00000100, ///< Rotate by 90 degrees
-        Rotate180 = 0x00001000, ///< Rotate by 180 degrees
-        Rotate270 = 0x00001100, ///< Rotate by 270 degrees
-        Stamp = 0x00010000, ///< Stamp. The lower 3 bytes of transformData[0] are the stamp color
-        Alpha = 0x00100000, ///< Alpha. The upper byte of transformData[0] is the alpha value
-        Tint = 0x01000000, ///< Tint. transformData[0] is the color, and its alpha is the amount
-        Wrap = 0x10000000, ///< Wrap pixels around if a position offset is set. The default is to crop
+        FlipX = 0b00000001, ///< Flip horizontally
+        FlipY = 0b00000010, ///< Flip vertically
+        Rotate90 = 0b00000100, ///< Rotate by 90 degrees
+        Rotate180 = 0b00001000, ///< Rotate by 180 degrees
+        Rotate270 = 0b00001100, ///< Rotate by 270 degrees
+        Stamp = 0b00010000, ///< Stamp. The lower 3 bytes of transformData[0] are the stamp color
+        Alpha = 0b00100000, ///< Alpha. The upper byte of transformData[0] is the alpha value
+        Tint = 0b01000000, ///< Tint. transformData[0] is the color, and its alpha is the amount
+        Wrap = 0b10000000, ///< Wrap pixels around if a position offset is set. The default is to crop
     };
 
     /**

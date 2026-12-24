@@ -120,7 +120,7 @@ namespace craft {
      * @param a Not changed, because this pixel format has no alpha
      */
     void get888as5565(uint8_t* p, uint16_t& c, uint8_t& a) {
-        c = ((p[0] & 0b11111000) << 8) | ((p[1] & 0b11111100) << 3) | ((p[1] & 0b11111000) >> 3);
+        c = ((p[0] & 0b11111000) << 8) | ((p[1] & 0b11111100) << 3) | ((p[2] & 0b11111000) >> 3);
     }
     /**
      * @brief Read one ARGB8888 pixel (4 bytes) and convert it to RGB565 and 5-bit alpha (0-31)
@@ -256,7 +256,7 @@ namespace craft {
      * @param a Not changed, because this pixel format has no alpha
      */
     void get888as8565(uint8_t* p, uint16_t& c, uint8_t& a) {
-        c = ((p[0] & 0b11111000) << 8) | ((p[1] & 0b11111100) << 3) | ((p[1] & 0b11111000) >> 3);
+        c = ((p[0] & 0b11111000) << 8) | ((p[1] & 0b11111100) << 3) | ((p[2] & 0b11111000) >> 3);
     }
     /**
      * @brief Read one ARGB8888 pixel (4 bytes) and convert it to RGB565 and 8-bit alpha (0-255)
@@ -362,7 +362,7 @@ namespace craft {
      */
     void get565asARGB(uint8_t* p, uint8_t& a, uint8_t& r, uint8_t& g, uint8_t& b) {
         r = (p[0] & 0b11111000) | ((p[0] & 0b11100000) >> 5);
-        g = ((p[0] & 0b111) << 5) | ((p[1] & 0b11100000) >> 3) | ((p[0] & 0b11) >> 6);
+        g = ((p[0] & 0b111) << 5) | ((p[1] & 0b11100000) >> 3) | ((p[0] & 0b110) >> 1);
         b = ((p[1] & 0b11111) << 3) | ((p[1] & 0b11100) >> 2);
     }
     /**
