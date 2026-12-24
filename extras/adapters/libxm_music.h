@@ -85,11 +85,77 @@ namespace craft {
             if (!_ctx) return;
             xm_set_sample_rate(_ctx, (uint16_t)sampleRate);
             _mix = xm_fastmix_create(_mixPool, _ctx, _rampFrames);
+            xm_fastmix_reset_volume_on_loop(_mix, _resetVolumeOnRepeat);
+        }
+
+        /**
+         * @brief Set the volume of this music
+         *
+         * This is separate from the volume that the music itself sets with
+         * its own commands. Can be called while an output is playing.
+         *
+         * @param volume    0.0 (silent) to 1.0 (full, the default)
+         */
+        void setVolume(float_t volume) {
+            if (volume < 0) volume = 0;
+            if (volume > 1) volume = 1;
+            _volume = (uint16_t)(volume * 256 + 0.5f);
+        }
+
+        /**
+         * @brief Get the volume of this music, 0.0 to 1.0
+         */
+        float_t getVolume() {
+            return _volume / (float_t)256;
+        }
+
+        /**
+         * @brief Choose whether the music plays again when it reaches its end
+         *
+         * This is about the end of the song's pattern order. Jumps that the
+         * composer put inside the music are always followed. With repeat off,
+         * the music is silent after its first pass (see isFinished).
+         * Call it before the output's begin().
+         *
+         * @param repeat    true (the default): play again. false: play once
+         */
+        void setRepeat(bool repeat) {
+            _repeat = repeat;
+            if (_ctx) xm_set_max_loop_count(_ctx, repeat ? 0 : 1);
+        }
+
+        /**
+         * @brief Choose what happens to the music's own volume when it repeats
+         *
+         * Some music lowers its own volume at its end to fade out, and never
+         * raises it again. Without a reset, such music is quiet or silent
+         * from its second pass on. Call it before the output's begin().
+         *
+         * @param reset     true (the default): each new pass starts at the
+         *                  music's initial volume. false: the volume stays as
+         *                  the music left it, as in most tracker programs
+         */
+        void setResetVolumeOnRepeat(bool reset) {
+            _resetVolumeOnRepeat = reset;
+            if (_mix) xm_fastmix_reset_volume_on_loop(_mix, reset);
+        }
+
+        /**
+         * @brief Check whether music with repeat off has played to its end
+         */
+        bool isFinished() {
+            return _ctx && !_repeat && xm_get_loop_count(_ctx) > 0;
         }
 
         void generate(int16_t* out, uint32_t frames) override {
             if (_mix) {
                 xm_fastmix_generate(_mix, out, frames);
+                const int32_t volume = _volume;
+                if (volume != 256) {
+                    for (uint32_t i = 0; i < frames * 2; i++) {
+                        out[i] = (int16_t)((out[i] * volume) >> 8);
+                    }
+                }
             }
             else {
                 memset(out, 0, frames * 2 * sizeof(int16_t));
@@ -133,6 +199,11 @@ namespace craft {
         xm_context_t* _ctx = nullptr;
         xm_fastmix_t* _mix = nullptr;
         uint16_t _rampFrames;
+        // 0 to 256. Written by the sketch and read by generate(), which can
+        // run in an interrupt: one 16-bit value, so a read never sees half a change
+        volatile uint16_t _volume = 256;
+        bool _repeat = true;
+        bool _resetVolumeOnRepeat = true;
     };
 
 } // namespace craft

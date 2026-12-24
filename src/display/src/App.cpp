@@ -67,7 +67,12 @@ namespace craft {
             // User render functions
             messenger->sendMessage(Event::update_render);
 
+            // Keep the part of a frame period that is left over, so that the
+            // average rate is exact. Drop anything more: after a long pause
+            // (the rest of setup(), or a slow frame) the app would otherwise
+            // render on every update until it had caught up.
             renderDeltaMicros -= _renderDeltaMicrosMax;
+            if (renderDeltaMicros >= _renderDeltaMicrosMax) renderDeltaMicros = 0;
         }
 
         // Update timer. We do this last because someone might want to know
