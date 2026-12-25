@@ -25,6 +25,8 @@
 - Added `Display::doubleBuffer`: two transfer buffers used in turn, so that an adapter can send one block (for example with DMA) while the next is rendered. Added `Display::swapBytes`: RGB565 pixels stored with the high byte first
   - The LovyanGFX adapter uses both by default. A full redraw of a 240x240 display on SPI at 80 MHz took 28.5 ms with DMA and 37.3 ms without (ESP32-S3)
 - The adapters are now in two subfolders, `extras/adapters/display` and `extras/adapters/audio`. A project that had `extras/adapters` on its include path must name the subfolders it uses instead
+- Added a display adapter for Adafruit's display drivers (Adafruit GFX, `Adafruit_SPITFT`): `extras/adapters/display/Adafruit_SPITFT_display.h` (tested on the Waveshare ESP32-S3-LCD-1.28-B). It sends with DMA if the Adafruit GFX library is compiled with `USE_SPI_DMA`
+- Removed the compile-time option `CRAFTMICRO_USE_DMA`, which nothing used
 - Added a display adapter for the LovyanGFX library: `extras/adapters/display/LovyanGFX_display.h` (tested on the Waveshare ESP32-S3-LCD-1.28-B). `extras/adapters/README.md` compares the adapters
 - Added a display adapter for GC9A01 displays on SPI that needs no display library: `extras/adapters/display/GC9A01_SPI_display.h` (tested on the Waveshare ESP32-S3-LCD-1.28-B)
 - Added audio: `AudioSource` and `AudioOutput` base classes (`audio/Audio.h`), and audio adapters in `extras/adapters`

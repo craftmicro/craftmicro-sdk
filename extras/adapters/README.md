@@ -13,27 +13,31 @@ Craft Micro does not drive a display itself. A display adapter is a small class,
 |---|---|---|---|
 | `TFT_eSPI_display.h` | `craft::TFTeSPIDisplay` | [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | LilyGo T-Display S3, Waveshare ESP32-S3-LCD-1.28-B |
 | `ILI9341_t3_display.h` | `craft::ILI9341t3Display` | [ILI9341_t3](https://github.com/PaulStoffregen/ILI9341_t3) | Teensy 3.6 with a 320x240 ILI9341 |
+| `Adafruit_SPITFT_display.h` | `craft::AdafruitSPITFTDisplay` | [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) with one of Adafruit's display drivers (for example Adafruit_GC9A01A, Adafruit_ILI9341, Adafruit_ST7789) | Waveshare ESP32-S3-LCD-1.28-B |
 | `LovyanGFX_display.h` | `craft::LovyanGFXDisplay` | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) | Waveshare ESP32-S3-LCD-1.28-B |
 | `GC9A01_SPI_display.h` | `craft::GC9A01Display` | None (uses the framework's SPI library). For a 240x240 GC9A01 display on SPI; the default pins are those of the Waveshare ESP32-S3-LCD-1.28 | Waveshare ESP32-S3-LCD-1.28-B |
 
 ### Choosing a display adapter
 
-The three adapters that can drive a GC9A01 were compared on the Waveshare ESP32-S3-LCD-1.28-B (240x240, SPI at 80 MHz, `-O2`) with `examples/012-benchmark`. The times are for one frame:
+The four adapters that can drive a GC9A01 were compared on the Waveshare ESP32-S3-LCD-1.28-B (240x240, SPI at 80 MHz, `-O2`) with `examples/012-benchmark`. The times are for one frame:
 
 | Adapter | Small changes (animated) | Every pixel redrawn | Flash used by the build |
 |---|---|---|---|
 | `LovyanGFX_display.h` with DMA (its default) | 9.5 to 9.8 ms | 28.5 ms | 434,403 bytes |
+| `Adafruit_SPITFT_display.h` with DMA (`-DUSE_SPI_DMA`) | 10.2 to 10.3 ms | 29.4 ms | 397,149 bytes |
 | `LovyanGFX_display.h` without DMA | 9.4 to 9.8 ms | 37.3 ms | 434,403 bytes |
 | `TFT_eSPI_display.h` | 9.2 to 9.6 ms | 40.9 ms | 373,093 bytes |
+| `Adafruit_SPITFT_display.h` without DMA | 9.5 to 9.8 ms | 42.5 ms | 373,289 bytes |
 | `GC9A01_SPI_display.h` | 9.5 to 9.8 ms | 42.6 ms | 365,213 bytes |
 
 About 11.5 ms of a full redraw is the time the pixels take on the SPI bus at 80 MHz. Most of the rest is Craft Micro composing the picture, which is the same for every adapter. With DMA, a block of pixels is sent while Craft Micro composes the next block, which is why that row is faster. It uses a second transfer buffer (8,192 bytes more RAM at the default buffer size).
 
 - **LovyanGFX** is configured in the sketch, with a class that names the panel, the bus and the pins. It supports many display chips and buses, and has ready-made configurations for many boards.
+- **Adafruit GFX** is configured in the sketch: the sketch creates the driver object for its display chip with the pins, and passes it to the adapter. Adafruit has a separate driver library for each display chip. It sends with DMA only if the library is compiled with `USE_SPI_DMA` (in PlatformIO, `-DUSE_SPI_DMA` in `build_flags`), which it supports on the ESP32-S2, ESP32-S3, SAMD21 and SAMD51. With DMA, a frame with small changes took about 0.5 ms longer in this test than without.
 - **TFT_eSPI** is configured with compile-time definitions (`build_flags` in PlatformIO, or its `User_Setup.h`). On the ESP32-S3 with SPI, add `-DUSE_HSPI_PORT=1`. Version 2.5.43 does not compile for the original ESP32 on Arduino core 3 without `-DVSPI_HOST=SPI3_HOST -DHSPI_HOST=SPI2_HOST`.
 - **`GC9A01_SPI_display.h`** needs no display library. The pins and the SPI clock are constructor arguments. Its limits:
   - It drives one display chip (GC9A01, 240x240) on the board's first SPI bus only.
-  - It is the slowest of the three at sending, because it sends through the framework's `SPI` class.
+  - It cannot send with DMA, because it sends through the framework's `SPI` class. When every pixel is redrawn it is therefore slower than the adapters that send with DMA.
   - On boards that are not an ESP32 it uses the default pins of the board's SPI library, and that code path was compiled (Teensy 3.6) but not run.
   - It has no drawing functions, touch, backlight dimming or display sleep. The backlight pin is only set high.
 
@@ -89,6 +93,22 @@ LGFX lgfxDevice;
 
 // In setup():
 app = new App(new LovyanGFXDisplay(&lgfxDevice));
+```
+
+With Adafruit GFX, the sketch creates the driver and passes it to the adapter. For the same board:
+
+```cpp
+#include <CraftMicro.h>
+#include <SPI.h>
+#include <Adafruit_GC9A01A.h>
+#include "Adafruit_SPITFT_display.h"
+
+Adafruit_GC9A01A tft(&SPI, 8, 9, 12);   // SPI bus, DC, CS, reset
+
+// In setup():
+SPI.begin(10, -1, 11, -1);              // ESP32: clock, data in, data out, chip select
+// Rotation 0, pixel scale 1, 80 MHz, backlight on pin 40
+app = new App(new AdafruitSPITFTDisplay(&tft, 0, 1, 80000000, 40));
 ```
 
 With TFT_eSPI, create the display and pass it to the app:
