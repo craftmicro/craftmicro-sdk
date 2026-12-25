@@ -71,11 +71,11 @@ Measure render changes with the host benchmark: `meson compile -C build && ./bui
 
 Both are exported from Aseprite by the Lua scripts in `extras/scripts/aseprite/`. The writer (`pixmap.lua`) and reader (`data/src/Pixmap.cpp`) must be changed together. Aseprite runs its own copy of the script from its scripts folder, so copy edits in both directions.
 
-**Incomplete areas.** The GUI library (`GuiApp`, `display/gui/`) is listed as not working in the changelog. `Prefab` and `Map` are the beginning of tiled level support; `Map` only validates its header.
+**Incomplete areas.** The GUI library (`GuiApp`, `display/gui/`) is listed as not working in the changelog. `Prefab`, `TileMap` and `Map` are the beginning of tiled level support, and the names changed on 25 December 2026. `TileMap` (`data/TileMap.h`, named `Map` before) is the data of a level; it only validates its header, and the data for its grid of tiles is not defined yet. `Map` (`display/Map.h`, named `World` before) is a draft of the display object that draws a `TileMap`; it is not valid C++ and nothing includes it. `World` is reserved for a future object that contains a `Map` together with characters and other parts of a level.
 
 ### Tilemap to Pixmap migration
 
-`Pixmap` replaces the older `TilemapData`, and the migration is complete: nothing in the repository declares `TilemapData`. The name "tile map" is now free for its usual meaning (a grid of tile indexes), which `Map` and `Prefab` are the start of. `extras/scripts/images/pixmap_to_h.py` (and `pixmap_editor.py`, a window for the same conversion) writes a `craft::PixmapData` header without a palette from a PNG, BMP or JPEG; the Aseprite script `pixmap.lua` writes pixmaps with or without a palette. `gui_controls.h` and `gui_icons.h` in `examples/resources/` are Pixmaps that no code uses yet (they are for the GUI library).
+`Pixmap` replaces the older `TilemapData`, and the migration is complete: nothing in the repository declares `TilemapData`. The name "tile map" is now free for its usual meaning (a grid of tile indexes), which `TileMap` and `Prefab` are the start of. `extras/scripts/images/pixmap_to_h.py` (and `pixmap_editor.py`, a window for the same conversion) writes a `craft::PixmapData` header without a palette from a PNG, BMP or JPEG; the Aseprite script `pixmap.lua` writes pixmaps with or without a palette. `gui_controls.h` and `gui_icons.h` in `examples/resources/` are Pixmaps that no code uses yet (they are for the GUI library).
 
 ## Code style
 

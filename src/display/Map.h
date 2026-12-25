@@ -1,30 +1,33 @@
 #pragma once
 
-#include "data/Map.h"
+#include "data/TileMap.h"
 #include "display/DisplayObject.h"
 
 namespace craft {
 
     /**
-     * @brief A display object for a tiled level stored in a Map. This class is incomplete: it has no implementation.
+     * @brief A display object that draws a TileMap (a tiled level). This class is incomplete: it has no implementation.
+     *
+     * A TileMap is the data of the level. A Map is the object on the stage that draws the
+     * part of one TileMap that is inside its viewport.
      */
-    class World extends DisplayObject {
+    class Map extends DisplayObject {
     public:
         /**
-         * @brief The map
+         * @brief The tile map that is drawn
          */
-        const Map* map;
+        const TileMap* tileMap;
 
         /**
-         * @brief Construct a new World object
-         * @param map The map
+         * @brief Construct a new Map object
+         * @param tileMap The tile map to draw
          */
-        World(const Map* map);
+        Map(const TileMap* tileMap);
 
         /**
-         * @brief Destroy the World object
+         * @brief Destroy the Map object
          */
-        ~World();
+        ~Map();
 
         /**
          * @brief Set the viewport
