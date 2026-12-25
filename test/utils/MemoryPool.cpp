@@ -47,12 +47,12 @@ TEST_CASE("Memory pool") {
 
     SECTION("Recycled display objects have default values") {
         Box* a = Box::Create(1, 2, 3, 4);
-        a->alpha = 0.5;
+        a->alpha(0.5);
         a->scale(3);
         a->recycle();
         Box* b = Box::Create();
         REQUIRE(b == a);
-        REQUIRE(b->alpha == 1.0f);
+        REQUIRE(b->alpha() == 1.0f);
         REQUIRE(b->scaleX() == 1.0f);
         REQUIRE(b->x() == 0.0f);
         b->recycle();

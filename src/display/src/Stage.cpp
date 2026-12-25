@@ -67,7 +67,7 @@ namespace craft {
         if (_dirty) _addDirty(&_displayRect);
         _displayListDepth = 0;
         _displayList = DisplayList::Create(this);
-        if (_children) _traverse(display, _children, _dirty, _transform, _children->mask != MaskType::none);
+        if (_children) _traverse(display, _children, _dirty, _transform, false);
 
         if (_dirtyCount) {
             // Allocate the line buffers
@@ -99,7 +99,7 @@ namespace craft {
     }
 
     bool Stage::_isSolid(DisplayObject* object) {
-        return !object->filters && !object->_hasMask && (object->alpha >= 1) && object->isOpaque();
+        return !object->filters && !object->_hasMask && (object->_alpha >= 1) && object->isOpaque();
     }
 
     void Stage::_renderArea(Display* display, ClipRect* area) {
@@ -184,8 +184,8 @@ namespace craft {
                 object->renderSpan(lx, ly, count, _span);
 
                 // Apply the alpha of the object
-                if (object->alpha < 1) {
-                    uint32_t alpha = alphaToByte(object->alpha);
+                if (object->_alpha < 1) {
+                    uint32_t alpha = alphaToByte(object->_alpha);
                     for (int16_t n = 0; n < count; n++) _span[n] = scaleAlpha(_span[n], alpha);
                 }
 
@@ -234,15 +234,15 @@ namespace craft {
         int16_t x2 = x + count - 1;
         DisplayObject* child = object->firstChild();
         while (child) {
-            if (child->mask != MaskType::none && child->visible()) {
-                bool inverse = child->mask == MaskType::inverse;
+            if (child->_mask != MaskType::none && child->visible()) {
+                bool inverse = child->_mask == MaskType::inverse;
                 ClipRect* bounds = child->globalBounds;
                 int16_t cx = max(x, bounds->x);
                 int16_t cx2 = min(x2, bounds->x2);
-                if ((child->alpha > 0) && bounds->containsY(y) && (cx <= cx2)) {
+                if ((child->_alpha > 0) && bounds->containsY(y) && (cx <= cx2)) {
                     int16_t n = cx2 - cx + 1;
                     child->renderSpan(cx - bounds->x, y - bounds->y, n, _maskSpan);
-                    uint32_t alpha = alphaToByte(child->alpha);
+                    uint32_t alpha = alphaToByte(child->_alpha);
                     uint8_t* m = ma + (cx - x);
                     for (int16_t i = 0; i < n; i++) {
                         uint32_t a = _maskSpan[i] >> 24;
@@ -281,7 +281,7 @@ namespace craft {
         if (object->_hasMask) {
             DisplayObject* child = object->firstChild();
             while (child) {
-                if (child->mask != MaskType::none && child->visible()) {
+                if (child->_mask != MaskType::none && child->visible()) {
                     _beginRender(child);
                 }
                 child = child->next();
@@ -303,7 +303,7 @@ namespace craft {
         if (object->_hasMask) {
             DisplayObject* child = object->firstChild();
             while (child) {
-                if (child->mask != MaskType::none && child->visible()) {
+                if (child->_mask != MaskType::none && child->visible()) {
                     _beginLine(child, y);
                 }
                 child = child->next();
@@ -324,7 +324,7 @@ namespace craft {
         if (object->_hasMask) {
             DisplayObject* child = object->firstChild();
             while (child) {
-                if (child->mask != MaskType::none && child->visible()) {
+                if (child->_mask != MaskType::none && child->visible()) {
                     _endRender(child);
                 }
                 child = child->next();
@@ -391,13 +391,13 @@ namespace craft {
 
             // An object that is not visible, or is inside one that is not visible, is not drawn.
             // If it was drawn before, redraw the area where it was.
-            if (hidden || !child->visible() || (child->alpha <= 0)) {
+            if (hidden || !child->visible() || (child->_alpha <= 0)) {
                 if (!child->cleanBounds->isEmpty()) {
                     _addDirty(child->cleanBounds);
                     child->cleanBounds->clear();
                 }
                 // A mask that is hidden changes how its parent is drawn
-                if ((child->mask != MaskType::none) && child->isDirty() && child->parent() && !hidden) {
+                if ((child->_mask != MaskType::none) && child->isDirty() && child->parent() && !hidden) {
                     _addDirty(child->parent()->globalBounds);
                 }
                 child->_dirty = false;
@@ -407,7 +407,7 @@ namespace craft {
             }
 
             // Mask
-            if (child->mask != MaskType::none) {
+            if (child->_mask != MaskType::none) {
                 child->parent()->_hasMask = true;
             }
 
@@ -424,7 +424,7 @@ namespace craft {
             }
 
             // A mask is not drawn itself. If it changed, its parent must be redrawn
-            if (child->mask != MaskType::none) {
+            if (child->_mask != MaskType::none) {
                 if (child->isDirty()) _addDirty(child->parent()->globalBounds);
             }
 
@@ -445,7 +445,7 @@ namespace craft {
             // Recurse. The dirty flag is used here, then cleared
             bool wasDirty = child->isDirty();
             child->_dirty = false;
-            if (child->hasChildren()) _traverse(display, child->firstChild(), wasDirty, child->_transform, isMask || child->mask != MaskType::none);
+            if (child->hasChildren()) _traverse(display, child->firstChild(), wasDirty, child->_transform, isMask || child->_mask != MaskType::none);
 
             // Next sibling
             child = child->next();

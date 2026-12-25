@@ -96,9 +96,17 @@ namespace craft {
         ClipRect* cleanBounds = nullptr;
 
         /**
-         * Alpha of entire object
+         * @brief Set the alpha of the entire object
+         *
+         * The object is redrawn on the next render if the value changed.
+         * @param value The alpha, from 0.0 (not drawn) to 1.0 (fully visible). Other values are limited to this range
          */
-        float_t alpha = 1.0;
+        virtual void alpha(float_t value);
+
+        /**
+         * @return float_t The alpha of the entire object (0.0 to 1.0)
+         */
+        virtual float_t alpha();
 
         /**
          * Display depth
@@ -106,9 +114,23 @@ namespace craft {
         uint32_t depth = 0;
 
         /**
-         * If true, this display object will mask objects below it
+         * @brief Use this object as a mask of its parent
+         *
+         * A mask is not drawn itself. With MaskType::mask, only the part of the parent
+         * that is under the mask is drawn. With MaskType::inverse, only the part of the
+         * parent that is not under the mask is drawn. The mask affects what the parent
+         * draws itself, not the other children of the parent. The stage draws nothing
+         * itself, so a mask that is a child of the stage has no effect.
+         *
+         * The object and its parent are redrawn on the next render if the value changed.
+         * @param value The type of mask, or MaskType::none to draw the object normally
          */
-        MaskType mask = MaskType::none;
+        virtual void mask(MaskType value);
+
+        /**
+         * @return MaskType The type of mask that this object is (MaskType::none if it is not a mask)
+         */
+        virtual MaskType mask();
 
         /**
          * Set the Visibility of the object
@@ -433,6 +455,16 @@ namespace craft {
          * Masked flag. If true, this display object is masked.
          */
         bool _hasMask = false;
+
+        /**
+         * Alpha of the entire object (0.0 to 1.0)
+         */
+        float_t _alpha = 1.0;
+
+        /**
+         * The type of mask that this object is
+         */
+        MaskType _mask = MaskType::none;
 
         /**
          * X offset of origin

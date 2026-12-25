@@ -113,7 +113,7 @@ public:
         mask->origin(OriginType::centerBottom, true);
         mask->x(compact ? 11 : 30);
         mask->y(compact ? 44 : 60);
-        mask->mask = MaskType::mask;
+        mask->mask(MaskType::mask);
 
         if (compact) inverseMaskBox = Box::Create(118, rowY - 57, 38, 57);
         else inverseMaskBox = Box::Create(w - 80, rowY - 70, 70, 70);
@@ -124,7 +124,7 @@ public:
         inverseMask->origin(OriginType::centerBottom, true);
         inverseMask->x(compact ? 19 : 40);
         inverseMask->y(compact ? 56 : 65);
-        inverseMask->mask = MaskType::inverse;
+        inverseMask->mask(MaskType::inverse);
         Sprite* dog = Sprite::Create(&dogmatix, 0);
         inverseMaskBox->addChild(dog);
         dog->origin(OriginType::centerBottom, true);
@@ -167,7 +167,7 @@ public:
         boxRy = compact ? 5 : 14;
         movingBox = Box::Create(boxCx + boxRx, boxCy, boxSize, boxSize);
         movingBox->color = Color8888::PaleGoldenrod;
-        movingBox->alpha = 0.5;
+        movingBox->alpha(0.5);
         stage->addChild(movingBox);
 
         setMode(mode);

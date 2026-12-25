@@ -37,7 +37,7 @@ namespace craft {
         _dirty = true;
         _visible = true;
         _active = true;
-        mask = MaskType::none;
+        _mask = MaskType::none;
         _hasMask = false;
         width(0);
         height(0);
@@ -58,6 +58,30 @@ namespace craft {
      */
     bool DisplayObject::visible() {
         return _visible;
+    }
+
+    void DisplayObject::alpha(float_t value) {
+        if (value < 0) value = 0;
+        else if (value > 1) value = 1;
+        if (value == _alpha) return;
+        _alpha = value;
+        dirty();
+    }
+
+    float_t DisplayObject::alpha() {
+        return _alpha;
+    }
+
+    void DisplayObject::mask(MaskType value) {
+        if (value == _mask) return;
+        _mask = value;
+        dirty();
+        // The mask changes which part of the parent is drawn
+        if (_parent) _parent->dirty();
+    }
+
+    MaskType DisplayObject::mask() {
+        return _mask;
     }
 
     /**
