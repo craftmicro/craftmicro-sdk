@@ -34,9 +34,9 @@ Unfinished code, found while the documentation comments were being written.
 None of these causes a fault now, because nothing uses them. (Five real faults
 from the same search are fixed; see the CHANGELOG.)
 
-- `display/World.h` is not valid C++ (`class World extends DisplayObject`, no
+- `display/Map.h` is not valid C++ (`class Map extends DisplayObject`, no
   `;` after the class) and has no `.cpp`
-- `Map::goToSection` (`data/Map.h`) and `Menu::remove` (`display/gui/Menu.h`)
+- `TileMap::goToSection` (`data/TileMap.h`) and `Menu::remove` (`display/gui/Menu.h`)
   are declared but have no implementation
 - `blend8888` (`graphics/Color8888.h`) calls `blend888`, so the alpha byte of
   its result is 0

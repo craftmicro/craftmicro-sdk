@@ -97,9 +97,9 @@ namespace craft {
     };
 
     /**
-     * @brief A prefab is a collection of layered tiles that are used to create a map.
+     * @brief A prefab is a collection of layered tiles that are used to create a tile map (see TileMap).
      *
-     * When rendering a map, take the index of the prefab that needs to be drawn and:
+     * When rendering a tile map, take the index of the prefab that needs to be drawn and:
      *     - If the index is less than the number of tiles in the tilesheet, directly draw the
      *       tilesheet tile at that index
      *     - If the index is greater than or equal to the number of tiles in the tilesheet, draw

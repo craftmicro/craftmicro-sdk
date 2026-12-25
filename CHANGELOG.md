@@ -75,7 +75,8 @@
 - Created Pixmap as a generic image format
   - Replace Tilemap with Pixmap
   - Create Aseprite script to export palette and non-palette pixmaps
-- Start maps and prefabs (for tiled level building)
+- Start tile maps and prefabs (for tiled level building)
+  - Changed: the data class `Map` (`data/Map.h`) is now `TileMap` (`data/TileMap.h`), and the draft display object `World` (`display/World.h`) is now `Map` (`display/Map.h`)
 - Fixed: Recycled objects were deleted instead of re-used (`CRAFTMICRO_OBJECT_REUSE` had no effect)
 - Fixed: Pixmaps with a 256 color palette
 - Fixed: Wrong colors where more than 16 objects overlap
