@@ -3,10 +3,20 @@
 
 namespace craft {
 
+    /**
+     * Convert 32-bit ARGB to RGB565 with the two bytes exchanged: the low byte
+     * of the result holds red and the high bits of green. Building the value in
+     * this order directly costs the same as the normal conversion.
+     */
+    static inline uint16_t to565Swapped(color8888 c) {
+        return ((c >> 16) & 0x00F8) | ((c >> 13) & 0x0007) | ((c << 3) & 0xE000) | ((c << 5) & 0x1F00);
+    }
+
     Display::~Display() {
-        if (_buffer) {
-            if (pixelFormat == PixelFormat::RGB565) delete[](uint16_t*)_buffer;
-            else delete[](uint8_t*)_buffer;
+        for (int i = 0; i < 2; i++) {
+            if (!_buffers[i]) continue;
+            if (pixelFormat == PixelFormat::RGB565) delete[](uint16_t*)_buffers[i];
+            else delete[](uint8_t*)_buffers[i];
         }
     }
 
@@ -19,8 +29,11 @@ namespace craft {
         if (!_hasFramebuffer) {
             // At least one stage line, which is pixelScale rows of the display
             _bufferCapacity = max(bufferPixels, width * pixelScale);
-            if (pixelFormat == PixelFormat::RGB565) _buffer = new uint16_t[_bufferCapacity];
-            else if (pixelFormat == PixelFormat::RGB888) _buffer = new uint8_t[_bufferCapacity * 3];
+            for (int i = 0; i < (doubleBuffer ? 2 : 1); i++) {
+                if (pixelFormat == PixelFormat::RGB565) _buffers[i] = new uint16_t[_bufferCapacity];
+                else if (pixelFormat == PixelFormat::RGB888) _buffers[i] = new uint8_t[_bufferCapacity * 3];
+            }
+            _buffer = _buffers[0];
         }
     }
 
@@ -47,7 +60,16 @@ namespace craft {
                 ? (uint16_t*)framebuffer + (y * scale * width + _x)
                 : (uint16_t*)_buffer + (_bandCount * scale * _w);
             uint16_t* p = row;
-            if (scale == 1) {
+            if (swapBytes && (scale == 1)) {
+                while (count--) *p++ = to565Swapped(*line++);
+            }
+            else if (swapBytes) {
+                while (count--) {
+                    uint16_t c = to565Swapped(*line++);
+                    for (int i = 0; i < scale; i++) *p++ = c;
+                }
+            }
+            else if (scale == 1) {
                 while (count--) *p++ = to565(*line++);
             }
             else {
@@ -82,6 +104,9 @@ namespace craft {
         if (pixelFormat == PixelFormat::RGB565) drawPixels565((uint16_t*)_buffer, count);
         else if (pixelFormat == PixelFormat::RGB888) drawPixels888((uint8_t*)_buffer, count);
         _bandCount = 0;
+        // With two buffers, fill the other one next. The one just given to the
+        // adapter is not written again until the adapter's next call has returned
+        if (_buffers[1]) _buffer = (_buffer == _buffers[0]) ? _buffers[1] : _buffers[0];
     }
 
     void Display::_drawEnd() {

@@ -20,7 +20,7 @@ The Craft Micro SDK uses the Arduino framework, so any tool set that uses this f
 3. Once the project has been created, edit `platformio.ini` (see example below)
     1. Add `lib_extra_dirs` with the path to where you cloned the Craft Micro SDK (**)
     2. Add `lib_deps` and specify the `SPI` library (required for the ILI9341 TFT display)
-    3. Add `build_flags` to add the include paths to the SDK's `examples` folder (for the resources) and `extras/adapters` folder (for the display adapter, see [the adapters readme](../extras/adapters/README.md))
+    3. Add `build_flags` to add the include paths to the SDK's `examples` folder (for the resources) and `extras/adapters/display` folder (for the display adapter, see [the adapters readme](../extras/adapters/README.md))
 4. Copy and paste one of the example `main.cpp` files into your project's `src` directory
 5. Build and deploy!
 
@@ -41,7 +41,7 @@ lib_deps = SPI
 lib_extra_dirs = C:/libraries/
 build_flags =
     -I"C:/libraries/craftmicro-sdk/examples"
-    -I"C:/libraries/craftmicro-sdk/extras/adapters"
+    -I"C:/libraries/craftmicro-sdk/extras/adapters/display"
 ```
 </details>
 

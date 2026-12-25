@@ -22,8 +22,11 @@
 - Fixed: `getAccessorForBits` returned the 8-bit function for 16, 24 and 32 bits
 - Fixed: the values of `PrefabTransformFlag` were written as hexadecimal numbers and did not fit the 8 bits of `PrefabItemData::transforms`. They are now one bit each
 - Fixed: after a pause longer than one frame period (for example the part of `setup()` after the `App` was created), the app rendered on every update until it had caught up, so the first frames were drawn too fast
-- Added a display adapter for the LovyanGFX library: `extras/adapters/LovyanGFX_display.h` (tested on the Waveshare ESP32-S3-LCD-1.28-B). `extras/adapters/README.md` compares the adapters
-- Added a display adapter for GC9A01 displays on SPI that needs no display library: `extras/adapters/GC9A01_SPI_display.h` (tested on the Waveshare ESP32-S3-LCD-1.28-B)
+- Added `Display::doubleBuffer`: two transfer buffers used in turn, so that an adapter can send one block (for example with DMA) while the next is rendered. Added `Display::swapBytes`: RGB565 pixels stored with the high byte first
+  - The LovyanGFX adapter uses both by default. A full redraw of a 240x240 display on SPI at 80 MHz took 28.5 ms with DMA and 37.3 ms without (ESP32-S3)
+- The adapters are now in two subfolders, `extras/adapters/display` and `extras/adapters/audio`. A project that had `extras/adapters` on its include path must name the subfolders it uses instead
+- Added a display adapter for the LovyanGFX library: `extras/adapters/display/LovyanGFX_display.h` (tested on the Waveshare ESP32-S3-LCD-1.28-B). `extras/adapters/README.md` compares the adapters
+- Added a display adapter for GC9A01 displays on SPI that needs no display library: `extras/adapters/display/GC9A01_SPI_display.h` (tested on the Waveshare ESP32-S3-LCD-1.28-B)
 - Added audio: `AudioSource` and `AudioOutput` base classes (`audio/Audio.h`), and audio adapters in `extras/adapters`
   - The audio outputs play 24000 frames per second unless the sketch passes another rate
   - `examples/013-benchmark-music` draws the benchmark scene at 30 frames per second while music plays. The music is "Napping on a Cloud" by congusbongus (CC0)

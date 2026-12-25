@@ -64,6 +64,88 @@ TEST_CASE("RGB888 display") {
     }
 }
 
+namespace {
+    // Records each block it is given, and checks that the block of the previous
+    // call was not changed before this call
+    class BlockDisplay : public Display {
+    public:
+        std::vector<const uint16_t*> blocks;
+        std::vector<uint16_t> all;
+        std::vector<uint16_t> previousCopy;
+        const uint16_t* previous = nullptr;
+        bool previousUnchanged = true;
+        BlockDisplay(int w, int h, bool twoBuffers, bool swap) {
+            pixelFormat = PixelFormat::RGB565;
+            width = w;
+            height = h;
+            bufferPixels = w * 2;
+            doubleBuffer = twoBuffers;
+            swapBytes = swap;
+        }
+        void drawPixels565(const uint16_t* data, int count) override {
+            if (previous) {
+                for (size_t i = 0; i < previousCopy.size(); i++) {
+                    if (previous[i] != previousCopy[i]) previousUnchanged = false;
+                }
+            }
+            blocks.push_back(data);
+            all.insert(all.end(), data, data + count);
+            previous = data;
+            previousCopy.assign(data, data + count);
+        }
+    };
+
+    // Draws a different color on each pair of lines
+    void addStripes(App& app, int w, int h) {
+        const color888 colors[] = { 0xff0000, 0x00ff00, 0x0000ff, 0xffff00 };
+        for (int i = 0; i < h / 2; i++) {
+            Box* box = Box::Create(0, i * 2, w, 2);
+            box->color = colors[i % 4];
+            app.stage->addChild(box);
+        }
+    }
+}
+
+TEST_CASE("Two transfer buffers") {
+    for (bool twoBuffers : { false, true }) {
+        CAPTURE(twoBuffers);
+        BlockDisplay display(8, 8, twoBuffers, false);
+        App app(&display);
+        addStripes(app, 8, 8);
+        app.update();
+
+        // 8 lines, 2 lines per block
+        REQUIRE(display.blocks.size() == 4);
+        REQUIRE(display.all.size() == 64);
+        REQUIRE(display.all[0] == 0xF800);
+        REQUIRE(display.all[16] == 0x07E0);
+        REQUIRE(display.all[32] == 0x001F);
+        REQUIRE(display.all[48] == 0xFFE0);
+        if (twoBuffers) {
+            // The blocks alternate, and a block is not written during the next call
+            REQUIRE(display.blocks[0] != display.blocks[1]);
+            REQUIRE(display.blocks[0] == display.blocks[2]);
+            REQUIRE(display.blocks[1] == display.blocks[3]);
+            REQUIRE(display.previousUnchanged);
+        }
+        else {
+            REQUIRE(display.blocks[0] == display.blocks[1]);
+            REQUIRE_FALSE(display.previousUnchanged);
+        }
+    }
+}
+
+TEST_CASE("RGB565 pixels with the high byte first") {
+    BlockDisplay display(8, 8, false, true);
+    App app(&display);
+    addStripes(app, 8, 8);
+    app.update();
+    REQUIRE(display.all[0] == 0x00F8);
+    REQUIRE(display.all[16] == 0xE007);
+    REQUIRE(display.all[32] == 0x1F00);
+    REQUIRE(display.all[48] == 0xE0FF);
+}
+
 TEST_CASE("App without a display") {
     App app;
     REQUIRE(app.display == nullptr);

@@ -19,6 +19,7 @@
 
 #include <CraftMicro.h>
 #include <SPI.h>
+#include <string.h>
 
 namespace craft {
 
@@ -148,6 +149,9 @@ namespace craft {
             pixelFormat = PixelFormat::RGB565;
             width = 240;
             height = 240;
+            // The display expects the high byte of each pixel first. With this
+            // set, the stage stores the pixels that way, so they are sent as they are
+            swapBytes = true;
 
             // Fill the display with black before it is switched on, because its
             // memory holds random data after power-up
@@ -172,41 +176,29 @@ namespace craft {
             }
         }
         void drawBegin(ClipRect* rect) override {
-            uint16_t x2 = rect->x + rect->width - 1;
-            uint16_t y2 = rect->y + rect->height - 1;
             SPI.beginTransaction(_settings);
             digitalWrite(_cs, LOW);
-            // Column address set
-            _command(0x2A);
-            SPI.transfer(rect->x >> 8);
-            SPI.transfer(rect->x & 0xFF);
-            SPI.transfer(x2 >> 8);
-            SPI.transfer(x2 & 0xFF);
-            // Row address set
-            _command(0x2B);
-            SPI.transfer(rect->y >> 8);
-            SPI.transfer(rect->y & 0xFF);
-            SPI.transfer(y2 >> 8);
-            SPI.transfer(y2 & 0xFF);
+            // Column address set, row address set
+            _range(0x2A, rect->x, rect->x + rect->width - 1);
+            _range(0x2B, rect->y, rect->y + rect->height - 1);
             // Memory write: the pixel data follows
             _command(0x2C);
         }
         void drawPixels565(const uint16_t* data, int count) override {
-            // The display expects the high byte of each pixel first
 #if defined(ESP32)
-            // writePixels sends each 16-bit value high byte first
-            SPI.writePixels(data, count * 2);
+            SPI.writeBytes((const uint8_t*)data, count * 2);
 #else
+            // SPI.transfer stores the received bytes in the buffer it sends from,
+            // so send from a copy
+            const uint8_t* p = (const uint8_t*)data;
             uint8_t bytes[64];
-            while (count > 0) {
-                int n = count < 32 ? count : 32;
-                for (int i = 0; i < n; i++) {
-                    bytes[i * 2] = data[i] >> 8;
-                    bytes[i * 2 + 1] = data[i] & 0xFF;
-                }
-                SPI.transfer(bytes, n * 2);
-                data += n;
-                count -= n;
+            int remaining = count * 2;
+            while (remaining > 0) {
+                int n = remaining < 64 ? remaining : 64;
+                memcpy(bytes, p, n);
+                SPI.transfer(bytes, n);
+                p += n;
+                remaining -= n;
             }
 #endif
         }
@@ -227,6 +219,15 @@ namespace craft {
             digitalWrite(_dc, LOW);
             SPI.transfer(command);
             digitalWrite(_dc, HIGH);
+        }
+
+        /**
+         * @brief Send a command with a first and a last position, each as 16 bits, high byte first
+         */
+        void _range(uint8_t command, uint16_t first, uint16_t last) {
+            uint8_t bytes[4] = { (uint8_t)(first >> 8), (uint8_t)first, (uint8_t)(last >> 8), (uint8_t)last };
+            _command(command);
+            SPI.transfer(bytes, 4);
         }
     };
 

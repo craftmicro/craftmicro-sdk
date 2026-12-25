@@ -71,6 +71,35 @@ namespace craft {
         int bufferPixels = 4096;
 
         /**
+         * @brief Use two transfer buffers in turn. Not used if a framebuffer is supplied.
+         *
+         * With one buffer (the default), the pixels given to drawPixels565 or drawPixels888 are
+         * overwritten as soon as that call returns, so the call must wait until they are sent.
+         *
+         * With two buffers, the pixels given to one call stay unchanged until the next call to
+         * drawPixels565 or drawPixels888 returns. An adapter can then start a transfer that
+         * continues after the call returns (for example with DMA), and the stage renders the next
+         * lines into the other buffer during the transfer. The adapter must make sure that the
+         * transfer of one call has ended before its next call returns, and before drawEnd returns.
+         *
+         * This uses twice the memory of bufferPixels. An adapter that supports it sets this in
+         * its constructor. Set it before the display is passed to App.
+         */
+        bool doubleBuffer = false;
+
+        /**
+         * @brief For RGB565: store each pixel with its high byte first in memory.
+         *
+         * A uint16_t is normally stored in the processor's byte order, which on most
+         * microcontrollers is the low byte first. Most displays expect the high byte first, so the
+         * adapter or the display library must exchange the bytes of every pixel when it sends them.
+         * With this set, the pixels given to drawPixels565 (or written to the framebuffer) already
+         * have the high byte first on such a processor, and can be sent as they are. Set it before
+         * the display is passed to App.
+         */
+        bool swapBytes = false;
+
+        /**
          * @brief Called when drawing to an area of the display starts. Can be called more than once per frame
          *
          * @param area The area of the display that will be updated
@@ -101,7 +130,7 @@ namespace craft {
          * Each call holds one or more whole rows of the area given to drawBegin, in
          * order from the top.
          *
-         * @param data  The pixels. Only valid during the call
+         * @param data  The pixels. Only valid during the call, unless doubleBuffer is set
          * @param count The number of pixels
          */
         virtual void drawPixels565(const uint16_t* data, int count) {
@@ -114,7 +143,7 @@ namespace craft {
          * Override this if the display driver can send a block of pixels in one call.
          * The default calls draw888 for each pixel.
          *
-         * @param data  The pixels, 3 bytes each in the order red, green, blue. Only valid during the call
+         * @param data  The pixels, 3 bytes each in the order red, green, blue. Only valid during the call, unless doubleBuffer is set
          * @param count The number of pixels
          */
         virtual void drawPixels888(const uint8_t* data, int count) {
@@ -149,9 +178,14 @@ namespace craft {
         bool _hasFramebuffer = false;
 
         /**
-         * @brief The transfer buffer (if there is no framebuffer)
+         * @brief The transfer buffer that is being filled (if there is no framebuffer)
          */
         void* _buffer = nullptr;
+
+        /**
+         * @brief The allocated transfer buffers. The second is null unless doubleBuffer is set
+         */
+        void* _buffers[2] = { nullptr, nullptr };
 
         /**
          * @brief The number of display pixels that fit in the transfer buffer

@@ -44,7 +44,7 @@ namespace craft {
      * Craft Micro does not drive audio hardware itself. An audio adapter is a
      * class derived from AudioOutput that sends the audio of an AudioSource
      * to a DAC, an I2S chip or another output. The adapters are in
-     * `extras/adapters` and are not compiled as part of the SDK.
+     * `extras/adapters/audio` and are not compiled as part of the SDK.
      *
      * An output keeps itself supplied with audio (from a timer interrupt or a
      * task), so that it continues while the sketch draws a frame. The sketch
