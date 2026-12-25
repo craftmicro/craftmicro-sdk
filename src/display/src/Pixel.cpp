@@ -42,7 +42,7 @@ namespace craft {
             base = c[--length];
         }
         while (length--) {
-            base = blend8888(base, c[length], a[length]);
+            base = blend888(c[length], base, a[length]);
         }
         length = 0;
         solid = false;

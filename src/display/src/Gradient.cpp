@@ -42,12 +42,8 @@ namespace craft {
                 b = _stops[s + 1];
                 t = (pos - a->position) / (b->position - a->position);
             }
-            float_t u = 1 - t;
-            uint32_t r = (uint32_t)(((a->color >> 16) & 0xff) * u + ((b->color >> 16) & 0xff) * t + 0.5);
-            uint32_t g = (uint32_t)(((a->color >> 8) & 0xff) * u + ((b->color >> 8) & 0xff) * t + 0.5);
-            uint32_t bl = (uint32_t)((a->color & 0xff) * u + (b->color & 0xff) * t + 0.5);
-            uint32_t al = alphaToByte(a->alpha * u + b->alpha * t);
-            _lut[i] = (al << 24) | (r << 16) | (g << 8) | bl;
+            uint32_t al = alpha8bit(a->alpha * (1 - t) + b->alpha * t);
+            _lut[i] = (al << 24) | lerp888(a->color, b->color, t);
         }
     }
 

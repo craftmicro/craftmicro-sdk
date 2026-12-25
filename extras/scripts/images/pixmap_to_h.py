@@ -1,5 +1,6 @@
 from glob import glob
 from os import path
+import sys
 from PIL import Image
 import re
 
@@ -7,12 +8,16 @@ import re
 ### Compile resources to c header files
 ###
 
-# There are two ways that this script can be called:
-# 1. Directly from the command line. In this case, the script will
-#    Step through all image files in the resources folder and prepare
-#    a header file for each so that the pixmap is compiled into the
+# There are three ways that this script can be called:
+# 1. Directly from the command line with no arguments. In this case, the
+#    script will step through all image files in the resources folder and
+#    prepare a header file for each so that the pixmap is compiled into the
 #    program.
-# 2. As a function from another script. In this case, the caller
+# 2. From the command line with the path of one image, and optionally the
+#    path of the header file to write:
+#        python3 pixmap_to_h.py tiles.t-16x16.p-ARGB8888.i-auto.png tiles.h
+#    Without the second path, the header is written next to the image.
+# 3. As a function from another script. In this case, the caller
 #    should call generateHeaderFile to process a single image, or
 #    processImageFilesFromFolder to process all images in a folder.
 
@@ -60,6 +65,17 @@ import re
 #						character_sprites.t-8x16.p-565.png
 #						gui_icons.t-24x24.p-ARGB8888.png
 #						
+#				i-auto
+#						Store the pixels as indexes into a palette (an indexed pixmap). The palette
+#						holds each different color of the image once, in the pixel format given by
+#						p-___, and each pixel is stored in the smallest number of bits that can hold
+#						an index (1 to 8). Use this for images with few colors: it makes the data
+#						much smaller. The image can have at most 256 different colors after it is
+#						converted to the pixel format. With more, the option is ignored. Not
+#						available for the p-A# formats.
+#						Example:
+#						tiles.t-16x16.p-ARGB8888.i-auto.png
+#
 #				a-___
 #						If the pixel format does not support an alpha channel, specify a color to be
 #						treated as a fully transparent color (for on/off alpha). This can be specified as
@@ -161,50 +177,64 @@ def processImageFilesFromFolder(folder_path):
 	resources.extend(glob('*.jpg', root_dir=folder_path))
 	resources.extend(glob('*.jpeg', root_dir=folder_path))
 	for file in list(resources):
-		# Split the filename by dot to get the parts, including options
-		filename = path.basename(file)
-		fileparts = filename.split('.')
-		if len(fileparts) < 2:
-			continue
-		
-		# first and last parts of filename are name and extn
-		name = slugify(fileparts.pop(0))
-		extn = fileparts.pop().lower()
+		processImageFile(folder_path + '/' + file)
 
-		# ignore previews
-		if name == 'preview': continue
-		
-		# any remaining parts are options
-		options = {}
-		for opstr in fileparts:
-			options[opstr[:1]] = opstr[2:]
-		
-		### IMAGES
-		if extn in ['png','bmp','jpg','jpeg']:
-			# load the image
-			im = Image.open(folder_path + '/' + file)
+# Process one image file. The options are read from the file name. If no
+# output path is given, the header is saved next to the image
+def processImageFile(image_path, output_path = None):
+	# Split the filename by dot to get the parts, including options
+	filename = path.basename(image_path)
+	fileparts = filename.split('.')
+	if len(fileparts) < 2:
+		return
 
-			# Create the header file
-			outstr = generateHeaderFile(im, name, options)
+	# first and last parts of filename are name and extn
+	name = slugify(fileparts.pop(0))
+	extn = fileparts.pop().lower()
 
-			# Save
-			outfile = open(folder_path + '/' + name + '.h', 'w')
-			outfile.write(outstr)
-			outfile.close()
-			print('  Saved as '+name+'.h')
-		
+	# ignore previews
+	if name == 'preview': return
+
+	# any remaining parts are options
+	options = {}
+	for opstr in fileparts:
+		options[opstr[:1]] = opstr[2:]
+
+	### IMAGES
+	if extn in ['png','bmp','jpg','jpeg']:
+		# load the image
+		im = Image.open(image_path)
+
+		# Create the header file
+		outstr = generateHeaderFile(im, name, options)
+
+		# Save
+		if output_path is None:
+			output_path = path.join(path.dirname(image_path), name + '.h')
+		outfile = open(output_path, 'w')
+		outfile.write(outstr)
+		outfile.close()
+		print('  Saved as '+output_path)
+
 # Generate a header file for an image
 def generateHeaderFile(im, name, options):
 	# Start the output
 	outstr = ''
 
-	# Check if the image has alpha
-	alpha = im.mode == 'RGBA'
-	
 	# Some useful messages to console
 	print()
 	print('Processing',name,'(image)')
 	print('  Source image mode is',im.mode)
+
+	# Images with a palette, with gray levels or with a transparent color are
+	# converted, so that every pixel is read as RGB or RGBA
+	if im.mode != 'RGBA' and (im.mode in ('P','PA','LA','La') or 'transparency' in im.info):
+		im = im.convert('RGBA')
+	elif im.mode not in ('RGB','RGBA'):
+		im = im.convert('RGB')
+
+	# Check if the image has alpha
+	alpha = im.mode == 'RGBA'
 	
 	# Pixel format
 	# Option: p-___
@@ -305,6 +335,7 @@ def generateHeaderFile(im, name, options):
 				
 	# Holds pixel data
 	p = []
+	pixels = []
 	
 	# steps tiles
 	a = 255
@@ -319,7 +350,50 @@ def generateHeaderFile(im, name, options):
 						r,g,b,a = im.getpixel((col*tilewidth+x,row*tileheight+y))
 					else:
 						r,g,b = im.getpixel((col*tilewidth+x,row*tileheight+y))
-					p += convertFunc(a,r,g,b)
+					if alpha and a == 0 and pfmt in pfAlpha.values():
+						# Every fully transparent pixel is stored the same way
+						r,g,b = 0,0,0
+					pixels.append(tuple(convertFunc(a,r,g,b)))
+
+	# Option: i-auto
+	# Store the pixels as indexes into a palette
+	palette = None
+	if 'i' in options:
+		if pfmt in pfAlphaMask.values():
+			print('  WARNING: The i option is not available for the format',pfmt,'and is ignored.')
+		else:
+			palette = []
+			# The transparent color is the first color of the palette
+			if alpha and pfmt in pfAlpha.values():
+				palette.append(tuple(convertFunc(0,0,0,0)))
+			for px in pixels:
+				if px not in palette:
+					palette.append(px)
+			if len(palette) > 256:
+				print('  WARNING: The image has',len(palette),'colors. A palette holds at most 256, so the i option is ignored.')
+				palette = None
+	indexBits = 0
+	if palette is None:
+		for px in pixels:
+			p += px
+	else:
+		# The smallest number of bits that holds an index
+		indexBits = 1
+		while (1 << indexBits) < len(palette):
+			indexBits += 1
+		print('  Palette of',len(palette),'colors. Each pixel is an index of',indexBits,'bits')
+		# Indexes are packed from the most significant bit, and can cross a byte boundary
+		lookup = {color: index for index, color in enumerate(palette)}
+		bits = 0
+		bitCount = 0
+		for px in pixels:
+			bits = (bits << indexBits) | lookup[px]
+			bitCount += indexBits
+			while bitCount >= 8:
+				bitCount -= 8
+				p.append((bits >> bitCount) & 0xff)
+		if bitCount:
+			p.append((bits << (8 - bitCount)) & 0xff)
 
 	# Convert part-byte pixels to full bytes
 	p2 = []
@@ -343,7 +417,16 @@ def generateHeaderFile(im, name, options):
 	outstr += '#pragma once\n\n'
 	outstr += '#include "data/Pixmap.h"\n\n'
 	print(' ',len(p),'bytes in output as 8-bit words')
-	outstr += '// '+str(width*height)+' pixels as '+pfmt+' in '+str(len(p))+' bytes\n'
+	if palette is not None:
+		pbytes = [b for color in palette for b in color]
+		outstr += '// Palette of length '+str(len(palette))+' as '+pfmt+' in '+str(len(pbytes))+' bytes\n'
+		outstr += 'static const uint8_t '+name+'_palette[] = {\n'
+		for i in range(0, len(pbytes), 16):
+			outstr += '\t' + ''.join('0x{:02x},'.format(pc) for pc in pbytes[i:i+16]) + '\n'
+		outstr += '};\n\n'
+		outstr += '// '+str(width*height)+' pixels packed as '+str(indexBits)+'-bit indexes in '+str(len(p))+' bytes\n'
+	else:
+		outstr += '// '+str(width*height)+' pixels as '+pfmt+' in '+str(len(p))+' bytes\n'
 	outstr += 'static const uint8_t '+name+'_data[] = {\n'
 	# Step bytes and output in rows of 16
 	for i in range(0, len(p), 16):
@@ -353,13 +436,17 @@ def generateHeaderFile(im, name, options):
 	outstr += '// Pixmap at '+str(width)+'x'+str(height)+' pixels as '+str(cols)+'x'+str(rows)+' tiles\n'
 	outstr += 'static const craft::PixmapData '+name+' = {\n'
 	outstr += '\t.header = 0xB5707801,\n'
-	outstr += '\t.pixelFormat = '+pfCodes[pfmt]+',\n'
-	outstr += '\t.transparentColor = '+trns+',\n'
+	if palette is not None:
+		outstr += '\t.pixelFormat = ('+str(len(palette)-1)+' << 8) | (uint8_t)craft::PixelFormat::Palette | '+pfCodes[pfmt]+',\n'
+		outstr += '\t.transparentColor = 0,\n'
+	else:
+		outstr += '\t.pixelFormat = '+pfCodes[pfmt]+',\n'
+		outstr += '\t.transparentColor = '+trns+',\n'
 	outstr += '\t.width = '+str(width)+',\n'
 	outstr += '\t.height = '+str(height)+',\n'
 	outstr += '\t.tileWidth = '+str(tilewidth)+',\n'
 	outstr += '\t.tileHeight = '+str(tileheight)+',\n'
-	outstr += '\t.palette = nullptr,\n'
+	outstr += '\t.palette = '+(name+'_palette' if palette is not None else 'nullptr')+',\n'
 	outstr += '\t.data = '+name+'_data,\n'
 	outstr += '};\n'
 
@@ -367,9 +454,13 @@ def generateHeaderFile(im, name, options):
 			
 # If called directly (ignored if run by another script)
 if __name__ == '__main__':
-	# Process all files in the resources folder
-	folder_path = path.normpath(path.join(path.dirname(path.abspath(__file__)), '../../../resources/'))
-	processImageFilesFromFolder(folder_path)
-	# Wait before exit for user to read messages
-	print()
-	input("Press enter to close")
+	if len(sys.argv) > 1:
+		# Process one image
+		processImageFile(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+	else:
+		# Process all files in the resources folder
+		folder_path = path.normpath(path.join(path.dirname(path.abspath(__file__)), '../../../resources/'))
+		processImageFilesFromFolder(folder_path)
+		# Wait before exit for user to read messages
+		print()
+		input("Press enter to close")

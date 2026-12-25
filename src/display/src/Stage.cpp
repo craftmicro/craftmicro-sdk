@@ -2,35 +2,6 @@
 
 namespace craft {
 
-    /**
-     * Blend a run of ARGB pixels over a run of opaque pixels
-     */
-    static inline void blendSpan(color8888* dst, const color8888* src, int16_t count) {
-        while (count--) {
-            color8888 s = *src++;
-            uint32_t a = s >> 24;
-            if (a == 255) *dst = s;
-            else if (a) {
-                // Scale alpha to 0 - 256 so that the divide is a shift
-                a += a >> 7;
-                uint32_t ia = 256 - a;
-                color8888 d = *dst;
-                uint32_t rb = (((s & 0xff00ff) * a + (d & 0xff00ff) * ia) >> 8) & 0xff00ff;
-                uint32_t g = (((s & 0x00ff00) * a + (d & 0x00ff00) * ia) >> 8) & 0x00ff00;
-                *dst = rb | g;
-            }
-            dst++;
-        }
-    }
-
-    /**
-     * Multiply the alpha of an ARGB pixel by an alpha from 0 - 255
-     */
-    static inline color8888 scaleAlpha(color8888 c, uint32_t alpha) {
-        uint32_t a = ((c >> 24) * (alpha + (alpha >> 7))) >> 8;
-        return (a << 24) | (c & 0xffffff);
-    }
-
     Stage::Stage() {
         id = 0;
     }
@@ -185,8 +156,8 @@ namespace craft {
 
                 // Apply the alpha of the object
                 if (object->_alpha < 1) {
-                    uint32_t alpha = alphaToByte(object->_alpha);
-                    for (int16_t n = 0; n < count; n++) _span[n] = scaleAlpha(_span[n], alpha);
+                    uint8_t alpha = alpha8bit(object->_alpha);
+                    for (int16_t n = 0; n < count; n++) _span[n] = multiplyAlpha(_span[n], alpha);
                 }
 
                 // Apply filters
@@ -199,18 +170,18 @@ namespace craft {
                 // Apply masks
                 if (object->_hasMask) _applyMasks(object, x, y, count, _span);
 
-                blendSpan(line + (x - area->x), _span, count);
+                blendSpanOver888(line + (x - area->x), _span, count);
             }
 
             // Debug the render bounds
             if (debug) {
                 color8888 c = (debugColor & 0xffffff) | 0x80000000;
                 if ((y == area->y) || (y == area->y2)) {
-                    for (int16_t i = 0; i < area->width; i++) blendSpan(line + i, &c, 1);
+                    for (int16_t i = 0; i < area->width; i++) blendSpanOver888(line + i, &c, 1);
                 }
                 else {
-                    blendSpan(line, &c, 1);
-                    blendSpan(line + area->width - 1, &c, 1);
+                    blendSpanOver888(line, &c, 1);
+                    blendSpanOver888(line + area->width - 1, &c, 1);
                 }
             }
 
@@ -242,14 +213,12 @@ namespace craft {
                 if ((child->_alpha > 0) && bounds->containsY(y) && (cx <= cx2)) {
                     int16_t n = cx2 - cx + 1;
                     child->renderSpan(cx - bounds->x, y - bounds->y, n, _maskSpan);
-                    uint32_t alpha = alphaToByte(child->_alpha);
+                    uint8_t alpha = alpha8bit(child->_alpha);
                     uint8_t* m = ma + (cx - x);
                     for (int16_t i = 0; i < n; i++) {
-                        uint32_t a = _maskSpan[i] >> 24;
+                        uint8_t a = _maskSpan[i] >> 24;
                         if (inverse) a = 255 - a;
-                        a = (a * (alpha + (alpha >> 7))) >> 8;
-                        // Same as: ma = (1 - a) * ma + a
-                        m[i] = m[i] + ((a * (255 - m[i]) + 127) / 255);
+                        m[i] = alphaUnion(alphaMultiply(a, alpha), m[i]);
                     }
                     // Outside an inverse mask, everything is visible
                     if (inverse) {
@@ -264,7 +233,7 @@ namespace craft {
             child = child->next();
         }
         for (int16_t i = 0; i < count; i++) {
-            if (ma[i] != 255) px[i] = scaleAlpha(px[i], ma[i]);
+            if (ma[i] != 255) px[i] = multiplyAlpha(px[i], ma[i]);
         }
     }
 

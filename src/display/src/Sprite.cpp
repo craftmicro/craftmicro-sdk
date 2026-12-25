@@ -56,11 +56,11 @@ namespace craft {
         _dataOffset += _dataStep;
         switch (blendMode) {
             case BlendMode::Stamp:
-                _ra = (_rc & 255) / 255.0;
+                _ra = alphaFloat(_rc & 255);
                 _rc = color;
                 break;
             default:
-                _ra = (_rc >> 24) / 255.0;
+                _ra = alphaFloat(_rc >> 24);
         }
     }
 

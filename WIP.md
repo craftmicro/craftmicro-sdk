@@ -28,18 +28,32 @@ Design notes for a cache of a branch of the display tree (not started):
   render mixes the branch with the objects under it, and covers only the
   dirty areas inside the display
 
+## 25 December 2026: tile maps
+
+`TileMap` and `Map` now work (`examples/016-tile-map`). Not done yet:
+
+- Scrolling. `Map::view` redraws the whole Map when the view changes. A
+  display with a scroll command, or a cache of the composed cells, could
+  avoid that
+- The Stamp, Alpha, Tint and Wrap values of `PrefabTransformFlag` are reserved:
+  no code draws them, and `PrefabItemData::transformData` is not read
+- `PrefabData` (the size and first tile of each prefab) is written to the
+  header but nothing reads it at run time: the grid stores the prefab tiles.
+  It is there for placing a prefab into a map while the program runs
+- Sections of a map (the removed `TileMap::goToSection`) are not designed
+- The grid is constant data. A map that the program changes needs a copy of
+  the grid in RAM
+- Measured on an ESP32-S3 at 240 MHz with TFT_eSPI (240x240 GC9A01 on SPI at
+  80 MHz): a full redraw of example 016 (a 180x240 Map and the panel) takes
+  26.6 ms. The transfer of the pixels is the largest part of that
+
 ## 24 December 2026
 
 Unfinished code, found while the documentation comments were being written.
 None of these causes a fault now, because nothing uses them. (Five real faults
 from the same search are fixed; see the CHANGELOG.)
 
-- `display/Map.h` is not valid C++ (`class Map extends DisplayObject`, no
-  `;` after the class) and has no `.cpp`
-- `TileMap::goToSection` (`data/TileMap.h`) and `Menu::remove` (`display/gui/Menu.h`)
-  are declared but have no implementation
-- `blend8888` (`graphics/Color8888.h`) calls `blend888`, so the alpha byte of
-  its result is 0
+- `Menu::remove` (`display/gui/Menu.h`) is declared but has no implementation
 - `Light::_a` is calculated by `update()` but `calc()` does not use it
 - `Borders::inset`, `PlySpriteAnim::repeats` and `packedbdf_t::cap_height` are
   not read by any SDK code. `Font` checks `packedbdf_t::unicode` but returns 0

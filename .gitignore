@@ -8,6 +8,7 @@ building/
 
 # Ignore build files
 __pycache__/
+.cache/
 
 # Ignore files that operating systems and editors create
 .DS_Store
