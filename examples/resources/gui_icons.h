@@ -1,6 +1,6 @@
 #pragma once
 
-#include "graphics/Bitmap.h"
+#include "data/Pixmap.h"
 
 __attribute__((aligned(4))) static const uint8_t gui_icons_data[] = {
  0x01,0xa9,0x00,0x0b,0xab,0x80,0x28,0x00,0xa0,0x70,0x00,0x34,0xa0,0x00,0x28,0xa0,0x00,0x28,0xa0,0x00,0x28,0x70,0x00,0x34,0x28,0x00,0xa0,0x0b,0xab,0x80,0x01,0xa9,0x00,0x00,0x00,0x00
@@ -115,15 +115,17 @@ __attribute__((aligned(4))) static const uint8_t gui_icons_data[] = {
 ,0x1f,0x40,0xb0,0x35,0xc0,0xb0,0x01,0xc0,0xb0,0x0b,0x40,0xb0,0x00,0x00,0x00,0x0a,0x00,0xb0,0x00,0x00,0x00,0x33,0x01,0xf4,0x3a,0x43,0x5c,0x30,0x03,0x5c,0x30,0x01,0xf4,0x00,0x00,0x00
 };
 
-const craft::TilemapData guiIcons = {
-	.pixelFormat = craft::PixelFormat::Grayscale2,
+// Pixmap at 120x132 pixels as 10x11 tiles
+const craft::PixmapData guiIcons = {
+	.header = 0xB5707801,
+	.pixelFormat = (uint8_t)craft::PixelFormat::Grayscale2,
 	.transparentColor = 0,
-	.dataSize = 3960,
-	.data = gui_icons_data,
+	.width = 120,
+	.height = 132,
 	.tileWidth = 12,
 	.tileHeight = 12,
-	.tileCount = 110,
-	.tileStride = 36
+	.palette = nullptr,
+	.data = gui_icons_data,
 };
 
 enum class GUIIconType : uint32_t {
@@ -181,7 +183,7 @@ const uint8_t guiIconDetailData[] = {
 /**
  * Define each icon out of one or more parts.
  * num_parts, [index, ox, oy, r], [...]
- * Where the index is 0-199 it is an index into the tilemap.
+ * Where the index is 0-199 it is the index of a tile in the pixmap.
  * Where the index is 200+ it is an index into the detail array (offset by 200).
  */
 const uint8_t guiIconPartData[] = {

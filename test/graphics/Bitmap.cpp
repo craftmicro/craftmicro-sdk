@@ -95,3 +95,20 @@ TEST_CASE("Prefab transform flags") {
     // Rotating by 270 degrees is both rotation bits
     CHECK(int(PrefabTransformFlag::Rotate270) == (int(PrefabTransformFlag::Rotate90) | int(PrefabTransformFlag::Rotate180)));
 }
+
+TEST_CASE("RGB565 pixel to 32-bit ARGB") {
+    // Every RGB565 value. The 5 or 6 bits of each channel become the high bits of the
+    // 8-bit channel, and the highest bits are repeated in the low bits that remain
+    for (uint32_t v = 0; v < 0x10000; v++) {
+        uint8_t p[] = { (uint8_t)(v >> 8), (uint8_t)v };
+        uint32_t c = 0;
+        get565as8888(p, 0, c);
+        uint32_t r = v >> 11, g = (v >> 5) & 0x3f, b = v & 0x1f;
+        uint32_t expected = 0xff000000 | (((r << 3) | (r >> 2)) << 16) | (((g << 2) | (g >> 4)) << 8) | ((b << 3) | (b >> 2));
+        if (c != expected) {
+            CAPTURE(v);
+            REQUIRE(c == expected);
+        }
+    }
+    CHECK(getAccessor8888(PixelFormat::RGB565) == get565as8888);
+}

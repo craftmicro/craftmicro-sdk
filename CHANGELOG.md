@@ -54,6 +54,11 @@
 - Fixed: when the first child of the stage was a mask, no child of the stage was drawn
 - Changed: `DisplayObject::mask` and `DisplayObject::alpha` are now setter and getter pairs, like `x` and `visible`. Write `object->mask(MaskType::mask)` and `object->alpha(0.5)`, not `object->mask = ...` and `object->alpha = ...`. Setting a different value redraws the object (and, for `mask`, its parent). Before, a changed alpha was not drawn until something else redrew the object, and a mask that became a normal object left part of its parent hidden
 - `examples/resources/normalmap.h` converted from Tilemap to Pixmap
+- Finished replacing Tilemap with Pixmap
+  - `extras/scripts/images/tilemap_to_h.py` is now `pixmap_to_h.py` and writes a `craft::PixmapData` header. `tilemap_editor.py` is now `pixmap_editor.py`
+  - `examples/resources/gui_controls.h` and `gui_icons.h` are now Pixmaps
+  - Fixed: the image script ignored `.jpeg` files, and wrote a transparent color for RGB888 that did not compile
+- Fixed: reading an RGB565 pixel as 32-bit color (`get565as8888`, used by `Pixmap`) set two bits of blue from the green value and left the two lowest bits of green at 0
 - Fixed: An object set to not visible stayed on the display
 - Fixed: Gradients were drawn in the wrong position when only part of the box was redrawn
 - Fixed: One wrong pixel of a gradient to the right of an opaque object above it

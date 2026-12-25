@@ -29,6 +29,7 @@ test_files = [
     './data/Pixmap.cpp',
     './display/Render.cpp',
     './graphics/Bitmap.cpp',
+    './graphics/Resources.cpp',
     './input/Input.cpp',
     './utils/FixedPointMath.cpp',
     './utils/MemoryPool.cpp',
@@ -40,7 +41,7 @@ inc = include_directories(
 )
 tests = executable('craftUnitTests',
     test_files + sdk_files,
-    include_directories: inc
+    include_directories: [inc, include_directories('./../examples')]
 )
 
 # Render benchmark (run manually: ./build/craftBenchmark)

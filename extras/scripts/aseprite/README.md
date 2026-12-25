@@ -1,7 +1,7 @@
 # Craft Micro Aseprite scripts
 
 These scripts allow you to generate Craft Micro compatible sprites and
-tile maps directly from Aseprite.
+pixmaps (images and tile sheets) directly from Aseprite.
 
 ## Pixmap
 

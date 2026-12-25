@@ -23,11 +23,11 @@ namespace craft {
     };
 
     /**
-     * @brief One item (a tile of the tilemap, with an offset and transforms) in a prefab tile
+     * @brief One item (a tile of the tilesheet, with an offset and transforms) in a prefab tile
      */
     struct PrefabItemData {
         /**
-         * The bitmap tile index in the tilemap
+         * The index of the tile in the tilesheet (the Pixmap that contains the tiles)
          */
         uint16_t index;
         /**
@@ -100,9 +100,10 @@ namespace craft {
      * @brief A prefab is a collection of layered tiles that are used to create a map.
      *
      * When rendering a map, take the index of the prefab that needs to be drawn and:
-     *     - If the index is less than tilemap.tileCount, directly draw the tilemap tile at that index
-     *     - If the index is greater than or equal to tilemap.tileCount, draw the prefab at
-     *       prefabs[index - tilemap.tileCount]
+     *     - If the index is less than the number of tiles in the tilesheet, directly draw the
+     *       tilesheet tile at that index
+     *     - If the index is greater than or equal to the number of tiles in the tilesheet, draw
+     *       the prefab at prefabs[index - number of tiles]
      */
     struct PrefabMapData {
         /**
