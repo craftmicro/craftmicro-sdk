@@ -359,34 +359,6 @@ namespace craft {
     }
 
     /**
-     * Blend two RGB888 pixels
-     * @param	fg		Color to draw in RGB 8-bit (24 bit)
-     * @param	bg		Color to draw over in RGB 8-bit (24 bit)
-     * @param	alpha	Alpha 0-255
-     * @return       Blended color
-     */
-    inline color888 blend888(color888 fg, color888 bg, alpha_t alpha) {
-        uint8_t a = alpha8bit(alpha);
-        uint32_t rb = fg & 0xff00ff;
-        uint32_t g = fg & 0x00ff00;
-        rb += ((bg & 0xff00ff) - rb) * a >> 8;
-        g += ((bg & 0x00ff00) - g) * a >> 8;
-        return (rb & 0xff00ff) | (g & 0xff00);
-    }
-    /**
-     * Blend two ARGB8888 pixels. Calls blend888 with the same arguments, so the alpha
-     * channels of fg and bg are not used and the alpha channel of the result is 0.
-     * @param	fg		First color in ARGB 32-bit
-     * @param	bg		Second color in ARGB 32-bit
-     * @param	alpha	Alpha 0.0 - 1.0. The result is fg when alpha is 0.0, and is closer to bg when alpha is larger
-     * @return       Blended color
-     */
-    // XXX: fg and bg can have alpha value. premultiply alpha, then blend?
-    inline color8888 blend8888(color8888 fg, color8888 bg, alpha_t alpha) {
-        return blend888(fg, bg, alpha);
-    }
-
-    /**
      * Calculate the pre-multiplied value of a 32-bit RGB color to the two
      * split components required for 888 fast blending.
      * @param c  	RGB888 color
@@ -417,13 +389,140 @@ namespace craft {
      * @param  preparedRB 	Pre-prepared RB split color components (@see colorPrepare888)
      * @param  preparedG 	Pre-prepared G split color components (@see colorPrepare888)
      * @param	bg			Color to draw over in RGB 8-bit (24 bit)
-     * @param	alpha		Alpha 0-255 (@see alpha8bit if using 0.0 - 1.0)
+     * @param	alpha		Alpha 0-255: the amount of the prepared color in the result (@see alpha8bit if using 0.0 - 1.0)
      * @return       Blended color
      */
     inline color888 blendPrepared888(uint32_t preparedRB, uint32_t preparedG, color888 bg, uint8_t alpha) {
-        preparedRB += ((bg & 0xff00ff) - preparedRB) * alpha >> 8;
-        preparedG += ((bg & 0x00ff00) - preparedG) * alpha >> 8;
-        return (preparedRB & 0xff00ff) | (preparedG & 0xff00);
+        // Scale alpha to 0 - 256 so that the divide is a shift
+        uint32_t a = alpha + (alpha >> 7);
+        uint32_t ia = 256 - a;
+        uint32_t rb = ((preparedRB * a + (bg & 0xff00ff) * ia) >> 8) & 0xff00ff;
+        uint32_t g = ((preparedG * a + (bg & 0x00ff00) * ia) >> 8) & 0x00ff00;
+        return rb | g;
+    }
+
+    /**
+     * Multiply the alpha of an ARGB pixel by an 8-bit alpha
+     * @param	c		Color in ARGB 32-bit
+     * @param	alpha	Alpha 0-255 (@see alpha8bit if using 0.0 - 1.0)
+     * @return       The color with its alpha multiplied
+     */
+    inline color8888 multiplyAlpha(color8888 c, uint8_t alpha) {
+        return ((uint32_t)alphaMultiply(c >> 24, alpha) << 24) | (c & 0xffffff);
+    }
+
+    /**
+     * Draw an ARGB pixel over an opaque pixel. The alpha of the ARGB pixel is the
+     * amount of it in the result. Uses integers only.
+     * @param	fg		Color to draw in ARGB 32-bit
+     * @param	bg		Color to draw over. Its alpha byte is not used (the pixel is taken as opaque)
+     * @return       Blended color. Its alpha byte has no meaning
+     */
+    inline color888 blendOver888(color8888 fg, color888 bg) {
+        uint32_t a = fg >> 24;
+        if (a == 255) return fg;
+        if (a == 0) return bg;
+        // Scale alpha to 0 - 256 so that the divide is a shift
+        a += a >> 7;
+        uint32_t ia = 256 - a;
+        uint32_t rb = (((fg & 0xff00ff) * a + (bg & 0xff00ff) * ia) >> 8) & 0xff00ff;
+        uint32_t g = (((fg & 0x00ff00) * a + (bg & 0x00ff00) * ia) >> 8) & 0x00ff00;
+        return rb | g;
+    }
+
+    /**
+     * Draw an ARGB pixel over an ARGB pixel that can be transparent. Uses integers only.
+     * Over a pixel with alpha 0 the result is fg. Otherwise the colors are mixed by the
+     * alpha of fg, and the alpha of the result is the part covered by either pixel.
+     * @param	fg		Color to draw in ARGB 32-bit
+     * @param	bg		Color to draw over in ARGB 32-bit
+     * @return       Blended color in ARGB 32-bit
+     */
+    inline color8888 blendOver8888(color8888 fg, color8888 bg) {
+        uint32_t a = fg >> 24;
+        if (a == 255) return fg;
+        if (a == 0) return bg;
+        uint32_t ba = bg >> 24;
+        if (ba == 0) return fg;
+        // Scale alpha to 0 - 256 so that the divide is a shift
+        uint32_t a256 = a + (a >> 7);
+        uint32_t ia = 256 - a256;
+        uint32_t rb = (((fg & 0xff00ff) * a256 + (bg & 0xff00ff) * ia) >> 8) & 0xff00ff;
+        uint32_t g = (((fg & 0x00ff00) * a256 + (bg & 0x00ff00) * ia) >> 8) & 0x00ff00;
+        // The result is opaque where the pixel under it is opaque
+        uint32_t outAlpha = (ba == 255) ? 255 : alphaUnion(a, ba);
+        return (outAlpha << 24) | rb | g;
+    }
+
+    /**
+     * Draw a run of ARGB pixels over a run of opaque pixels (@see blendOver888)
+     * @param	dst		(in/out) The pixels to draw over
+     * @param	src		The ARGB pixels to draw
+     * @param	count	The number of pixels
+     */
+    inline void blendSpanOver888(color888* dst, const color8888* src, int32_t count) {
+        while (count--) {
+            color8888 s = *src++;
+            uint32_t a = s >> 24;
+            if (a == 255) *dst = s;
+            else if (a) *dst = blendOver888(s, *dst);
+            dst++;
+        }
+    }
+
+    /**
+     * Draw a run of ARGB pixels over a run of ARGB pixels that can be transparent
+     * (@see blendOver8888)
+     * @param	dst		(in/out) The pixels to draw over
+     * @param	src		The ARGB pixels to draw
+     * @param	count	The number of pixels
+     */
+    inline void blendSpanOver8888(color8888* dst, const color8888* src, int32_t count) {
+        while (count--) {
+            color8888 s = *src++;
+            uint32_t a = s >> 24;
+            if (a == 255) *dst = s;
+            else if (a) *dst = blendOver8888(s, *dst);
+            dst++;
+        }
+    }
+
+    /**
+     * Draw an RGB pixel over another RGB pixel with an alpha
+     * @param	fg		Color to draw in RGB 8-bit (24 bit). Its top byte is not used
+     * @param	bg		Color to draw over in RGB 8-bit (24 bit). Its top byte is not used
+     * @param	alpha	Alpha 0.0 - 1.0: the amount of fg in the result. The result is bg at 0.0 and fg at 1.0
+     * @return       Blended color. Its top byte is 0
+     */
+    inline color888 blend888(color888 fg, color888 bg, alpha_t alpha) {
+        return blendOver888(((uint32_t)alpha8bit(alpha) << 24) | (fg & 0xffffff), bg) & 0xffffff;
+    }
+
+    /**
+     * Draw an ARGB pixel over another ARGB pixel with an alpha. The alpha of fg is
+     * multiplied by alpha, and the result is then the same as blendOver8888.
+     * @param	fg		Color to draw in ARGB 32-bit
+     * @param	bg		Color to draw over in ARGB 32-bit
+     * @param	alpha	Alpha 0.0 - 1.0, which the alpha of fg is multiplied by. The result is bg at 0.0
+     * @return       Blended color in ARGB 32-bit
+     */
+    inline color8888 blend8888(color8888 fg, color8888 bg, alpha_t alpha) {
+        return blendOver8888(multiplyAlpha(fg, alpha8bit(alpha)), bg);
+    }
+
+    /**
+     * Interpolate between two RGB colors, channel by channel
+     * @param	a		First color in RGB 8-bit (24 bit)
+     * @param	b		Second color in RGB 8-bit (24 bit)
+     * @param	t		Position 0.0 - 1.0. The result is a at 0.0 and b at 1.0
+     * @return       The color between the two. Its top byte is 0
+     */
+    inline color888 lerp888(color888 a, color888 b, float_t t) {
+        float_t u = 1 - t;
+        uint32_t r = (uint32_t)(((a >> 16) & 0xff) * u + ((b >> 16) & 0xff) * t + 0.5);
+        uint32_t g = (uint32_t)(((a >> 8) & 0xff) * u + ((b >> 8) & 0xff) * t + 0.5);
+        uint32_t bl = (uint32_t)((a & 0xff) * u + (b & 0xff) * t + 0.5);
+        return (r << 16) | (g << 8) | bl;
     }
 
     /**

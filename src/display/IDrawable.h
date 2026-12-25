@@ -80,7 +80,7 @@ namespace craft {
         virtual void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
             for (int16_t i = 0; i < count; i++) {
                 calcPixel(rx + i, ry);
-                out[i] = (alphaToByte(_ra) << 24) | (_rc & 0xffffff);
+                out[i] = ((uint32_t)alpha8bit(_ra) << 24) | (_rc & 0xffffff);
             }
         }
 
@@ -91,15 +91,6 @@ namespace craft {
          * alpha of every pixel is 255.
          */
         virtual bool isOpaque() { return false; }
-
-        /**
-         * @brief Convert an alpha from 0.0 - 1.0 to 0 - 255
-         */
-        static inline uint32_t alphaToByte(float_t a) {
-            if (a <= 0) return 0;
-            if (a >= 1) return 255;
-            return (uint32_t)(a * 255.0f + 0.5f);
-        }
 
         /**
          * @brief Skip the pixel at the current position

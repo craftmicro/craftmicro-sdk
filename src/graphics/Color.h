@@ -70,12 +70,45 @@ namespace craft {
     }
 
     /**
-     * Convert alpha from range 0.0-1.0 to 0-255 (8 bit)
-     * @param  a  	The alpha 0.0 - 1.0
+     * Convert alpha from range 0.0-1.0 to 0-255 (8 bit), rounded to the nearest value
+     * @param  a  	The alpha 0.0 - 1.0. Values outside the range are clamped
      * @return   The 8-bit alpha value
      */
     inline uint8_t alpha8bit(alpha_t a) {
-        return (uint8_t)(alphaClamp(a) * 255);
+        if (a <= 0) return 0;
+        if (a >= 1) return 255;
+        return (uint8_t)(a * 255.0f + 0.5f);
+    }
+
+    /**
+     * Convert alpha from range 0-255 (8 bit) to 0.0-1.0
+     * @param  a  	The 8-bit alpha value
+     * @return   The alpha 0.0 - 1.0
+     */
+    inline alpha_t alphaFloat(uint8_t a) {
+        return a * (1.0f / 255.0f);
+    }
+
+    /**
+     * Multiply two 8-bit alpha values: 255 x 255 is 255, and anything x 0 is 0
+     * @param  a  	The first alpha 0-255
+     * @param  b  	The second alpha 0-255
+     * @return   The product, 0-255
+     */
+    inline uint8_t alphaMultiply(uint8_t a, uint8_t b) {
+        // b is scaled to 0 - 256 so that the divide is a shift
+        return (uint8_t)(((uint32_t)a * ((uint32_t)b + (b >> 7))) >> 8);
+    }
+
+    /**
+     * Combine two 8-bit alpha values as coverage: the result is the part that
+     * is covered by either. The same as a + b - a x b, with the values as 0.0 - 1.0
+     * @param  a  	The first alpha 0-255
+     * @param  b  	The second alpha 0-255
+     * @return   The combined alpha, 0-255
+     */
+    inline uint8_t alphaUnion(uint8_t a, uint8_t b) {
+        return (uint8_t)(b + (((uint32_t)a * (255 - b) + 127) / 255));
     }
 
     /**

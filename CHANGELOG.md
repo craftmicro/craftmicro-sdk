@@ -22,6 +22,20 @@
 - Fixed: `getAccessorForBits` returned the 8-bit function for 16, 24 and 32 bits
 - Fixed: the values of `PrefabTransformFlag` were written as hexadecimal numbers and did not fit the 8 bits of `PrefabItemData::transforms`. They are now one bit each
 - Fixed: after a pause longer than one frame period (for example the part of `setup()` after the `App` was created), the app rendered on every update until it had caught up, so the first frames were drawn too fast
+- Added tile maps: `TileMap` (`data/TileMap.h`) is the data of a level that is built from the tiles of one Pixmap, and `Map` (`display/Map.h`) is the display object that draws the part of it that is inside its view (`Map::view`)
+  - A cell of a map holds one tile, or several tiles over each other, each of which can be flipped, rotated by 90, 180 or 270 degrees, and moved by -8 to 7 pixels
+  - `extras/scripts/maps/tilemap_to_h.py` converts a JSON description of prefabs (reusable parts made of several tiles) and of a map to a header
+  - `examples/016-tile-map` draws a part of a town beside a panel. The tiles are "Tiny Town" by Kenney (CC0)
+  - `PrefabItemData` is now 8 bytes (was 16), and the prefabs of a map are stored in flat arrays (`PrefabMapData`). `TileMap::goToSection`, which had no implementation, is removed
+- `pixmap_to_h.py` can write a pixmap with a palette (`i-auto` in the name of the image), reads images that have a palette or a transparent color, and can convert one image named on the command line
+- Color functions that were defined in the display and data code are now in the color headers, where sketches can use them too
+  - `Color.h`: `alphaFloat` (0-255 to 0.0-1.0), `alphaMultiply` and `alphaUnion` (arithmetic on two 8-bit alphas)
+  - `Color8888.h`: `blendOver888` and `blendOver8888` (an ARGB pixel over an opaque pixel, or over a pixel with alpha, with integers), `blendSpanOver888` and `blendSpanOver8888` (the same for a run of pixels), `multiplyAlpha` and `lerp888`
+  - `Color565.h`: `to565Swapped`
+  - Fixed: `blend8888` did not use the alpha of either color and returned an alpha of 0. It now draws the first color over the second, with the alpha of the first multiplied by the alpha argument
+  - Fixed: `blend888` and `blendPrepared888` gave the color to draw over, not the color to draw, at full alpha (the opposite of their description and of `blend565a8`), and did not reach either color exactly. `PixelStack::flatten`, which passed the two colors in the other order, gives the same result as before
+  - Fixed: `blend565a5`, `blend565a8` and `blendPrepared5565` gave 31/32 of the color to draw at full alpha (white over black gave `0xf7be`). Full alpha now gives the color itself
+  - `alpha8bit` now rounds to the nearest value (it rounded down, so 0.999 gave 254). `IDrawable::alphaToByte` is removed: use `alpha8bit`
 - Added `Display::doubleBuffer`: two transfer buffers used in turn, so that an adapter can send one block (for example with DMA) while the next is rendered. Added `Display::swapBytes`: RGB565 pixels stored with the high byte first
   - The LovyanGFX adapter uses both by default. A full redraw of a 240x240 display on SPI at 80 MHz took 28.5 ms with DMA and 37.3 ms without (ESP32-S3)
 - The adapters are now in two subfolders, `extras/adapters/display` and `extras/adapters/audio`. A project that had `extras/adapters` on its include path must name the subfolders it uses instead

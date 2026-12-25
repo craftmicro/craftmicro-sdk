@@ -47,10 +47,10 @@ namespace craft
          */
         virtual void filterSpan(int16_t rx, int16_t ry, int16_t count, color8888* px) {
             for (int16_t i = 0; i < count; i++) {
-                float_t a = (px[i] >> 24) * (1.0f / 255.0f);
+                float_t a = alphaFloat(px[i] >> 24);
                 color8888 c = px[i];
                 filterPixel(rx + i, ry, a, c);
-                px[i] = (alphaToByte(a) << 24) | (c & 0xffffff);
+                px[i] = ((uint32_t)alpha8bit(a) << 24) | (c & 0xffffff);
             }
         }
 

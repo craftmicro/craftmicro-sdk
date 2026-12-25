@@ -2,72 +2,86 @@
 
 #include "data/TileMap.h"
 #include "display/DisplayObject.h"
+#include "utils/MemoryPool.h"
 
 namespace craft {
 
     /**
-     * @brief A display object that draws a TileMap (a tiled level). This class is incomplete: it has no implementation.
+     * @brief A display object that draws a TileMap (a tiled level).
      *
      * A TileMap is the data of the level. A Map is the object on the stage that draws the
-     * part of one TileMap that is inside its viewport.
+     * part of one TileMap that is inside its view. The width and height of the Map are the
+     * size of the view in pixels, and view() sets which pixel of the tile map is at the
+     * top-left corner of the Map. The parts of the view that are outside the tile map are
+     * transparent.
      */
-    class Map extends DisplayObject {
+    class Map : public DisplayObject, public MemoryPool<Map> {
     public:
         /**
-         * @brief The tile map that is drawn
+         * @brief Create a new object or take one from the pool
+         *
+         * @param tileMap The tile map to draw. The Map does not delete it
+         * @param x The x position of the Map
+         * @param y The y position of the Map
+         * @param w The width of the Map (the width of the view), in pixels
+         * @param h The height of the Map (the height of the view), in pixels
+         * @return Map* The new object
          */
-        const TileMap* tileMap;
+        static Map* Create(TileMap* tileMap, int16_t x, int16_t y, int16_t w, int16_t h);
 
         /**
-         * @brief Construct a new Map object
-         * @param tileMap The tile map to draw
+         * @brief Reset the object back to default settings
          */
-        Map(const TileMap* tileMap);
+        void reset() override;
 
         /**
-         * @brief Destroy the Map object
+         * @brief Set the tile map that is drawn
+         * @param tileMap The tile map. The Map does not delete it
          */
-        ~Map();
+        void tileMap(TileMap* tileMap);
 
         /**
-         * @brief Set the viewport
-         * @param viewport The viewport
+         * @return TileMap* The tile map that is drawn
          */
-        void setViewport(Rect* viewport);
+        TileMap* tileMap();
 
         /**
-         * @brief Begin the render sweep for the current frame
-         * @param updateArea The area of the display being updated
+         * @brief Set the position of the view
+         *
+         * @param x The x position, in pixels of the tile map, that is drawn at the left edge of the Map
+         * @param y The y position, in pixels of the tile map, that is drawn at the top edge of the Map
          */
-        void beginRender(ClipRect* updateArea) override;
+        void view(int32_t x, int32_t y);
 
         /**
-         * prepare to render the next line
+         * @return int32_t The x position of the view, in pixels of the tile map
+         */
+        int32_t viewX();
+
+        /**
+         * @return int32_t The y position of the view, in pixels of the tile map
+         */
+        int32_t viewY();
+
+        /**
+         * @brief Write a run of pixels of one line
+         * @param rx The x position of the first pixel in local coordinates
          * @param ry The y position in local coordinates
+         * @param count The number of pixels
+         * @param out (out) The pixels, as ARGB
          */
-        void beginLine(int16_t ry) override;
+        void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) override;
 
         /**
-         * Read a pixel from the sprite and advance position
-         * @param rx The x position in local coordinates
-         * @param ry The y position in local coordinates
+         * @return true if every pixel of the Map is opaque: the tile map has no transparent
+         * pixels and the view is inside it
          */
-        void calcPixel(int16_t rx, int16_t ry) override;
+        bool isOpaque() override;
 
-        /**
-         * @brief Advance position without calculating pixel
-         * @param rx The x position in local coordinates
-         * @param ry The y position in local coordinates
-         */
-        void skipPixel(int16_t rx, int16_t ry) override;
-
-        /**
-         * @brief End the render sweep for the current frame
-         * @see beginRender
-         */
-        void endRender() override;
-
-    }
-
+    protected:
+        TileMap* _tileMap = nullptr;
+        int32_t _viewX = 0;
+        int32_t _viewY = 0;
+    };
 
 }

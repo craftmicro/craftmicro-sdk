@@ -16,6 +16,9 @@ to header files. The following files are processed:
 - .bdf (BDF pixel font files)
 - .png/bmp/jpg (Pixmaps: images and tile sheets)
 
+Tile maps are not converted by `build_resources.py`. Convert each one
+with `maps/tilemap_to_h.py` ([read more](maps/README.md)).
+
 You can specify options in the filename of the resources. Be sure
 to check out the readme files in each of the sub-folders here to
 see which options are available for `audio`, `fonts` and `images`.

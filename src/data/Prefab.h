@@ -9,21 +9,39 @@ namespace craft {
 
     /**
      * @brief Transforms that can be applied to an item of a prefab tile
+     *
+     * Map draws the flips, the rotations and the position offset. Stamp, Alpha, Tint and
+     * Wrap are reserved: Map does not apply them yet.
      */
     enum class PrefabTransformFlag {
         FlipX = 0b00000001, ///< Flip horizontally
         FlipY = 0b00000010, ///< Flip vertically
-        Rotate90 = 0b00000100, ///< Rotate by 90 degrees
+        Rotate90 = 0b00000100, ///< Rotate by 90 degrees clockwise. Needs square tiles
         Rotate180 = 0b00001000, ///< Rotate by 180 degrees
-        Rotate270 = 0b00001100, ///< Rotate by 270 degrees
-        Stamp = 0b00010000, ///< Stamp. The lower 3 bytes of transformData[0] are the stamp color
-        Alpha = 0b00100000, ///< Alpha. The upper byte of transformData[0] is the alpha value
-        Tint = 0b01000000, ///< Tint. transformData[0] is the color, and its alpha is the amount
-        Wrap = 0b10000000, ///< Wrap pixels around if a position offset is set. The default is to crop
+        Rotate270 = 0b00001100, ///< Rotate by 270 degrees clockwise. Needs square tiles
+        Stamp = 0b00010000, ///< Reserved. Stamp: the lower 3 bytes of transformData are the stamp color
+        Alpha = 0b00100000, ///< Reserved. Alpha: the upper byte of transformData is the alpha value
+        Tint = 0b01000000, ///< Reserved. Tint: transformData is the color, and its alpha is the amount
+        Wrap = 0b10000000, ///< Reserved. Wrap pixels around if a position offset is set. The default is to crop
     };
 
     /**
-     * @brief One item (a tile of the tilesheet, with an offset and transforms) in a prefab tile
+     * @brief Flags of a prefab tile (PrefabTileData::flags)
+     */
+    enum class PrefabTileFlag {
+        Opaque = 0b00000001, ///< At least one item of the tile covers the whole cell with opaque pixels
+    };
+
+    /**
+     * The value of PrefabItemData::position that means no offset
+     */
+    #define CRAFTMICRO_PREFAB_NO_OFFSET 0x88
+
+    /**
+     * @brief One item of a prefab tile: a tile of the tilesheet, with an offset and transforms
+     *
+     * The tile is flipped first, then rotated, then moved by the offset. The parts that
+     * the offset moves out of the cell are not drawn.
      */
     struct PrefabItemData {
         /**
@@ -31,85 +49,80 @@ namespace craft {
          */
         uint16_t index;
         /**
-         * The x and y offset:
-         *   - (p >> 4) - 8 is the x offset
-         *   - (p & 0x0F) - 8 is the y offset
+         * The x and y offset, in pixels:
+         *   - (position >> 4) - 8 is the x offset (-8 to 7)
+         *   - (position & 0x0F) - 8 is the y offset (-8 to 7)
          *   - The default is 0x88 (no offset)
          */
-        int8_t position;
+        uint8_t position;
         /**
-         * Transform flags:
-         *   - 0x00000001 Flip X
-         *   - 0x00000010 Flip Y
-         *   - 0x00000100 Rotate 90
-         *   - 0x00001000 Rotate 180
-         *   - 0x00001100 Rotate 270
-         *   - 0x00010000 Stamp (transformData[0] lower 3 bytes is the stamp color)
-         *   - 0x00100000 Alpha (transformData[0] upper byte is the alpha value)
-         *   - 0x01000000 Tint (transformData[0] is the color and alpha is the amount)
-         *   - 0x01010000 Reserved (Cannot be stamp and tint at same time. Tint is ignored)
-         *   - 0x10000000 Wrap (wrap pixels around if position is set. Default is crop)
+         * Transform flags (see PrefabTransformFlag)
          */
         uint8_t transforms;
         /**
-         * Data for transforms:
-         *   - 0: Stamp, alpha, tint data
-         *   - 1-2: Reserved
+         * Data for the Stamp, Alpha and Tint transforms
          */
-        uint32_t transformData[3];
+        uint32_t transformData;
     };
 
     /**
-     * @brief One tile of a prefab. A tile is a list of items
+     * @brief One tile of a prefab: the items that are drawn in one cell of a tile map
+     *
+     * The items are drawn in order, so the first item is at the bottom.
      */
     struct PrefabTileData {
+        /**
+         * The index of the first item of this tile in PrefabMapData::items
+         */
+        uint16_t firstItem;
         /**
          * The number of items in this tile
          */
         uint8_t count;
         /**
-         * Reserved
+         * Flags (see PrefabTileFlag)
          */
-        uint8_t reserved[3];
-        /**
-         * The tile items. Each is 16 bytes long
-         */
-        PrefabItemData* items;
+        uint8_t flags;
     };
 
     /**
      * @brief One prefab: a rectangle of prefab tiles, from 1 to 16 tiles in each direction
+     *
+     * The tiles are stored row by row. A prefab tile with no items is an empty cell of
+     * the prefab: placing the prefab leaves that cell of the tile map as it was.
      */
     struct PrefabData {
         /**
-         * The 4 high bytes (size >> 4) + 1 are the width, the 4 low bytes (size & 0x0F) + 1 are the
-         * height. The size is between 1 and 16 tiles in each direction.
+         * (size >> 4) + 1 is the width and (size & 0x0F) + 1 is the height, in tiles.
          */
         uint8_t size;
         /**
          * Reserved
          */
-        uint8_t reserved[3];
+        uint8_t reserved;
         /**
-         * The prefab tiles
+         * The index of the first tile of this prefab in PrefabMapData::tiles
          */
-        PrefabTileData* prefabData;
+        uint16_t firstTile;
     };
 
     /**
-     * @brief A prefab is a collection of layered tiles that are used to create a tile map (see TileMap).
+     * @brief All the prefabs that are made from one tilesheet
      *
-     * When rendering a tile map, take the index of the prefab that needs to be drawn and:
-     *     - If the index is less than the number of tiles in the tilesheet, directly draw the
-     *       tilesheet tile at that index
-     *     - If the index is greater than or equal to the number of tiles in the tilesheet, draw
-     *       the prefab at prefabs[index - number of tiles]
+     * A prefab is a reusable part of a level (a tree, a building) that is made of layered
+     * tiles of the tilesheet. A cell of a tile map refers to a tilesheet tile or to one
+     * prefab tile:
+     *     - If the value of the cell is less than the number of tiles in the tilesheet, the
+     *       tilesheet tile with that index is drawn
+     *     - Otherwise the prefab tile at tiles[value - number of tilesheet tiles] is drawn
+     *
+     * The data is made by extras/scripts/maps/tilemap_to_h.py.
      */
     struct PrefabMapData {
         /**
          * Header:
-         *   - First 3 bytes are µpf (craft micro prefab: 0xB57066)
-         *   - The 4th byte is the version (current 0x01)
+         *   - The upper 3 bytes are µpf (craft micro prefab: 0xB57066)
+         *   - The lowest byte is the version (current 0x01)
          */
         uint32_t header;
         /**
@@ -117,43 +130,29 @@ namespace craft {
          */
         uint16_t prefabCount;
         /**
-         * Offset to each prefab
+         * The number of prefab tiles
          */
-        uint16_t* prefabOffsets;
+        uint16_t tileCount;
+        /**
+         * The number of items
+         */
+        uint16_t itemCount;
+        /**
+         * Reserved
+         */
+        uint16_t reserved;
         /**
          * The prefabs
          */
-        uint8_t* prefabData;
+        const PrefabData* prefabs;
+        /**
+         * The tiles of all prefabs
+         */
+        const PrefabTileData* tiles;
+        /**
+         * The items of all prefab tiles
+         */
+        const PrefabItemData* items;
     };
-
-    /*
-        Version 1 (0x01)
-
-        PrefabMapData format
-        -------|-----------------------|-------------------------
-        offset | size                  | description
-        -------|-----------------------|-------------------------
-        0      | 4                     | Header: "cµp#", # = version
-        4      | 2                     | Number of prefabs
-        6      | 2 * Number of prefabs | Offset to each prefab in the data
-        ? - %4 | ?                     | Prefab data
-        -------|-----------------------|-------------------------
-
-        PrefabData format
-        -------|-----------------------|-------------------------
-        offset | size                  | description
-        -------|-----------------------|-------------------------
-        0      | 1                     | Width (0xf0) and height (0x0f) of the prefab, in tiles
-        1      | 2 * width * height    | Offset to each tile in the data
-        ?      | 8 * Width * Height    | Tile data
-        -------|-----------------------|-------------------------
-
-        Prefab tile format
-        -------|-----------------------|-------------------------
-        offset | size                  | description
-        -------|-----------------------|-------------------------
-        0      | 1                     | Number of items in the tile
-
-    */
 
 }

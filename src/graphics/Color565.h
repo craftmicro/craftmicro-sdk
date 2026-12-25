@@ -231,6 +231,17 @@ namespace craft {
     }
 
     /**
+     * Convert 32-bit ARGB to RGB565 with the two bytes exchanged: the low byte
+     * of the result holds red and the high bits of green. For displays that
+     * take the high byte first. Building the value in this order directly costs
+     * the same as the normal conversion.
+     * @param	c			The ARGB 32-bit colour. The alpha is not used
+     **/
+    inline uint16_t to565Swapped(color8888 c) {
+        return ((c >> 16) & 0x00F8) | ((c >> 13) & 0x0007) | ((c << 3) & 0xE000) | ((c << 5) & 0x1F00);
+    }
+
+    /**
      * Convert 32-bit ARGB to 16-bit RGB565 format and 8-bit alpha
      * @param	c			The ARGB 32-bit colour
      * @param	alpha 		(out) The 8-bit alpha (0-255)
@@ -377,7 +388,9 @@ namespace craft {
     inline color565 blend565a5(uint32_t fg, uint32_t bg, uint8_t a) {
         bg = (bg | (bg << 16)) & 0b00000111111000001111100000011111;
         fg = (fg | (fg << 16)) & 0b00000111111000001111100000011111;
-        uint32_t result = ((((fg - bg) * a) >> 5) + bg) & 0b00000111111000001111100000011111;
+        // Scale alpha to 0 - 32 so that full alpha gives fg exactly and the divide is a shift
+        uint32_t a32 = a + (a >> 4);
+        uint32_t result = ((((fg - bg) * a32) >> 5) + bg) & 0b00000111111000001111100000011111;
         return (color565)((result >> 16) | result); // contract result
     }
 
@@ -391,7 +404,9 @@ namespace craft {
         a = alpha5bit(a);
         bg = (bg | (bg << 16)) & 0b00000111111000001111100000011111;
         fg = (fg | (fg << 16)) & 0b00000111111000001111100000011111;
-        uint32_t result = ((((fg - bg) * a) >> 5) + bg) & 0b00000111111000001111100000011111;
+        // Scale alpha to 0 - 32 so that full alpha gives fg exactly and the divide is a shift
+        uint32_t a32 = a + (a >> 4);
+        uint32_t result = ((((fg - bg) * a32) >> 5) + bg) & 0b00000111111000001111100000011111;
         return (color565)((result >> 16) | result); // contract result
     }
 
@@ -404,7 +419,9 @@ namespace craft {
      */
     inline color565 blendPrepared5565(uint32_t preparedFg, uint32_t bg, uint8_t a) {
         bg = (bg | (bg << 16)) & 0b00000111111000001111100000011111;
-        uint32_t result = ((((preparedFg - bg) * a) >> 5) + bg) & 0b00000111111000001111100000011111;
+        // Scale alpha to 0 - 32 so that full alpha gives fg exactly and the divide is a shift
+        uint32_t a32 = a + (a >> 4);
+        uint32_t result = ((((preparedFg - bg) * a32) >> 5) + bg) & 0b00000111111000001111100000011111;
         return (color565)((result >> 16) | result); // contract result
     }
 

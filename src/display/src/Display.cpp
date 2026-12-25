@@ -3,15 +3,6 @@
 
 namespace craft {
 
-    /**
-     * Convert 32-bit ARGB to RGB565 with the two bytes exchanged: the low byte
-     * of the result holds red and the high bits of green. Building the value in
-     * this order directly costs the same as the normal conversion.
-     */
-    static inline uint16_t to565Swapped(color8888 c) {
-        return ((c >> 16) & 0x00F8) | ((c >> 13) & 0x0007) | ((c << 3) & 0xE000) | ((c << 5) & 0x1F00);
-    }
-
     Display::~Display() {
         for (int i = 0; i < 2; i++) {
             if (!_buffers[i]) continue;
