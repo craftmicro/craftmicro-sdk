@@ -9,6 +9,7 @@
  *
  * Tested with TFT_eSPI 2.5.43 on:
  *   - LilyGo T-Display S3 (ST7789, 8-bit parallel)
+ *   - Waveshare ESP32-S3-LCD-1.28-B (GC9A01, SPI; needs -DUSE_HSPI_PORT=1)
  */
 
 #include <CraftMicro.h>

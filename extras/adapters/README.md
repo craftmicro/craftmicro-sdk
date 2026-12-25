@@ -11,8 +11,30 @@ Craft Micro does not drive a display itself. A display adapter is a small class,
 
 | Adapter | Class | Display library | Tested on |
 |---|---|---|---|
-| `TFT_eSPI_display.h` | `craft::TFTeSPIDisplay` | [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | LilyGo T-Display S3 |
+| `TFT_eSPI_display.h` | `craft::TFTeSPIDisplay` | [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | LilyGo T-Display S3, Waveshare ESP32-S3-LCD-1.28-B |
 | `ILI9341_t3_display.h` | `craft::ILI9341t3Display` | [ILI9341_t3](https://github.com/PaulStoffregen/ILI9341_t3) | Teensy 3.6 with a 320x240 ILI9341 |
+| `LovyanGFX_display.h` | `craft::LovyanGFXDisplay` | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) | Waveshare ESP32-S3-LCD-1.28-B |
+| `GC9A01_SPI_display.h` | `craft::GC9A01Display` | None (uses the framework's SPI library). For a 240x240 GC9A01 display on SPI; the default pins are those of the Waveshare ESP32-S3-LCD-1.28 | Waveshare ESP32-S3-LCD-1.28-B |
+
+### Choosing a display adapter
+
+The three adapters that can drive a GC9A01 were compared on the Waveshare ESP32-S3-LCD-1.28-B (240x240, SPI at 80 MHz, `-O2`) with `examples/012-benchmark`. The times are for one frame:
+
+| Adapter | Small changes (animated) | Every pixel redrawn | Flash used by the build |
+|---|---|---|---|
+| `LovyanGFX_display.h` | 9.4 to 9.8 ms | 37.3 ms | 433,943 bytes |
+| `TFT_eSPI_display.h` | 9.2 to 9.6 ms | 40.9 ms | 373,093 bytes |
+| `GC9A01_SPI_display.h` | 9.5 to 9.9 ms | 43.5 ms | 364,333 bytes |
+
+About 11.5 ms of a full redraw is the time the pixels take on the SPI bus at 80 MHz. Most of the rest is Craft Micro composing the picture, which is the same for every adapter.
+
+- **LovyanGFX** is configured in the sketch, with a class that names the panel, the bus and the pins. It supports many display chips and buses, and has ready-made configurations for many boards.
+- **TFT_eSPI** is configured with compile-time definitions (`build_flags` in PlatformIO, or its `User_Setup.h`). On the ESP32-S3 with SPI, add `-DUSE_HSPI_PORT=1`. Version 2.5.43 does not compile for the original ESP32 on Arduino core 3 without `-DVSPI_HOST=SPI3_HOST -DHSPI_HOST=SPI2_HOST`.
+- **`GC9A01_SPI_display.h`** needs no display library. The pins and the SPI clock are constructor arguments. Its limits:
+  - It drives one display chip (GC9A01, 240x240) on the board's first SPI bus only.
+  - It is the slowest of the three at sending, because it sends through the framework's `SPI` class.
+  - On boards that are not an ESP32 it uses the default pins of the board's SPI library, and that code path was compiled (Teensy 3.6) but not run.
+  - It has no drawing functions, touch, backlight dimming or display sleep. The backlight pin is only set high.
 
 ### Using a display adapter
 
@@ -25,7 +47,50 @@ lib_deps = TFT_eSPI
 
 **Arduino IDE.** Copy the adapter's header into your sketch folder.
 
-Then create the display and pass it to the app:
+With LovyanGFX, the sketch defines the device and passes it to the adapter. This is the configuration for the Waveshare ESP32-S3-LCD-1.28-B:
+
+```cpp
+#include <CraftMicro.h>
+#include "LovyanGFX_display.h"
+
+class LGFX : public lgfx::LGFX_Device {
+    lgfx::Panel_GC9A01 _panel;
+    lgfx::Bus_SPI _bus;
+    lgfx::Light_PWM _light;
+public:
+    LGFX() {
+        auto bus = _bus.config();
+        bus.spi_host = SPI2_HOST;
+        bus.freq_write = 80000000;
+        bus.pin_sclk = 10;
+        bus.pin_mosi = 11;
+        bus.pin_miso = -1;
+        bus.pin_dc = 8;
+        _bus.config(bus);
+        _panel.setBus(&_bus);
+
+        auto panel = _panel.config();
+        panel.pin_cs = 9;
+        panel.pin_rst = 12;
+        panel.invert = true;
+        panel.readable = false;
+        _panel.config(panel);
+
+        auto light = _light.config();
+        light.pin_bl = 40;
+        _light.config(light);
+        _panel.setLight(&_light);
+
+        setPanel(&_panel);
+    }
+};
+LGFX lgfxDevice;
+
+// In setup():
+app = new App(new LovyanGFXDisplay(&lgfxDevice));
+```
+
+With TFT_eSPI, create the display and pass it to the app:
 
 ```cpp
 #include <CraftMicro.h>
