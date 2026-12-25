@@ -25,6 +25,7 @@
 - Added tile maps: `TileMap` (`data/TileMap.h`) is the data of a level that is built from the tiles of one Pixmap, and `Map` (`display/Map.h`) is the display object that draws the part of it that is inside its view (`Map::view`)
   - A cell of a map holds one tile, or several tiles over each other, each of which can be flipped, rotated by 90, 180 or 270 degrees, and moved by -8 to 7 pixels
   - `extras/scripts/maps/tilemap_to_h.py` converts a JSON description of prefabs (reusable parts made of several tiles) and of a map to a header
+  - An item can also have a stamp color, a tint, an alpha, and an offset that wraps around inside the cell (`PrefabTransformFlag::Stamp`, `Tint`, `Alpha` and `Wrap`; in the JSON description `stamp`, `tint`, `alpha` and `wrap`). `Color8888.h` has `tintA8` and `stamp` for this
   - `examples/016-tile-map` draws a part of a town beside a panel. The tiles are "Tiny Town" by Kenney (CC0)
   - `PrefabItemData` is now 8 bytes (was 16), and the prefabs of a map are stored in flat arrays (`PrefabMapData`). `TileMap::goToSection`, which had no implementation, is removed
 - `pixmap_to_h.py` can write a pixmap with a palette (`i-auto` in the name of the image), reads images that have a palette or a transparent color, and can convert one image named on the command line

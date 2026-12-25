@@ -142,6 +142,16 @@ TEST_CASE("Blend with a separate alpha") {
     }
 }
 
+TEST_CASE("Tint and stamp with integers") {
+    // The alpha of the pixel is kept, and the top byte of the other color is not used
+    CHECK(tintA8(0x80112233, 0xff445566, 0) == 0x80112233);
+    CHECK(tintA8(0x80112233, 0x00445566, 255) == 0x80445566);
+    CHECK(tintA8(0xffffffff, 0x000000, 128) == 0xff7e7e7e);
+    CHECK(tintA8(0x00ff0000, 0x000000, 128) == 0x007e0000);
+    CHECK(stamp(0x80112233, 0xff445566) == 0x80445566);
+    CHECK(stamp(0x00112233, 0x445566) == 0x00445566);
+}
+
 TEST_CASE("Color between two RGB colors") {
     CHECK(lerp888(0x102030, 0xf0e0d0, 0) == 0x102030);
     CHECK(lerp888(0x102030, 0xf0e0d0, 1) == 0xf0e0d0);

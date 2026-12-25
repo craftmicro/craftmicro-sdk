@@ -18,6 +18,25 @@ The prefabs are two trees of two tiles, two groups of four trees (in which one
 cell holds the bottom of one tree and the top of another), a well, five
 buildings of 9 to 15 tiles, and a fenced yard with an empty centre.
 
+### The groups of trees
+
+All the trees of a group are made from the same two tiles. Transforms make
+them differ:
+
+- **Tint.** The tree at the back is tinted by half toward a dark green
+  (`#1c4a2e`) or a brown red (`#8a2a1c`), and one or two of the front trees by
+  a smaller amount.
+- **Flip.** Some trees are flipped horizontally.
+- **Offset to the side.** The tree at the back is moved 2 pixels to the left
+  (green) or to the right (orange). Both of its tiles have the same offset.
+  The outline of the trees is 2 to 3 pixels wide, so the 1 or 2 columns that
+  this moves out of the cells still leave an outline.
+
+The trees are not moved up or down. An offset moves a tile inside its own cell
+only, so a tree of two tiles that is moved up gets a gap between its tiles:
+the lowest rows of the upper cell become empty, and the highest rows of the
+lower tile are not drawn.
+
 ## Make the headers again
 
 The commands are run from the folder of the SDK. They need Pillow

@@ -29,6 +29,10 @@ NO_OFFSET = 0x88
 FLIP_X = 0x01
 FLIP_Y = 0x02
 ROTATE = {0: 0x00, 90: 0x04, 180: 0x08, 270: 0x0C}
+STAMP = 0x10
+ALPHA = 0x20
+TINT = 0x40
+WRAP = 0x80
 TILE_OPAQUE = 0x01
 TILE_EMPTY = 0x02
 
@@ -36,6 +40,20 @@ TILE_EMPTY = 0x02
 def fail(message):
 	print('ERROR: ' + message)
 	sys.exit(1)
+
+
+# A color written as "#rrggbb" or "rrggbb"
+def parse_color(text, where):
+	if not isinstance(text, str) or not re.fullmatch(r'#?[0-9a-fA-F]{6}', text):
+		fail('%s: a color is written as "#rrggbb"' % where)
+	return int(text.lstrip('#'), 16)
+
+
+# A value from 0.0 to 1.0, as 0 to 255
+def parse_amount(value, name, where):
+	if isinstance(value, bool) or not isinstance(value, (int, float)) or not (0 <= value <= 1):
+		fail('%s: "%s" must be from 0.0 to 1.0' % (where, name))
+	return int(value * 255 + 0.5)
 
 
 def slugify(text):
@@ -71,7 +89,7 @@ class Converter:
 				fail('Tile "%s": %s is not the index of a tile of the tilesheet (0 to %d)' % (name, index, self.tile_count - 1))
 
 		# Each different stack of items is stored once
-		self.items = []        # (index, position, transforms)
+		self.items = []        # (index, position, transforms, transform data)
 		self.tiles = []        # (first item, count, flags)
 		self.stack_index = {}  # stack (tuple of items) -> index of the prefab tile
 		self.prefabs = []      # (name, width, height, first tile)
@@ -84,7 +102,12 @@ class Converter:
 	def item(self, ref, where):
 		transforms = 0
 		position = NO_OFFSET
+		data = 0
 		if isinstance(ref, dict):
+			known = ('tile', 'flipX', 'flipY', 'rotate', 'offset', 'wrap', 'stamp', 'tint', 'alpha')
+			for key in ref:
+				if key not in known:
+					fail('%s: an item has no option "%s"' % (where, key))
 			rotate = ref.get('rotate', 0)
 			if rotate not in ROTATE:
 				fail('%s: "rotate" must be 0, 90, 180 or 270' % where)
@@ -97,6 +120,29 @@ class Converter:
 			if not (-8 <= dx <= 7 and -8 <= dy <= 7):
 				fail('%s: each "offset" must be from -8 to 7' % where)
 			position = ((dx + 8) << 4) | (dy + 8)
+			if ref.get('wrap') and position != NO_OFFSET: transforms |= WRAP
+			# The three effects share one 32-bit value: a color in the lower 3 bytes
+			# (stamp or tint) and an alpha or amount in the upper byte (alpha or tint)
+			if 'stamp' in ref and 'tint' in ref:
+				fail('%s: an item can have "stamp" or "tint", not both' % where)
+			if 'alpha' in ref and 'tint' in ref:
+				fail('%s: an item can have "alpha" or "tint", not both' % where)
+			if 'stamp' in ref:
+				transforms |= STAMP
+				data |= parse_color(ref['stamp'], where)
+			if 'tint' in ref:
+				tint = ref['tint']
+				if not isinstance(tint, dict) or 'color' not in tint:
+					fail('%s: "tint" is written as { "color": "#rrggbb", "amount": 0.5 }' % where)
+				amount = parse_amount(tint.get('amount', 0.5), 'amount', where)
+				if amount:
+					transforms |= TINT
+					data |= (amount << 24) | parse_color(tint['color'], where)
+			if 'alpha' in ref:
+				alpha = parse_amount(ref['alpha'], 'alpha', where)
+				if alpha != 255:
+					transforms |= ALPHA
+					data |= alpha << 24
 			ref = ref.get('tile')
 		if isinstance(ref, str):
 			if ref not in self.tile_names:
@@ -104,7 +150,7 @@ class Converter:
 			ref = self.tile_names[ref]
 		if not isinstance(ref, int) or ref < 0 or ref >= self.tile_count:
 			fail('%s: %s is not a tile of the tilesheet' % (where, ref))
-		return (ref, position, transforms)
+		return (ref, position, transforms, data)
 
 	# One cell of a prefab: null, one item, or a list of items (the first is at the bottom)
 	def stack(self, cell, where):
@@ -114,14 +160,21 @@ class Converter:
 			cell = [cell]
 		return self.simplify([self.item(ref, where) for ref in cell])
 
+	# The same rule as TileMap::getItems: an opaque tile covers the cell unless an offset
+	# moves a part of it out of the cell without wrapping, or its alpha is reduced
 	def is_opaque(self, item):
-		return (self.tile_flags[item[0]] & TILE_OPAQUE) and item[1] == NO_OFFSET
+		return bool((self.tile_flags[item[0]] & TILE_OPAQUE)
+			and (item[1] == NO_OFFSET or (item[2] & WRAP))
+			and not (item[2] & ALPHA))
+
+	def is_invisible(self, item):
+		return bool((self.tile_flags[item[0]] & TILE_EMPTY) or ((item[2] & ALPHA) and (item[3] >> 24) == 0))
 
 	# Remove the items that cannot be seen
 	def simplify(self, stack):
 		out = []
 		for item in stack:
-			if self.tile_flags[item[0]] & TILE_EMPTY:
+			if self.is_invisible(item):
 				continue
 			if self.is_opaque(item):
 				out = []
@@ -265,11 +318,11 @@ class Converter:
 				out += '#define %s_PREFAB_%s %d\n' % (upper, slugify(prefab[0]).upper(), index)
 			out += '\n'
 
-		items = self.items or [(0, NO_OFFSET, 0)]
+		items = self.items or [(0, NO_OFFSET, 0, 0)]
 		out += '// %d items: tile of the tilesheet, position offset, transforms, transform data\n' % len(self.items)
 		out += 'static const craft::PrefabItemData %s_prefab_items[] = {\n' % name
-		for index, position, transforms in items:
-			out += '\t{ %d, 0x%02x, 0x%02x, 0 },\n' % (index, position, transforms)
+		for index, position, transforms, data in items:
+			out += '\t{ %d, 0x%02x, 0x%02x, %s },\n' % (index, position, transforms, ('0x%08x' % data) if data else '0')
 		out += '};\n\n'
 
 		tiles = self.tiles or [(0, 0, 0)]
