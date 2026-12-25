@@ -5,122 +5,189 @@
 namespace craft {
 
     #define CRAFTMICRO_PREFAB_MAGIC 0xB57066
-    #define CRAFTMICRO_PREFAB_VERSION 0x01
+    #define CRAFTMICRO_PREFAB_VERSION 0x02
 
     /**
-     * @brief Transforms that can be applied to an item of a prefab tile
+     * @brief Transforms of a tile item (TileItemData::transforms)
      *
-     * The tile is flipped first, then rotated, then moved by the position offset. Stamp,
-     * Tint and Alpha then change its pixels, in that order.
-     *
-     * Stamp, Alpha and Tint share PrefabItemData::transformData. Stamp and Tint both use
-     * the lower 3 bytes, so an item has one of them. Alpha and Tint both use the upper
-     * byte, so an item has one of them. Stamp and Alpha can be used together.
+     * The tile is flipped first and then rotated.
      */
-    enum class PrefabTransformFlag {
+    enum class TileTransformFlag {
         FlipX = 0b00000001, ///< Flip horizontally
         FlipY = 0b00000010, ///< Flip vertically
         Rotate90 = 0b00000100, ///< Rotate by 90 degrees clockwise. Needs square tiles
         Rotate180 = 0b00001000, ///< Rotate by 180 degrees
         Rotate270 = 0b00001100, ///< Rotate by 270 degrees clockwise. Needs square tiles
-        Stamp = 0b00010000, ///< Draw the shape of the tile in one color: every pixel gets the color in the lower 3 bytes of transformData and keeps its alpha
-        Alpha = 0b00100000, ///< Multiply the alpha of every pixel by the upper byte of transformData (0 - 255)
-        Tint = 0b01000000, ///< Move the color of every pixel toward the color in the lower 3 bytes of transformData. The upper byte is the amount (0 = no change, 255 = that color). The alpha of the pixels is kept
-        Wrap = 0b10000000, ///< With a position offset: the parts that are moved out of the cell are drawn at the opposite side. The default is to not draw them
     };
 
     /**
-     * @brief Flags of a prefab tile (PrefabTileData::flags)
-     */
-    enum class PrefabTileFlag {
-        Opaque = 0b00000001, ///< At least one item of the tile covers the whole cell with opaque pixels
-    };
-
-    /**
-     * The value of PrefabItemData::position that means no offset
-     */
-    #define CRAFTMICRO_PREFAB_NO_OFFSET 0x88
-
-    /**
-     * @brief One item of a prefab tile: a tile of the tilesheet, with an offset and transforms
+     * @brief The changes that an effect makes to pixels (TileEffectData::flags)
      *
-     * The tile is flipped first, then rotated, then moved by the offset. The parts that
-     * the offset moves out of the cell are not drawn, unless the item has the Wrap
-     * transform. The Stamp, Tint and Alpha transforms are applied last.
+     * The changes are made in the order Stamp, Tint, Alpha.
      */
-    struct PrefabItemData {
-        /**
-         * The index of the tile in the tilesheet (the Pixmap that contains the tiles)
-         */
-        uint16_t index;
-        /**
-         * The x and y offset, in pixels:
-         *   - (position >> 4) - 8 is the x offset (-8 to 7)
-         *   - (position & 0x0F) - 8 is the y offset (-8 to 7)
-         *   - The default is 0x88 (no offset)
-         */
-        uint8_t position;
-        /**
-         * Transform flags (see PrefabTransformFlag)
-         */
-        uint8_t transforms;
-        /**
-         * Data for the Stamp, Alpha and Tint transforms (see PrefabTransformFlag): a color
-         * in the lower 3 bytes, and an alpha or an amount in the upper byte
-         */
-        uint32_t transformData;
+    enum class TileEffectFlag {
+        Stamp = 0b00000001, ///< Draw the shape in one color: every pixel gets TileEffectData::color and keeps its alpha
+        Tint = 0b00000010, ///< Move the color of every pixel toward TileEffectData::color by TileEffectData::amount. The alpha of the pixels is kept
+        Alpha = 0b00000100, ///< Multiply the alpha of every pixel by TileEffectData::alpha
     };
 
     /**
-     * @brief One tile of a prefab: the items that are drawn in one cell of a tile map
-     *
-     * The items are drawn in order, so the first item is at the bottom.
+     * @brief Flags of a placement (PlacementData::flags)
      */
-    struct PrefabTileData {
+    enum class PlacementFlag {
+        FlipX = 0b00000001, ///< Flip the whole prefab horizontally, inside its bounding box
+    };
+
+    /**
+     * @brief An effect: a change to the pixels of a tile item or of a whole placement
+     *
+     * Items and placements refer to an effect by its number, so items that look the same
+     * share one effect.
+     */
+    struct TileEffectData {
         /**
-         * The index of the first item of this tile in PrefabMapData::items
-         */
-        uint16_t firstItem;
-        /**
-         * The number of items in this tile
-         */
-        uint8_t count;
-        /**
-         * Flags (see PrefabTileFlag)
+         * Which changes are made (see TileEffectFlag)
          */
         uint8_t flags;
-    };
-
-    /**
-     * @brief One prefab: a rectangle of prefab tiles, from 1 to 16 tiles in each direction
-     *
-     * The tiles are stored row by row. A prefab tile with no items is an empty cell of
-     * the prefab: placing the prefab leaves that cell of the tile map as it was.
-     */
-    struct PrefabData {
         /**
-         * (size >> 4) + 1 is the width and (size & 0x0F) + 1 is the height, in tiles.
+         * Alpha: the alpha of every pixel is multiplied by this (0 - 255)
          */
-        uint8_t size;
+        uint8_t alpha;
+        /**
+         * Tint: the amount (0 = no change, 255 = the color)
+         */
+        uint8_t amount;
         /**
          * Reserved
          */
         uint8_t reserved;
         /**
-         * The index of the first tile of this prefab in PrefabMapData::tiles
+         * The color of Stamp or Tint, as RGB
          */
-        uint16_t firstTile;
+        color888 color;
     };
 
     /**
-     * @brief All the prefabs that are made from one tilesheet
+     * @brief One tile of the tilesheet, with transforms and an effect
      *
-     * A prefab is a reusable part of a level (a tree, a building) that is made of layered
-     * tiles of the tilesheet. A cell of a tile map refers to a tilesheet tile or to one
-     * prefab tile:
-     *     - If the value of the cell is less than the number of tiles in the tilesheet, the
-     *       tilesheet tile with that index is drawn
-     *     - Otherwise the prefab tile at tiles[value - number of tilesheet tiles] is drawn
+     * It is an item of a tile stack (drawn in a cell of a grid, where x and y are not
+     * used) or of a prefab (drawn at x and y from the origin of the prefab).
+     */
+    struct TileItemData {
+        /**
+         * The index of the tile in the tilesheet (the Pixmap that contains the tiles)
+         */
+        uint16_t index;
+        /**
+         * In a prefab: the position of the left edge of the tile, in pixels from the
+         * origin of the prefab
+         */
+        int16_t x;
+        /**
+         * In a prefab: the position of the top edge of the tile, in pixels from the
+         * origin of the prefab. The origin is on the depth line of the prefab, so most
+         * values are negative
+         */
+        int16_t y;
+        /**
+         * Transform flags (see TileTransformFlag)
+         */
+        uint8_t transforms;
+        /**
+         * 0 for no effect. Otherwise the effect is PrefabMapData::effects[effect - 1]
+         */
+        uint8_t effect;
+    };
+
+    /**
+     * @brief A tile stack: the items that are drawn over each other in one cell of a grid
+     *
+     * The items are drawn in order, so the first item is at the bottom.
+     */
+    struct TileStackData {
+        /**
+         * The index of the first item of this stack in PrefabMapData::items
+         */
+        uint16_t firstItem;
+        /**
+         * The number of items in this stack
+         */
+        uint8_t count;
+        /**
+         * Reserved
+         */
+        uint8_t reserved;
+    };
+
+    /**
+     * @brief One prefab: a reusable object (a tree, a building) made of tile items
+     *
+     * The origin of a prefab is at the left edge of its description and on its depth
+     * line. The depth line is the line where the object touches the ground: something
+     * whose own depth line is lower on the screen is drawn in front of the prefab. The
+     * items are drawn in order, so the first item is at the bottom.
+     */
+    struct PrefabData {
+        /**
+         * The index of the first item of this prefab in PrefabMapData::items
+         */
+        uint16_t firstItem;
+        /**
+         * The number of items in this prefab
+         */
+        uint16_t itemCount;
+        /**
+         * The bounding box of all items: left edge, in pixels from the origin
+         */
+        int16_t x;
+        /**
+         * The bounding box of all items: top edge, in pixels from the origin
+         */
+        int16_t y;
+        /**
+         * The bounding box of all items: width in pixels
+         */
+        uint16_t width;
+        /**
+         * The bounding box of all items: height in pixels
+         */
+        uint16_t height;
+    };
+
+    /**
+     * @brief One prefab at one position in a layer of a tile map
+     *
+     * A placement is at any pixel position: it is not aligned to the cells of the grid.
+     * The placements of a layer are sorted by y, and are drawn in that order, so a
+     * placement that is lower on the screen is drawn over one that is higher.
+     */
+    struct PlacementData {
+        /**
+         * The x position of the origin of the prefab, in pixels of the tile map
+         */
+        int16_t x;
+        /**
+         * The y position of the origin of the prefab (its depth line), in pixels of the
+         * tile map
+         */
+        int16_t y;
+        /**
+         * The index of the prefab in PrefabMapData::prefabs
+         */
+        uint16_t prefab;
+        /**
+         * Flags (see PlacementFlag)
+         */
+        uint8_t flags;
+        /**
+         * 0 for no effect. Otherwise PrefabMapData::effects[effect - 1] is applied to
+         * every item of the prefab, after the effect of the item
+         */
+        uint8_t effect;
+    };
+
+    /**
+     * @brief The prefabs, tile stacks and effects that are made from one tilesheet
      *
      * The data is made by extras/scripts/maps/tilemap_to_h.py.
      */
@@ -128,7 +195,7 @@ namespace craft {
         /**
          * Header:
          *   - The upper 3 bytes are µpf (craft micro prefab: 0xB57066)
-         *   - The lowest byte is the version (current 0x01)
+         *   - The lowest byte is the version (current 0x02)
          */
         uint32_t header;
         /**
@@ -136,29 +203,41 @@ namespace craft {
          */
         uint16_t prefabCount;
         /**
-         * The number of prefab tiles
+         * The number of tile stacks
          */
-        uint16_t tileCount;
+        uint16_t stackCount;
         /**
          * The number of items
          */
         uint16_t itemCount;
         /**
-         * Reserved
+         * The number of effects
          */
-        uint16_t reserved;
+        uint16_t effectCount;
+        /**
+         * The largest number of lines that any prefab has above its origin
+         */
+        uint16_t maxAbove;
+        /**
+         * The largest number of lines that any prefab has at and below its origin
+         */
+        uint16_t maxBelow;
         /**
          * The prefabs
          */
         const PrefabData* prefabs;
         /**
-         * The tiles of all prefabs
+         * The tile stacks
          */
-        const PrefabTileData* tiles;
+        const TileStackData* stacks;
         /**
-         * The items of all prefab tiles
+         * The items of all prefabs and tile stacks
          */
-        const PrefabItemData* items;
+        const TileItemData* items;
+        /**
+         * The effects
+         */
+        const TileEffectData* effects;
     };
 
 }

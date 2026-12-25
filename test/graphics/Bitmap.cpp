@@ -76,12 +76,11 @@ TEST_CASE("Access function for a number of bits") {
     CHECK(getAccessorForBits(3) == nullptr);
 }
 
-TEST_CASE("Prefab transform flags") {
-    // Every flag is one bit of PrefabItemData::transforms, which is 8 bits wide
+TEST_CASE("Tile transform flags") {
+    // Every flag is one bit of TileItemData::transforms, which is 8 bits wide
     int all = 0;
-    for (PrefabTransformFlag flag : { PrefabTransformFlag::FlipX, PrefabTransformFlag::FlipY,
-            PrefabTransformFlag::Rotate90, PrefabTransformFlag::Rotate180, PrefabTransformFlag::Stamp,
-            PrefabTransformFlag::Alpha, PrefabTransformFlag::Tint, PrefabTransformFlag::Wrap }) {
+    for (TileTransformFlag flag : { TileTransformFlag::FlipX, TileTransformFlag::FlipY,
+            TileTransformFlag::Rotate90, TileTransformFlag::Rotate180 }) {
         int value = int(flag);
         CAPTURE(value);
         CHECK(value > 0);
@@ -90,10 +89,15 @@ TEST_CASE("Prefab transform flags") {
         CHECK((all & value) == 0);
         all |= value;
     }
-    CHECK(all == 0xff);
-    CHECK(sizeof(PrefabItemData::transforms) == 1);
+    CHECK(sizeof(TileItemData::transforms) == 1);
     // Rotating by 270 degrees is both rotation bits
-    CHECK(int(PrefabTransformFlag::Rotate270) == (int(PrefabTransformFlag::Rotate90) | int(PrefabTransformFlag::Rotate180)));
+    CHECK(int(TileTransformFlag::Rotate270) == (int(TileTransformFlag::Rotate90) | int(TileTransformFlag::Rotate180)));
+    // The sizes that the converter script reports
+    CHECK(sizeof(TileItemData) == 8);
+    CHECK(sizeof(TileEffectData) == 8);
+    CHECK(sizeof(TileStackData) == 4);
+    CHECK(sizeof(PrefabData) == 12);
+    CHECK(sizeof(PlacementData) == 8);
 }
 
 TEST_CASE("RGB565 pixel to 32-bit ARGB") {

@@ -16,23 +16,22 @@ from PIL import Image
 # the name of the description ("town.json" gives "town.h").
 #
 # The header declares, for a description with the name "town":
-#     town_prefabs    craft::PrefabMapData   the prefabs
-#     town_map        craft::TileMapData     the grid of the map
+#     town_prefabs    craft::PrefabMapData   the prefabs, tile stacks and effects
+#     town_map        craft::TileMapData     the layers of the map
 # Give both, and the craft::PixmapData of the tilesheet, to craft::TileMap.
 # The tilesheet itself is converted by ../images/pixmap_to_h.py.
 #
 # The description is a JSON file. README.md in this folder describes it.
 
 EMPTY = 0xFFFF
-MAX_ITEMS = 8
-NO_OFFSET = 0x88
 FLIP_X = 0x01
 FLIP_Y = 0x02
 ROTATE = {0: 0x00, 90: 0x04, 180: 0x08, 270: 0x0C}
-STAMP = 0x10
-ALPHA = 0x20
-TINT = 0x40
-WRAP = 0x80
+EFFECT_STAMP = 0x01
+EFFECT_TINT = 0x02
+EFFECT_ALPHA = 0x04
+PLACEMENT_FLIP_X = 0x01
+LAYER_OPAQUE = 0x01
 TILE_OPAQUE = 0x01
 TILE_EMPTY = 0x02
 
@@ -88,23 +87,53 @@ class Converter:
 			if not isinstance(index, int) or index < 0 or index >= self.tile_count:
 				fail('Tile "%s": %s is not the index of a tile of the tilesheet (0 to %d)' % (name, index, self.tile_count - 1))
 
-		# Each different stack of items is stored once
-		self.items = []        # (index, position, transforms, transform data)
-		self.tiles = []        # (first item, count, flags)
-		self.stack_index = {}  # stack (tuple of items) -> index of the prefab tile
-		self.prefabs = []      # (name, width, height, first tile)
-		self.prefab_cells = {} # name -> rows of stacks (None for an empty cell)
+		# In this script an item is (tile, transforms, effect number, x offset, y offset),
+		# and a stack is a tuple of items: what is drawn in one cell, from the bottom
+		self.effects = []      # (flags, alpha, amount, color). An effect number is an index + 1
+		self.items = []        # stored items: (tile, x, y, transforms, effect number)
+		self.stacks = []       # (first item, count)
+		self.stack_index = {}  # stack -> index in self.stacks
+		self.prefabs = []      # stored prefabs: (name, first item, count, x, y, width, height)
+		self.prefab_info = {}  # name -> { cells, depth, offsets, index }
+		self.cell_prefabs = {} # stack -> index of the prefab that draws only this stack
 
-		for name, rows in description.get('prefabs', {}).items():
-			self.add_prefab(name, rows)
+		for name, value in description.get('prefabs', {}).items():
+			self.add_prefab(name, value)
 
-	# One item: a tile index, a tile name, or an object with a tile and transforms
+	# The effect options of an item or of a "place" step, as an effect number (0 = none)
+	def effect(self, ref, where):
+		flags = alpha = amount = color = 0
+		if 'stamp' in ref and 'tint' in ref:
+			fail('%s: "stamp" and "tint" cannot be used together, because both set the color' % where)
+		if 'stamp' in ref:
+			flags |= EFFECT_STAMP
+			color = parse_color(ref['stamp'], where)
+		if 'tint' in ref:
+			tint = ref['tint']
+			if not isinstance(tint, dict) or 'color' not in tint:
+				fail('%s: "tint" is written as { "color": "#rrggbb", "amount": 0.5 }' % where)
+			amount = parse_amount(tint.get('amount', 0.5), 'amount', where)
+			if amount:
+				flags |= EFFECT_TINT
+				color = parse_color(tint['color'], where)
+		if 'alpha' in ref:
+			alpha = parse_amount(ref['alpha'], 'alpha', where)
+			if alpha != 255:
+				flags |= EFFECT_ALPHA
+		if not flags:
+			return 0
+		key = (flags, alpha if flags & EFFECT_ALPHA else 0, amount if flags & EFFECT_TINT else 0, color)
+		if key not in self.effects:
+			if len(self.effects) == 255:
+				fail('%s: there are more than 255 different effects' % where)
+			self.effects.append(key)
+		return self.effects.index(key) + 1
+
+	# One item: a tile index, a tile name, or an object with a tile and options
 	def item(self, ref, where):
-		transforms = 0
-		position = NO_OFFSET
-		data = 0
+		transforms = effect = dx = dy = 0
 		if isinstance(ref, dict):
-			known = ('tile', 'flipX', 'flipY', 'rotate', 'offset', 'wrap', 'stamp', 'tint', 'alpha')
+			known = ('tile', 'flipX', 'flipY', 'rotate', 'offset', 'stamp', 'tint', 'alpha')
 			for key in ref:
 				if key not in known:
 					fail('%s: an item has no option "%s"' % (where, key))
@@ -117,32 +146,9 @@ class Converter:
 			if ref.get('flipX'): transforms |= FLIP_X
 			if ref.get('flipY'): transforms |= FLIP_Y
 			dx, dy = ref.get('offset', [0, 0])
-			if not (-8 <= dx <= 7 and -8 <= dy <= 7):
-				fail('%s: each "offset" must be from -8 to 7' % where)
-			position = ((dx + 8) << 4) | (dy + 8)
-			if ref.get('wrap') and position != NO_OFFSET: transforms |= WRAP
-			# The three effects share one 32-bit value: a color in the lower 3 bytes
-			# (stamp or tint) and an alpha or amount in the upper byte (alpha or tint)
-			if 'stamp' in ref and 'tint' in ref:
-				fail('%s: an item can have "stamp" or "tint", not both' % where)
-			if 'alpha' in ref and 'tint' in ref:
-				fail('%s: an item can have "alpha" or "tint", not both' % where)
-			if 'stamp' in ref:
-				transforms |= STAMP
-				data |= parse_color(ref['stamp'], where)
-			if 'tint' in ref:
-				tint = ref['tint']
-				if not isinstance(tint, dict) or 'color' not in tint:
-					fail('%s: "tint" is written as { "color": "#rrggbb", "amount": 0.5 }' % where)
-				amount = parse_amount(tint.get('amount', 0.5), 'amount', where)
-				if amount:
-					transforms |= TINT
-					data |= (amount << 24) | parse_color(tint['color'], where)
-			if 'alpha' in ref:
-				alpha = parse_amount(ref['alpha'], 'alpha', where)
-				if alpha != 255:
-					transforms |= ALPHA
-					data |= alpha << 24
+			if not (isinstance(dx, int) and isinstance(dy, int)):
+				fail('%s: "offset" is two whole numbers of pixels' % where)
+			effect = self.effect(ref, where)
 			ref = ref.get('tile')
 		if isinstance(ref, str):
 			if ref not in self.tile_names:
@@ -150,9 +156,9 @@ class Converter:
 			ref = self.tile_names[ref]
 		if not isinstance(ref, int) or ref < 0 or ref >= self.tile_count:
 			fail('%s: %s is not a tile of the tilesheet' % (where, ref))
-		return (ref, position, transforms, data)
+		return (ref, transforms, effect, dx, dy)
 
-	# One cell of a prefab: null, one item, or a list of items (the first is at the bottom)
+	# One cell: null, one item, or a list of items (the first is at the bottom)
 	def stack(self, cell, where):
 		if cell is None:
 			return None
@@ -160,15 +166,22 @@ class Converter:
 			cell = [cell]
 		return self.simplify([self.item(ref, where) for ref in cell])
 
-	# The same rule as TileMap::getItems: an opaque tile covers the cell unless an offset
-	# moves a part of it out of the cell without wrapping, or its alpha is reduced
+	def has_offset(self, stack):
+		return any(item[3] or item[4] for item in stack or ())
+
+	# An item covers its cell if its tile is opaque, it is not moved and its alpha is not reduced
 	def is_opaque(self, item):
 		return bool((self.tile_flags[item[0]] & TILE_OPAQUE)
-			and (item[1] == NO_OFFSET or (item[2] & WRAP))
-			and not (item[2] & ALPHA))
+			and not item[3] and not item[4]
+			and not (item[2] and (self.effects[item[2] - 1][0] & EFFECT_ALPHA)))
 
 	def is_invisible(self, item):
-		return bool((self.tile_flags[item[0]] & TILE_EMPTY) or ((item[2] & ALPHA) and (item[3] >> 24) == 0))
+		if self.tile_flags[item[0]] & TILE_EMPTY:
+			return True
+		if item[2]:
+			flags, alpha, amount, color = self.effects[item[2] - 1]
+			return bool((flags & EFFECT_ALPHA) and alpha == 0)
+		return False
 
 	# Remove the items that cannot be seen
 	def simplify(self, stack):
@@ -181,55 +194,89 @@ class Converter:
 			out.append(item)
 		return tuple(out)
 
-	def add_prefab(self, name, rows):
+	# A prefab is a list of rows of cells, or an object with "cells" and options
+	def add_prefab(self, name, value):
 		where = 'Prefab "%s"' % name
 		if name in self.tile_names:
 			fail('%s has the same name as a tile' % where)
+		options = value if isinstance(value, dict) else {'cells': value}
+		for key in options:
+			if key not in ('cells', 'depth'):
+				fail('%s has no option "%s"' % (where, key))
+		rows = options.get('cells')
 		if not rows or not all(isinstance(row, list) and len(row) == len(rows[0]) for row in rows):
 			fail('%s must be a list of rows, each with the same number of cells' % where)
-		height, width = len(rows), len(rows[0])
-		if not (1 <= width <= 16 and 1 <= height <= 16):
-			fail('%s must be 1 to 16 cells in each direction' % where)
+		# The depth line, in pixels from the top of the cells. The default is the bottom edge
+		depth = options.get('depth', len(rows) * self.th)
+		if not isinstance(depth, int):
+			fail('%s: "depth" is a whole number of pixels from the top of the prefab' % where)
 		cells = [[self.stack(cell, where) for cell in row] for row in rows]
-		first = len(self.tiles)
-		for row in cells:
-			for stack in row:
-				# The tiles of a prefab are stored together, so they are not shared here
-				self.tiles.append(self.store_tile(stack or ()))
-		self.prefabs.append((name, width, height, first))
-		self.prefab_cells[name] = cells
+		self.prefab_info[name] = {
+			'cells': cells,
+			'depth': depth,
+			'offsets': any(self.has_offset(stack) for row in cells for stack in row),
+			'index': self.store_prefab(name, cells, depth, where),
+		}
 
-	def store_tile(self, stack):
+	# Store a prefab as items with a position from its origin, which is at the left
+	# edge of its cells and on its depth line
+	def store_prefab(self, name, cells, depth, where):
 		first = len(self.items)
-		self.items.extend(stack)
-		flags = TILE_OPAQUE if any(self.is_opaque(item) for item in stack) else 0
-		return (first, len(stack), flags)
+		for cy, row in enumerate(cells):
+			for cx, stack in enumerate(row):
+				for tile, transforms, effect, dx, dy in stack or ():
+					self.items.append((tile, cx * self.tw + dx, cy * self.th + dy - depth, transforms, effect))
+		own = self.items[first:]
+		if own:
+			x0 = min(item[1] for item in own)
+			y0 = min(item[2] for item in own)
+			x1 = max(item[1] for item in own) + self.tw
+			y1 = max(item[2] for item in own) + self.th
+		else:
+			x0 = y0 = x1 = y1 = 0
+		for value in (x0, y0, x1, y1):
+			if not -32768 <= value <= 32767:
+				fail('%s: an item is more than 32767 pixels from the origin' % where)
+		self.prefabs.append((name, first, len(own), x0, y0, x1 - x0, y1 - y0))
+		return len(self.prefabs) - 1
 
-	# The value of a map cell for a stack of items
+	# The prefab that draws one stack, for a single tile that is placed as an object
+	def cell_prefab(self, stack, where):
+		if stack not in self.cell_prefabs:
+			self.cell_prefabs[stack] = self.store_prefab('', [[stack]], self.th, where)
+		return self.cell_prefabs[stack]
+
+	# The value of a grid cell for a stack of items
 	def cell_value(self, stack):
 		if not stack:
 			return EMPTY
-		if len(stack) == 1 and stack[0][1] == NO_OFFSET and stack[0][2] == 0:
+		if len(stack) == 1 and stack[0][1] == 0 and stack[0][2] == 0:
 			return stack[0][0]
 		if stack not in self.stack_index:
-			# Use a tile of a prefab that has the same items, or add a tile
-			for index, (first, count, flags) in enumerate(self.tiles):
-				if tuple(self.items[first:first + count]) == stack:
-					self.stack_index[stack] = index
-					break
-			else:
-				self.stack_index[stack] = len(self.tiles)
-				self.tiles.append(self.store_tile(stack))
+			self.stack_index[stack] = len(self.stacks)
+			self.stacks.append((len(self.items), len(stack)))
+			self.items.extend((tile, 0, 0, transforms, effect) for tile, transforms, effect, dx, dy in stack)
 		return self.tile_count + self.stack_index[stack]
 
-	# What a step places: the name of a prefab, or one cell
-	def placement(self, ref, where):
-		if isinstance(ref, str) and ref in self.prefab_cells:
-			return self.prefab_cells[ref]
-		return [[self.stack(ref, where)]]
+	# What a grid step draws: the cells of a prefab, or one cell
+	def grid_cells(self, ref, where):
+		if isinstance(ref, str) and ref in self.prefab_info:
+			info = self.prefab_info[ref]
+			if info['offsets']:
+				fail('%s: prefab "%s" has items with an offset, so it can only be used in a "place" step' % (where, ref))
+			return info['cells']
+		stack = self.stack(ref, where)
+		if self.has_offset(stack):
+			fail('%s: an item with an offset can only be used in a prefab or in a "place" step' % where)
+		return [[stack]]
 
+	# Returns the grid (rows of stacks) and the placements (x, y, prefab, flags, effect) of a layer
 	def build_layer(self, layer, width, height, where):
 		grid = [[() for x in range(width)] for y in range(height)]
+		placements = []
+		for key in layer:
+			if key not in ('name', 'objects', 'steps'):
+				fail('%s has no option "%s"' % (where, key))
 
 		def put(x, y, stack, replace):
 			if stack is None or not (0 <= x < width and 0 <= y < height):
@@ -242,14 +289,14 @@ class Converter:
 			if 'fill' in step:
 				# The same thing in every cell of a rectangle (the whole layer without "rect")
 				x0, y0, w, h = step.get('rect', [0, 0, width, height])
-				cells = self.placement(step['fill'], at)
+				cells = self.grid_cells(step['fill'], at)
 				for y in range(y0, y0 + h):
 					for x in range(x0, x0 + w):
 						put(x, y, cells[(y - y0) % len(cells)][(x - x0) % len(cells[0])], True)
 			elif 'scatter' in step:
 				# One of a list of things in some cells, chosen at random from a seed
 				rng = random.Random(step.get('seed', 1))
-				choices = [self.placement(ref, at)[0][0] for ref in step['scatter']]
+				choices = [self.grid_cells(ref, at)[0][0] for ref in step['scatter']]
 				chance = step.get('chance', 0.1)
 				x0, y0, w, h = step.get('rect', [0, 0, width, height])
 				for y in range(y0, y0 + h):
@@ -261,7 +308,7 @@ class Converter:
 				refs = step['ninepatch']
 				if len(refs) != 9:
 					fail('%s: "ninepatch" needs 9 tiles' % at)
-				patches = [self.placement(ref, at)[0][0] for ref in refs]
+				patches = [self.grid_cells(ref, at)[0][0] for ref in refs]
 				x0, y0, w, h = step['rect']
 				for y in range(h):
 					for x in range(w):
@@ -269,38 +316,64 @@ class Converter:
 						py = 0 if y == 0 else (2 if y == h - 1 else 1)
 						put(x0 + x, y0 + y, patches[py * 3 + px], replace)
 			elif 'place' in step:
-				# A prefab or a tile at each of a list of positions
-				cells = self.placement(step['place'], at)
-				for x0, y0 in step['at']:
-					for y, row in enumerate(cells):
-						for x, stack in enumerate(row):
-							put(x0 + x, y0 + y, stack, replace)
+				# A prefab or a tile at each of a list of positions. It is stored in the
+				# cells of the grid if that draws the same picture, and as a placement
+				# otherwise
+				ref = step['place']
+				flags = PLACEMENT_FLIP_X if step.get('flipX') else 0
+				effect = self.effect(step, at)
+				if isinstance(ref, str) and ref in self.prefab_info:
+					info = self.prefab_info[ref]
+					cells, depth, prefab, offsets = info['cells'], info['depth'], info['index'], info['offsets']
+				else:
+					stack = self.stack(ref, at)
+					cells, depth, prefab, offsets = [[stack]], self.th, None, self.has_offset(stack)
+				as_object = bool(layer.get('objects') or step.get('object') or flags or effect or offsets)
+				for position in step['at']:
+					if len(position) not in (2, 4) or not all(isinstance(v, int) for v in position):
+						fail('%s: a position is [column, row] or [column, row, x offset, y offset]' % at)
+					cx, cy, dx, dy = (list(position) + [0, 0])[:4]
+					if not (as_object or dx or dy):
+						for y, row in enumerate(cells):
+							for x, stack in enumerate(row):
+								put(cx + x, cy + y, stack, replace)
+						continue
+					if prefab is None:
+						if not cells[0][0]:
+							continue
+						prefab = self.cell_prefab(cells[0][0], at)
+					# The position of a placement is the origin of the prefab: its left
+					# edge and its depth line
+					px = cx * self.tw + dx
+					py = cy * self.th + dy + depth
+					if not (-32768 <= px <= 32767 and -32768 <= py <= 32767):
+						fail('%s: a placement is more than 32767 pixels from the corner of the map' % at)
+					placements.append((px, py, prefab, flags, effect))
 			else:
 				fail('%s needs one of "fill", "scatter", "ninepatch" or "place"' % at)
-		return grid
+		# Placements are drawn in the order of their depth line. Python's sort keeps the
+		# order of the description for placements with the same depth line
+		placements.sort(key=lambda p: p[1])
+		return grid, placements
 
 	def convert(self):
 		m = self.d['map']
 		width, height = m['size']
-		layers = [self.build_layer(layer, width, height, 'Layer "%s"' % layer.get('name', n)) for n, layer in enumerate(m['layers'])]
-		if not 1 <= len(layers) <= 255:
+		if not 1 <= len(m['layers']) <= 255:
 			fail('The map needs 1 to 255 layers')
-
-		# What is drawn in each cell, over all layers
-		opaque = True
-		for y in range(height):
-			for x in range(width):
-				stack = ()
-				for grid in layers:
-					stack = self.simplify(stack + grid[y][x])
-				if len(stack) > MAX_ITEMS:
-					fail('Cell %d,%d has %d items. At most %d are drawn' % (x, y, len(stack), MAX_ITEMS))
-				if not stack or not self.is_opaque(stack[0]):
-					opaque = False
-
-		cells = [self.cell_value(grid[y][x]) for grid in layers for y in range(height) for x in range(width)]
-		if len(self.tiles) + self.tile_count >= EMPTY:
+		layers = []
+		for n, layer in enumerate(m['layers']):
+			grid, placements = self.build_layer(layer, width, height, 'Layer "%s"' % layer.get('name', n))
+			if len(placements) > 65535:
+				fail('Layer %d has more than 65535 placements' % n)
+			has_grid = any(stack for row in grid for stack in row)
+			opaque = all(stack and self.is_opaque(stack[0]) for row in grid for stack in row)
+			cells = [self.cell_value(stack) for row in grid for stack in row] if has_grid else None
+			layers.append((layer.get('name'), cells, placements, opaque))
+		if len(self.stacks) + self.tile_count >= EMPTY:
 			fail('There are too many different cells for 16-bit values')
+		if len(self.items) > 65535:
+			fail('There are more than 65535 items')
 
 		name = self.name
 		upper = name.upper()
@@ -312,73 +385,103 @@ class Converter:
 		out += '#define %s_MAP_HEIGHT %d\n' % (upper, height)
 		out += '#define %s_TILE_WIDTH %d\n' % (upper, self.tw)
 		out += '#define %s_TILE_HEIGHT %d\n\n' % (upper, self.th)
-		if self.prefabs:
-			out += '// Index of each prefab in %s_prefabs.prefabs\n' % name
-			for index, prefab in enumerate(self.prefabs):
-				out += '#define %s_PREFAB_%s %d\n' % (upper, slugify(prefab[0]).upper(), index)
+		if any(layer[0] for layer in layers):
+			out += '// Index of each layer\n'
+			for index, layer in enumerate(layers):
+				if layer[0]:
+					out += '#define %s_LAYER_%s %d\n' % (upper, slugify(layer[0]).upper(), index)
+			out += '\n'
+		if self.prefab_info:
+			out += '// Index of each prefab, for TileMap::addPlacement\n'
+			for prefab_name, info in self.prefab_info.items():
+				out += '#define %s_PREFAB_%s %d\n' % (upper, slugify(prefab_name).upper(), info['index'])
 			out += '\n'
 
-		items = self.items or [(0, NO_OFFSET, 0, 0)]
-		out += '// %d items: tile of the tilesheet, position offset, transforms, transform data\n' % len(self.items)
-		out += 'static const craft::PrefabItemData %s_prefab_items[] = {\n' % name
-		for index, position, transforms, data in items:
-			out += '\t{ %d, 0x%02x, 0x%02x, %s },\n' % (index, position, transforms, ('0x%08x' % data) if data else '0')
+		out += '// %d effects: flags (1 = stamp, 2 = tint, 4 = alpha), alpha, tint amount, reserved, color\n' % len(self.effects)
+		out += 'static const craft::TileEffectData %s_effects[] = {\n' % name
+		for flags, alpha, amount, color in self.effects or [(0, 0, 0, 0)]:
+			out += '\t{ %d, %d, %d, 0, 0x%06x },\n' % (flags, alpha, amount, color)
 		out += '};\n\n'
 
-		tiles = self.tiles or [(0, 0, 0)]
-		out += '// %d prefab tiles: first item, number of items, flags\n' % len(self.tiles)
-		out += 'static const craft::PrefabTileData %s_prefab_tiles[] = {\n' % name
-		for first, count, flags in tiles:
-			out += '\t{ %d, %d, %d },\n' % (first, count, flags)
+		out += '// %d items: tile of the tilesheet, x, y, transforms, effect\n' % len(self.items)
+		out += 'static const craft::TileItemData %s_items[] = {\n' % name
+		for tile, x, y, transforms, effect in self.items or [(0, 0, 0, 0, 0)]:
+			out += '\t{ %d, %d, %d, 0x%02x, %d },\n' % (tile, x, y, transforms, effect)
 		out += '};\n\n'
 
-		prefabs = self.prefabs or [('', 1, 1, 0)]
-		out += '// %d prefabs: size, reserved, first tile\n' % len(self.prefabs)
+		out += '// %d tile stacks: first item, number of items, reserved\n' % len(self.stacks)
+		out += 'static const craft::TileStackData %s_stacks[] = {\n' % name
+		for first, count in self.stacks or [(0, 0)]:
+			out += '\t{ %d, %d, 0 },\n' % (first, count)
+		out += '};\n\n'
+
+		out += '// %d prefabs: first item, number of items, then the bounding box from the origin: x, y, width, height\n' % len(self.prefabs)
 		out += 'static const craft::PrefabData %s_prefab_list[] = {\n' % name
-		for prefab_name, w, h, first in prefabs:
-			out += '\t{ 0x%02x, 0, %d },%s\n' % (((w - 1) << 4) | (h - 1), first, (' // %s, %dx%d' % (prefab_name, w, h)) if prefab_name else '')
+		for prefab_name, first, count, x, y, w, h in self.prefabs or [('', 0, 0, 0, 0, 0, 0)]:
+			out += '\t{ %d, %d, %d, %d, %d, %d },%s\n' % (first, count, x, y, w, h, (' // ' + prefab_name) if prefab_name else '')
 		out += '};\n\n'
 
+		max_above = max([0] + [-p[4] for p in self.prefabs])
+		max_below = max([0] + [p[4] + p[6] for p in self.prefabs])
 		out += 'static const craft::PrefabMapData %s_prefabs = {\n' % name
-		out += '\t.header = 0xB5706601,\n'
+		out += '\t.header = 0xB5706602,\n'
 		out += '\t.prefabCount = %d,\n' % len(self.prefabs)
-		out += '\t.tileCount = %d,\n' % len(self.tiles)
+		out += '\t.stackCount = %d,\n' % len(self.stacks)
 		out += '\t.itemCount = %d,\n' % len(self.items)
-		out += '\t.reserved = 0,\n'
+		out += '\t.effectCount = %d,\n' % len(self.effects)
+		out += '\t.maxAbove = %d,\n' % max_above
+		out += '\t.maxBelow = %d,\n' % max_below
 		out += '\t.prefabs = %s_prefab_list,\n' % name
-		out += '\t.tiles = %s_prefab_tiles,\n' % name
-		out += '\t.items = %s_prefab_items,\n' % name
+		out += '\t.stacks = %s_stacks,\n' % name
+		out += '\t.items = %s_items,\n' % name
+		out += '\t.effects = %s_effects,\n' % name
 		out += '};\n\n'
 
-		out += '// %d layers of %dx%d cells. A value under %d is a tile of the tilesheet,\n' % (len(layers), width, height, self.tile_count)
-		out += '// 0xffff is an empty cell, and any other value is a prefab tile (value - %d)\n' % self.tile_count
-		out += 'static const uint16_t %s_map_cells[] = {\n' % name
-		for row in range(len(layers) * height):
-			if row % height == 0:
-				out += '\t// Layer %d\n' % (row // height)
-			out += '\t' + ''.join('%d,' % v if v != EMPTY else '0xffff,' for v in cells[row * width:(row + 1) * width]) + '\n'
-		out += '};\n\n'
+		size = len(self.effects) * 8 + len(self.items) * 8 + len(self.stacks) * 4 + len(self.prefabs) * 12
+		for index, (layer_name, cells, placements, opaque) in enumerate(layers):
+			title = 'Layer %d%s' % (index, (' (%s)' % layer_name) if layer_name else '')
+			if cells:
+				out += '// %s: %dx%d cells. A value under %d is a tile of the tilesheet, 0xffff is an\n' % (title, width, height, self.tile_count)
+				out += '// empty cell, and any other value is a tile stack (value - %d)\n' % self.tile_count
+				out += 'static const uint16_t %s_layer%d_cells[] = {\n' % (name, index)
+				for row in range(height):
+					out += '\t' + ''.join('%d,' % v if v != EMPTY else '0xffff,' for v in cells[row * width:(row + 1) * width]) + '\n'
+				out += '};\n\n'
+				size += len(cells) * 2
+			if placements:
+				out += '// %s: %d placements, sorted by y: x, y, prefab, flags, effect\n' % (title, len(placements))
+				out += 'static const craft::PlacementData %s_layer%d_placements[] = {\n' % (name, index)
+				for x, y, prefab, flags, effect in placements:
+					out += '\t{ %d, %d, %d, %d, %d },\n' % (x, y, prefab, flags, effect)
+				out += '};\n\n'
+				size += len(placements) * 8
 
-		out += '// Flags of each tile of the tilesheet: 1 = every pixel is opaque, 2 = every pixel is transparent\n'
-		out += 'static const uint8_t %s_map_tile_flags[] = {\n' % name
-		for i in range(0, self.tile_count, self.columns):
-			out += '\t' + ''.join('%d,' % f for f in self.tile_flags[i:i + self.columns]) + '\n'
+		out += '// The layers: cells, placements, number of placements, flags (1 = no transparent pixels), reserved\n'
+		out += 'static const craft::TileMapLayerData %s_layers[] = {\n' % name
+		for index, (layer_name, cells, placements, opaque) in enumerate(layers):
+			out += '\t{ %s, %s, %d, %d, 0 },\n' % (
+				('%s_layer%d_cells' % (name, index)) if cells else 'nullptr',
+				('%s_layer%d_placements' % (name, index)) if placements else 'nullptr',
+				len(placements), LAYER_OPAQUE if opaque else 0)
+			size += 12
 		out += '};\n\n'
 
 		out += 'static const craft::TileMapData %s_map = {\n' % name
-		out += '\t.header = 0xB5746D01,\n'
+		out += '\t.header = 0xB5746D02,\n'
 		out += '\t.width = %d,\n' % width
 		out += '\t.height = %d,\n' % height
 		out += '\t.layerCount = %d,\n' % len(layers)
-		out += '\t.flags = %d,\n' % (1 if opaque else 0)
+		out += '\t.reserved = 0,\n'
 		out += '\t.tilesheetTileCount = %d,\n' % self.tile_count
-		out += '\t.cells = %s_map_cells,\n' % name
-		out += '\t.tileFlags = %s_map_tile_flags,\n' % name
+		out += '\t.layers = %s_layers,\n' % name
 		out += '};\n'
 
-		print('  Map of %dx%d cells in %d layer(s), %s' % (width, height, len(layers), 'opaque' if opaque else 'with transparent pixels'))
-		print('  %d prefabs, %d prefab tiles, %d items' % (len(self.prefabs), len(self.tiles), len(self.items)))
-		print('  %d bytes of data' % (len(cells) * 2 + len(self.tiles) * 4 + len(self.items) * 8 + len(self.prefabs) * 4 + self.tile_count))
+		print('  Map of %dx%d cells' % (width, height))
+		for index, (layer_name, cells, placements, opaque) in enumerate(layers):
+			print('  Layer %d%s: %s, %d placements' % (index, (' (%s)' % layer_name) if layer_name else '',
+				('grid without transparent pixels' if opaque else 'grid with transparent pixels') if cells else 'no grid', len(placements)))
+		print('  %d prefabs, %d tile stacks, %d items, %d effects' % (len(self.prefabs), len(self.stacks), len(self.items), len(self.effects)))
+		print('  About %d bytes of data' % size)
 		return out
 
 

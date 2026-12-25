@@ -22,16 +22,19 @@ using namespace craft;
  * Three parts of constant data describe the town:
  *
  *   - The tilesheet (resources/tiny_town_tiles.h): a Pixmap with 132 tiles.
- *   - The prefabs (in resources/tiny_town.h): reusable parts that are made of
- *     several tiles, such as a tree (2 tiles) or a house (12 tiles). One cell
- *     of a prefab can hold several tiles over each other.
- *   - The grid (in resources/tiny_town.h): which tile or prefab tile is in
- *     each cell of the town.
+ *   - The prefabs (in resources/tiny_town.h): reusable objects that are made
+ *     of several tiles, such as a tree (2 tiles) or a group of trees. Each
+ *     tile of a prefab can be moved by any number of pixels.
+ *   - The layers (in resources/tiny_town.h). This town has one layer. It has
+ *     a grid (which tile, or stack of tiles, is in each cell of the town) and
+ *     placements (which prefab is at which pixel position).
  *
- * A TileMap holds the three parts. It is data, not a display object. A Map is
- * the display object that draws the part of a TileMap that is inside its
- * view: Map::view sets which pixel of the tile map is at the top-left corner
- * of the Map. The scene is built in TileMapScene.h.
+ * A TileMap holds the three parts. It is data, not a display object. A
+ * TileMapLayer is the display object that draws the part of one layer of a
+ * TileMap that is inside its view: TileMapLayer::view sets which pixel of the
+ * tile map is at the top-left corner of the TileMapLayer. A layer has a grid
+ * of cells, and placements: prefabs at any pixel position, which are drawn
+ * over the grid. The scene is built in TileMapScene.h.
  *
  * The prefabs and the grid are written as text in
  * resources/tiny_town/tiny_town.json, and extras/scripts/maps/tilemap_to_h.py

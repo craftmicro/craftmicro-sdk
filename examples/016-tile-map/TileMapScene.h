@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CraftMicro.h>
-#include "display/Map.h"
+#include "display/TileMapLayer.h"
 #include "resources/font_PixelSix.h"
 #include "resources/tiny_town_tiles.h"
 #include "resources/tiny_town.h"
@@ -16,10 +16,10 @@
  */
 class TileMapScene {
 public:
-    /// The level: tilesheet, prefabs and grid. It is data, not a display object
+    /// The level: tilesheet, prefabs and layers. It is data, not a display object
     craft::TileMap* tileMap;
-    /// The display object that draws a part of the level
-    craft::Map* map;
+    /// The display object that draws a part of one layer of the level
+    craft::TileMapLayer* map;
     /// The panel beside the map
     craft::Box* panel;
     /// The text on the panel
@@ -37,13 +37,15 @@ public:
         const int mapWidth = stageWidth - panelWidth;
 
         // The three parts of the level are constant data in the resource headers.
-        // tiny_town_tiles.h is the tilesheet. tiny_town.h has the prefabs and the grid
+        // tiny_town_tiles.h is the tilesheet. tiny_town.h has the prefabs and the layers
         tileMap = new TileMap(&tiny_town_tiles, &tiny_town_prefabs, &tiny_town_map);
 
-        // The map fills the area to the left of the panel. The view is the pixel of
-        // the tile map that is drawn at the top-left corner of the Map. Here that is
-        // the corner of the cell in column 9, row 0, where two groups of trees are
-        map = Map::Create(tileMap, 0, 0, mapWidth, stageHeight);
+        // The tile map has one layer. Its grid holds the ground and the buildings, and
+        // its placements are the trees that are not aligned to the grid. The layer
+        // fills the area to the left of the panel. The view is the pixel of the tile
+        // map that is drawn at the top-left corner of the layer. Here that is the
+        // corner of the cell in column 9, row 0, where two groups of trees are
+        map = TileMapLayer::Create(tileMap, TINY_TOWN_LAYER_TOWN, 0, 0, mapWidth, stageHeight);
         map->view(9 * TINY_TOWN_TILE_WIDTH, 0 * TINY_TOWN_TILE_HEIGHT);
         app->stage->addChild(map);
 
