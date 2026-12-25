@@ -1,0 +1,41 @@
+{
+	"name": "hero",
+	"image": "hero_parts.png",
+	"tileSize": [16, 16],
+	"size": [16, 18],
+
+	"parts": {
+		"body": [0, 0],
+		"trousers": [1, 0],
+		"shoes": [2, 0],
+		"tunic": [3, 0],
+		"hair": [4, 0],
+		"sword": [5, 0]
+	},
+
+	"poses": {
+		"stand": [
+			["body", 0, 2], ["trousers", 0, 2], ["shoes", 0, 2], ["tunic", 0, 2], ["hair", 0, 2], ["sword", 0, 2]
+		],
+		"step": [
+			["body", 0, 1], ["trousers", 0, 1], ["shoes", 0, 1], ["tunic", 0, 1], ["hair", 0, 1], ["sword", 0, 0]
+		]
+	},
+
+	"animations": {
+		"Stand": { "frames": [
+			{ "duration": 1.0, "pose": "stand" }
+		] },
+		"Walk": { "frames": [
+			{ "duration": 0.16, "pose": "stand" },
+			{ "duration": 0.16, "pose": "step" }
+		] },
+		"Stand_Flipped": { "frames": [
+			{ "duration": 1.0, "pose": "stand", "flipX": true }
+		] },
+		"Walk_Flipped": { "frames": [
+			{ "duration": 0.16, "pose": "stand", "flipX": true },
+			{ "duration": 0.16, "pose": "step", "flipX": true }
+		] }
+	}
+}

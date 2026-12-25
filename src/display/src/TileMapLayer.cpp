@@ -16,6 +16,9 @@ namespace craft {
         DisplayObject::reset();
         _tileMap = nullptr;
         _layer = 0;
+        _grid = true;
+        _minDepth = INT16_MIN;
+        _maxDepth = INT16_MAX;
         _viewX = 0;
         _viewY = 0;
     }
@@ -50,6 +53,14 @@ namespace craft {
         return _viewY;
     }
 
+    void TileMapLayer::parts(bool grid, int32_t minDepth, int32_t maxDepth, bool redraw) {
+        if ((grid == _grid) && (minDepth == _minDepth) && (maxDepth == _maxDepth)) return;
+        _grid = grid;
+        _minDepth = minDepth;
+        _maxDepth = maxDepth;
+        if (redraw) dirty();
+    }
+
     uint32_t TileMapLayer::addPlacement(uint16_t prefab, int16_t x, int16_t y, uint8_t flags, uint8_t effect) {
         if (!_tileMap) return CRAFTMICRO_TILEMAP_NO_PLACEMENT;
         uint32_t id = _tileMap->addPlacement(_layer, prefab, x, y, flags, effect);
@@ -64,7 +75,7 @@ namespace craft {
     }
 
     bool TileMapLayer::isOpaque() {
-        if (!_tileMap || !_tileMap->isOpaque(_layer)) return false;
+        if (!_tileMap || !_grid || !_tileMap->isOpaque(_layer)) return false;
         return (_viewX >= 0) && (_viewY >= 0)
             && (_viewX + (int32_t)width() <= _tileMap->pixelWidth())
             && (_viewY + (int32_t)height() <= _tileMap->pixelHeight());
@@ -76,8 +87,13 @@ namespace craft {
             return;
         }
         // The grid writes every pixel of the run, and the placements are drawn over it
-        _tileMap->readGrid(_layer, _viewX + rx, _viewY + ry, count, out);
-        _tileMap->blendPlacements(_layer, _viewX + rx, _viewY + ry, count, out);
+        if (_grid) {
+            _tileMap->readGrid(_layer, _viewX + rx, _viewY + ry, count, out);
+        }
+        else {
+            for (int16_t i = 0; i < count; i++) out[i] = 0;
+        }
+        _tileMap->blendPlacements(_layer, _viewX + rx, _viewY + ry, count, out, _minDepth, _maxDepth);
     }
 
 }

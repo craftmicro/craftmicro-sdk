@@ -176,7 +176,7 @@ namespace craft {
         }
     }
 
-    void TileMap::blendPlacements(uint8_t layer, int32_t x, int32_t y, int32_t count, color8888* out) {
+    void TileMap::blendPlacements(uint8_t layer, int32_t x, int32_t y, int32_t count, color8888* out, int32_t minDepth, int32_t maxDepth) {
         if ((layer >= map->layerCount) || (count <= 0)) return;
         const TileMapLayerData& data = map->layers[layer];
         const LayerState& state = _layers[layer];
@@ -186,6 +186,10 @@ namespace craft {
         // this line
         int32_t lowest = y - (int32_t)prefabMap->maxBelow;
         int32_t highest = y + (int32_t)prefabMap->maxAbove;
+        // The range of depth that the caller draws
+        if (lowest < minDepth - 1) lowest = minDepth - 1;
+        if (highest > maxDepth) highest = maxDepth;
+        if (lowest >= highest) return;
         // The first placement in flash memory that is after 'lowest'. They are sorted by y
         uint32_t ci = 0, cn = data.placementCount;
         while (ci < cn) {

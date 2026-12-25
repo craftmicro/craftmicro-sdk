@@ -28,11 +28,53 @@ Design notes for a cache of a branch of the display tree (not started):
   render mixes the branch with the objects under it, and covers only the
   dirty areas inside the display
 
+## 26 December 2026: World (characters in depth order)
+
+`World` (`display/World.h`, `examples/017-world`) draws all layers of a
+`TileMap` and holds characters, which are any `DisplayObject`. One layer is
+the character layer: its placements and the characters are drawn in the order
+of their depth lines. Layers under it are behind the characters and layers
+over it are in front (steps 2 and 3 of the plan).
+
+How it works: `World` keeps the characters sorted by depth line. For K
+characters it has K + 1 `TileMapLayer` objects for the character layer, with
+one character between each two in the list of children. Before each render
+it gives each of those objects a range of depth (`TileMapLayer::parts`), and
+the object draws only the placements in its range. The first also draws the
+grid of the layer.
+
+Not done yet:
+
+- Characters are not clipped to the view of the `World`. The stage has no
+  clipping of children to a parent. Example 017 adds its panel after the
+  `World`, so the panel covers a character that leaves the view
+- A change of a depth range does not redraw the object (on purpose: only the
+  pixels under the character can change, and those are redrawn because the
+  character moved). When two characters pass each other, or a character is
+  added or removed, the children are put in the list again, which redraws the
+  whole `World`
+- Each of the K + 1 objects of the character layer covers the whole view. In
+  a dirty area the stage asks each of them for every line, and all but the
+  first are blended over the line, also where they have no pixels. With many
+  characters this needs a way for `renderSpan` to report an empty run
+- A prefab has one depth line. An object that a character can walk under or
+  through (a bridge, an arch) must be split by the author: the part behind in
+  the character layer, the part in front in a layer over it
+- No collision: nothing stops a character from walking through a placement
+- `LayeredSprite::animation(index)` does not redraw the sprite. Example 017
+  calls `dirty()` after it
+- `DisplayObject::addChildBefore` is declared and has no implementation.
+  `World` would use it to change the order of two children
+- `layered_sprite_to_h.py` makes a `LayeredSpriteData` from tiles of an
+  image. `LayeredSprite` draws no partial alpha, so the script makes every
+  pixel opaque or transparent
+- Not measured on a board: the time of a frame in which the character moves
+
 ## 26 December 2026: tile map layers, prefabs as objects
 
 The tile map format was changed so that characters can later be drawn between
 the parts of a level, and so that tiles and prefabs can be at any pixel
-position. This is step 1 of 3.
+position. Step 1 is the format, and steps 2 and 3 are `World` (see below).
 
 Done in step 1:
 
@@ -57,14 +99,6 @@ Done in step 1:
 
 Not done yet:
 
-- Step 2: `World`, a container that holds the `TileMapLayer` objects and the
-  characters (any `DisplayObject`), and draws the placements of one layer and
-  the characters in the order of their depth lines. The plan: `World` keeps
-  the characters sorted by the y position of their feet, and between each pair
-  of neighbouring characters it has one object that draws the placements whose
-  y is in that range. `TileMap::blendPlacements` then needs a range of y
-- Step 3: a layer that is always in front of the characters. The format
-  already allows any number of layers
 - `TileMapLayer::addPlacement` and `removePlacement` redraw the whole object.
   `DisplayObject` has no method to make only a part of an object dirty
 - To find the placements of a line, `TileMap::blendPlacements` searches the

@@ -158,24 +158,29 @@ namespace craft {
         return index;
     }
 
-    void LayeredSprite::position(float_t pos, bool advance) {
-        int8_t newIndex = _frameIndex;
-        if (!advance) {
-            _framePos = 0;
-            if (_anim->direction == AnimationDirection::Reverse) {
-                newIndex = _anim->frameCount - 1;
-                _animForward = false;
-            }
-            else {
-                newIndex = 0;
-                _animForward = true;
-            }
-            if (newIndex != _frameIndex) {
-                _frameIndex = newIndex;
-                _frame = &_anim->frameData[_frameIndex];
-                dirty();
-            }
+    void LayeredSprite::seek(float_t time) {
+        // Go to the first frame of the animation, which is the last frame of the
+        // data if the animation plays in reverse
+        int8_t newIndex;
+        _framePos = 0;
+        if (_anim->direction == AnimationDirection::Reverse) {
+            newIndex = _anim->frameCount - 1;
+            _animForward = false;
         }
+        else {
+            newIndex = 0;
+            _animForward = true;
+        }
+        if (newIndex != _frameIndex) {
+            _frameIndex = newIndex;
+            _frame = &_anim->frameData[_frameIndex];
+            dirty();
+        }
+        advance(time);
+    }
+
+    void LayeredSprite::advance(float_t pos) {
+        int8_t newIndex = _frameIndex;
         float_t r;
         while (pos > 0) {
             r = (_frame->duration - _framePos) - pos;
@@ -233,7 +238,7 @@ namespace craft {
     void LayeredSprite::update(float_t dt, boolean isRenderUpdate) {
         // Update self
         if (isRenderUpdate) {
-            if (_playing) position(dt, true);
+            if (_playing) advance(dt);
         }
 
         // Update children
