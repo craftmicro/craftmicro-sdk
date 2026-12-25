@@ -352,7 +352,7 @@ if dlg.data.export then
 
     -- Debug info
     local colorModes = { [0]="RGB", "GRAY", "INDEXED", "TILEMAP" }
-    log("Creating PlySprite: "..outputId.." ("..format..")");
+    log("Creating LayeredSprite: "..outputId.." ("..format..")");
     log("  Source ColorMode: "..colorModes[source.colorMode])
 
     -- Prepare the source image

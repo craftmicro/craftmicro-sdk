@@ -11,8 +11,8 @@ optionally contain tiles (like a sprite sheet).
 
 - [Read about Pixmaps in Aseprite](pixmap.md)
 
-## Ply Sprite
+## Layered Sprite
 
-A Ply Sprite is a layered, animated sprite format optimised for file size.
+A Layered Sprite is a layered, animated sprite format optimised for file size.
 
-- [Read about Ply Sprites in Aseprite](ply-sprite.md)
+- [Read about Layered Sprites in Aseprite](layered-sprite.md)

@@ -1,5 +1,5 @@
 --
--- Script to create a ply-sprite from Aseprite
+-- Script to create a layered-sprite from Aseprite
 -- Requires Aseprite v1.3rc6 or higher
 --
 -- Supported by:
@@ -11,10 +11,10 @@
 --   2) Go to File > Scripts > Open scripts folder
 --   3) Copy this file to the scripts folder
 --   4) In Aseprite, go to File > Scripts > Rescan scripts folder
---   5) Run the script: File > Scripts > ply-sprite
+--   5) Run the script: File > Scripts > layered-sprite
 --
 -- Usage:
---   1) File > Scripts > ply-sprite
+--   1) File > Scripts > layered-sprite
 --
 local sprite = app.activeSprite
 if sprite == nil then
@@ -163,7 +163,7 @@ end
 -- If there are tags, parts of the sprite with no tag will be skipped. So either
 -- ensure that you use tags for all animations, or no tags at all!
 
-print("Creating PlySprite files for "..outputId);
+print("Creating LayeredSprite files for "..outputId);
 
 -- Default tag if none are set
 local tags = sprite.tags
@@ -562,7 +562,7 @@ if outputCppHeader then
     end
 
     header = header.."\n// Parts array ("..#output.parts.." parts)\n"
-    header = header.."static const PlySpritePart "..outputIdCpp.."_parts[] = {\n"
+    header = header.."static const SpritePart "..outputIdCpp.."_parts[] = {\n"
     for _, p in pairs(output.parts) do
         header = header.."\t{\n"
         header = header.."\t\t.width = "..p.image.width..",\n"
@@ -583,7 +583,7 @@ if outputCppHeader then
         local frameIndex = 0
         for _, f in ipairs(a.frames) do
             header = header.."\n// Animation '"..a.name.."' frame "..frameIndex.." layers ("..#f.parts.." layers)\n"
-            header = header.."static const PlySpriteLayer "..outputIdCpp.."_anim"..animIndex.."_layer"..frameIndex.."_data[] = {\n"
+            header = header.."static const SpriteLayer "..outputIdCpp.."_anim"..animIndex.."_layer"..frameIndex.."_data[] = {\n"
             local count = 0
             for _, p in pairs(f.parts) do
                 local partIndexData = calcPartIndexData(output.parts[p.index + 1], p.orientation)
@@ -607,7 +607,7 @@ if outputCppHeader then
         end
 
         header = header.."\n// Animation '"..a.name.."' frames array ("..#a.frames.." frames)\n"
-        header = header.."static const PlySpriteFrame "..outputIdCpp.."_anim"..animIndex.."_frames[] = {\n"
+        header = header.."static const SpriteFrame "..outputIdCpp.."_anim"..animIndex.."_frames[] = {\n"
         local count = 0
         local frameIndex = 0
         for _, f in pairs(a.frames) do
@@ -629,7 +629,7 @@ if outputCppHeader then
     local animCount = animIndex
 
     header = header.."// Animations array\n"
-    header = header.."static const PlySpriteAnim "..outputIdCpp.."_anims[] = {\n"
+    header = header.."static const SpriteAnim "..outputIdCpp.."_anims[] = {\n"
     local animIndex = 0
     local total = 0
     for _, a in pairs(output.animations) do
@@ -690,8 +690,8 @@ if outputCppHeader then
     -- Sprite data
     --
 
-    header = header.."// Ply sprite\n"
-    header = header.."static const PlySpriteData "..outputIdCpp.." = {\n"
+    header = header.."// Layered sprite\n"
+    header = header.."static const LayeredSpriteData "..outputIdCpp.." = {\n"
     header = header.."\t.paletteCount = "..#palette..",\n"
     header = header.."\t.paletteData = "..outputIdCpp.."_palette,\n"
     header = header.."\t.partCount = "..#output.parts..",\n"

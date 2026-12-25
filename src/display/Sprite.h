@@ -128,7 +128,7 @@ namespace craft {
     };
 
     /**
-     * @brief The order in which a PlySprite animation shows its frames
+     * @brief The order in which a LayeredSprite animation shows its frames
      */
     typedef enum {
         Forward = 0,    ///< First frame to last frame, then the first frame again
@@ -137,10 +137,10 @@ namespace craft {
     } AnimationDirection;
 
     /**
-     * @brief One reusable image of a PlySprite.
+     * @brief One reusable image of a LayeredSprite.
      * A layer of a frame draws a part at a position and orientation.
      */
-    struct PlySpritePart {
+    struct SpritePart {
         uint16_t width;                         ///< Width of the part in pixels
         uint16_t height;                        ///< Height of the part in pixels
         int16_t anchorX;                        ///< X coordinate of the anchor of the part
@@ -149,10 +149,10 @@ namespace craft {
     };
 
     /**
-     * @brief One layer of a PlySprite frame.
+     * @brief One layer of a LayeredSprite frame.
      * A layer draws one part at a position and orientation.
      */
-    struct PlySpriteLayer {
+    struct SpriteLayer {
         uint8_t partIndex;                      ///< The index of the part in this layer
         uint8_t orientation;                    ///< Orientation of the part (Transform flags)
         int16_t x;                              ///< X coordinate of the part in this layer
@@ -163,38 +163,38 @@ namespace craft {
     };
 
     /**
-     * @brief One frame of a PlySprite animation.
+     * @brief One frame of a LayeredSprite animation.
      * A frame is a list of layers that is shown for a duration.
      */
-    struct PlySpriteFrame {
+    struct SpriteFrame {
         float_t duration;                       ///< Time that the frame is shown, in seconds
         uint8_t layerCount;                     ///< Number of layers
-        const PlySpriteLayer* layerData;    ///< Layer structs, drawn from the first to the last
+        const SpriteLayer* layerData;    ///< Layer structs, drawn from the first to the last
     };
 
     /**
-     * @brief One animation of a PlySprite: a list of frames and the direction to play them in
+     * @brief One animation of a LayeredSprite: a list of frames and the direction to play them in
      */
-    struct PlySpriteAnim {
+    struct SpriteAnim {
         uint8_t direction;                      ///< The order of the frames (an AnimationDirection value)
         uint8_t repeats;                        ///< Number of times to repeat (0=infinite)
         float_t anchorX;                        ///< X coordinate of the anchor of the animation
         float_t anchorY;                        ///< Y coordinate of the anchor of the animation
         uint8_t frameCount;                     ///< Number of frames
-        const PlySpriteFrame* frameData;    ///< Frame structs
+        const SpriteFrame* frameData;    ///< Frame structs
     };
 
     /**
-     * @brief The data of a PlySprite: its palette, parts and animations.
+     * @brief The data of a LayeredSprite: its palette, parts and animations.
      * The data is usually `const` data in a generated header.
      */
-    struct PlySpriteData {
+    struct LayeredSpriteData {
         uint8_t paletteCount;                   ///< Number of palette entries
         const color8888* paletteData;           ///< Palette entries (ARGB colors)
         uint8_t partCount;                      ///< Number of parts
-        const PlySpritePart* partData;          ///< Part structs
+        const SpritePart* partData;          ///< Part structs
         uint8_t animCount;                      ///< Number of animations
-        const PlySpriteAnim* animData;          ///< Animation structs
+        const SpriteAnim* animData;          ///< Animation structs
         const int8_t* animNames;                ///< Animation name data. For each animation: one byte with the length, then the characters of the name
         uint16_t width;                         ///< Width of the sprite in pixels
         uint16_t height;                        ///< Height of the sprite in pixels
@@ -204,21 +204,21 @@ namespace craft {
 
     /**
      * @brief A display object that plays a layered animation made of reusable parts.
-     * The parts, frames and animations are in a PlySpriteData.
+     * The parts, frames and animations are in a LayeredSpriteData.
      */
-    class PlySprite : public DisplayObject, public MemoryPool<PlySprite> {
+    class LayeredSprite : public DisplayObject, public MemoryPool<LayeredSprite> {
     public:
         /**
-         * @brief Construct a new Ply Sprite object
+         * @brief Construct a new Layered Sprite object
          * The data is usually stored in flashmem
          * @param data The data for the sprite
          * @param animation The index of the active animation
          * @param start True if the animation should start immediately from the beginning
          */
-        static PlySprite* Create(const PlySpriteData* data, uint8_t animation = 0, bool start = false);
+        static LayeredSprite* Create(const LayeredSpriteData* data, uint8_t animation = 0, bool start = false);
 
         /**
-         * @brief Reset the Ply sprite back to defaults
+         * @brief Reset the layered sprite back to defaults
          */
         void reset() override;
 
@@ -231,11 +231,11 @@ namespace craft {
 
         /**
          * Set the data and the animation that the sprite uses.
-         * @param data 	    The ply sprite data to use
+         * @param data 	    The layered sprite data to use
          * @param animation The index of the active animation
          * @param start     True if the animation should start immediately from the beginning
          */
-        void set(const PlySpriteData* data, uint8_t animation = 0, bool start = false);
+        void set(const LayeredSpriteData* data, uint8_t animation = 0, bool start = false);
 
         /**
          * @brief Set the active animation
@@ -304,12 +304,12 @@ namespace craft {
         /**
          * @brief The sprite data
          */
-        const PlySpriteData* _data = nullptr;
+        const LayeredSpriteData* _data = nullptr;
 
         /**
          * @brief The active animation
          */
-        const PlySpriteAnim* _anim = nullptr;
+        const SpriteAnim* _anim = nullptr;
         /**
          * @brief The current advance direction. True if the frame index is increasing
          */
@@ -318,7 +318,7 @@ namespace craft {
         /**
          * @brief The active frame
          */
-        const PlySpriteFrame* _frame = nullptr;
+        const SpriteFrame* _frame = nullptr;
         /**
          * @brief The index of the active frame in the active animation
          */
