@@ -28,35 +28,69 @@ Design notes for a cache of a branch of the display tree (not started):
   render mixes the branch with the objects under it, and covers only the
   dirty areas inside the display
 
-## 25 December 2026: tile maps
+## 26 December 2026: tile map layers, prefabs as objects
 
-`TileMap` and `Map` now work (`examples/016-tile-map`). Not done yet:
+The tile map format was changed so that characters can later be drawn between
+the parts of a level, and so that tiles and prefabs can be at any pixel
+position. This is step 1 of 3.
 
-- Scrolling. `Map::view` redraws the whole Map when the view changes. A
-  display with a scroll command, or a cache of the composed cells, could
-  avoid that
-- An item is drawn inside its own cell, with an offset of -8 to 7 pixels. A
-  part of a prefab that spans several cells cannot be moved without losing the
-  pixels at the edges of its cells, because the part that leaves one cell is
-  not drawn in the next. A tree of two tiles that is moved up gets a gap
-  between its tiles, so example 016 moves trees only 2 pixels to the side. One
-  attempt drew the top tile twice in the upper cell to fill the gap; it cost
-  0.06 ms per cell on the ESP32-S3 and was removed (26 December 2026), because
-  the author wants to decide how this should work. A real solution needs offsets of up to a whole tile (16 or more values per axis do
-  not fit in the 4 bits of `PrefabItemData::position`), or objects that are
-  drawn over the map
-- Stamp, Tint and Alpha share `PrefabItemData::transformData`, so an item
-  cannot have a tint together with a stamp or an alpha
-- `PrefabData` (the size and first tile of each prefab) is written to the
-  header but nothing reads it at run time: the grid stores the prefab tiles.
-  It is there for placing a prefab into a map while the program runs
+Done in step 1:
+
+- A `TileMap` has layers (`TileMapLayerData`). A layer has a grid, placements,
+  or both. The cells of a grid have no offsets any more
+- A prefab is a list of items with a pixel position from its origin
+  (`PrefabData`, `TileItemData`). The origin is at the left edge and on the
+  depth line of the prefab, which is its bottom edge unless the description
+  gives `depth`
+- A placement (`PlacementData`, 8 bytes) is a prefab at a pixel position, with
+  an optional horizontal flip and an effect. The placements of a layer are
+  sorted by y (the depth line) and are drawn in that order
+- Effects (stamp, tint, alpha) are in a table (`TileEffectData`), so they can
+  be combined and items that look the same share one entry
+- Placements can be added and removed at run time. An added placement costs 12
+  bytes of RAM. Removing a placement that is in flash memory sets one bit in a
+  bit field that is allocated at the first removal
+- The display object `Map` is now `TileMapLayer` and draws one layer
+- The converter stores a `place` step in the cells of the grid when that draws
+  the same picture, and as a placement otherwise (an offset, a flip, an effect,
+  `"object": true`, or a layer with `"objects": true`)
+
+Not done yet:
+
+- Step 2: `World`, a container that holds the `TileMapLayer` objects and the
+  characters (any `DisplayObject`), and draws the placements of one layer and
+  the characters in the order of their depth lines. The plan: `World` keeps
+  the characters sorted by the y position of their feet, and between each pair
+  of neighbouring characters it has one object that draws the placements whose
+  y is in that range. `TileMap::blendPlacements` then needs a range of y
+- Step 3: a layer that is always in front of the characters. The format
+  already allows any number of layers
+- `TileMapLayer::addPlacement` and `removePlacement` redraw the whole object.
+  `DisplayObject` has no method to make only a part of an object dirty
+- To find the placements of a line, `TileMap::blendPlacements` searches the
+  sorted list for the range of y that can reach the line (`maxAbove` and
+  `maxBelow` of the prefab map), and then tests every placement in that range,
+  whatever its x position. A wide map with many placements in the same rows
+  needs an index by x as well
+- One tall prefab makes `maxAbove` large for all prefabs, which makes that
+  range larger for every line
+- A position of a placement is 16 bits, so a map is at most 32767 pixels in
+  each direction where it has placements
+- Scrolling. `TileMapLayer::view` redraws the whole object when the view
+  changes. A display with a scroll command, or a cache of the composed cells,
+  could avoid that
+- The `Wrap` transform (an offset that wraps around inside a cell, for a
+  repeating pattern such as water) was removed with the offsets of cells. It
+  can come back as an option of a tile stack if it is needed
 - Sections of a map (the removed `TileMap::goToSection`) are not designed
-- The grid is constant data. A map that the program changes needs a copy of
-  the grid in RAM
-- Measured on an ESP32-S3 at 240 MHz with TFT_eSPI (240x240 GC9A01 on SPI at
-  80 MHz): a full redraw of example 016 (a 180x240 Map and the panel) takes
-  26.6 ms. The transfer of the pixels is the largest part of that. With the
-  view on two groups of tinted trees it takes 27.7 ms
+- The grid is constant data. A map whose cells the program changes needs a
+  copy of the grid in RAM
+- Measured on a Teensy 3.6 with an ILI9341 (320x240): a full redraw of example
+  016 (a 240x240 layer and the panel) takes 66.98 ms. The format before this
+  change took 70.27 ms on the same board, with fewer moved trees. Earlier
+  measurement of the old format on an ESP32-S3 at 240 MHz with TFT_eSPI
+  (240x240 GC9A01 on SPI at 80 MHz): 27.5 ms. The new format is not measured
+  on that board yet
 
 ## 24 December 2026
 

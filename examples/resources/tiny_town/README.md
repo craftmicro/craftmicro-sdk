@@ -14,28 +14,33 @@ The map is 40 x 30 cells (640 x 480 pixels) in one layer: grass with flowers,
 two roads that cross in a square, ten buildings, two fenced yards, a well and
 trees.
 
-The prefabs are two trees of two tiles, two groups of four trees (in which one
-cell holds the bottom of one tree and the top of another), a well, five
+The prefabs are two trees of two tiles, two groups of four trees, a well, five
 buildings of 9 to 15 tiles, and a fenced yard with an empty centre.
+
+The converter stores each `place` step in one of two ways. A prefab or tile
+that is aligned to the cells and not changed (the buildings, most single
+trees) is copied into the cells of the grid. Everything else becomes a
+placement, which is a prefab at a pixel position that is drawn over the grid:
+the 9 groups of trees, and the 5 single trees whose position has a pixel
+offset.
 
 ### The groups of trees
 
-All the trees of a group are made from the same two tiles. Transforms make
-them differ:
+All the trees of a group are made from the same two tiles. Options of the
+items make them differ:
 
 - **Tint.** The tree at the back is tinted by half toward a dark green
   (`#1c4a2e`) or a brown red (`#8a2a1c`), and one or two of the front trees by
   a smaller amount.
 - **Flip.** Some trees are flipped horizontally.
-- **Offset to the side.** The tree at the back is moved 2 pixels to the left
-  (green) or to the right (orange). Both of its tiles have the same offset.
-  The outline of the trees is 2 to 3 pixels wide, so the 1 or 2 columns that
-  this moves out of the cells still leave an outline.
+- **Offset.** Each tree is moved by up to 5 pixels in each direction. Both
+  tiles of a tree have the same offset. A tile of a prefab can be moved by any
+  number of pixels, because a prefab with moved tiles is drawn as a placement
+  and not inside the cells.
 
-The trees are not moved up or down. An offset moves a tile inside its own cell
-only, so a tree of two tiles that is moved up gets a gap between its tiles:
-the lowest rows of the upper cell become empty, and the highest rows of the
-lower tile are not drawn.
+One group of green trees is placed a second time with `"flipX": true` and a
+tint toward yellow. These two options change the whole placement, so the same
+prefab is used for both.
 
 ## Make the headers again
 

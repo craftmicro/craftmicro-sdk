@@ -20,14 +20,16 @@
 - Fixed: `get888as5565` and `get888as8565` copied green into blue
 - Fixed: `get565asARGB` gave 252 for full green, not 255
 - Fixed: `getAccessorForBits` returned the 8-bit function for 16, 24 and 32 bits
-- Fixed: the values of `PrefabTransformFlag` were written as hexadecimal numbers and did not fit the 8 bits of `PrefabItemData::transforms`. They are now one bit each
+- Fixed: the values of `PrefabTransformFlag` (now `TileTransformFlag`) were written as hexadecimal numbers and did not fit the 8 bits of `PrefabItemData::transforms`. They are now one bit each
 - Fixed: after a pause longer than one frame period (for example the part of `setup()` after the `App` was created), the app rendered on every update until it had caught up, so the first frames were drawn too fast
-- Added tile maps: `TileMap` (`data/TileMap.h`) is the data of a level that is built from the tiles of one Pixmap, and `Map` (`display/Map.h`) is the display object that draws the part of it that is inside its view (`Map::view`)
-  - A cell of a map holds one tile, or several tiles over each other, each of which can be flipped, rotated by 90, 180 or 270 degrees, and moved by -8 to 7 pixels
-  - `extras/scripts/maps/tilemap_to_h.py` converts a JSON description of prefabs (reusable parts made of several tiles) and of a map to a header
-  - An item can also have a stamp color, a tint, an alpha, and an offset that wraps around inside the cell (`PrefabTransformFlag::Stamp`, `Tint`, `Alpha` and `Wrap`; in the JSON description `stamp`, `tint`, `alpha` and `wrap`). `Color8888.h` has `tintA8` and `stamp` for this
+- Added tile maps: `TileMap` (`data/TileMap.h`) is the data of a level that is built from the tiles of one Pixmap, and `TileMapLayer` (`display/TileMapLayer.h`) is the display object that draws the part of one layer of it that is inside its view (`TileMapLayer::view`)
+  - A tile map has one or more layers. A layer has a grid of cells, placements, or both. A cell holds one tile, or several tiles over each other, each of which can be flipped and rotated by 90, 180 or 270 degrees
+  - A prefab is an object made of several tiles (a tree, a group of trees), each at any pixel position inside the prefab. A placement is a prefab at any pixel position in a layer, optionally flipped horizontally. Placements are drawn over the grid, in the order of their y position
+  - Placements can be added and removed while the program runs (`TileMapLayer::addPlacement`, `removePlacement`). The changes are kept in RAM
+  - An item of a cell or of a prefab, and a whole placement, can have an effect: a stamp color, a tint, an alpha, or a combination (`TileEffectData`). `Color8888.h` has `tintA8` and `stamp` for this
+  - `extras/scripts/maps/tilemap_to_h.py` converts a JSON description of prefabs and of a map to a header
   - `examples/016-tile-map` draws a part of a town beside a panel. The tiles are "Tiny Town" by Kenney (CC0)
-  - `PrefabItemData` is now 8 bytes (was 16), and the prefabs of a map are stored in flat arrays (`PrefabMapData`). `TileMap::goToSection`, which had no implementation, is removed
+  - The draft classes that this replaces are removed or renamed: the display object `Map` is now `TileMapLayer`, `PrefabItemData` is now `TileItemData` (8 bytes, was 16), `PrefabTransformFlag` is now `TileTransformFlag`, and `TileMap::goToSection`, which had no implementation, is removed
 - `pixmap_to_h.py` can write a pixmap with a palette (`i-auto` in the name of the image), reads images that have a palette or a transparent color, and can convert one image named on the command line
 - Color functions that were defined in the display and data code are now in the color headers, where sketches can use them too
   - `Color.h`: `alphaFloat` (0-255 to 0.0-1.0), `alphaMultiply` and `alphaUnion` (arithmetic on two 8-bit alphas)

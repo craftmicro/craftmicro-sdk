@@ -5,44 +5,70 @@
 namespace craft {
 
     #define CRAFTMICRO_TILEMAP_MAGIC 0xB5746D
-    #define CRAFTMICRO_TILEMAP_VERSION 0x01
+    #define CRAFTMICRO_TILEMAP_VERSION 0x02
 
     /**
-     * The value of a cell of a tile map that has nothing in it
+     * The value of a cell of a grid that has nothing in it
      */
     #define CRAFTMICRO_TILEMAP_EMPTY 0xFFFF
 
     /**
-     * The largest number of items that are drawn in one cell, over all layers
+     * The value that TileMap::addPlacement returns when it has not added a placement
      */
-    #define CRAFTMICRO_TILEMAP_MAX_ITEMS 8
+    #define CRAFTMICRO_TILEMAP_NO_PLACEMENT 0xFFFFFFFF
 
     /**
-     * @brief Flags of a tile map (TileMapData::flags)
+     * @brief Flags of one layer of a tile map (TileMapLayerData::flags)
      */
-    enum class TileMapFlag {
-        Opaque = 0b00000001, ///< Every cell of the map is covered by an opaque tile, so no pixel of the map is transparent
+    enum class TileMapLayerFlag {
+        Opaque = 0b00000001, ///< Every cell of the grid is covered by an opaque tile, so no pixel of the layer is transparent
     };
 
     /**
-     * @brief Flags of one tile of the tilesheet (TileMapData::tileFlags)
-     */
-    enum class TileFlag {
-        Opaque = 0b00000001, ///< Every pixel of the tile is opaque
-        Empty = 0b00000010, ///< Every pixel of the tile is transparent
-    };
-
-    /**
-     * @brief The grid of a tile map in flash memory: which tile or prefab tile is in each cell
+     * @brief One layer of a tile map in flash memory
      *
-     * The map has one or more layers. Each layer is a grid of width x height cells, and
-     * layer 0 is at the bottom. The data is made by extras/scripts/maps/tilemap_to_h.py.
+     * A layer has a grid, placements, or both. The grid is drawn first and the
+     * placements are drawn over it.
+     */
+    struct TileMapLayerData {
+        /**
+         * The grid: height x width values, row by row, or nullptr for a layer without a
+         * grid. A value is one of:
+         *   - CRAFTMICRO_TILEMAP_EMPTY: nothing
+         *   - Less than TileMapData::tilesheetTileCount: the index of a tile of the tilesheet
+         *   - Otherwise: (value - tilesheetTileCount) is the index of a tile stack
+         */
+        const uint16_t* cells;
+        /**
+         * The placements, sorted by y. Placements with the same y are drawn in the
+         * order in which they are stored
+         */
+        const PlacementData* placements;
+        /**
+         * The number of placements
+         */
+        uint16_t placementCount;
+        /**
+         * Flags (see TileMapLayerFlag)
+         */
+        uint8_t flags;
+        /**
+         * Reserved
+         */
+        uint8_t reserved;
+    };
+
+    /**
+     * @brief A tile map in flash memory: the layers of a level
+     *
+     * Layer 0 is at the bottom. Every grid has width x height cells. The data is made by
+     * extras/scripts/maps/tilemap_to_h.py.
      */
     struct TileMapData {
         /**
          * Header:
          *   - The upper 3 bytes are µtm (craft micro tile map: 0xB5746D)
-         *   - The lowest byte is the version (current 0x01)
+         *   - The lowest byte is the version (current 0x02)
          */
         uint32_t header;
         /**
@@ -58,44 +84,32 @@ namespace craft {
          */
         uint8_t layerCount;
         /**
-         * Flags (see TileMapFlag)
+         * Reserved
          */
-        uint8_t flags;
+        uint8_t reserved;
         /**
          * The number of tiles in the tilesheet that the map was made for
          */
         uint16_t tilesheetTileCount;
         /**
-         * The cells: layerCount x height x width values, layer by layer and row by row.
-         * A value is one of:
-         *   - CRAFTMICRO_TILEMAP_EMPTY: nothing
-         *   - Less than tilesheetTileCount: the index of a tile of the tilesheet
-         *   - Otherwise: (value - tilesheetTileCount) is the index of a prefab tile
+         * The layers
          */
-        const uint16_t* cells;
-        /**
-         * One byte of flags for each tile of the tilesheet (see TileFlag)
-         */
-        const uint8_t* tileFlags;
+        const TileMapLayerData* layers;
     };
 
     /**
-     * @brief One tilesheet tile to draw in a cell. Used by TileMap::getItems
-     */
-    struct TileMapItem {
-        uint16_t index;     ///< The index of the tile in the tilesheet
-        uint8_t position;   ///< The offset (see PrefabItemData::position)
-        uint8_t transforms; ///< The transforms (see PrefabTransformFlag)
-        uint32_t transformData; ///< Data of the Stamp, Alpha and Tint transforms (see PrefabItemData::transformData)
-    };
-
-    /**
-     * @brief A tile map: a tiled level that is drawn from a tilesheet and a set of prefabs.
+     * @brief A tile map: a level that is drawn from a tilesheet, in layers.
      *
-     * A TileMap is data, not a display object; Map (display/Map.h) is the display object
-     * that draws one. The TileMap holds the three parts of the level, which are in flash
-     * memory, and reads the pixels of the tilesheet. Several Map objects can draw the same
-     * TileMap.
+     * A TileMap is data, not a display object; TileMapLayer (display/TileMapLayer.h) is
+     * the display object that draws one layer of it. The TileMap holds the three parts of
+     * the level, which are in flash memory, and reads the pixels of the tilesheet.
+     *
+     * Each layer has a grid of cells, a list of placements, or both. A cell holds a tile
+     * or a stack of tiles and is aligned to the grid. A placement is a prefab (an object
+     * made of several tiles) at any pixel position. Placements can be added and removed
+     * while the program runs: the changes are kept in RAM, and the data in flash memory
+     * is not changed. A TileMapLayer that draws the layer must then be redrawn, which
+     * the methods of TileMapLayer with the same names do.
      */
     class TileMap {
     public:
@@ -104,24 +118,24 @@ namespace craft {
          */
         const PixmapData* tilesheet;
         /**
-         * The prefabs that the tile map uses
+         * The prefabs, tile stacks and effects that the tile map uses
          */
         const PrefabMapData* prefabMap;
         /**
-         * The grid of the tile map
+         * The layers of the tile map
          */
         const TileMapData* map;
 
         /**
          * @brief Construct a new TileMap object
          *
-         * Asserts that the headers of the prefab map and the grid have the correct magic
-         * number and version, and that the grid was made for a tilesheet with this number
-         * of tiles. If the tilesheet has a palette, allocates memory for it.
+         * Asserts that the headers of the prefab map and the tile map have the correct
+         * magic number and version, and that the tile map was made for a tilesheet with
+         * this number of tiles. If the tilesheet has a palette, allocates memory for it.
          *
          * @param tilesheet The pixmap that contains the tiles of the map
          * @param prefabMap The prefabs that the map uses
-         * @param map The grid of the map
+         * @param map The layers of the map
          */
         TileMap(const PixmapData* tilesheet, const PrefabMapData* prefabMap, const TileMapData* map);
         /**
@@ -140,64 +154,129 @@ namespace craft {
         int32_t pixelHeight() const { return (int32_t)map->height * tilesheet->tileHeight; }
 
         /**
-         * @return true if no pixel of the map is transparent
+         * @param layer The layer (0 is the bottom layer)
+         * @return true if no pixel of the layer is transparent inside the map
          */
-        bool isOpaque() const { return map->flags & (uint8_t)TileMapFlag::Opaque; }
+        bool isOpaque(uint8_t layer) const;
 
         /**
-         * @brief Get the value of one cell of one layer
+         * @brief Get the value of one cell of the grid of one layer
          *
          * @param layer The layer (0 is the bottom layer)
          * @param column The column of the cell
          * @param row The row of the cell
-         * @return uint16_t The value (see TileMapData::cells), or CRAFTMICRO_TILEMAP_EMPTY outside the map
+         * @return uint16_t The value (see TileMapLayerData::cells), or CRAFTMICRO_TILEMAP_EMPTY outside the map or without a grid
          */
         uint16_t cell(uint8_t layer, int32_t column, int32_t row) const;
 
         /**
-         * @brief Get the tilesheet tiles to draw in one cell, from the bottom to the top
+         * @brief Get a run of pixels of one line of the grid of one layer
          *
-         * The items of all layers are combined. Items that are under an item which covers
-         * the whole cell with opaque pixels are left out, because they cannot be seen.
+         * Every pixel of the run is written. Pixels outside the map, and pixels that no
+         * tile covers, are transparent (0).
          *
-         * @param column The column of the cell
-         * @param row The row of the cell
-         * @param items (out) The items. Must have space for CRAFTMICRO_TILEMAP_MAX_ITEMS items
-         * @param firstIsOpaque (out) true if the first item covers the whole cell with opaque pixels
-         * @return int The number of items
+         * @param layer The layer
+         * @param x The x position of the first pixel, in pixels of the tile map
+         * @param y The y position of the line, in pixels of the tile map
+         * @param count The number of pixels
+         * @param out (out) The pixels, as ARGB
          */
-        int getItems(int32_t column, int32_t row, TileMapItem* items, bool& firstIsOpaque) const;
+        void readGrid(uint8_t layer, int32_t x, int32_t y, int32_t count, color8888* out);
 
         /**
-         * @brief Get a run of pixels of one line of one cell
+         * @brief Draw the placements of one layer over a run of pixels of one line
          *
-         * Pixels that no item covers are transparent (0).
+         * The placements are drawn in the order of their y position (their depth line).
          *
-         * @param items The items of the cell, from getItems
-         * @param itemCount The number of items
-         * @param firstIsOpaque The value that getItems gave
-         * @param tx The x position of the first pixel in the cell
-         * @param ty The y position of the line in the cell
-         * @param count The number of pixels. tx + count must not be more than the tile width
-         * @param out (out) The pixels
+         * @param layer The layer
+         * @param x The x position of the first pixel, in pixels of the tile map
+         * @param y The y position of the line, in pixels of the tile map
+         * @param count The number of pixels
+         * @param out (in/out) The pixels to draw over, as ARGB
          */
-        void getPixels(const TileMapItem* items, int itemCount, bool firstIsOpaque, int32_t tx, int32_t ty, int32_t count, color8888* out);
+        void blendPlacements(uint8_t layer, int32_t x, int32_t y, int32_t count, color8888* out);
+
+        /**
+         * @brief The number of placements of a layer that are in flash memory
+         *
+         * Their ids are 0 to this number minus 1, in the order in which they are stored
+         * (sorted by y).
+         *
+         * @param layer The layer
+         * @return uint16_t The number of placements
+         */
+        uint16_t placementCount(uint8_t layer) const;
+
+        /**
+         * @brief Add a placement to a layer. It is kept in RAM (12 bytes)
+         *
+         * @param layer The layer
+         * @param prefab The index of the prefab (the header of the map defines a name for each)
+         * @param x The x position of the origin of the prefab, in pixels of the tile map
+         * @param y The y position of the origin of the prefab (its depth line), in pixels of the tile map
+         * @param flags Flags (see PlacementFlag)
+         * @param effect 0 for no effect, or the number of an effect of the prefab map plus 1
+         * @return uint32_t The id of the placement, or CRAFTMICRO_TILEMAP_NO_PLACEMENT if the layer or the prefab does not exist
+         */
+        uint32_t addPlacement(uint8_t layer, uint16_t prefab, int16_t x, int16_t y, uint8_t flags = 0, uint8_t effect = 0);
+
+        /**
+         * @brief Remove a placement from a layer
+         *
+         * A placement that is in flash memory is marked as removed in RAM (1 bit for each
+         * placement of the layer, allocated at the first removal).
+         *
+         * @param layer The layer
+         * @param id The id of the placement: its index for a placement in flash memory, or the value that addPlacement returned
+         * @return true if the placement existed and is now removed
+         */
+        bool removePlacement(uint8_t layer, uint32_t id);
+
+        /**
+         * @brief Get a placement
+         *
+         * @param layer The layer
+         * @param id The id of the placement
+         * @param placement (out) The placement
+         * @return true if the placement exists and is not removed
+         */
+        bool getPlacement(uint8_t layer, uint32_t id, PlacementData& placement) const;
 
     private:
+        // A placement that was added while the program runs
+        struct AddedPlacement {
+            PlacementData data;
+            uint32_t id;
+        };
+
+        // The changes to the placements of one layer
+        struct LayerState {
+            uint8_t* removed = nullptr;         // One bit for each placement in flash memory, or nullptr if none is removed
+            AddedPlacement* added = nullptr;    // Sorted by y
+            uint16_t addedCount = 0;
+            uint16_t addedCapacity = 0;
+        };
+
         // Reads the pixels of the tilesheet
         Pixmap _pixmap;
 
-        // One line of one tile, for drawing an item over the items under it
+        // One line of one tile, for drawing an item over what is under it
         color8888* _tilePixels = nullptr;
 
-        // Read a run of pixels of the flipped and rotated tile of an item, without its offset.
-        // x + count must not be more than the tile width
-        void _readTile(const TileMapItem& item, int32_t x, int32_t y, int32_t count, color8888* out);
+        LayerState* _layers = nullptr;
 
-        // Read a run of pixels of one item into 'out', with all its transforms. Returns the
-        // number of pixels written and sets 'first' to the index in the run of the first one.
-        // Pixels of the run that the item does not cover are not written
-        int32_t _getItemPixels(const TileMapItem& item, int32_t tx, int32_t ty, int32_t count, color8888* out, int32_t& first);
+        // The id of the next placement that is added
+        uint32_t _nextId = 0x80000000;
+
+        // Read a run of pixels of a flipped and rotated tile. x + count must not be more
+        // than the tile width
+        void _readTile(uint16_t index, uint8_t transforms, int32_t x, int32_t y, int32_t count, color8888* out);
+
+        // Change a run of pixels with an effect (effect is the number plus 1, not 0)
+        void _applyEffect(uint8_t effect, color8888* px, int32_t count);
+
+        // Draw one placement over a run of pixels of one line
+        void _blendPlacement(const PlacementData& placement, int32_t x, int32_t y, int32_t count, color8888* out);
     };
 
 }
