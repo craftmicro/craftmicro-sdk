@@ -10,7 +10,7 @@ import re
 # There are two ways that this script can be called:
 # 1. Directly from the command line. In this case, the script will
 #    Step through all image files in the resources folder and prepare
-#    a header file for each so that the tilemap is compiled into the
+#    a header file for each so that the pixmap is compiled into the
 #    program.
 # 2. As a function from another script. In this case, the caller
 #    should call generateHeaderFile to process a single image, or
@@ -22,7 +22,7 @@ import re
 
 # The script will load all valid images from the specified folder. The
 # filename will determine the options used to convert the image to a
-# tilemap. Any image called 'preview' will be ignored.
+# pixmap. Any image called 'preview' will be ignored.
 
 # The filename will determine the header file name and variable name.
 # Optional parameters may be included in the filename of the resource.
@@ -180,7 +180,7 @@ def processImageFilesFromFolder(folder_path):
 			options[opstr[:1]] = opstr[2:]
 		
 		### IMAGES
-		if extn in ['png','bmp','jpg','jpg']:
+		if extn in ['png','bmp','jpg','jpeg']:
 			# load the image
 			im = Image.open(folder_path + '/' + file)
 
@@ -235,23 +235,23 @@ def generateHeaderFile(im, name, options):
 		"A8": 8
 	}
 	pfCodes = {
-		"ARGB4444": 'PixelFormat::ARGB4444',
-		"ARGB6666": 'PixelFormat::ARGB6666',
-		"ARGB8565": 'PixelFormat::ARGB8565',
-		"ARGB8888": 'PixelFormat::ARGB8888',
-		"RGB565": 'PixelFormat::RGB565',
-		"RGB888": 'PixelFormat::RGB888',
-		"A2": 'PixelFormat::Grayscale2',
-		"A4": 'PixelFormat::Grayscale4',
-		"A8": 'PixelFormat::Grayscale8'
+		"ARGB4444": '(uint8_t)craft::PixelFormat::ARGB4444',
+		"ARGB6666": '(uint8_t)craft::PixelFormat::ARGB6666',
+		"ARGB8565": '(uint8_t)craft::PixelFormat::ARGB8565',
+		"ARGB8888": '(uint8_t)craft::PixelFormat::ARGB8888',
+		"RGB565": '(uint8_t)craft::PixelFormat::RGB565',
+		"RGB888": '(uint8_t)craft::PixelFormat::RGB888',
+		"A2": '(uint8_t)craft::PixelFormat::Grayscale2',
+		"A4": '(uint8_t)craft::PixelFormat::Grayscale4',
+		"A8": '(uint8_t)craft::PixelFormat::Grayscale8'
 	}
 	pfTransparentColor = {
 		"ARGB4444": '0',
 		"ARGB6666": '0',
 		"ARGB8565": '0',
 		"ARGB8888": '0',
-		"RGB565": 'craft::Color565::Transparent',
-		"RGB888": 'craft::Color888::Transparent',
+		"RGB565": '(uint32_t)craft::Color565::Transparent',
+		"RGB888": '0xff00ff',
 		"A2": '0',
 		"A4": '0',
 		"A8": '0'
@@ -261,7 +261,7 @@ def generateHeaderFile(im, name, options):
 		pfmt = options['p']
 	else:
 		print('  WARNING: No destination pixel format specified. Use p-___ option to specify.')
-		print('  Add it to the filename after a period. For example: mytilemap.p-RGB565.png')
+		print('  Add it to the filename after a period. For example: mypixmap.p-RGB565.png')
 	if pfmt in pfAlpha.keys():
 		pfmt = pfAlpha[pfmt]
 	elif pfmt in pfSolid.keys():
@@ -301,7 +301,7 @@ def generateHeaderFile(im, name, options):
 				print('  Slicing',(cols*rows),'tiles at',tilewidth,'x',tileheight)
 	else:
 		print('  WARNING: No tiles. Destination image single large bitmap. Use t-__x__ option to specify.')
-		print('  Add it to the filename after a period. For example: mytilemap.t-16x16.png')
+		print('  Add it to the filename after a period. For example: mypixmap.t-16x16.png')
 				
 	# Holds pixel data
 	p = []
@@ -321,9 +321,6 @@ def generateHeaderFile(im, name, options):
 						r,g,b = im.getpixel((col*tilewidth+x,row*tileheight+y))
 					p += convertFunc(a,r,g,b)
 
-	# tile stride
-	stride = tilewidth*tileheight
-
 	# Convert part-byte pixels to full bytes
 	p2 = []
 	if pfmt in pfAlphaMask.values() and not (pfBits[pfmt] == 8):
@@ -341,42 +338,30 @@ def generateHeaderFile(im, name, options):
 		if i != n:
 			p2 += [px]
 		p = p2
-		stride /= n
 
 	# Output to file
 	outstr += '#pragma once\n\n'
-	outstr += '#include "graphics/Bitmap.h"\n\n'
-	outstr += '__attribute__((aligned(4))) static const uint8_t '+name+'_data[] = {\n'
-	c = 0
-	tp = 0
-	f = True
+	outstr += '#include "data/Pixmap.h"\n\n'
 	print(' ',len(p),'bytes in output as 8-bit words')
-	# Step pixels and output in groups of 36
-	for pc in p:
-		if f:
-			outstr += ' '
-			f = False
-		else:
-			outstr += ','
-		# XXX: 2, 3 or 4 bytes instead of just one
-		outstr += '0x{:02x}'.format(pc)
-		c += 1
-		tp += 1
-		if c == 36:
-			outstr += '\n'
-			c = 0
+	outstr += '// '+str(width*height)+' pixels as '+pfmt+' in '+str(len(p))+' bytes\n'
+	outstr += 'static const uint8_t '+name+'_data[] = {\n'
+	# Step bytes and output in rows of 16
+	for i in range(0, len(p), 16):
+		outstr += '\t' + ''.join('0x{:02x},'.format(pc) for pc in p[i:i+16]) + '\n'
 	outstr += '};\n\n'
-	
-	outstr += 'const craft::TilemapData '+name+' = {\n'
+
+	outstr += '// Pixmap at '+str(width)+'x'+str(height)+' pixels as '+str(cols)+'x'+str(rows)+' tiles\n'
+	outstr += 'static const craft::PixmapData '+name+' = {\n'
+	outstr += '\t.header = 0xB5707801,\n'
 	outstr += '\t.pixelFormat = '+pfCodes[pfmt]+',\n'
 	outstr += '\t.transparentColor = '+trns+',\n'
-	outstr += '\t.dataSize = '+str(tp)+',\n'
-	outstr += '\t.data = '+name+'_data,\n'
+	outstr += '\t.width = '+str(width)+',\n'
+	outstr += '\t.height = '+str(height)+',\n'
 	outstr += '\t.tileWidth = '+str(tilewidth)+',\n'
 	outstr += '\t.tileHeight = '+str(tileheight)+',\n'
-	outstr += '\t.tileCount = '+str(rows*cols)+',\n'
-	outstr += '\t.tileStride = '+str(int(stride))+'\n'
-	outstr += '};\n\n'
+	outstr += '\t.palette = nullptr,\n'
+	outstr += '\t.data = '+name+'_data,\n'
+	outstr += '};\n'
 
 	return outstr
 			

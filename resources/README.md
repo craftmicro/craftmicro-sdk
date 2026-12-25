@@ -5,5 +5,5 @@ following script in the `extras/scripts` folder:
 `python build_resources.py`
 
 Take a look at the script to see how you use it. There are lots
-of options to create tile maps from PNG files, and to convert
+of options to create pixmaps (images and tile sheets) from PNG files, and to convert
 XM music mods to a supported format.

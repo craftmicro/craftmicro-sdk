@@ -15,7 +15,7 @@ processFontFilesFromFolder(folder_path)
 ###
 ### IMAGES
 ###
-from images.tilemap_to_h import processImageFilesFromFolder
+from images.pixmap_to_h import processImageFilesFromFolder
 processImageFilesFromFolder(folder_path)
 
 ###

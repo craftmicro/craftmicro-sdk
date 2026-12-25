@@ -14,7 +14,7 @@ to header files. The following files are processed:
 
 - .xm (XM music modules)
 - .bdf (BDF pixel font files)
-- .png/bmp/jpg (Tile maps)
+- .png/bmp/jpg (Pixmaps: images and tile sheets)
 
 You can specify options in the filename of the resources. Be sure
 to check out the readme files in each of the sub-folders here to
@@ -28,10 +28,10 @@ rather not deal with scripts.
 
 The following editors are available:
 
-### Tilemap editor
+### Pixmap editor
 
-Use this to generate tilemaps from images. This takes a source
-images and lets you specify how to slice it up into tiles, and
-then export it as a tilemap header file. 
+Use this to generate pixmaps from images. This takes a source
+image and lets you specify how to slice it up into tiles, and
+then export it as a pixmap header file. 
 
-[Read more about the Tilemap editor](images/README.md)
+[Read more about the Pixmap editor](images/README.md)

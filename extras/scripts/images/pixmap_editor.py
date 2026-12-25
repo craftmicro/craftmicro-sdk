@@ -5,10 +5,10 @@ from PIL import ImageTk, Image, ImageDraw
 from os import path
 import math
 import re
-from tilemap_to_h import generateHeaderFile
+from pixmap_to_h import generateHeaderFile
 
 window = tk.Tk()
-window.title("Tilemap Editor")
+window.title("Pixmap Editor")
 window.geometry("800x400")
 
 # Pixel format codes
@@ -95,7 +95,7 @@ def loadImage():
                 export_format.set(pfCodes[out_format])
     drawImageGrid()
 
-def exportTilemap():
+def exportPixmap():
     # Check if tile width and height exactly divides image width and height
     width, height = image.size
     tile_width = int(iTileWidth.get())
@@ -160,7 +160,7 @@ bTrans = ttk.Button(left_frame, text="Transparency", style="bTrans.TButton")
 bTrans.pack(pady=5, fill="x")
 bTrans.padding = 10
 
-bExport = ttk.Button(left_frame, text="Export tilemap", command=exportTilemap)
+bExport = ttk.Button(left_frame, text="Export pixmap", command=exportPixmap)
 bExport.pack(pady=5, fill="x")
 bExport.config(state=tk.DISABLED)
 

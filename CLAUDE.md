@@ -75,7 +75,7 @@ Both are exported from Aseprite by the Lua scripts in `extras/scripts/aseprite/`
 
 ### Tilemap to Pixmap migration
 
-`Pixmap` replaces the older `TilemapData`, which no longer exists in `src/`. These still use it: `extras/scripts/images/tilemap_to_h.py` generates `craft::TilemapData`, and `gui_controls.h` and `gui_icons.h` in `examples/resources/` declare it. The sprite and normal map headers in `examples/resources/` are Pixmaps.
+`Pixmap` replaces the older `TilemapData`, and the migration is complete: nothing in the repository declares `TilemapData`. The name "tile map" is now free for its usual meaning (a grid of tile indexes), which `Map` and `Prefab` are the start of. `extras/scripts/images/pixmap_to_h.py` (and `pixmap_editor.py`, a window for the same conversion) writes a `craft::PixmapData` header without a palette from a PNG, BMP or JPEG; the Aseprite script `pixmap.lua` writes pixmaps with or without a palette. `gui_controls.h` and `gui_icons.h` in `examples/resources/` are Pixmaps that no code uses yet (they are for the GUI library).
 
 ## Code style
 

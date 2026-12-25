@@ -6,7 +6,7 @@
 #include "graphics/Color565.h"
 
 /**
- * Bitmap and tilemap
+ * Pixel formats, and functions that read stored pixels (used by Pixmap)
  **/
 namespace craft {
 
@@ -86,7 +86,7 @@ namespace craft {
     typedef void (*access5565)(uint8_t*, uint16_t&, uint8_t&);
 
     /**
-     * Use getAccessor5565 on a tilemap to choose the correct data access function.
+     * Use getAccessor5565 with the pixel format of the image data to choose the correct data access function.
      */
     access5565 getAccessor5565(PixelFormat pixelFormat);
 
@@ -103,7 +103,7 @@ namespace craft {
     void get1as8565(uint8_t* p, uint16_t& c, uint8_t& a);
 
     /**
-     * Use getAccessor8565 on a tilemap to choose the correct data access function.
+     * Use getAccessor8565 with the pixel format of the image data to choose the correct data access function.
      */
     typedef void (*access8565)(uint8_t*, uint16_t&, uint8_t&);
     access8565 getAccessor8565(PixelFormat pixelFormat);
@@ -121,7 +121,7 @@ namespace craft {
     void get1asARGB(uint8_t* p, uint8_t& a, uint8_t& r, uint8_t& g, uint8_t& b);
 
     /**
-     * Use getAccessorARGB on a tilemap to choose the correct data access function.
+     * Use getAccessorARGB with the pixel format of the image data to choose the correct data access function.
      */
     typedef void (*accessARGB)(uint8_t*, uint8_t&, uint8_t&, uint8_t&, uint8_t&);
     accessARGB getAccessorARGB(PixelFormat pixelFormat);
@@ -145,7 +145,7 @@ namespace craft {
     void get1as8888(uint8_t* p, uint32_t i, uint32_t& c);
 
     /**
-     * Use getAccessor8888 on a tilemap to choose the correct data access function.
+     * Use getAccessor8888 with the pixel format of the image data to choose the correct data access function.
      */
     typedef void (*access8888)(uint8_t*, uint32_t, uint32_t&);
     access8888 getAccessor8888(PixelFormat pixelFormat);
