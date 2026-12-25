@@ -37,11 +37,6 @@ namespace craft {
 	 */
 	#define CRAFTMICRO_DIRTY_MERGE_PIXELS 128
 
-	/**
-	* XXX: Implement this flag
-	* Use DMA for memory operations where possible
-	*/
-	#define CRAFTMICRO_USE_DMA 0
 
 	/**
 	 * @brief Maximum title length for GUI widgets (default 32)
