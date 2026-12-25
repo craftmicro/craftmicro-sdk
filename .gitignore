@@ -8,3 +8,19 @@ building/
 
 # Ignore build files
 __pycache__/
+
+# Ignore files that operating systems and editors create
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+
+# Ignore PlatformIO build output
+.pio/
+
+# Ignore backup files (for example from doxygen -u)
+*.bak
+*.orig

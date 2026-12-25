@@ -42,7 +42,7 @@ Recommend at least:
 
 _Minimum requirements are as-yet untested. This section will be updated as new devices are tested._
 
-To keep memory usage low, this SDK uses a linebuffer (double-buffered) instead of a full framebuffer for rendering graphics to the screen. This only requires 6 * display_width bytes of RAM. E.g. A 320 width displays scaled to 4x4 pixels (resulting in 80 pixels) requires a 480 byte linebuffer.
+To keep memory usage low, this SDK does not need a full framebuffer. It composes the picture one line at a time and collects lines in a transfer buffer, which it sends to the display when full. The transfer buffer holds 4096 pixels by default (8 kB for a 16-bit display) and can be as small as one line of the display. A display adapter that sends with DMA uses two transfer buffers.
 
 ## License
 

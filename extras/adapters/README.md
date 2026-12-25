@@ -1,6 +1,6 @@
 # Craft Micro SDK - Adapters
 
-An adapter connects Craft Micro to hardware or to another library. The adapters in this folder are not compiled as part of the SDK, so the SDK does not depend on any other library. Use one by including its header in your sketch.
+An adapter connects Craft Micro to hardware or to another library. The adapters are not compiled as part of the SDK, so the SDK does not depend on any other library. Use one by including its header in your sketch. They are in two folders: `display` and `audio`.
 
 - [Display adapters](#display-adapters)
 - [Audio adapters](#audio-adapters)
@@ -22,11 +22,12 @@ The three adapters that can drive a GC9A01 were compared on the Waveshare ESP32-
 
 | Adapter | Small changes (animated) | Every pixel redrawn | Flash used by the build |
 |---|---|---|---|
-| `LovyanGFX_display.h` | 9.4 to 9.8 ms | 37.3 ms | 433,943 bytes |
+| `LovyanGFX_display.h` with DMA (its default) | 9.5 to 9.8 ms | 28.5 ms | 434,403 bytes |
+| `LovyanGFX_display.h` without DMA | 9.4 to 9.8 ms | 37.3 ms | 434,403 bytes |
 | `TFT_eSPI_display.h` | 9.2 to 9.6 ms | 40.9 ms | 373,093 bytes |
-| `GC9A01_SPI_display.h` | 9.5 to 9.9 ms | 43.5 ms | 364,333 bytes |
+| `GC9A01_SPI_display.h` | 9.5 to 9.8 ms | 42.6 ms | 365,213 bytes |
 
-About 11.5 ms of a full redraw is the time the pixels take on the SPI bus at 80 MHz. Most of the rest is Craft Micro composing the picture, which is the same for every adapter.
+About 11.5 ms of a full redraw is the time the pixels take on the SPI bus at 80 MHz. Most of the rest is Craft Micro composing the picture, which is the same for every adapter. With DMA, a block of pixels is sent while Craft Micro composes the next block, which is why that row is faster. It uses a second transfer buffer (8,192 bytes more RAM at the default buffer size).
 
 - **LovyanGFX** is configured in the sketch, with a class that names the panel, the bus and the pins. It supports many display chips and buses, and has ready-made configurations for many boards.
 - **TFT_eSPI** is configured with compile-time definitions (`build_flags` in PlatformIO, or its `User_Setup.h`). On the ESP32-S3 with SPI, add `-DUSE_HSPI_PORT=1`. Version 2.5.43 does not compile for the original ESP32 on Arduino core 3 without `-DVSPI_HOST=SPI3_HOST -DHSPI_HOST=SPI2_HOST`.
@@ -38,10 +39,10 @@ About 11.5 ms of a full redraw is the time the pixels take on the SPI bus at 80 
 
 ### Using a display adapter
 
-**PlatformIO.** Add this folder to the include path, and add the display library to `lib_deps`:
+**PlatformIO.** Add the `display` folder to the include path, and add the display library to `lib_deps`:
 
 ```ini
-build_flags = -I"<path to craftmicro-sdk>/extras/adapters"
+build_flags = -I"<path to craftmicro-sdk>/extras/adapters/display"
 lib_deps = TFT_eSPI
 ```
 
@@ -122,7 +123,11 @@ Derive a class from `craft::Display` and, in its constructor, set `width`, `heig
 
 `drawBegin` and `drawEnd` are called once for each area of the display that changed, so more than once per frame.
 
-Pixels in RGB565 are `uint16_t` values in the processor's byte order. Most displays expect the high byte first, so check whether the display library swaps the bytes of a pixel block, or must be told to.
+**Sending during rendering (DMA).** By default the pixels given to `drawPixels565` are overwritten as soon as the call returns, so the call must wait until they are sent. If the adapter sets `doubleBuffer = true` in its constructor, Craft Micro uses two transfer buffers in turn, and the pixels of one call stay unchanged until the next call to `drawPixels565` returns. The adapter can then start a transfer and return, and Craft Micro composes the next block during the transfer. The adapter must make sure the transfer of one call has ended before its next call returns and before `drawEnd` returns; in practice it waits for the previous transfer at the start of each call and in `drawEnd`. Two buffers use twice the memory of `bufferPixels`. An adapter that waits for each transfer also works with `doubleBuffer` set, but gains nothing.
+
+Set `swapBytes = true` to receive RGB565 pixels with the high byte first in memory. A DMA transfer sends memory as it is, so it normally needs this.
+
+Pixels in RGB565 are `uint16_t` values in the processor's byte order unless `swapBytes` is set. Most displays expect the high byte first, so check whether the display library swaps the bytes of a pixel block, or must be told to.
 
 ## Audio adapters
 
@@ -143,11 +148,11 @@ The ESP32-S3 has no analogue output pins and no Bluetooth Classic, so it cannot 
 
 ### Using the audio adapters
 
-**PlatformIO.** Add this folder to the include path, and add craftmicro-libxm to `lib_deps`:
+**PlatformIO.** Add the `audio` folder to the include path, and add craftmicro-libxm to `lib_deps`:
 
 ```ini
 build_flags =
-    -I"<path to craftmicro-sdk>/extras/adapters"
+    -I"<path to craftmicro-sdk>/extras/adapters/audio"
     -DXM_SAMPLE_TYPE=int8_t
 lib_deps = https://github.com/craftmicro/craftmicro-libxm.git
 ```
