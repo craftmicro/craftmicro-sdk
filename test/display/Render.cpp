@@ -278,7 +278,7 @@ TEST_CASE("Half-transparent object over opaque object") {
     below->color = 0xffffff;
     Box* above = Box::Create(1, 0, 2, 1);
     above->color = 0x000000;
-    above->alpha = 0.5;
+    above->alpha(0.5);
     app.stage->addChild(below);
     app.stage->addChild(above);
     app.update();
@@ -454,4 +454,192 @@ TEST_CASE("Text that has no string") {
     text->text(nullptr);
     app.update();
     REQUIRE(text->height() >= 0);
+}
+
+namespace {
+    // Renders what changed, then redraws everything, and checks that both gave the same picture
+    void requireSameAsFullRedraw(App& app, TestDisplay& display) {
+        app.update();
+        std::vector<uint8_t> partial = display.pixels;
+        app.stage->dirty();
+        app.update();
+        REQUIRE(partial == display.pixels);
+    }
+
+    uint32_t pixelAt(TestDisplay& display, int x, int y) {
+        uint8_t* p = &display.pixels[(y * display.width + x) * 3];
+        return to8888(p[0], p[1], p[2]) & 0xffffff;
+    }
+}
+
+TEST_CASE("Masks") {
+    TestDisplay display(20, 10, 1, true);
+    App app(&display);
+    app.stage->backgroundColor(0x000000);
+    Box* parent = Box::Create(4, 2, 8, 6);
+    parent->color = 0xff0000;
+    app.stage->addChild(parent);
+    Box* mask = Box::Create(0, 0, 3, 3);
+    mask->mask(MaskType::mask);
+    parent->addChild(mask);
+
+    SECTION("Only the part of the parent under the mask is drawn") {
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 4, 2) == 0xff0000);
+        REQUIRE(pixelAt(display, 6, 4) == 0xff0000);
+        REQUIRE(pixelAt(display, 7, 4) == 0x000000);
+        REQUIRE(pixelAt(display, 6, 5) == 0x000000);
+    }
+
+    SECTION("Mask moves") {
+        app.update();
+        mask->x(4);
+        mask->y(2);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 4, 2) == 0x000000);
+        REQUIRE(pixelAt(display, 8, 4) == 0xff0000);
+        REQUIRE(pixelAt(display, 10, 6) == 0xff0000);
+        REQUIRE(pixelAt(display, 11, 6) == 0x000000);
+    }
+
+    SECTION("Mask reaches outside the parent") {
+        app.update();
+        mask->x(6);
+        mask->y(4);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 11, 7) == 0xff0000);
+        REQUIRE(pixelAt(display, 12, 7) == 0x000000);
+        REQUIRE(pixelAt(display, 11, 8) == 0x000000);
+        mask->x(20);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(display.pixels == solid(20 * 10, 0, 0, 0));
+    }
+
+    SECTION("Inverse mask moves") {
+        mask->mask(MaskType::inverse);
+        app.update();
+        REQUIRE(pixelAt(display, 4, 2) == 0x000000);
+        REQUIRE(pixelAt(display, 7, 2) == 0xff0000);
+        mask->x(5);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 4, 2) == 0xff0000);
+        REQUIRE(pixelAt(display, 9, 2) == 0x000000);
+        // From inverse to normal, with no other change
+        mask->mask(MaskType::mask);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 4, 2) == 0x000000);
+        REQUIRE(pixelAt(display, 9, 2) == 0xff0000);
+    }
+
+    SECTION("Other child that reaches outside the parent is not masked") {
+        Box* other = Box::Create(6, 4, 6, 4);
+        other->color = 0x0000ff;
+        parent->addChild(other);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 15, 9) == 0x0000ff);
+        REQUIRE(pixelAt(display, 10, 6) == 0x0000ff);
+        mask->x(5);
+        mask->y(3);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 15, 9) == 0x0000ff);
+        REQUIRE(pixelAt(display, 9, 5) == 0xff0000);
+        other->x(7);
+        requireSameAsFullRedraw(app, display);
+        parent->x(2);
+        requireSameAsFullRedraw(app, display);
+    }
+
+    SECTION("Parent moves") {
+        app.update();
+        parent->x(10);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 4, 2) == 0x000000);
+        REQUIRE(pixelAt(display, 10, 2) == 0xff0000);
+    }
+
+    SECTION("Mask is hidden and shown") {
+        app.update();
+        mask->visible(false);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 11, 7) == 0xff0000);
+        mask->visible(true);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 11, 7) == 0x000000);
+        REQUIRE(pixelAt(display, 4, 2) == 0xff0000);
+    }
+
+    SECTION("Mask is removed") {
+        app.update();
+        parent->removeChild(mask);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 11, 7) == 0xff0000);
+        parent->addChild(mask);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 11, 7) == 0x000000);
+    }
+
+    SECTION("Mask becomes a normal object and a mask again") {
+        mask->color = 0x00ff00;
+        app.update();
+        mask->mask(MaskType::none);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 4, 2) == 0x00ff00);
+        REQUIRE(pixelAt(display, 11, 7) == 0xff0000);
+        mask->mask(MaskType::mask);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 4, 2) == 0xff0000);
+        REQUIRE(pixelAt(display, 11, 7) == 0x000000);
+    }
+
+    SECTION("Parent is partly outside the display") {
+        parent->x(-3);
+        app.update();
+        mask->x(4);
+        requireSameAsFullRedraw(app, display);
+        REQUIRE(pixelAt(display, 1, 2) == 0xff0000);
+        REQUIRE(pixelAt(display, 0, 2) == 0x000000);
+    }
+}
+
+TEST_CASE("Mask as the first child of the stage") {
+    // The stage draws nothing itself, so a mask on it has nothing to mask.
+    // The other children of the stage must still be drawn
+    TestDisplay display(12, 6, 1, true);
+    App app(&display);
+    app.stage->backgroundColor(0x000000);
+    Box* mask = Box::Create(0, 0, 3, 3);
+    mask->mask(MaskType::mask);
+    app.stage->addChild(mask);
+    Box* box = Box::Create(4, 1, 4, 3);
+    box->color = 0xff0000;
+    app.stage->addChild(box);
+    app.update();
+    REQUIRE(pixelAt(display, 4, 1) == 0xff0000);
+    REQUIRE(pixelAt(display, 0, 0) == 0x000000);
+}
+
+TEST_CASE("Alpha is changed") {
+    TestDisplay display(12, 6, 1, true);
+    App app(&display);
+    app.stage->backgroundColor(0x000000);
+    Box* box = Box::Create(2, 1, 4, 3);
+    box->color = 0xff0000;
+    app.stage->addChild(box);
+    app.update();
+    REQUIRE(pixelAt(display, 2, 1) == 0xff0000);
+    box->alpha(0.5);
+    requireSameAsFullRedraw(app, display);
+    REQUIRE(red(pixelAt(display, 2, 1)) > 0x70);
+    REQUIRE(red(pixelAt(display, 2, 1)) < 0x90);
+    box->alpha(0);
+    requireSameAsFullRedraw(app, display);
+    REQUIRE(display.pixels == solid(12 * 6, 0, 0, 0));
+    box->alpha(1);
+    requireSameAsFullRedraw(app, display);
+    REQUIRE(pixelAt(display, 2, 1) == 0xff0000);
+    // Values outside the range are limited
+    box->alpha(3);
+    REQUIRE(box->alpha() == 1);
+    box->alpha(-1);
+    REQUIRE(box->alpha() == 0);
 }

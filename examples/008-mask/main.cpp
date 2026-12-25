@@ -37,7 +37,7 @@ void setup() {
     asterixSprite->origin(OriginType::centerBottom, true);
     asterixSprite->x(30);
     asterixSprite->y(70);
-    asterixSprite->mask = MaskType::mask;
+    asterixSprite->mask(MaskType::mask);
     asterixSprite->id = 11;
 
     // On the right we will add a red box and INVERSE mask it
@@ -54,7 +54,7 @@ void setup() {
     obelixSprite->origin(OriginType::centerBottom, true);
     obelixSprite->x(40);
     obelixSprite->y(70);
-    obelixSprite->mask = MaskType::inverse;
+    obelixSprite->mask(MaskType::inverse);
     obelixSprite->id = 21;
 
     // now we will just draw add the dogmatix sprite with no

@@ -5,6 +5,29 @@ difficult to keep track of the current state of the library. This file is for
 recording what's currently being worked on (before it gets moved to the
 CHANGELOG).
 
+## 25 December 2026
+
+Public properties that change how an object is drawn but do not mark it dirty.
+After changing one, the sketch must call `dirty()`, or the change is not drawn
+until something else redraws the object. `mask` and `alpha` had the same fault
+and are now setters (see the CHANGELOG). These remain:
+
+- `Box::color` and the other public `color` properties of display objects
+- `DisplayObject::filters`: adding, removing or replacing a filter, and
+  changing a property of a filter that is already in the list
+
+Design notes for a cache of a branch of the display tree (not started):
+
+- Depth is assigned in traversal order, so a branch has one unbroken range of
+  depths and can be replaced by one object in the display list
+- A parent's `globalBounds` does not include its children. The cache needs the
+  union of the bounds of the whole branch
+- A dirty parent forces its children dirty, so the cache needs its own
+  "out of date" flag, set by `dirty()` of any object inside the branch
+- The cache must be filled by a separate render of the branch. The normal
+  render mixes the branch with the objects under it, and covers only the
+  dirty areas inside the display
+
 ## 24 December 2026
 
 Unfinished code, found while the documentation comments were being written.

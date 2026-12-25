@@ -51,6 +51,8 @@
   - Added `ILI9341_t3_display.h` for an ILI9341 display on a Teensy
 - Removed the global type name `ILI9341_t3_font_t` (an alias of `craft::packedbdf_t`), which conflicted with the ILI9341_t3 library
 - Fixed: `BumpFilter` read the wrong part of its normal map when only part of the object was redrawn
+- Fixed: when the first child of the stage was a mask, no child of the stage was drawn
+- Changed: `DisplayObject::mask` and `DisplayObject::alpha` are now setter and getter pairs, like `x` and `visible`. Write `object->mask(MaskType::mask)` and `object->alpha(0.5)`, not `object->mask = ...` and `object->alpha = ...`. Setting a different value redraws the object (and, for `mask`, its parent). Before, a changed alpha was not drawn until something else redrew the object, and a mask that became a normal object left part of its parent hidden
 - `examples/resources/normalmap.h` converted from Tilemap to Pixmap
 - Fixed: An object set to not visible stayed on the display
 - Fixed: Gradients were drawn in the wrong position when only part of the box was redrawn
