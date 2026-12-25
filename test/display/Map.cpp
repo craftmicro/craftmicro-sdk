@@ -59,6 +59,10 @@ namespace {
     const uint8_t R90 = (uint8_t)PrefabTransformFlag::Rotate90;
     const uint8_t R180 = (uint8_t)PrefabTransformFlag::Rotate180;
     const uint8_t R270 = (uint8_t)PrefabTransformFlag::Rotate270;
+    const uint8_t STAMP = (uint8_t)PrefabTransformFlag::Stamp;
+    const uint8_t ALPHA = (uint8_t)PrefabTransformFlag::Alpha;
+    const uint8_t TINT = (uint8_t)PrefabTransformFlag::Tint;
+    const uint8_t WRAP = (uint8_t)PrefabTransformFlag::Wrap;
 
     // Position value for an offset
     constexpr uint8_t offset(int dx, int dy) { return (uint8_t)(((dx + 8) << 4) | (dy + 8)); }
@@ -78,6 +82,17 @@ namespace {
         { 0, 0x88, 0, 0 },              // 11: red, with
         { 2, offset(1, 0), FY, 0 },     // 12: green corner, flipped in y and moved right, over it
         { 3, 0x88, 0, 0 },              // 13: a tile with no pixels
+        { 1, offset(1, 0), WRAP, 0 },   // 14
+        { 1, offset(-1, 1), WRAP, 0 },  // 15
+        { 1, 0x88, STAMP, 0x123456 },   // 16
+        { 0, 0x88, 0, 0 },              // 17: red, with
+        { 2, 0x88, STAMP, 0xffffff },   // 18: the green corner in white over it
+        { 1, 0x88, TINT, 0xffffffff },  // 19: tinted to white by the full amount
+        { 0, 0x88, TINT, 0x80000000 },  // 20: red tinted to black by half
+        { 0, 0x88, ALPHA, 0x80000000 }, // 21: red with half alpha
+        { 0, 0x88, (uint8_t)(STAMP | ALPHA), 0x00ffffff }, // 22: alpha 0
+        { 0, 0x88, (uint8_t)(STAMP | ALPHA), 0x80ffffff }, // 23: white with half alpha
+        { 2, 0x88, TINT, 0xff000000 },  // 24: the green corner tinted to black
     };
     // Prefab tiles: first item, count, flags. A cell refers to tile n with the value 4 + n
     const PrefabTileData tiles[] = {
@@ -86,13 +101,17 @@ namespace {
         { 8, 2, 1 },
         { 10, 3, 1 },
         { 13, 1, 0 },
+        { 14, 1, 1 }, { 15, 1, 1 },    // 11, 12
+        { 16, 1, 1 }, { 17, 2, 1 },    // 13, 14
+        { 19, 1, 1 }, { 20, 1, 1 },    // 15, 16
+        { 21, 1, 0 }, { 22, 1, 0 }, { 23, 1, 0 }, { 24, 1, 0 },   // 17, 18, 19, 20
     };
     const PrefabData prefabList[] = { { 0x00, 0, 0 } };
     const PrefabMapData prefabs = {
         .header = 0xB5706601,
         .prefabCount = 1,
-        .tileCount = 11,
-        .itemCount = 14,
+        .tileCount = 21,
+        .itemCount = 25,
         .reserved = 0,
         .prefabs = prefabList,
         .tiles = tiles,
@@ -209,6 +228,81 @@ TEST_CASE("Map draws the items of a cell over each other") {
         f.check({
             G, B,  R, R,  G, _,
             C, D,  R, R,  _, _,
+        });
+    }
+}
+
+TEST_CASE("Map draws moved items that wrap around") {
+    // Tile 1 moved right by one pixel, and tile 1 moved left by one and down by one.
+    // The parts that leave the cell are drawn at the opposite side
+    const uint16_t cells[] = { 15, 16 };
+    TileMapData data = grid(2, 1, 1, cells);
+    Fixture f(&data, 4, 2);
+    f.check({
+        B, A,  D, C,
+        D, C,  B, A,
+    });
+    // An opaque tile that wraps still covers the whole cell
+    TileMapItem found[CRAFTMICRO_TILEMAP_MAX_ITEMS];
+    bool firstIsOpaque = false;
+    CHECK(f.tileMap.getItems(0, 0, found, firstIsOpaque) == 1);
+    CHECK(firstIsOpaque);
+    // A view that starts inside the cells reads the wrapped pixels from the correct position
+    f.map->view(1, 1);
+    f.checkPartialRedraw();
+    CHECK(f.display.at(0, 0) == C);
+    CHECK(f.display.at(1, 0) == B);
+    CHECK(f.display.at(2, 0) == A);
+}
+
+TEST_CASE("Map draws the stamp, tint and alpha of items") {
+    const uint32_t W = 0xffffff;
+    SECTION("Stamp") {
+        // Every pixel of tile 1 in one color. Then the green corner in white over red
+        const uint16_t cells[] = { 17, 18 };
+        TileMapData data = grid(2, 1, 1, cells);
+        Fixture f(&data, 4, 2);
+        f.check({
+            0x123456, 0x123456,  W, R,
+            0x123456, 0x123456,  R, R,
+        });
+    }
+    SECTION("Tint") {
+        // Tile 1 tinted to white by the full amount, red tinted to black by half, and
+        // the green corner tinted to black: its transparent pixels stay transparent
+        const uint16_t cells[] = { 19, 20, 24 };
+        TileMapData data = grid(3, 1, 1, cells);
+        Fixture f(&data, 6, 2);
+        f.check({
+            W, W,  0x7e0000, 0x7e0000,  0x000000, _,
+            W, W,  0x7e0000, 0x7e0000,  _, _,
+        });
+    }
+    SECTION("Alpha") {
+        // Red with half alpha, an item with an alpha of 0, and white with half alpha.
+        // The background of the stage (blue) is seen through them
+        const uint16_t cells[] = { 21, 22, 23 };
+        TileMapData data = grid(3, 1, 1, cells);
+        Fixture f(&data, 6, 2);
+        f.check({
+            0x80007e, 0x80007e,  _, _,  0x8080ff, 0x8080ff,
+            0x80007e, 0x80007e,  _, _,  0x8080ff, 0x8080ff,
+        });
+        // An opaque tile with less than full alpha does not cover the cell
+        TileMapItem found[CRAFTMICRO_TILEMAP_MAX_ITEMS];
+        bool firstIsOpaque = true;
+        CHECK(f.tileMap.getItems(0, 0, found, firstIsOpaque) == 1);
+        CHECK_FALSE(firstIsOpaque);
+        CHECK(found[0].transformData == 0x80000000);
+    }
+    SECTION("Alpha over the layer under it") {
+        // Layer 0 is tile 1. Layer 1 is white with half alpha
+        const uint16_t cells[] = { 1, 23 };
+        TileMapData data = grid(1, 1, 2, cells);
+        Fixture f(&data, 2, 2);
+        f.check({
+            blendOver888(0x80ffffff, A), blendOver888(0x80ffffff, B),
+            blendOver888(0x80ffffff, C), blendOver888(0x80ffffff, D),
         });
     }
 }

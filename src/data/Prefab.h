@@ -10,8 +10,12 @@ namespace craft {
     /**
      * @brief Transforms that can be applied to an item of a prefab tile
      *
-     * Map draws the flips, the rotations and the position offset. Stamp, Alpha, Tint and
-     * Wrap are reserved: Map does not apply them yet.
+     * The tile is flipped first, then rotated, then moved by the position offset. Stamp,
+     * Tint and Alpha then change its pixels, in that order.
+     *
+     * Stamp, Alpha and Tint share PrefabItemData::transformData. Stamp and Tint both use
+     * the lower 3 bytes, so an item has one of them. Alpha and Tint both use the upper
+     * byte, so an item has one of them. Stamp and Alpha can be used together.
      */
     enum class PrefabTransformFlag {
         FlipX = 0b00000001, ///< Flip horizontally
@@ -19,10 +23,10 @@ namespace craft {
         Rotate90 = 0b00000100, ///< Rotate by 90 degrees clockwise. Needs square tiles
         Rotate180 = 0b00001000, ///< Rotate by 180 degrees
         Rotate270 = 0b00001100, ///< Rotate by 270 degrees clockwise. Needs square tiles
-        Stamp = 0b00010000, ///< Reserved. Stamp: the lower 3 bytes of transformData are the stamp color
-        Alpha = 0b00100000, ///< Reserved. Alpha: the upper byte of transformData is the alpha value
-        Tint = 0b01000000, ///< Reserved. Tint: transformData is the color, and its alpha is the amount
-        Wrap = 0b10000000, ///< Reserved. Wrap pixels around if a position offset is set. The default is to crop
+        Stamp = 0b00010000, ///< Draw the shape of the tile in one color: every pixel gets the color in the lower 3 bytes of transformData and keeps its alpha
+        Alpha = 0b00100000, ///< Multiply the alpha of every pixel by the upper byte of transformData (0 - 255)
+        Tint = 0b01000000, ///< Move the color of every pixel toward the color in the lower 3 bytes of transformData. The upper byte is the amount (0 = no change, 255 = that color). The alpha of the pixels is kept
+        Wrap = 0b10000000, ///< With a position offset: the parts that are moved out of the cell are drawn at the opposite side. The default is to not draw them
     };
 
     /**
@@ -41,7 +45,8 @@ namespace craft {
      * @brief One item of a prefab tile: a tile of the tilesheet, with an offset and transforms
      *
      * The tile is flipped first, then rotated, then moved by the offset. The parts that
-     * the offset moves out of the cell are not drawn.
+     * the offset moves out of the cell are not drawn, unless the item has the Wrap
+     * transform. The Stamp, Tint and Alpha transforms are applied last.
      */
     struct PrefabItemData {
         /**
@@ -60,7 +65,8 @@ namespace craft {
          */
         uint8_t transforms;
         /**
-         * Data for the Stamp, Alpha and Tint transforms
+         * Data for the Stamp, Alpha and Tint transforms (see PrefabTransformFlag): a color
+         * in the lower 3 bytes, and an alpha or an amount in the upper byte
          */
         uint32_t transformData;
     };

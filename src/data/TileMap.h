@@ -86,6 +86,7 @@ namespace craft {
         uint16_t index;     ///< The index of the tile in the tilesheet
         uint8_t position;   ///< The offset (see PrefabItemData::position)
         uint8_t transforms; ///< The transforms (see PrefabTransformFlag)
+        uint32_t transformData; ///< Data of the Stamp, Alpha and Tint transforms (see PrefabItemData::transformData)
     };
 
     /**
@@ -189,9 +190,13 @@ namespace craft {
         // One line of one tile, for drawing an item over the items under it
         color8888* _tilePixels = nullptr;
 
-        // Read a run of pixels of one item into 'out'. Returns the number of pixels written
-        // and sets 'first' to the index in the run of the first one. Pixels of the run that
-        // the item does not cover are not written
+        // Read a run of pixels of the flipped and rotated tile of an item, without its offset.
+        // x + count must not be more than the tile width
+        void _readTile(const TileMapItem& item, int32_t x, int32_t y, int32_t count, color8888* out);
+
+        // Read a run of pixels of one item into 'out', with all its transforms. Returns the
+        // number of pixels written and sets 'first' to the index in the run of the first one.
+        // Pixels of the run that the item does not cover are not written
         int32_t _getItemPixels(const TileMapItem& item, int32_t tx, int32_t ty, int32_t count, color8888* out, int32_t& first);
     };
 

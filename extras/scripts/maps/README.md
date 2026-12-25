@@ -76,6 +76,27 @@ The tile is flipped first, then rotated clockwise (`rotate` is 0, 90, 180 or
 270; 90 and 270 need square tiles), then moved by `offset` (x and y, each from
 -8 to 7 pixels). The parts that the offset moves out of the cell are not drawn.
 
+Four more options change how the item is drawn:
+
+| Option | Effect |
+| --- | --- |
+| `"wrap": true` | With an `offset`: the parts that are moved out of the cell are drawn at the opposite side of the cell. Use it to move a pattern that repeats, such as water |
+| `"stamp": "#rrggbb"` | The shape of the tile in one color: every pixel gets this color and keeps its alpha. Use it for a shadow or a silhouette |
+| `"tint": { "color": "#rrggbb", "amount": 0.4 }` | Moves the color of every pixel toward this color. The amount is from 0.0 (no change) to 1.0 (this color). The alpha of the pixels is kept |
+| `"alpha": 0.5` | Multiplies the alpha of every pixel, from 0.0 (not drawn) to 1.0 (no change) |
+
+They are applied after the offset, in the order stamp, tint, alpha. An item
+can have `stamp` or `tint`, not both, and `alpha` or `tint`, not both: the
+three share one 32-bit value in the data. `stamp` and `alpha` can be used
+together.
+
+An offset moves a tile inside its own cell only. A part of a prefab that is
+made of several tiles (a tree of two tiles) can therefore be moved only as far
+as the empty margin of its tiles allows, or the pixels at the edges of its
+cells are lost, and it cannot be moved along the direction in which its tiles
+are stacked without a gap between them. The example moves the trees at the
+back of its groups 2 pixels to the side, and does not move any tree up or down.
+
 A **cell** of a prefab is one item, a list of items that are drawn over each
 other (the first is at the bottom), or `null` for a cell that the prefab leaves
 as it was.
@@ -110,8 +131,9 @@ outside the map are ignored.
 
 ## Limits
 
-- `Map` draws flips, rotations and offsets. The Stamp, Alpha, Tint and Wrap
-  transforms that `PrefabTransformFlag` names are reserved: the script does not
-  write them and `Map` does not draw them.
+- An item is drawn inside its cell only, and its offset is from -8 to 7
+  pixels. A tile cannot be drawn across the border of two cells.
+- An item with an effect costs more time to draw than one without: each of
+  stamp, tint and alpha is one more pass over the pixels of the item.
 - All layers of a description are drawn by one `Map`. To draw characters
   between two layers, make two descriptions and two `Map` objects.

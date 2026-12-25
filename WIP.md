@@ -35,8 +35,18 @@ Design notes for a cache of a branch of the display tree (not started):
 - Scrolling. `Map::view` redraws the whole Map when the view changes. A
   display with a scroll command, or a cache of the composed cells, could
   avoid that
-- The Stamp, Alpha, Tint and Wrap values of `PrefabTransformFlag` are reserved:
-  no code draws them, and `PrefabItemData::transformData` is not read
+- An item is drawn inside its own cell, with an offset of -8 to 7 pixels. A
+  part of a prefab that spans several cells cannot be moved without losing the
+  pixels at the edges of its cells, because the part that leaves one cell is
+  not drawn in the next. A tree of two tiles that is moved up gets a gap
+  between its tiles, so example 016 moves trees only 2 pixels to the side. One
+  attempt drew the top tile twice in the upper cell to fill the gap; it cost
+  0.06 ms per cell on the ESP32-S3 and was removed (26 December 2026), because
+  the author wants to decide how this should work. A real solution needs offsets of up to a whole tile (16 or more values per axis do
+  not fit in the 4 bits of `PrefabItemData::position`), or objects that are
+  drawn over the map
+- Stamp, Tint and Alpha share `PrefabItemData::transformData`, so an item
+  cannot have a tint together with a stamp or an alpha
 - `PrefabData` (the size and first tile of each prefab) is written to the
   header but nothing reads it at run time: the grid stores the prefab tiles.
   It is there for placing a prefab into a map while the program runs
@@ -45,7 +55,8 @@ Design notes for a cache of a branch of the display tree (not started):
   the grid in RAM
 - Measured on an ESP32-S3 at 240 MHz with TFT_eSPI (240x240 GC9A01 on SPI at
   80 MHz): a full redraw of example 016 (a 180x240 Map and the panel) takes
-  26.6 ms. The transfer of the pixels is the largest part of that
+  26.6 ms. The transfer of the pixels is the largest part of that. With the
+  view on two groups of tinted trees it takes 27.7 ms
 
 ## 24 December 2026
 

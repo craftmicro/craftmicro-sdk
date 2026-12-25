@@ -526,6 +526,29 @@ namespace craft {
     }
 
     /**
+     * Tint a color with another color, with integers only. The alpha of the original
+     * color is preserved.
+     * @param	c		The color to tint in ARGB 32-bit
+     * @param	t		The color to tint with. Its top byte is not used
+     * @param	amount	The amount to tint, 0-255. The color is c at 0 and t at 255
+     * @return       The tinted color in ARGB 32-bit
+     */
+    inline color8888 tintA8(color8888 c, color888 t, uint8_t amount) {
+        return (c & 0xff000000) | (blendOver888(((uint32_t)amount << 24) | (t & 0xffffff), c) & 0xffffff);
+    }
+
+    /**
+     * Replace the color of a pixel and keep its alpha. Drawing every pixel of an image
+     * this way gives the shape of the image in one color.
+     * @param	c		The pixel in ARGB 32-bit
+     * @param	s		The color to give it. Its top byte is not used
+     * @return       The color s with the alpha of c
+     */
+    inline color8888 stamp(color8888 c, color888 s) {
+        return (c & 0xff000000) | (s & 0xffffff);
+    }
+
+    /**
      * @brief Tint a color with another color
      * The alpha of the orginal color is preserved
      * @param c The color to tint

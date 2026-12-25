@@ -49,7 +49,7 @@ namespace craft {
                     firstIsOpaque = true;
                 }
                 if (count == CRAFTMICRO_TILEMAP_MAX_ITEMS) continue;
-                items[count++] = { value, CRAFTMICRO_PREFAB_NO_OFFSET, 0 };
+                items[count++] = { value, CRAFTMICRO_PREFAB_NO_OFFSET, 0, 0 };
             }
             else {
                 // A prefab tile: a list of items
@@ -58,37 +58,26 @@ namespace craft {
                 for (uint8_t i = 0; i < tile.count; i++, item++) {
                     uint8_t flags = tileFlags[item->index];
                     if (flags & (uint8_t)TileFlag::Empty) continue;
-                    if ((flags & (uint8_t)TileFlag::Opaque) && (item->position == CRAFTMICRO_PREFAB_NO_OFFSET)) {
+                    // An opaque tile covers the cell unless an offset moves a part of it out
+                    // of the cell without wrapping, or its alpha is reduced
+                    bool covers = (flags & (uint8_t)TileFlag::Opaque)
+                        && ((item->position == CRAFTMICRO_PREFAB_NO_OFFSET) || (item->transforms & (uint8_t)PrefabTransformFlag::Wrap))
+                        && (!(item->transforms & (uint8_t)PrefabTransformFlag::Alpha) || ((item->transformData >> 24) == 255));
+                    if (covers) {
                         count = 0;
                         firstIsOpaque = true;
                     }
                     if (count == CRAFTMICRO_TILEMAP_MAX_ITEMS) continue;
-                    items[count++] = { item->index, item->position, item->transforms };
+                    items[count++] = { item->index, item->position, item->transforms, item->transformData };
                 }
             }
         }
         return count;
     }
 
-    int32_t TileMap::_getItemPixels(const TileMapItem& item, int32_t tx, int32_t ty, int32_t count, color8888* out, int32_t& first) {
+    void TileMap::_readTile(const TileMapItem& item, int32_t x, int32_t y, int32_t count, color8888* out) {
         int32_t tw = tilesheet->tileWidth;
         int32_t th = tilesheet->tileHeight;
-        // Position in the moved tile. The parts that are moved out of the cell are not drawn
-        int32_t x = tx;
-        int32_t y = ty;
-        first = 0;
-        if (item.position != CRAFTMICRO_PREFAB_NO_OFFSET) {
-            x -= (item.position >> 4) - 8;
-            y -= (item.position & 0x0f) - 8;
-            if ((y < 0) || (y >= th)) return 0;
-            if (x < 0) {
-                first = -x;
-                count += x;
-                x = 0;
-            }
-            if (x + count > tw) count = tw - x;
-            if (count <= 0) return 0;
-        }
         // Position (u, v) in the stored tile of the first pixel, and the change of the
         // position for each pixel to the right. The stored tile is flipped first and then
         // rotated clockwise, so the steps are undone in the opposite order
@@ -115,7 +104,59 @@ namespace craft {
             dv = -dv;
         }
         // Pixels are stored tile by tile
-        _pixmap.getPixels(((uint32_t)item.index * th + v) * tw + u, dv * tw + du, count, out + first);
+        _pixmap.getPixels(((uint32_t)item.index * th + v) * tw + u, dv * tw + du, count, out);
+    }
+
+    int32_t TileMap::_getItemPixels(const TileMapItem& item, int32_t tx, int32_t ty, int32_t count, color8888* out, int32_t& first) {
+        int32_t tw = tilesheet->tileWidth;
+        int32_t th = tilesheet->tileHeight;
+        first = 0;
+        if (item.position == CRAFTMICRO_PREFAB_NO_OFFSET) {
+            _readTile(item, tx, ty, count, out);
+        }
+        else {
+            // Position in the moved tile
+            int32_t x = tx - ((item.position >> 4) - 8);
+            int32_t y = ty - ((item.position & 0x0f) - 8);
+            if (item.transforms & (uint8_t)PrefabTransformFlag::Wrap) {
+                // The parts that are moved out of the cell are drawn at the opposite side.
+                // The offset is smaller than a tile, so one step brings the position back
+                if (x < 0) x += tw; else if (x >= tw) x -= tw;
+                if (y < 0) y += th; else if (y >= th) y -= th;
+                int32_t n = min(count, tw - x);
+                _readTile(item, x, y, n, out);
+                if (n < count) _readTile(item, 0, y, count - n, out + n);
+            }
+            else {
+                // The parts that are moved out of the cell are not drawn
+                if ((y < 0) || (y >= th)) return 0;
+                if (x < 0) {
+                    first = -x;
+                    count += x;
+                    x = 0;
+                }
+                if (x + count > tw) count = tw - x;
+                if (count <= 0) return 0;
+                _readTile(item, x, y, count, out + first);
+            }
+        }
+        // Transforms that change the pixels
+        const uint8_t effects = (uint8_t)PrefabTransformFlag::Stamp | (uint8_t)PrefabTransformFlag::Tint | (uint8_t)PrefabTransformFlag::Alpha;
+        if (item.transforms & effects) {
+            color8888* px = out + first;
+            uint32_t data = item.transformData;
+            if (item.transforms & (uint8_t)PrefabTransformFlag::Stamp) {
+                for (int32_t i = 0; i < count; i++) px[i] = stamp(px[i], data);
+            }
+            if (item.transforms & (uint8_t)PrefabTransformFlag::Tint) {
+                uint8_t amount = data >> 24;
+                for (int32_t i = 0; i < count; i++) px[i] = tintA8(px[i], data, amount);
+            }
+            if (item.transforms & (uint8_t)PrefabTransformFlag::Alpha) {
+                uint8_t alpha = data >> 24;
+                for (int32_t i = 0; i < count; i++) px[i] = multiplyAlpha(px[i], alpha);
+            }
+        }
         return count;
     }
 

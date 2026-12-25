@@ -42,9 +42,9 @@ public:
 
         // The map fills the area to the left of the panel. The view is the pixel of
         // the tile map that is drawn at the top-left corner of the Map. Here that is
-        // the corner of the cell in column 4, row 3
+        // the corner of the cell in column 9, row 0, where two groups of trees are
         map = Map::Create(tileMap, 0, 0, mapWidth, stageHeight);
-        map->view(4 * TINY_TOWN_TILE_WIDTH, 3 * TINY_TOWN_TILE_HEIGHT);
+        map->view(9 * TINY_TOWN_TILE_WIDTH, 0 * TINY_TOWN_TILE_HEIGHT);
         app->stage->addChild(map);
 
         // The panel, with a lighter line along the edge that touches the map
