@@ -101,16 +101,16 @@ namespace craft {
     }
 
     /**
-     * Ply Sprite
+     * Layered Sprite
      */
 
-    PlySprite* PlySprite::Create(const PlySpriteData* data, uint8_t animation, bool start) {
-        PlySprite* sprite = MemoryPool<PlySprite>::Create();
+    LayeredSprite* LayeredSprite::Create(const LayeredSpriteData* data, uint8_t animation, bool start) {
+        LayeredSprite* sprite = MemoryPool<LayeredSprite>::Create();
         sprite->set(data, animation, start);
         return sprite;
     }
 
-    void PlySprite::reset() {
+    void LayeredSprite::reset() {
         _data = nullptr;
         _anim = nullptr;
         _frame = nullptr;
@@ -120,7 +120,7 @@ namespace craft {
         _animForward = true;
     }
 
-    void PlySprite::set(const PlySpriteData* data, uint8_t animation, bool start) {
+    void LayeredSprite::set(const LayeredSpriteData* data, uint8_t animation, bool start) {
         reset();
         if (data) {
             _data = data;
@@ -132,7 +132,7 @@ namespace craft {
         dirty();
     }
 
-    void PlySprite::animation(int index) {
+    void LayeredSprite::animation(int index) {
         if (index < 0 || index >= _data->animCount) {
             _anim = nullptr;
             _frame = nullptr;
@@ -152,13 +152,13 @@ namespace craft {
         _frame = &_anim->frameData[_frameIndex];
     }
 
-    int PlySprite::animation(const char* name) {
+    int LayeredSprite::animation(const char* name) {
         int index = getAnimationIndex(name);
         if (index >= 0) animation(index);
         return index;
     }
 
-    void PlySprite::position(float_t pos, bool advance) {
+    void LayeredSprite::position(float_t pos, bool advance) {
         int8_t newIndex = _frameIndex;
         if (!advance) {
             _framePos = 0;
@@ -222,15 +222,15 @@ namespace craft {
         }
     }
 
-    void PlySprite::pause() {
+    void LayeredSprite::pause() {
         _playing = false;
     }
 
-    void PlySprite::resume() {
+    void LayeredSprite::resume() {
         _playing = true;
     }
 
-    void PlySprite::update(float_t dt, boolean isRenderUpdate) {
+    void LayeredSprite::update(float_t dt, boolean isRenderUpdate) {
         // Update self
         if (isRenderUpdate) {
             if (_playing) position(dt, true);
@@ -240,7 +240,7 @@ namespace craft {
         DisplayObject::update(dt, isRenderUpdate);
     }
 
-    int PlySprite::getAnimationIndex(const char* name) {
+    int LayeredSprite::getAnimationIndex(const char* name) {
         int offset = 0;
         int len = 0;
         bool matched = true;
@@ -259,15 +259,15 @@ namespace craft {
         return -1;
     }
 
-    void PlySprite::beginLine(int16_t ry) {}
+    void LayeredSprite::beginLine(int16_t ry) {}
 
-    void PlySprite::calcPixel(int16_t rx, int16_t ry) {
+    void LayeredSprite::calcPixel(int16_t rx, int16_t ry) {
         if (!_frame) return;
 
         // Step through each layer
         _ra = 0.0;
-        const PlySpriteLayer* layer;
-        const PlySpritePart* part;
+        const SpriteLayer* layer;
+        const SpritePart* part;
         color8888 c;
         uint8_t a;
         for (int i = 0; i < _frame->layerCount; i++) {
@@ -292,15 +292,15 @@ namespace craft {
         }
     }
 
-    void PlySprite::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
+    void LayeredSprite::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
         for (int16_t i = 0; i < count; i++) out[i] = 0;
         if (!_frame) return;
         int16_t rx2 = rx + count - 1;
 
         // Draw each layer that is on this line, from the lowest to the highest
         for (int i = 0; i < _frame->layerCount; i++) {
-            const PlySpriteLayer* layer = &_frame->layerData[i];
-            const PlySpritePart* part = &_data->partData[layer->partIndex];
+            const SpriteLayer* layer = &_frame->layerData[i];
+            const SpritePart* part = &_data->partData[layer->partIndex];
             int partWidth = part->width;
             int partHeight = part->height;
             if (layer->orientation & Transform::Rotate90) {

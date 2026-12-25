@@ -19,7 +19,7 @@ enum class BenchmarkMode {
 
 /**
  * @brief A scene that combines the text, sprite, gradient, filter, mask, tween, bump map
- * and ply-sprite examples, for measuring render performance.
+ * and layered-sprite examples, for measuring render performance.
  *
  * All animation is driven by a frame counter, not by time, so that every run draws
  * the same frames.
@@ -42,7 +42,7 @@ public:
     craft::TintFilter* tintFilter;
     craft::Box* maskBox;
     craft::Box* inverseMaskBox;
-    craft::PlySprite* ninjaSprite;
+    craft::LayeredSprite* ninjaSprite;
     craft::Box* movingBox;
     craft::Box* bumpBox;
     craft::Light* light;
@@ -151,8 +151,8 @@ public:
             if (i & 2) s->transform = Transform::FlipH;
         }
 
-        // Animated ply sprite that walks across the stage (example 011)
-        ninjaSprite = PlySprite::Create(&ninja, 0, true);
+        // Animated layered sprite that walks across the stage (example 011)
+        ninjaSprite = LayeredSprite::Create(&ninja, 0, true);
         stage->addChild(ninjaSprite);
         ninjaSprite->origin(OriginType::center, true);
         ninjaSprite->x(20);

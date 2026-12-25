@@ -140,7 +140,7 @@ static const uint8_t ninja_part17_data[] = {
 };
 
 // Parts array (18 parts)
-static const PlySpritePart ninja_parts[] = {
+static const SpritePart ninja_parts[] = {
 	{
 		.width = 17,
 		.height = 24,
@@ -271,7 +271,7 @@ static const PlySpritePart ninja_parts[] = {
 
 
 // Animation 'Stand' frame 0 layers (4 layers)
-static const PlySpriteLayer ninja_anim0_layer0_data[] = {
+static const SpriteLayer ninja_anim0_layer0_data[] = {
 	{
 		.partIndex = 0,
 		.orientation = Transform::None,
@@ -312,7 +312,7 @@ static const PlySpriteLayer ninja_anim0_layer0_data[] = {
 
 
 // Animation 'Stand' frames array (1 frames)
-static const PlySpriteFrame ninja_anim0_frames[] = {
+static const SpriteFrame ninja_anim0_frames[] = {
 	{
 		.duration = 0.1000,
 		.layerCount = 4,
@@ -322,7 +322,7 @@ static const PlySpriteFrame ninja_anim0_frames[] = {
 
 
 // Animation 'Scratch' frame 0 layers (5 layers)
-static const PlySpriteLayer ninja_anim1_layer0_data[] = {
+static const SpriteLayer ninja_anim1_layer0_data[] = {
 	{
 		.partIndex = 0,
 		.orientation = Transform::None,
@@ -372,7 +372,7 @@ static const PlySpriteLayer ninja_anim1_layer0_data[] = {
 
 
 // Animation 'Scratch' frame 1 layers (5 layers)
-static const PlySpriteLayer ninja_anim1_layer1_data[] = {
+static const SpriteLayer ninja_anim1_layer1_data[] = {
 	{
 		.partIndex = 0,
 		.orientation = Transform::None,
@@ -422,7 +422,7 @@ static const PlySpriteLayer ninja_anim1_layer1_data[] = {
 
 
 // Animation 'Scratch' frames array (2 frames)
-static const PlySpriteFrame ninja_anim1_frames[] = {
+static const SpriteFrame ninja_anim1_frames[] = {
 	{
 		.duration = 0.1000,
 		.layerCount = 5,
@@ -437,7 +437,7 @@ static const PlySpriteFrame ninja_anim1_frames[] = {
 
 
 // Animation 'Walk' frame 0 layers (4 layers)
-static const PlySpriteLayer ninja_anim2_layer0_data[] = {
+static const SpriteLayer ninja_anim2_layer0_data[] = {
 	{
 		.partIndex = 0,
 		.orientation = Transform::None,
@@ -478,7 +478,7 @@ static const PlySpriteLayer ninja_anim2_layer0_data[] = {
 
 
 // Animation 'Walk' frame 1 layers (4 layers)
-static const PlySpriteLayer ninja_anim2_layer1_data[] = {
+static const SpriteLayer ninja_anim2_layer1_data[] = {
 	{
 		.partIndex = 0,
 		.orientation = Transform::None,
@@ -519,7 +519,7 @@ static const PlySpriteLayer ninja_anim2_layer1_data[] = {
 
 
 // Animation 'Walk' frame 2 layers (4 layers)
-static const PlySpriteLayer ninja_anim2_layer2_data[] = {
+static const SpriteLayer ninja_anim2_layer2_data[] = {
 	{
 		.partIndex = 0,
 		.orientation = Transform::None,
@@ -560,7 +560,7 @@ static const PlySpriteLayer ninja_anim2_layer2_data[] = {
 
 
 // Animation 'Walk' frame 3 layers (4 layers)
-static const PlySpriteLayer ninja_anim2_layer3_data[] = {
+static const SpriteLayer ninja_anim2_layer3_data[] = {
 	{
 		.partIndex = 0,
 		.orientation = Transform::None,
@@ -601,7 +601,7 @@ static const PlySpriteLayer ninja_anim2_layer3_data[] = {
 
 
 // Animation 'Walk' frame 4 layers (4 layers)
-static const PlySpriteLayer ninja_anim2_layer4_data[] = {
+static const SpriteLayer ninja_anim2_layer4_data[] = {
 	{
 		.partIndex = 0,
 		.orientation = Transform::None,
@@ -642,7 +642,7 @@ static const PlySpriteLayer ninja_anim2_layer4_data[] = {
 
 
 // Animation 'Walk' frame 5 layers (4 layers)
-static const PlySpriteLayer ninja_anim2_layer5_data[] = {
+static const SpriteLayer ninja_anim2_layer5_data[] = {
 	{
 		.partIndex = 0,
 		.orientation = Transform::None,
@@ -683,7 +683,7 @@ static const PlySpriteLayer ninja_anim2_layer5_data[] = {
 
 
 // Animation 'Walk' frame 6 layers (4 layers)
-static const PlySpriteLayer ninja_anim2_layer6_data[] = {
+static const SpriteLayer ninja_anim2_layer6_data[] = {
 	{
 		.partIndex = 0,
 		.orientation = Transform::None,
@@ -724,7 +724,7 @@ static const PlySpriteLayer ninja_anim2_layer6_data[] = {
 
 
 // Animation 'Walk' frame 7 layers (4 layers)
-static const PlySpriteLayer ninja_anim2_layer7_data[] = {
+static const SpriteLayer ninja_anim2_layer7_data[] = {
 	{
 		.partIndex = 0,
 		.orientation = Transform::None,
@@ -765,7 +765,7 @@ static const PlySpriteLayer ninja_anim2_layer7_data[] = {
 
 
 // Animation 'Walk' frames array (8 frames)
-static const PlySpriteFrame ninja_anim2_frames[] = {
+static const SpriteFrame ninja_anim2_frames[] = {
 	{
 		.duration = 0.1000,
 		.layerCount = 4,
@@ -809,7 +809,7 @@ static const PlySpriteFrame ninja_anim2_frames[] = {
 };
 
 // Animations array
-static const PlySpriteAnim ninja_anims[] = {
+static const SpriteAnim ninja_anims[] = {
 	// Animation 'Stand'
 	{
 		.direction = AnimationDirection::Forward,
@@ -845,8 +845,8 @@ static const int8_t ninja_names[] = {
 	0x61,0x6c,0x6b
 };
 
-// Ply sprite
-static const PlySpriteData ninja = {
+// Layered sprite
+static const LayeredSpriteData ninja = {
 	.paletteCount = 12,
 	.paletteData = ninja_palette,
 	.partCount = 18,

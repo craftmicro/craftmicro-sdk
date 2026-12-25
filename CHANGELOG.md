@@ -30,6 +30,7 @@
   - `extras/scripts/maps/tilemap_to_h.py` converts a JSON description of prefabs and of a map to a header
   - `examples/016-tile-map` draws a part of a town beside a panel. The tiles are "Tiny Town" by Kenney (CC0)
   - The draft classes that this replaces are removed or renamed: the display object `Map` is now `TileMapLayer`, `PrefabItemData` is now `TileItemData` (8 bytes, was 16), `PrefabTransformFlag` is now `TileTransformFlag`, and `TileMap::goToSection`, which had no implementation, is removed
+- Changed: `PlySprite` is now `LayeredSprite`, and the names of its data lost "Ply": `LayeredSpriteData` (was `PlySpriteData`), `SpriteAnim`, `SpriteFrame`, `SpriteLayer` and `SpritePart`. The Aseprite script is now `layered-sprite.lua` and the example is `examples/011-layered-sprite`. A header that the old script exported must be exported again, or the names in it changed by hand
 - `pixmap_to_h.py` can write a pixmap with a palette (`i-auto` in the name of the image), reads images that have a palette or a transparent color, and can convert one image named on the command line
 - Color functions that were defined in the display and data code are now in the color headers, where sketches can use them too
   - `Color.h`: `alphaFloat` (0-255 to 0.0-1.0), `alphaMultiply` and `alphaUnion` (arithmetic on two 8-bit alphas)

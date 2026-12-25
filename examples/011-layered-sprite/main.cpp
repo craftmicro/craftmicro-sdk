@@ -5,7 +5,7 @@
 using namespace craft;
 
 App* app;
-PlySprite* ninjaSprite;
+LayeredSprite* ninjaSprite;
 
 void setup() {
     // Create a new application. Scale all pixels to 2x2
@@ -14,8 +14,8 @@ void setup() {
     // Set background color
     app->stage->backgroundColor(Color8888::SaddleBrown);
 
-    // Add animated ply sprite to center of the stage
-    ninjaSprite = PlySprite::Create(&ninja, 0, true);
+    // Add animated layered sprite to center of the stage
+    ninjaSprite = LayeredSprite::Create(&ninja, 0, true);
     app->stage->addChild(ninjaSprite);
     ninjaSprite->origin(OriginType::center, true);
     ninjaSprite->x(app->stage->width() / 2);

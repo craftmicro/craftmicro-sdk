@@ -100,7 +100,7 @@ from the same search are fixed; see the CHANGELOG.)
 
 - `Menu::remove` (`display/gui/Menu.h`) is declared but has no implementation
 - `Light::_a` is calculated by `update()` but `calc()` does not use it
-- `Borders::inset`, `PlySpriteAnim::repeats` and `packedbdf_t::cap_height` are
+- `Borders::inset`, `SpriteAnim::repeats` and `packedbdf_t::cap_height` are
   not read by any SDK code. `Font` checks `packedbdf_t::unicode` but returns 0
   either way
 - `Style`'s `panelBackgroundColor`, `panelBorderColor` and

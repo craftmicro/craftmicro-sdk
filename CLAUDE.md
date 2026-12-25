@@ -67,7 +67,7 @@ Measure render changes with the host benchmark: `meson compile -C build && ./bui
 **Image data.** There are two formats, both stored as `const` data in generated headers:
 
 - `Pixmap` (`data/Pixmap.h`): bitmap with optional palette and tiles, drawn by `Sprite`. Pixels are stored tile by tile. Palette indexes are packed most significant bit first, using the smallest bit width that fits the palette (any width from 1 to 8), so an index can cross a byte boundary.
-- `PlySprite` (`display/Sprite.h`): layered animation made of reusable parts.
+- `LayeredSprite` (`display/Sprite.h`): layered animation made of reusable parts.
 
 Both are exported from Aseprite by the Lua scripts in `extras/scripts/aseprite/`. The writer (`pixmap.lua`) and reader (`data/src/Pixmap.cpp`) must be changed together. Aseprite runs its own copy of the script from its scripts folder, so copy edits in both directions.
 
