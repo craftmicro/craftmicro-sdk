@@ -20,6 +20,7 @@
  *
  * Tested with Adafruit GFX Library 2.0.1 and Adafruit GC9A01A 1.2.0 on:
  *   - Waveshare ESP32-S3-LCD-1.28-B (GC9A01, SPI)
+ *   - ESP32-WROVER-B on an ESP32-DevKitC V4 (ILI9341, SPI, with Adafruit ILI9341 1.7.1)
  */
 
 #include <CraftMicro.h>
