@@ -112,6 +112,32 @@ without DMA. 40 MHz, PSRAM enabled.
 80 MHz is not usable with this display on a breadboard. The ESP32 divides
 80 MHz by a whole number, so the next clock below it is 40 MHz.
 
+## ZX2D10GE01R-V4848, ST7701S 480x480 on a 16-bit RGB interface
+
+ESP32-S3R8 (two cores at 240 MHz, 8 MB octal PSRAM), `espressif32@9.0.0`,
+built by `../sdk-testing/026-zx2d10-display` (26 December 2026). The display
+has no memory: the LCD hardware of the ESP32-S3 sends a framebuffer of 460,800
+bytes in PSRAM to the display continuously, at a pixel clock of 12 MHz (46
+times per second). There is no bus transfer in the frame time. A full redraw
+is 230,400 pixels, three times the pixels of a 320x240 display.
+
+| Adapter | Idle | Animated | Full redraw | Flash used |
+|---|---|---|---|---|
+| GFX Library for Arduino 1.7.0, stage composes into its framebuffer | 88 µs (11,364 fps) | 6,264 µs (159.6 fps) | 71,867 µs (13.9 fps) | 404,982 bytes |
+| `ST7701_RGB_display.h`, stage composes into the framebuffer | 88 µs (11,364 fps) | 6,572 µs (152.2 fps) | 72,276 µs (13.8 fps) | 380,586 bytes |
+| `LovyanGFX_display.h` (LovyanGFX copies each block into its framebuffer) | 88 µs (11,364 fps) | 7,004 µs (142.8 fps) | 86,571 µs (11.6 fps) | 419,859 bytes |
+
+- The first row is the display class of
+  `craftmicro-examples/ZX2D10GE01R-V4848-PIO`. It does not write the
+  processor's cache to the PSRAM after an area is composed, which
+  `ST7701_RGB_display.h` does in `drawEnd`; that is the 0.3 ms difference in
+  the animated frame.
+- LovyanGFX needs this panel's start-up commands and `pclk_active_neg = 0`
+  (see the adapters README); with its own `Panel_ST7701` class the display
+  shows only blue. The times are the same with both.
+- With LovyanGFX the pixels are written twice (transfer buffer, then
+  framebuffer), which costs 14.3 ms in a full redraw.
+
 ## Waveshare ESP32-S3-LCD-1.28-B, GC9A01 240x240 on SPI
 
 ESP32-S3 (two cores at 240 MHz), SPI at 80 MHz, `espressif32@9.0.0`, built by

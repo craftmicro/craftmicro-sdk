@@ -14,9 +14,10 @@ Craft Micro does not drive a display itself. A display adapter is a small class,
 | `TFT_eSPI_display.h` | `craft::TFTeSPIDisplay` | [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | LilyGo T-Display S3, Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341 |
 | `ILI9341_t3_display.h` | `craft::ILI9341t3Display` | [ILI9341_t3](https://github.com/PaulStoffregen/ILI9341_t3) | Teensy 3.6 with a 320x240 ILI9341 |
 | `Adafruit_SPITFT_display.h` | `craft::AdafruitSPITFTDisplay` | [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) with one of Adafruit's display drivers (for example Adafruit_GC9A01A, Adafruit_ILI9341, Adafruit_ST7789) | Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341 |
-| `LovyanGFX_display.h` | `craft::LovyanGFXDisplay` | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) | Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341 |
+| `LovyanGFX_display.h` | `craft::LovyanGFXDisplay` | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) | Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341, ZX2D10GE01R-V4848 (ST7701S on an RGB interface) |
 | `GC9A01_SPI_display.h` | `craft::GC9A01Display` | None (uses the framework's SPI library). For a 240x240 GC9A01 display on SPI; the default pins are those of the Waveshare ESP32-S3-LCD-1.28 | Waveshare ESP32-S3-LCD-1.28-B |
 | `ILI9341_SPI_display.h` | `craft::ILI9341Display` | None (uses the framework's SPI library). For a 240x320 ILI9341 display on SPI; the default pins are those of the wiring it was tested with (see the top of the file) | ESP32-WROVER-B (ESP32-DevKitC V4) |
+| `ST7701_RGB_display.h` | `craft::ST7701RGBDisplay` | None (uses the LCD driver of the ESP32 Arduino framework). For an ST7701S on a 16-bit RGB interface of an ESP32-S3 with PSRAM. The display has no memory, so the adapter supplies a framebuffer of the whole display. The default pins and start-up commands are those of the ZX2D10GE01R-V4848 | ZX2D10GE01R-V4848 (round 480x480) |
 
 ### Choosing a display adapter
 
@@ -43,6 +44,15 @@ The same comparison on the original ESP32: an ESP32-WROVER-B (ESP32-DevKitC V4) 
 | `ILI9341_SPI_display.h` | 11.3 ms (89 fps) | 74.9 ms (13.3 fps) |
 
 About 30.7 ms of a full redraw is the time the pixels take on the SPI bus at 40 MHz. LovyanGFX is the only one of these that sends with DMA on the original ESP32: the Adafruit GFX library has DMA for the ESP32-S2 and ESP32-S3 but not for this chip, so `-DUSE_SPI_DMA` changes nothing there. On the original ESP32, set `cfg.dma_channel = SPI_DMA_CH_AUTO` in the configuration of the LovyanGFX bus, or it does not send with DMA. For this panel, rotation 3 of LovyanGFX shows the picture the same way as rotation 1 of TFT_eSPI.
+
+On the ZX2D10GE01R-V4848 (ESP32-S3, 480x480 ST7701S on an RGB interface, pixel clock 12 MHz) the display has no memory and the ESP32-S3 sends a framebuffer in PSRAM continuously, so no time is spent on a bus transfer:
+
+| Adapter | Small changes (animated) | Every pixel redrawn | Flash used by the build |
+|---|---|---|---|
+| `ST7701_RGB_display.h` | 6.6 ms (152 fps) | 72.3 ms (13.8 fps) | 380,586 bytes |
+| `LovyanGFX_display.h` (`Panel_ST7701` with `Bus_RGB`) | 7.0 ms (143 fps) | 86.6 ms (11.6 fps) | 419,859 bytes |
+
+With LovyanGFX, Craft Micro composes into its transfer buffer and LovyanGFX copies each block into its framebuffer, which is why it is slower here. LovyanGFX's `Panel_ST7701` class sends the start-up commands of another panel, and this display then shows only blue. The sketch must derive a class from `lgfx::Panel_ST7701_Base` whose `getInitCommands` returns the commands of this panel (the list `ST7701_ZX2D10GE01R_INIT` in `ST7701_RGB_display.h`, followed by `0x11, CMD_INIT_DELAY, 120, 0x29, 0, 0xFF, 0xFF`), and set `cfg.pclk_active_neg = 0` in the configuration of the `Bus_RGB`. `TFT_eSPI_display.h` and `Adafruit_SPITFT_display.h` cannot drive a display on an RGB interface.
 
 `MEASUREMENTS.md` in the root of the repository has all measurements, including the idle times, the builds without PSRAM and a framebuffer of the whole display in PSRAM.
 

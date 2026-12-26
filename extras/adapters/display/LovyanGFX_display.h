@@ -18,6 +18,12 @@
  *
  * Tested with LovyanGFX 1.3.2 on:
  *   - Waveshare ESP32-S3-LCD-1.28-B (GC9A01, SPI)
+ *   - ESP32-WROVER-B on an ESP32-DevKitC V4 (ILI9341, SPI)
+ *   - ZX2D10GE01R-V4848 (ST7701S, RGB interface). LovyanGFX's Panel_ST7701 class
+ *     sends the start-up commands of another panel, with which this display
+ *     shows only blue: derive a class from lgfx::Panel_ST7701_Base that returns
+ *     this panel's commands from getInitCommands, and set pclk_active_neg = 0
+ *     in the configuration of the bus (see extras/adapters/README.md)
  */
 
 #include <CraftMicro.h>

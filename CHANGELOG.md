@@ -34,6 +34,7 @@
   - `TileMapLayer::parts` limits an object to the placements in a range of depth, with or without the grid
   - `extras/scripts/images/layered_sprite_to_h.py` makes a `LayeredSpriteData` header from tiles of an image and a JSON description of the frames
   - `examples/017-world`: a character with a sword walks in front of and behind the objects of a small level. The character is from "Roguelike Characters" by Kenney (CC0)
+- Added the display adapter `ST7701_RGB_display.h` (`craft::ST7701RGBDisplay`): an ST7701S on a 16-bit RGB interface of an ESP32-S3, driven with the LCD driver of the framework and no display library. It supplies a framebuffer in PSRAM. Tested on a ZX2D10GE01R-V4848 (round 480x480)
 - Added the display adapter `ILI9341_SPI_display.h` (`craft::ILI9341Display`): an ILI9341 (240x320) on SPI, driven with the framework's SPI library and no display library. Tested on an ESP32-WROVER-B
 - Fixed: on an ESP32 with PSRAM enabled, the transfer buffers were allocated in the PSRAM, from which the SPI hardware cannot send with DMA. With the LovyanGFX adapter a full redraw of 320x240 took 71.5 ms on an ESP32-WROVER-B. The buffers now come from internal RAM, and it takes 45.6 ms
 - Added dirty areas (issue #67): `DisplayObject::dirty(x, y, w, h)` redraws one area of an object, with its children inside that area, instead of the whole object
