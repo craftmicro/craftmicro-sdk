@@ -41,12 +41,84 @@ Built with `-DBOARD_HAS_PSRAM`. The transfer buffers are in internal RAM.
 | `TFT_eSPI_display.h` | 245 µs (4,082 fps) | 11,660 µs (85.8 fps) | 73,715 µs (13.6 fps) |
 | `Adafruit_SPITFT_display.h` | 110 µs (9,091 fps) | 11,197 µs (89.3 fps) | 74,323 µs (13.5 fps) |
 | `Adafruit_SPITFT_display.h` with `-DUSE_SPI_DMA` | 110 µs (9,091 fps) | 11,204 µs (89.3 fps) | 74,332 µs (13.5 fps) |
-| `ILI9341_SPI_display.h` | 110 µs (9,091 fps) | 11,278 µs (88.7 fps) | 74,925 µs (13.3 fps) |
+| `ILI9341_SPI_display.h`, two buffers, DMA (its default) | 111 µs (9,009 fps) | 12,662 µs (79.0 fps) | 47,382 µs (21.1 fps) |
+| `ILI9341_SPI_display.h` without DMA | 111 µs (9,009 fps) | 11,952 µs (83.7 fps) | 75,113 µs (13.3 fps) |
 
 - The Adafruit GFX library has no DMA on the original ESP32, so
   `-DUSE_SPI_DMA` changes nothing there.
 - With DMA, the full redraw takes as long as composing alone (45,550 µs, see
   the framebuffer table): the bus time is hidden completely.
+
+### DMA in `ILI9341_SPI_display.h`: which blocks to send with DMA (26 December 2026)
+
+One firmware changed the setting on every frame in turn, so that each setting
+was measured on the same frames and with the same code in flash. The firmware
+did extra work per frame, so only the differences between the rows count.
+Average of three passes.
+
+| Setting | Animated | Full redraw |
+|---|---|---|
+| No DMA (the adapter waits for each block) | 13,812 µs (72.4 fps) | 74,817 µs (13.4 fps) |
+| DMA for every block | 14,499 µs (69.0 fps) | 48,541 µs (20.6 fps) |
+| Last block of each area without DMA (implemented) | 13,907 µs (71.9 fps) | 48,565 µs (20.6 fps) |
+| Last block rule, and no DMA below 1,024 bytes | 13,824 µs (72.3 fps) | 48,556 µs (20.6 fps) |
+| Last block rule, and no DMA below 2,048 bytes | 13,837 µs (72.3 fps) | 48,578 µs (20.6 fps) |
+| Last block rule, and no DMA below 4,096 bytes | 13,854 µs (72.2 fps) | 48,569 µs (20.6 fps) |
+
+- DMA for every block adds 0.69 ms to an animated frame. `drawEnd` waits for
+  the last block of an area, so DMA for that block only adds its start-up
+  cost; sending it without DMA removes 0.59 ms.
+- A limit on the size of a block adds nothing at the default buffer size: a
+  block that is not the last of its area is at least half the transfer buffer
+  (4,096 bytes), so the limits never applied, and the differences between the
+  last four rows are measurement variation. With a small transfer buffer a
+  limit is harmful (see the next table), so the adapter has none.
+- All rows used the SPI driver of the ESP32 framework. That driver is about
+  0.7 ms per animated frame slower than the Arduino `SPI` class (12,662 µs
+  against 11,952 µs in the adapter table above; one firmware measured both,
+  with a restart between them),
+  because each area needs five short transfers before its pixels.
+
+### Size of the transfer buffer with DMA (26 December 2026)
+
+`ILI9341_SPI_display.h` with DMA and `Display::bufferPixels` from one line to
+51 lines of the 320 pixel wide display. One firmware measured a size,
+restarted and measured the next, twice; the two passes agree within 15 µs.
+"Every block" sends all blocks with DMA. "Last block without" is the adapter's
+rule; in this test it also sent blocks under 1,024 bytes without DMA, which
+only applies to the first row.
+
+| `bufferPixels` | Lines per block | RAM for two buffers | Full redraw, every block with DMA | Full redraw, last block without | Animated, every block with DMA | Animated, last block without |
+|---|---|---|---|---|---|---|
+| 320 | 1 | 1,280 bytes | 67,183 µs (14.9 fps) | 83,841 µs (11.9 fps) | 12,945 µs (77.3 fps) | 12,782 µs (78.2 fps) |
+| 640 | 2 | 2,560 bytes | 55,670 µs (18.0 fps) | 55,638 µs (18.0 fps) | 12,353 µs (81.0 fps) | 11,811 µs (84.7 fps) |
+| 1,280 | 4 | 5,120 bytes | 49,906 µs (20.0 fps) | 49,880 µs (20.0 fps) | 13,069 µs (76.5 fps) | 12,320 µs (81.2 fps) |
+| 2,560 | 8 | 10,240 bytes | 48,733 µs (20.5 fps) | 48,720 µs (20.5 fps) | 14,007 µs (71.4 fps) | 13,271 µs (75.4 fps) |
+| 4,096 (default) | 12 | 16,384 bytes | 47,525 µs (21.0 fps) | 47,507 µs (21.0 fps) | 13,691 µs (73.0 fps) | 12,955 µs (77.2 fps) |
+| 8,192 | 25 | 32,768 bytes | 46,090 µs (21.7 fps) | 46,060 µs (21.7 fps) | 12,896 µs (77.5 fps) | 12,174 µs (82.1 fps) |
+| 16,384 | 51 | 65,536 bytes | 47,901 µs (20.9 fps) | 47,871 µs (20.9 fps) | 12,899 µs (77.5 fps) | 12,171 µs (82.2 fps) |
+
+- Full redraw: each DMA transfer has a fixed cost, so small blocks are slow
+  (a block of one line: 240 transfers per frame). From 8 lines per block the
+  time changes little. 25 lines is the fastest; with 51 lines it is slower
+  again, because nothing is sent while the first block is composed and
+  nothing is composed while the last block is sent, and those two blocks are
+  then 40% of the picture.
+- With one line per block, a block is 640 bytes, under the limit of 1,024
+  bytes that the adapter had in this test, so nothing was sent with DMA. That
+  is slower (83.8 ms) than the Arduino `SPI` class without DMA (74.9 ms).
+- Animated: the last-block rule saves 0.5 to 0.75 ms at every size from two
+  lines up. The times do not follow the buffer size in order (11.8 to 13.3
+  ms), although the changed areas fit in one block at most sizes. The cause is
+  not known; it may be the same variation as between builds, here between
+  starts with different memory addresses.
+
+### Variation between builds
+
+The frame times of two builds of the same code can differ by about 0.5 ms in
+the animated mode, and the idle time takes values 128 µs apart (111, 239, 367,
+495 µs were seen). The cause is not known. Compare settings inside one
+firmware where a difference under 1 ms matters.
 
 ### Without PSRAM, 40 MHz (26 December 2026)
 
