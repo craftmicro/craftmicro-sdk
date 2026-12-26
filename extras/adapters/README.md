@@ -16,6 +16,7 @@ Craft Micro does not drive a display itself. A display adapter is a small class,
 | `Adafruit_SPITFT_display.h` | `craft::AdafruitSPITFTDisplay` | [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) with one of Adafruit's display drivers (for example Adafruit_GC9A01A, Adafruit_ILI9341, Adafruit_ST7789) | Waveshare ESP32-S3-LCD-1.28-B |
 | `LovyanGFX_display.h` | `craft::LovyanGFXDisplay` | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) | Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341 |
 | `GC9A01_SPI_display.h` | `craft::GC9A01Display` | None (uses the framework's SPI library). For a 240x240 GC9A01 display on SPI; the default pins are those of the Waveshare ESP32-S3-LCD-1.28 | Waveshare ESP32-S3-LCD-1.28-B |
+| `ILI9341_SPI_display.h` | `craft::ILI9341Display` | None (uses the framework's SPI library). For a 240x320 ILI9341 display on SPI; the default pins are those of the wiring it was tested with (see the top of the file) | ESP32-WROVER-B (ESP32-DevKitC V4) |
 
 ### Choosing a display adapter
 
@@ -38,6 +39,7 @@ The same comparison on the original ESP32: an ESP32-WROVER-B (ESP32-DevKitC V4) 
 |---|---|---|
 | `LovyanGFX_display.h` with DMA | 11.9 ms (84 fps) | 45.6 ms (21.9 fps) |
 | `TFT_eSPI_display.h` | 11.7 ms (86 fps) | 73.7 ms (13.6 fps) |
+| `ILI9341_SPI_display.h` | 11.3 ms (89 fps) | 74.9 ms (13.3 fps) |
 
 About 30.7 ms of a full redraw is the time the pixels take on the SPI bus at 40 MHz. On the original ESP32, set `cfg.dma_channel = SPI_DMA_CH_AUTO` in the configuration of the LovyanGFX bus, or it does not send with DMA. For this panel, rotation 3 of LovyanGFX shows the picture the same way as rotation 1 of TFT_eSPI.
 
@@ -46,11 +48,11 @@ On an ESP32 with PSRAM, the heap gives large blocks from the PSRAM, and the SPI 
 - **LovyanGFX** is configured in the sketch, with a class that names the panel, the bus and the pins. It supports many display chips and buses, and has ready-made configurations for many boards.
 - **Adafruit GFX** is configured in the sketch: the sketch creates the driver object for its display chip with the pins, and passes it to the adapter. Adafruit has a separate driver library for each display chip. It sends with DMA only if the library is compiled with `USE_SPI_DMA` (in PlatformIO, `-DUSE_SPI_DMA` in `build_flags`), which it supports on the ESP32-S2, ESP32-S3, SAMD21 and SAMD51. With DMA, a frame with small changes took about 0.5 ms longer in this test than without.
 - **TFT_eSPI** is configured with compile-time definitions (`build_flags` in PlatformIO, or its `User_Setup.h`). On the ESP32-S3 with SPI, add `-DUSE_HSPI_PORT=1`. Version 2.5.43 does not compile for the original ESP32 on Arduino core 3 without `-DVSPI_HOST=SPI3_HOST -DHSPI_HOST=SPI2_HOST`.
-- **`GC9A01_SPI_display.h`** needs no display library. The pins and the SPI clock are constructor arguments. Its limits:
-  - It drives one display chip (GC9A01, 240x240) on the board's first SPI bus only.
-  - It cannot send with DMA, because it sends through the framework's `SPI` class. When every pixel is redrawn it is therefore slower than the adapters that send with DMA.
-  - On boards that are not an ESP32 it uses the default pins of the board's SPI library, and that code path was compiled (Teensy 3.6) but not run.
-  - It has no drawing functions, touch, backlight dimming or display sleep. The backlight pin is only set high.
+- **`GC9A01_SPI_display.h`** and **`ILI9341_SPI_display.h`** need no display library, so a sketch that uses one of them depends only on Craft Micro and the framework. The pins and the SPI clock are constructor arguments. Their limits:
+  - Each drives one display chip (GC9A01, 240x240, or ILI9341, 240x320) on the board's first SPI bus only.
+  - They cannot send with DMA, because they send through the framework's `SPI` class. When every pixel is redrawn they are therefore slower than the adapters that send with DMA.
+  - On boards that are not an ESP32 they use the default pins of the board's SPI library, and that code path was compiled (Teensy 3.6) but not run.
+  - They have no drawing functions, touch, backlight dimming or display sleep. The backlight pin is only set high.
 
 ### Using a display adapter
 
