@@ -41,9 +41,10 @@ The same comparison on the original ESP32: an ESP32-WROVER-B (ESP32-DevKitC V4) 
 | `LovyanGFX_display.h` with DMA | 11.9 ms (84 fps) | 45.6 ms (21.9 fps) |
 | `TFT_eSPI_display.h` | 11.7 ms (86 fps) | 73.7 ms (13.6 fps) |
 | `Adafruit_SPITFT_display.h` | 11.2 ms (89 fps) | 74.3 ms (13.5 fps) |
-| `ILI9341_SPI_display.h` | 11.3 ms (89 fps) | 74.9 ms (13.3 fps) |
+| `ILI9341_SPI_display.h` with DMA (its default on an ESP32) | 12.7 ms (79 fps) | 47.4 ms (21.1 fps) |
+| `ILI9341_SPI_display.h` without DMA | 12.0 ms (84 fps) | 75.1 ms (13.3 fps) |
 
-About 30.7 ms of a full redraw is the time the pixels take on the SPI bus at 40 MHz. LovyanGFX is the only one of these that sends with DMA on the original ESP32: the Adafruit GFX library has DMA for the ESP32-S2 and ESP32-S3 but not for this chip, so `-DUSE_SPI_DMA` changes nothing there. On the original ESP32, set `cfg.dma_channel = SPI_DMA_CH_AUTO` in the configuration of the LovyanGFX bus, or it does not send with DMA. For this panel, rotation 3 of LovyanGFX shows the picture the same way as rotation 1 of TFT_eSPI.
+About 30.7 ms of a full redraw is the time the pixels take on the SPI bus at 40 MHz. LovyanGFX and `ILI9341_SPI_display.h` send with DMA on the original ESP32. The Adafruit GFX library has DMA for the ESP32-S2 and ESP32-S3 but not for this chip, so `-DUSE_SPI_DMA` changes nothing there. On the original ESP32, set `cfg.dma_channel = SPI_DMA_CH_AUTO` in the configuration of the LovyanGFX bus, or it does not send with DMA. For this panel, rotation 3 of LovyanGFX shows the picture the same way as rotation 1 of TFT_eSPI.
 
 On the ZX2D10GE01R-V4848 (ESP32-S3, 480x480 ST7701S on an RGB interface, pixel clock 12 MHz) the display has no memory and the ESP32-S3 sends a framebuffer in PSRAM continuously, so no time is spent on a bus transfer:
 
@@ -63,7 +64,7 @@ On an ESP32 with PSRAM, the heap gives large blocks from the PSRAM, and the SPI 
 - **TFT_eSPI** is configured with compile-time definitions (`build_flags` in PlatformIO, or its `User_Setup.h`). On the ESP32-S3 with SPI, add `-DUSE_HSPI_PORT=1`. Version 2.5.43 does not compile for the original ESP32 on Arduino core 3 without `-DVSPI_HOST=SPI3_HOST -DHSPI_HOST=SPI2_HOST`.
 - **`GC9A01_SPI_display.h`** and **`ILI9341_SPI_display.h`** need no display library, so a sketch that uses one of them depends only on Craft Micro and the framework. The pins and the SPI clock are constructor arguments. Their limits:
   - Each drives one display chip (GC9A01, 240x240, or ILI9341, 240x320) on the board's first SPI bus only.
-  - They cannot send with DMA, because they send through the framework's `SPI` class. When every pixel is redrawn they are therefore slower than the adapters that send with DMA.
+  - `GC9A01_SPI_display.h` cannot send with DMA, because it sends through the framework's `SPI` class. When every pixel is redrawn it is therefore slower than the adapters that send with DMA. `ILI9341_SPI_display.h` sends with DMA on an ESP32 by default, through the SPI driver of the ESP32 framework on the bus `SPI2_HOST`. Frames with small changes are then about 0.7 ms slower than through the `SPI` class, which its last constructor argument selects.
   - On boards that are not an ESP32 they use the default pins of the board's SPI library, and that code path was compiled (Teensy 3.6) but not run.
   - They have no drawing functions, touch, backlight dimming or display sleep. The backlight pin is only set high.
 
