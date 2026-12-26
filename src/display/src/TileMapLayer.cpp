@@ -64,14 +64,31 @@ namespace craft {
     uint32_t TileMapLayer::addPlacement(uint16_t prefab, int16_t x, int16_t y, uint8_t flags, uint8_t effect) {
         if (!_tileMap) return CRAFTMICRO_TILEMAP_NO_PLACEMENT;
         uint32_t id = _tileMap->addPlacement(_layer, prefab, x, y, flags, effect);
-        if (id != CRAFTMICRO_TILEMAP_NO_PLACEMENT) dirty();
+        PlacementData placement;
+        if (_tileMap->getPlacement(_layer, id, placement)) dirtyPlacement(placement);
         return id;
     }
 
     bool TileMapLayer::removePlacement(uint32_t id) {
-        if (!_tileMap || !_tileMap->removePlacement(_layer, id)) return false;
-        dirty();
+        PlacementData placement;
+        if (!_tileMap || !_tileMap->getPlacement(_layer, id, placement)) return false;
+        if (!_tileMap->removePlacement(_layer, id)) return false;
+        dirtyPlacement(placement);
         return true;
+    }
+
+    void TileMapLayer::dirtyPlacement(const PlacementData& placement) {
+        int32_t x, y, w, h;
+        if (!_tileMap || !_tileMap->placementBounds(placement, x, y, w, h)) return;
+        // From pixels of the tile map to pixels of this object, and only the part
+        // that is inside the object
+        x -= _viewX;
+        y -= _viewY;
+        if (x < 0) { w += x; x = 0; }
+        if (y < 0) { h += y; y = 0; }
+        if (x + w > (int32_t)width()) w = (int32_t)width() - x;
+        if (y + h > (int32_t)height()) h = (int32_t)height() - y;
+        if ((w > 0) && (h > 0)) dirty(x, y, w, h);
     }
 
     bool TileMapLayer::isOpaque() {

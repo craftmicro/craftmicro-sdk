@@ -238,6 +238,18 @@ namespace craft {
         bool removePlacement(uint8_t layer, uint32_t id);
 
         /**
+         * @brief Get the area that a placement is drawn in
+         *
+         * @param placement The placement
+         * @param x (out) The x position of the area, in pixels of the tile map
+         * @param y (out) The y position of the area
+         * @param w (out) The width of the area
+         * @param h (out) The height of the area
+         * @return true if the prefab of the placement exists
+         */
+        bool placementBounds(const PlacementData& placement, int32_t& x, int32_t& y, int32_t& w, int32_t& h) const;
+
+        /**
          * @brief Get a placement
          *
          * @param layer The layer

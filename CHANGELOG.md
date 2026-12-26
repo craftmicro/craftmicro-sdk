@@ -34,6 +34,12 @@
   - `TileMapLayer::parts` limits an object to the placements in a range of depth, with or without the grid
   - `extras/scripts/images/layered_sprite_to_h.py` makes a `LayeredSpriteData` header from tiles of an image and a JSON description of the frames
   - `examples/017-world`: a character with a sword walks in front of and behind the objects of a small level. The character is from "Roguelike Characters" by Kenney (CC0)
+- Added dirty areas (issue #67): `DisplayObject::dirty(x, y, w, h)` redraws one area of an object, with its children inside that area, instead of the whole object
+  - Changed: `addChild` redraws only the child, and `removeChild` redraws only the areas where the child and its children were drawn. Before, both redrew the parent and all its children
+  - Added `DisplayObject::moveChildBefore`, and implemented `addChildBefore`, which was declared only. These, `addChild` and `removeChild` take `redraw = false` for a change that alters no pixel
+  - `World` no longer redraws its whole view when characters pass each other or when a character is added or removed. `World` and `TileMapLayer` redraw only the area of a placement that is added or removed
+  - Fixed: a child that was drawn outside the bounds of its parent was not erased when it was removed
+  - Fixed: an object without a width or height was given an area of 2 x 2 pixels
 - Changed: `LayeredSprite::position(dt, advance)` is now two methods, `seek(time)` (from the start of the animation) and `advance(dt)` (from the current frame). The old name hid `DisplayObject::position(x, y)`, so `sprite->position(x, y)` set the time of the animation instead of the place of the sprite
 - Changed: `PlySprite` is now `LayeredSprite`, and the names of its data lost "Ply": `LayeredSpriteData` (was `PlySpriteData`), `SpriteAnim`, `SpriteFrame`, `SpriteLayer` and `SpritePart`. The Aseprite script is now `layered-sprite.lua` and the example is `examples/011-layered-sprite`. A header that the old script exported must be exported again, or the names in it changed by hand
 - `pixmap_to_h.py` can write a pixmap with a palette (`i-auto` in the name of the image), reads images that have a palette or a transparent color, and can convert one image named on the command line

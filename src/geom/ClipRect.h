@@ -107,6 +107,17 @@ namespace craft {
          * @param rect   	The rect to set from
          */
         void set(Rect* rect) {
+            // A rect without a width or a height is empty, at the position of the rect.
+            // set(x, y, x2, y2) would swap the corners and make it 2 pixels wide
+            if (((int16_t)rect->p2.x == (int16_t)rect->p1.x) || ((int16_t)rect->p2.y == (int16_t)rect->p1.y)) {
+                x = (int16_t)rect->p1.x;
+                y = (int16_t)rect->p1.y;
+                x2 = x - 1;
+                y2 = y - 1;
+                width = 0;
+                height = 0;
+                return;
+            }
             set((int16_t)rect->p1.x, (int16_t)rect->p1.y, (int16_t)rect->p2.x - 1, (int16_t)rect->p2.y - 1);
         }
 

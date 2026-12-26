@@ -102,7 +102,7 @@ namespace craft {
         uint16_t characterCount();
 
         /**
-         * @brief Add a placement to a layer and redraw the layer
+         * @brief Add a placement to a layer and redraw the area of the placement
          *
          * The same as TileMap::addPlacement.
          *
@@ -117,7 +117,7 @@ namespace craft {
         uint32_t addPlacement(uint8_t layer, uint16_t prefab, int16_t x, int16_t y, uint8_t flags = 0, uint8_t effect = 0);
 
         /**
-         * @brief Remove a placement from a layer and redraw the layer
+         * @brief Remove a placement from a layer and redraw the area where it was
          *
          * @param layer The layer
          * @param id The id of the placement
@@ -168,11 +168,15 @@ namespace craft {
         // Create a layer object at the position of the view
         TileMapLayer* _createLayer(uint8_t layer);
 
-        // Put the children of _content in the order in which they are drawn
+        // Add the layers to _content in the order in which they are drawn
         void _arrange();
 
-        // Sort the characters by depth and give each slice its range of depth
-        void _sort();
+        // Sort the characters by depth and give each slice its range of depth. If the
+        // order changed, or place is true, put the characters between the slices
+        void _sort(bool place = false);
+
+        // Redraw the area of a placement, where it is inside the view
+        void _dirtyPlacement(const PlacementData& placement);
     };
 
 }

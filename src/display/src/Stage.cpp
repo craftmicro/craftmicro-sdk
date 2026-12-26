@@ -35,10 +35,18 @@ namespace craft {
         // and left to right.
         _displayRect.set(&display->_rect);
         _dirtyCount = 0;
-        if (_dirty) _addDirty(&_displayRect);
+        // The stage is redrawn completely, or only an area of it (see
+        // DisplayObject::dirty). The coordinates of the stage are those of the display
+        bool partlyDirty = _isPartlyDirty();
+        if (partlyDirty) _addDirty(&_partialDirty->area);
+        else if (_dirty) _addDirty(&_displayRect);
+        if (_partialDirty && !_partialDirty->vacated.isEmpty()) {
+            _addDirty(&_partialDirty->vacated);
+            _partialDirty->vacated.clear();
+        }
         _displayListDepth = 0;
         _displayList = DisplayList::Create(this);
-        if (_children) _traverse(display, _children, _dirty, _transform, false);
+        if (_children) _traverse(display, _children, _dirty && !partlyDirty, _transform, false);
 
         if (_dirtyCount) {
             // Allocate the line buffers
@@ -62,7 +70,7 @@ namespace craft {
 
         _recycleList(_displayList);
         _displayList = 0;
-        _dirty = false;
+        _setClean();
 
         #if CRAFTMICRO_BENCHMARK
         Serial.printf("Stage render time: %d\n", micros() - start);
@@ -358,6 +366,12 @@ namespace craft {
         // Step all children
         while (child) {
 
+            // Redraw the areas where children that were removed from this object were drawn
+            if (child->_partialDirty && !child->_partialDirty->vacated.isEmpty()) {
+                _addDirty(&child->_partialDirty->vacated);
+                child->_partialDirty->vacated.clear();
+            }
+
             // An object that is not visible, or is inside one that is not visible, is not drawn.
             // If it was drawn before, redraw the area where it was.
             if (hidden || !child->visible() || (child->_alpha <= 0)) {
@@ -369,7 +383,7 @@ namespace craft {
                 if ((child->_mask != MaskType::none) && child->isDirty() && child->parent() && !hidden) {
                     _addDirty(child->parent()->globalBounds);
                 }
-                child->_dirty = false;
+                child->_setClean();
                 if (child->hasChildren()) _traverse(display, child->firstChild(), false, t, isMask, true);
                 child = child->next();
                 continue;
@@ -386,8 +400,20 @@ namespace craft {
             // Get child to calculate global bounds
             child->transform(t);
 
+            // If only an area of the child is dirty, redraw that area and nothing else of
+            // the child. Its children are redrawn inside the area, because every object
+            // that is in a dirty area is drawn there, and they are not forced dirty
+            bool partlyDirty = child->_isPartlyDirty();
+            if (partlyDirty) {
+                ClipRect* a = &child->_partialDirty->area;
+                Rect area(a->x, a->y, a->width, a->height);
+                area.transform(child->_transform);
+                ClipRect global(&area);
+                _addDirty(&global);
+            }
+
             // If child is dirty, include it's old position
-            if (child->isDirty() && !child->cleanBounds->isEmpty()) {
+            else if (child->isDirty() && !child->cleanBounds->isEmpty()) {
                 _addDirty(child->cleanBounds);
                 child->cleanBounds->clear();
             }
@@ -407,13 +433,13 @@ namespace craft {
                 _displayList->insertByPosition(child);
 
                 // Add current position to screen dirty area
-                if (child->isDirty()) _addDirty(child->globalBounds);
+                if (child->isDirty() && !partlyDirty) _addDirty(child->globalBounds);
                 child->cleanBounds->set(child->globalBounds);
             }
 
             // Recurse. The dirty flag is used here, then cleared
-            bool wasDirty = child->isDirty();
-            child->_dirty = false;
+            bool wasDirty = child->isDirty() && !partlyDirty;
+            child->_setClean();
             if (child->hasChildren()) _traverse(display, child->firstChild(), wasDirty, child->_transform, isMask || child->_mask != MaskType::none);
 
             // Next sibling

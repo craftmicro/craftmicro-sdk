@@ -91,10 +91,17 @@ namespace craft {
         void parts(bool grid, int32_t minDepth = INT16_MIN, int32_t maxDepth = INT16_MAX, bool redraw = true);
 
         /**
-         * @brief Add a placement to the layer and redraw this object
+         * @brief Redraw the area of a placement, where it is inside this object
+         *
+         * @param placement The placement
+         */
+        void dirtyPlacement(const PlacementData& placement);
+
+        /**
+         * @brief Add a placement to the layer and redraw the area of the placement
          *
          * The same as TileMap::addPlacement for this layer. If other TileMapLayer objects
-         * draw the same layer, call dirty() on them.
+         * draw the same layer, call dirtyPlacement on them.
          *
          * @param prefab The index of the prefab (the header of the map defines a name for each)
          * @param x The x position of the origin of the prefab, in pixels of the tile map
@@ -106,7 +113,7 @@ namespace craft {
         uint32_t addPlacement(uint16_t prefab, int16_t x, int16_t y, uint8_t flags = 0, uint8_t effect = 0);
 
         /**
-         * @brief Remove a placement from the layer and redraw this object
+         * @brief Remove a placement from the layer and redraw the area where it was
          *
          * The same as TileMap::removePlacement for this layer.
          *

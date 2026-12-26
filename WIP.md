@@ -28,6 +28,45 @@ Design notes for a cache of a branch of the display tree (not started):
   render mixes the branch with the objects under it, and covers only the
   dirty areas inside the display
 
+## 26 December 2026: dirty areas (issue #67)
+
+A display object can ask for the redraw of one area: `dirty(x, y, w, h)`, in
+the coordinates of the object. The flag `_dirty` and the area together give
+three states: clean (flag false), wholly dirty (flag true, area empty) and
+partly dirty (flag true, area not empty). `Stage::_traverse` adds the area of a
+partly dirty object to the dirty areas of the stage and does not force its
+children dirty. The children are still redrawn inside the area, because the
+stage draws every object that is in a dirty area. The area is in a struct
+(`DisplayObject::PartialDirty`) that is allocated at the first call, so an
+object that never uses it pays 4 bytes for the pointer.
+
+Changed with it:
+
+- `addChild` redraws only the child, and `removeChild` redraws only the areas
+  where the child and its children were drawn (kept in the same struct of the
+  parent, in stage coordinates). Before, both made the parent dirty, which
+  redrew every child. A removed child that was drawn outside the bounds of its
+  parent was not erased before
+- `addChildBefore` (now implemented) and `moveChildBefore`. `addChild`,
+  `addChildBefore`, `moveChildBefore` and `removeChild` take `redraw = false`
+  for a caller that knows no pixel changes
+- `World` moves characters in the list of children without a redraw, and adds
+  or removes a character without a redraw of the layers
+- `TileMapLayer` and `World` redraw only the bounding box of a placement that
+  is added or removed
+- `ClipRect::set(Rect*)` made a rect of 2 x 2 pixels from a rect without a
+  size, so a container without a size was in the display list
+
+Not done yet:
+
+- One area per object: two small areas far apart become one large area
+- The areas of removed children are also merged into one rectangle per parent
+- `visible(false)` and a change of alpha or filters still redraw the whole
+  object
+- Other objects could use an area (a `Text` whose last characters change, a
+  `LayeredSprite` whose frame changes only one layer). None does yet
+- Not measured on a board
+
 ## 26 December 2026: World (characters in depth order)
 
 `World` (`display/World.h`, `examples/017-world`) draws all layers of a
@@ -48,11 +87,12 @@ Not done yet:
 - Characters are not clipped to the view of the `World`. The stage has no
   clipping of children to a parent. Example 017 adds its panel after the
   `World`, so the panel covers a character that leaves the view
-- A change of a depth range does not redraw the object (on purpose: only the
-  pixels under the character can change, and those are redrawn because the
-  character moved). When two characters pass each other, or a character is
-  added or removed, the children are put in the list again, which redraws the
-  whole `World`
+- Nothing is redrawn because the order changes (see the next section). The
+  argument for this: the order of two objects matters only where they overlap,
+  and it changes only when a character has moved, which redraws the area where
+  that character was and the area where it is. `World` has no method to change
+  the depth offset of a character after `addCharacter`. If one is added, it
+  must call `dirty()` on the character, because the character has not moved
 - Each of the K + 1 objects of the character layer covers the whole view. In
   a dirty area the stage asks each of them for every line, and all but the
   first are blended over the line, also where they have no pixels. With many
@@ -63,8 +103,6 @@ Not done yet:
 - No collision: nothing stops a character from walking through a placement
 - `LayeredSprite::animation(index)` does not redraw the sprite. Example 017
   calls `dirty()` after it
-- `DisplayObject::addChildBefore` is declared and has no implementation.
-  `World` would use it to change the order of two children
 - `layered_sprite_to_h.py` makes a `LayeredSpriteData` from tiles of an
   image. `LayeredSprite` draws no partial alpha, so the script makes every
   pixel opaque or transparent
@@ -99,8 +137,6 @@ Done in step 1:
 
 Not done yet:
 
-- `TileMapLayer::addPlacement` and `removePlacement` redraw the whole object.
-  `DisplayObject` has no method to make only a part of an object dirty
 - To find the placements of a line, `TileMap::blendPlacements` searches the
   sorted list for the range of y that can reach the line (`maxAbove` and
   `maxBelow` of the prefab map), and then tests every placement in that range,

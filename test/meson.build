@@ -28,6 +28,7 @@ test_files = [
     './arduino/Arduino.cpp',
     './data/Pixmap.cpp',
     './display/TileMapLayer.cpp',
+    './display/Dirty.cpp',
     './display/World.cpp',
     './display/Render.cpp',
     './graphics/Bitmap.cpp',

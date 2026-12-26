@@ -156,20 +156,44 @@ namespace craft {
         bool hasParent();
 
         /**
-         * Add a display object to the top of the list
+         * @brief Add a display object to the top of the list of children
+         *
+         * The child is drawn in front of the other children. Only the area of the child
+         * is redrawn.
+         *
+         * @param child The object to add. It must not have a parent
+         * @param redraw If false, the area of the child is not redrawn. Pass false only if adding the child changes no pixel
          */
-        void addChild(DisplayObject* child);
+        void addChild(DisplayObject* child, bool redraw = true);
 
         /**
-         * Add a display object before a sibling object
+         * @brief Add a display object before another child, so that it is drawn behind it
+         *
+         * @param child The object to add. It must not have a parent
+         * @param sibling The child to add it before. If it is not a child of this object, the object is added to the top of the list
+         * @param redraw If false, the area of the child is not redrawn. Pass false only if adding the child changes no pixel
          */
-        void addChildBefore(DisplayObject* child, DisplayObject* sibling);
+        void addChildBefore(DisplayObject* child, DisplayObject* sibling, bool redraw = true);
 
         /**
-         * Remove a child from the list
-         * @param 	child 		The object to remove
+         * @brief Move a child to another place in the list of children
+         *
+         * @param child The child to move
+         * @param sibling The child to move it before. If it is not a child of this object, the child is moved to the top of the list
+         * @param redraw If false, the area of the child is not redrawn. Pass false only if every pixel that the new order changes is redrawn for another reason
          */
-        void removeChild(DisplayObject* child);
+        void moveChildBefore(DisplayObject* child, DisplayObject* sibling, bool redraw = true);
+
+        /**
+         * @brief Remove a child from the list. It is not deleted
+         *
+         * The areas where the child and its children were drawn are redrawn. The other
+         * children are not redrawn outside those areas.
+         *
+         * @param child The object to remove
+         * @param redraw If false, nothing is redrawn. Pass false only if removing the child changes no pixel
+         */
+        void removeChild(DisplayObject* child, bool redraw = true);
 
         /**
          * Remove a child from the list by ID
@@ -377,12 +401,31 @@ namespace craft {
         void globalToLocal(ClipRect* rect);
 
         /**
-         * Set dirty
+         * @brief Redraw the whole object and its children
          */
         void dirty();
 
         /**
-         * Check if object is dirty
+         * @brief Redraw one area of the object
+         *
+         * The stage redraws the area with every object that is drawn there, which
+         * includes the children of this object. Nothing outside the area is redrawn. If
+         * this is called more than once before a render, the smallest rectangle that
+         * holds all the areas is redrawn. If the whole object is already to be redrawn
+         * (see dirty()), the call changes nothing.
+         *
+         * The area is not limited to the width and height of the object, so an object
+         * can ask for the redraw of an area where only its children are drawn.
+         *
+         * @param x The x position of the area, from the position of the object (the coordinates in which its children are placed)
+         * @param y The y position of the area
+         * @param w The width of the area
+         * @param h The height of the area
+         */
+        void dirty(int16_t x, int16_t y, int16_t w, int16_t h);
+
+        /**
+         * @return true if the object, or an area of it, is redrawn at the next render
          */
         bool isDirty();
 
@@ -432,9 +475,70 @@ namespace craft {
         virtual void _removed(DisplayObject* child) {}
 
         /**
-         * Flag to indicate that the object needs to be redrawn
+         * Flag to indicate that the object needs to be redrawn. If the dirty area (see
+         * _partialDirty) is not empty, only that area is redrawn. Otherwise the whole
+         * object and its children are redrawn.
          */
         bool _dirty = true;
+
+        /**
+         * Areas to redraw that are not the whole object
+         */
+        struct PartialDirty {
+            /// The area given to dirty(x, y, w, h), in the coordinates of the object
+            ClipRect area;
+            /// The area where children that were removed were drawn, in the coordinates of the stage
+            ClipRect vacated;
+        };
+
+        /**
+         * Allocated when the object first needs it, and then kept. Most objects never do
+         */
+        PartialDirty* _partialDirty = nullptr;
+
+        /**
+         * @return true if only an area of the object is to be redrawn
+         */
+        bool _isPartlyDirty() {
+            return _dirty && _partialDirty && !_partialDirty->area.isEmpty();
+        }
+
+        /**
+         * Set the object to be redrawn completely, whether it is visible or not
+         */
+        void _setDirty() {
+            _dirty = true;
+            if (_partialDirty) _partialDirty->area.clear();
+        }
+
+        /**
+         * Set the object as not to be redrawn
+         */
+        void _setClean() {
+            _dirty = false;
+            if (_partialDirty) _partialDirty->area.clear();
+        }
+
+        /**
+         * Add the areas where an object and its children were last drawn to the
+         * vacated area of this object, and forget them in those objects
+         */
+        void _vacate(DisplayObject* object);
+
+        /**
+         * Put a child in the list before a sibling, or at the end
+         */
+        void _link(DisplayObject* child, DisplayObject* sibling);
+
+        /**
+         * Take a child out of the list
+         */
+        void _unlink(DisplayObject* child);
+
+        /**
+         * Remove all children
+         */
+        void _removeAllChildren(bool free, bool redraw);
 
         /**
          * Visibility of the object. If false, object is updated but not rendered.
