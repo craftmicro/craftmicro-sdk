@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Craft Micro SDK is a C++ library for graphical apps on microcontrollers, built on the Arduino framework (tested on Teensy 3.6 and ESP32). It is pre-alpha. It has no external dependencies, and contributions must not add any; the application supplies the display driver. It is a library only: there is no firmware target in this repo, so it is compiled through a separate PlatformIO project.
 
-`WIP.md` is the author's log of the current work in progress. Read it before continuing unfinished work. Completed work is recorded in `CHANGELOG.md`.
+`WIP.md` is the author's log of the current work in progress. Read it before continuing unfinished work. Completed work is recorded in `CHANGELOG.md`. Frame times measured on boards (adapters, transfer buffers, DMA, a framebuffer in PSRAM) are collected in `MEASUREMENTS.md`: add new measurements there, not to `WIP.md`, and give the frames per second with every time.
 
 ## Commands
 

@@ -44,6 +44,8 @@ The same comparison on the original ESP32: an ESP32-WROVER-B (ESP32-DevKitC V4) 
 
 About 30.7 ms of a full redraw is the time the pixels take on the SPI bus at 40 MHz. LovyanGFX is the only one of these that sends with DMA on the original ESP32: the Adafruit GFX library has DMA for the ESP32-S2 and ESP32-S3 but not for this chip, so `-DUSE_SPI_DMA` changes nothing there. On the original ESP32, set `cfg.dma_channel = SPI_DMA_CH_AUTO` in the configuration of the LovyanGFX bus, or it does not send with DMA. For this panel, rotation 3 of LovyanGFX shows the picture the same way as rotation 1 of TFT_eSPI.
 
+`MEASUREMENTS.md` in the root of the repository has all measurements, including the idle times, the builds without PSRAM and a framebuffer of the whole display in PSRAM.
+
 On an ESP32 with PSRAM, the heap gives large blocks from the PSRAM, and the SPI hardware cannot send from PSRAM with DMA. Craft Micro therefore takes its transfer buffers from internal RAM. A framebuffer that the adapter or the sketch allocates itself is not affected by this.
 
 - **LovyanGFX** is configured in the sketch, with a class that names the panel, the bus and the pins. It supports many display chips and buses, and has ready-made configurations for many boards.
