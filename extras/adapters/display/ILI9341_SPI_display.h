@@ -31,8 +31,8 @@
  * Pass false as the last constructor argument to send without DMA, through the
  * SPI object and with one buffer. Which is faster depends on what the sketch
  * redraws. Measured on an ESP32-WROVER-B at 40 MHz:
- *   - Every pixel redrawn: 47.4 ms with DMA, 75.1 ms without.
- *   - Frames that change 5 small areas: 12.7 ms with DMA, 12.0 ms without,
+ *   - Every pixel redrawn: 45.8 ms with DMA, 74.8 ms without.
+ *   - Frames that change 5 small areas: 12.2 ms with DMA, 11.5 ms without,
  *     because the SPI driver of the ESP32 framework takes longer for each of
  *     the short transfers that set the area.
  *
@@ -219,7 +219,7 @@ namespace craft {
                 _transfer = {};
                 _transfer.length = (size_t)remaining * 8;
                 _transfer.tx_buffer = p;
-                _pending = (spi_device_queue_trans(_spi, &_transfer, portMAX_DELAY) == ESP_OK);
+                _pending = (spi_device_polling_start(_spi, &_transfer, portMAX_DELAY) == ESP_OK);
             }
             else {
                 _send(p, remaining);
@@ -254,7 +254,12 @@ namespace craft {
         static const int MAX_TRANSFER = 32768;
 
         spi_device_handle_t _spi = nullptr;
-        // A transfer that was started with DMA and has not been waited for
+        // A transfer that was started with DMA and has not been waited for. It is
+        // started with spi_device_polling_start, which returns while the bytes
+        // are sent and uses no interrupt. spi_device_queue_trans was 0.6 to 0.7 ms
+        // slower for a full redraw of 240x240 (GC9A01_SPI_display.h on an ESP32-S3
+        // at 80 MHz), because it
+        // passes each transfer through a queue and an interrupt
         spi_transaction_t _transfer;
         bool _pending = false;
         // Bytes of the area given to drawBegin that are not sent yet
@@ -265,8 +270,7 @@ namespace craft {
          */
         void _wait() {
             if (!_pending) return;
-            spi_transaction_t* done;
-            spi_device_get_trans_result(_spi, &done, portMAX_DELAY);
+            spi_device_polling_end(_spi, portMAX_DELAY);
             _pending = false;
         }
 
@@ -322,21 +326,28 @@ namespace craft {
         }
 
         /**
-         * @brief Begin a series of commands or pixels: select the display
+         * @brief Begin a series of commands or pixels: take the bus and select the display
          */
         void _begin() {
             if (!_dma) SPI.beginTransaction(_settings);
+#if defined(ESP32)
+            // The driver then does not take and release the bus for every transfer
+            if (_dma) spi_device_acquire_bus(_spi, portMAX_DELAY);
+#endif
             digitalWrite(_cs, LOW);
         }
 
         /**
-         * @brief End the series: wait for the last transfer and deselect the display
+         * @brief End the series: wait for the last transfer, deselect the display and release the bus
          */
         void _end() {
 #if defined(ESP32)
             _wait();
 #endif
             digitalWrite(_cs, HIGH);
+#if defined(ESP32)
+            if (_dma) spi_device_release_bus(_spi);
+#endif
             if (!_dma) SPI.endTransaction();
         }
 
