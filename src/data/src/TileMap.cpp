@@ -270,6 +270,18 @@ namespace craft {
         return false;
     }
 
+    bool TileMap::placementBounds(const PlacementData& placement, int32_t& x, int32_t& y, int32_t& w, int32_t& h) const {
+        if (placement.prefab >= prefabMap->prefabCount) return false;
+        // A flipped placement is mirrored inside the bounding box of its prefab, so
+        // the area is the same
+        const PrefabData& prefab = prefabMap->prefabs[placement.prefab];
+        x = (int32_t)placement.x + prefab.x;
+        y = (int32_t)placement.y + prefab.y;
+        w = prefab.width;
+        h = prefab.height;
+        return true;
+    }
+
     bool TileMap::getPlacement(uint8_t layer, uint32_t id, PlacementData& placement) const {
         if (layer >= map->layerCount) return false;
         const LayerState& state = _layers[layer];

@@ -7,15 +7,32 @@
 using namespace craft;
 
 namespace {
+    // A display without a framebuffer, which counts the pixels that are sent to it
     class WorldDisplay : public Display {
     public:
         std::vector<uint8_t> pixels;
+        ClipRect area;
+        int cursor = 0;
+        int sent = 0;
         WorldDisplay(int w, int h) {
             pixelFormat = PixelFormat::RGB888;
             width = w;
             height = h;
+            bufferPixels = w;
             pixels.resize(w * h * 3);
-            framebuffer = pixels.data();
+        }
+        void drawBegin(ClipRect* a) override {
+            area = *a;
+            cursor = 0;
+        }
+        void drawPixels888(const uint8_t* data, int count) override {
+            sent += count;
+            while (count--) {
+                int x = area.x + cursor % area.width;
+                int y = area.y + cursor / area.width;
+                for (int i = 0; i < 3; i++) pixels[(y * width + x) * 3 + i] = *data++;
+                cursor++;
+            }
         }
         uint32_t at(int x, int y) {
             uint8_t* p = &pixels[(y * width + x) * 3];
@@ -114,9 +131,13 @@ namespace {
             world->addCharacter(box);
             return box;
         }
+        // The number of pixels that the last check sent to the display, before its full redraw
+        int redrawn = 0;
         void check(std::vector<uint32_t> expected) {
             // The picture after drawing only what changed
+            display.sent = 0;
             app.update();
+            redrawn = display.sent;
             std::vector<uint32_t> actual;
             for (int y = 0; y < display.height; y++) {
                 for (int x = 0; x < display.width; x++) actual.push_back(display.at(x, y));
@@ -170,6 +191,8 @@ TEST_CASE("World draws a character in front of or behind a placement by depth") 
         _, _, _, _, _, _,
         _, _, _, _, _, _,
     });
+    // Only the area where the character was and is: 2 x 3 pixels
+    CHECK(f.redrawn == 6);
     // One line higher: the character is behind
     hero->y(3);
     f.check({
@@ -229,6 +252,9 @@ TEST_CASE("World draws characters in the order of their depth") {
         _, _, K, K, W, _,
         _, _, K, K, _, _,
     });
+    // The two characters change their order. Only the rectangle that holds black
+    // before and after is redrawn (3 x 5 pixels), not the whole view (36 pixels)
+    CHECK(f.redrawn == 15);
     // White walks up behind the green tile
     white->x(3);
     white->y(3);
@@ -252,6 +278,8 @@ TEST_CASE("World draws characters in the order of their depth") {
         _, _, _, _, _, _,
         _, _, _, _, _, _,
     });
+    // Only the area where the character was
+    CHECK(f.redrawn == 4);
     CHECK(black->y() == 6);
     black->recycle();
 }
@@ -271,7 +299,19 @@ TEST_CASE("World draws a placement that is added in depth order") {
         _, _, _, W, B, B,
         _, _, _, _, B, B,
     });
+    // Only the rectangle that holds the new character and the placement (3 x 3 pixels)
+    CHECK(f.redrawn == 9);
     CHECK(f.world->removePlacement(1, front));
+    f.check({
+        R, R, _, _, _, _,
+        R, R, _, _, _, _,
+        _, _, G, G, _, _,
+        _, _, G, W, W, _,
+        _, _, _, W, W, _,
+        _, _, _, _, _, _,
+    });
+    // Only the area where the placement was
+    CHECK(f.redrawn == 4);
     f.world->addPlacement(1, BLUE, 4, 4);
     f.check({
         R, R, _, _, _, _,

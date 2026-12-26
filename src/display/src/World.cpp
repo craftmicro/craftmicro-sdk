@@ -78,15 +78,28 @@ namespace craft {
 
     void World::addCharacter(DisplayObject* character, float_t depthOffset) {
         if (_characterCount == _characterCapacity) {
-            Character* larger = new Character[_characterCapacity + 4];
-            if (_characterCount) memcpy(larger, _characters, _characterCount * sizeof(Character));
+            // One object of the character layer more than there are characters
+            Character* characters = new Character[_characterCapacity + 4];
+            TileMapLayer** slices = new TileMapLayer*[_characterCapacity + 5];
+            if (_characterCount) memcpy(characters, _characters, _characterCount * sizeof(Character));
+            memcpy(slices, _slices, _sliceCount * sizeof(TileMapLayer*));
             delete[] _characters;
-            _characters = larger;
+            delete[] _slices;
+            _characters = characters;
+            _slices = slices;
             _characterCapacity += 4;
         }
+        // The new object of the character layer goes after the others, and the
+        // character goes before it. The new object is not redrawn: it will draw
+        // placements that the object before it has drawn until now, so no pixel changes.
+        // The character is redrawn, which also redraws what is in front of it
+        TileMapLayer* slice = _createLayer(_characterLayer);
+        DisplayObject* above = (_characterLayer + 1 < _tileMap->map->layerCount) ? _layers[_characterLayer + 1] : nullptr;
+        _content->addChildBefore(slice, above, false);
+        _content->addChildBefore(character, slice);
+        _slices[_sliceCount++] = slice;
         _characters[_characterCount++] = { character, depthOffset, 0 };
-        _sort();
-        _arrange();
+        _sort(true);
     }
 
     bool World::removeCharacter(DisplayObject* character) {
@@ -94,8 +107,14 @@ namespace craft {
             if (_characters[i].object != character) continue;
             for (uint16_t j = i + 1; j < _characterCount; j++) _characters[j - 1] = _characters[j];
             _characterCount--;
+            // The area where the character was is redrawn. The last object of the
+            // character layer is removed without a redraw: the object before it draws
+            // its placements from now on, so no pixel changes
             _content->removeChild(character);
-            _arrange();
+            TileMapLayer* slice = _slices[--_sliceCount];
+            _content->removeChild(slice, false);
+            slice->recycle();
+            _sort(true);
             return true;
         }
         return false;
@@ -107,61 +126,48 @@ namespace craft {
 
     uint32_t World::addPlacement(uint8_t layer, uint16_t prefab, int16_t x, int16_t y, uint8_t flags, uint8_t effect) {
         uint32_t id = _tileMap->addPlacement(layer, prefab, x, y, flags, effect);
-        if (id == CRAFTMICRO_TILEMAP_NO_PLACEMENT) return id;
-        if (layer == _characterLayer) {
-            for (uint16_t i = 0; i < _sliceCount; i++) _slices[i]->dirty();
-        }
-        else {
-            _layers[layer]->dirty();
-        }
+        PlacementData placement;
+        if (_tileMap->getPlacement(layer, id, placement)) _dirtyPlacement(placement);
         return id;
     }
 
     bool World::removePlacement(uint8_t layer, uint32_t id) {
+        PlacementData placement;
+        if (!_tileMap->getPlacement(layer, id, placement)) return false;
         if (!_tileMap->removePlacement(layer, id)) return false;
-        if (layer == _characterLayer) {
-            for (uint16_t i = 0; i < _sliceCount; i++) _slices[i]->dirty();
-        }
-        else {
-            _layers[layer]->dirty();
-        }
+        _dirtyPlacement(placement);
         return true;
     }
 
-    void World::_arrange() {
-        // The character layer needs one object more than there are characters
-        uint16_t needed = _characterCount + 1;
-        if (needed != _sliceCount) {
-            TileMapLayer** slices = new TileMapLayer*[needed];
-            for (uint16_t i = 0; i < needed; i++) {
-                slices[i] = (i < _sliceCount) ? _slices[i] : _createLayer(_characterLayer);
-            }
-            for (uint16_t i = needed; i < _sliceCount; i++) {
-                _content->removeChild(_slices[i]);
-                _slices[i]->recycle();
-            }
-            delete[] _slices;
-            _slices = slices;
-            _sliceCount = needed;
-        }
-        // Children are drawn in the order of the list: the layers under the character
-        // layer, then its objects with one character between each two, then the layers over it
-        _content->removeAllChildren(false);
-        uint8_t count = _tileMap->map->layerCount;
-        for (uint8_t i = 0; i < _characterLayer; i++) _content->addChild(_layers[i]);
-        for (uint16_t i = 0; i < _sliceCount; i++) {
-            _content->addChild(_slices[i]);
-            if (i < _characterCount) _content->addChild(_characters[i].object);
-        }
-        for (uint8_t i = _characterLayer + 1; i < count; i++) _content->addChild(_layers[i]);
-        // Every object is redrawn, so the ranges can be set without a redraw of their own
-        _sort();
+    void World::_dirtyPlacement(const PlacementData& placement) {
+        int32_t x, y, w, h;
+        if (!_tileMap->placementBounds(placement, x, y, w, h)) return;
+        // Only the part inside the view. The positions of the content are in pixels of
+        // the tile map, and the redraw of an area of the content redraws every layer
+        // and character in that area
+        if (x < _viewX) { w -= _viewX - x; x = _viewX; }
+        if (y < _viewY) { h -= _viewY - y; y = _viewY; }
+        if (x + w > _viewX + _viewWidth) w = _viewX + _viewWidth - x;
+        if (y + h > _viewY + _viewHeight) h = _viewY + _viewHeight - y;
+        if ((w > 0) && (h > 0)) _content->dirty(x, y, w, h);
     }
 
-    void World::_sort() {
+    void World::_arrange() {
+        // Children are drawn in the order of the list: the layers under the character
+        // layer, then the first object of the character layer, then the layers over it.
+        // addCharacter adds a character and one more object of the character layer
+        _slices = new TileMapLayer*[1];
+        _slices[0] = _createLayer(_characterLayer);
+        _sliceCount = 1;
+        uint8_t count = _tileMap->map->layerCount;
+        for (uint8_t i = 0; i < _characterLayer; i++) _content->addChild(_layers[i]);
+        _content->addChild(_slices[0]);
+        for (uint8_t i = _characterLayer + 1; i < count; i++) _content->addChild(_layers[i]);
+    }
+
+    void World::_sort(bool place) {
         // The characters move little between two frames, so the list is nearly sorted
         // and an insertion sort does few steps
-        bool changed = false;
         for (uint16_t i = 0; i < _characterCount; i++) {
             Character c = _characters[i];
             c.depth = (int32_t)floorf(c.object->y() + c.depthOffset);
@@ -169,21 +175,23 @@ namespace craft {
             while ((j > 0) && (_characters[j - 1].depth > c.depth)) {
                 _characters[j] = _characters[j - 1];
                 j--;
-                changed = true;
+                place = true;
             }
             _characters[j] = c;
         }
-        if (changed && (_sliceCount == _characterCount + 1)) {
-            // Two characters passed each other, so the order of the children changes
-            _arrange();
-            return;
+        // In the list of children, character i is between object i and object i + 1 of
+        // the character layer. The characters are moved in the list without a redraw.
+        // The order of two objects matters only where they overlap. The order changes
+        // only when a character has moved, and the stage redraws the area where that
+        // character was and the area where it is now
+        if (place) {
+            for (uint16_t i = 0; i < _characterCount; i++) {
+                _content->moveChildBefore(_characters[i].object, _slices[i + 1], false);
+            }
         }
-        if (_sliceCount != _characterCount + 1) return;
         // Object i draws the placements that are behind character i and in front of
         // character i - 1. A placement is behind a character whose depth line is at or
-        // below its own. No redraw is asked for: a range changes only when a character
-        // moves, and the order of a placement and a character matters only where the
-        // character is, which is redrawn because the character moved
+        // below its own. No redraw is asked for, for the same reason
         for (uint16_t i = 0; i < _sliceCount; i++) {
             int32_t minDepth = (i == 0) ? INT16_MIN : _characters[i - 1].depth + 1;
             int32_t maxDepth = (i == _characterCount) ? INT16_MAX : _characters[i].depth;

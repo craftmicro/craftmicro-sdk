@@ -18,6 +18,7 @@ namespace craft {
      **/
     DisplayObject::~DisplayObject() {
         reset();
+        delete _partialDirty;
         delete renderBounds;
         delete cleanBounds;
         delete globalBounds;
@@ -30,11 +31,14 @@ namespace craft {
      */
     void DisplayObject::reset() {
         clearFilters();
-        removeAllChildren();
+        // The areas of the children are not redrawn: the object is being destroyed, or
+        // it is set dirty below
+        _removeAllChildren(true, false);
         id = 0;
         _ox = 0.0;
         _oy = 0.0;
-        _dirty = true;
+        _setDirty();
+        if (_partialDirty) _partialDirty->vacated.clear();
         _visible = true;
         _active = true;
         _mask = MaskType::none;
@@ -49,7 +53,7 @@ namespace craft {
 
     void DisplayObject::visible(bool v) {
         _visible = v;
-        _dirty = true;
+        _setDirty();
     }
 
     /**
@@ -99,52 +103,75 @@ namespace craft {
         return (_parent != 0);
     }
 
-    /**
-     * Add a child to the list
-     */
-    void DisplayObject::addChild(DisplayObject* child) {
-        //Serial.println("DisplayObject::addChild");
-        if (!_children) {
-            _children = child;
-            child->_parent = this;
-            child->_next = 0;
+    void DisplayObject::_link(DisplayObject* child, DisplayObject* sibling) {
+        if (sibling && (sibling->_parent != this)) sibling = nullptr;
+        child->_parent = this;
+        child->_next = sibling;
+        child->_prev = sibling ? sibling->_prev : _childrenTop;
+        if (child->_prev) child->_prev->_next = child;
+        else _children = child;
+        if (sibling) sibling->_prev = child;
+        else _childrenTop = child;
+    }
+
+    void DisplayObject::_unlink(DisplayObject* child) {
+        if (child->_next) child->_next->_prev = child->_prev;
+        else _childrenTop = child->_prev;
+        if (child->_prev) child->_prev->_next = child->_next;
+        else _children = child->_next;
+        child->_parent = 0;
+        child->_next = 0;
+        child->_prev = 0;
+    }
+
+    void DisplayObject::_vacate(DisplayObject* object) {
+        if (!object->cleanBounds->isEmpty()) {
+            if (!_partialDirty) _partialDirty = new PartialDirty();
+            _partialDirty->vacated.grow(object->cleanBounds);
+            object->cleanBounds->clear();
         }
-        else {
-            _childrenTop->_add(child);
+        if (object->_partialDirty && !object->_partialDirty->vacated.isEmpty()) {
+            if (!_partialDirty) _partialDirty = new PartialDirty();
+            _partialDirty->vacated.grow(&object->_partialDirty->vacated);
+            object->_partialDirty->vacated.clear();
         }
-        _childrenTop = child;
-        dirty();
+        DisplayObject* child = object->_children;
+        while (child) {
+            _vacate(child);
+            child = child->_next;
+        }
+    }
+
+    void DisplayObject::addChild(DisplayObject* child, bool redraw) {
+        addChildBefore(child, nullptr, redraw);
+    }
+
+    void DisplayObject::addChildBefore(DisplayObject* child, DisplayObject* sibling, bool redraw) {
+        _link(child, sibling);
+        // Only the child needs to be drawn. A child that is a mask makes the stage
+        // redraw this object as well
+        if (redraw) child->dirty();
+        else child->_setClean();
         _added(child);
     }
 
-    /*
-     * Remove a child from the list
-     * @param 	child 		The widget to remove
-     */
-    void DisplayObject::removeChild(DisplayObject* child) {
-        if (!_children) return;
-        DisplayObject* displayObject = _children;
-        while (displayObject) {
-            if (displayObject == child) {
-                if (displayObject->_next) {
-                    displayObject->_next->_prev = displayObject->_prev;
-                }
-                if (displayObject->_prev) {
-                    displayObject->_prev->_next = displayObject->_next;
-                }
-                if (_children == displayObject) {
-                    _children = displayObject->_next;
-                }
-                if (_childrenTop == displayObject) {
-                    _childrenTop = displayObject->_prev;
-                }
-                displayObject->_parent = 0;
-                dirty();
-                _removed(child);
-                break;
-            }
-            displayObject = displayObject->next();
+    void DisplayObject::moveChildBefore(DisplayObject* child, DisplayObject* sibling, bool redraw) {
+        if ((child->_parent != this) || (child == sibling)) return;
+        _unlink(child);
+        _link(child, sibling);
+        if (redraw) child->dirty();
+    }
+
+    void DisplayObject::removeChild(DisplayObject* child, bool redraw) {
+        if (!child || (child->_parent != this)) return;
+        _unlink(child);
+        if (redraw) {
+            // Redraw where the child and its children were. A mask changes how this
+            // whole object is drawn
+            _vacate(child);
+            if (child->_mask != MaskType::none) dirty();
         }
+        _removed(child);
     }
 
     /*
@@ -152,25 +179,10 @@ namespace craft {
      * @param 	id 		The ID of the widget to remove
      */
     void DisplayObject::removeChild(uint32_t id) {
-        if (!_children) return;
         DisplayObject* displayObject = _children;
         while (displayObject) {
             if (displayObject->id == id) {
-                if (displayObject->_next) {
-                    displayObject->_next->_prev = displayObject->_prev;
-                }
-                if (displayObject->_prev) {
-                    displayObject->_prev->_next = displayObject->_next;
-                }
-                if (_children == displayObject) {
-                    _children = displayObject->_next;
-                }
-                if (_childrenTop == displayObject) {
-                    _childrenTop = displayObject->_prev;
-                }
-                displayObject->_parent = 0;
-                dirty();
-                _removed(displayObject);
+                removeChild(displayObject);
                 break;
             }
             displayObject = displayObject->next();
@@ -181,23 +193,27 @@ namespace craft {
      * Remove all children from the list
      */
     void DisplayObject::removeAllChildren(bool free) {
-        if (!_children) return;
+        _removeAllChildren(free, true);
+    }
+
+    void DisplayObject::_removeAllChildren(bool free, bool redraw) {
         DisplayObject* displayObject = _children;
         DisplayObject* nextDisplayObject;
-        while (displayObject) {
-            nextDisplayObject = displayObject->next();
-            _removed(displayObject);
-            if (free) delete displayObject;
-            else {
-                displayObject->_parent = 0;
-                displayObject->_next = 0;
-                displayObject->_prev = 0;
-            }
-            displayObject = nextDisplayObject;
-        }
         _children = 0;
         _childrenTop = 0;
-        dirty();
+        while (displayObject) {
+            nextDisplayObject = displayObject->next();
+            if (redraw) {
+                _vacate(displayObject);
+                if (displayObject->_mask != MaskType::none) dirty();
+            }
+            _removed(displayObject);
+            displayObject->_parent = 0;
+            displayObject->_next = 0;
+            displayObject->_prev = 0;
+            if (free) delete displayObject;
+            displayObject = nextDisplayObject;
+        }
     }
 
     /**
@@ -375,7 +391,7 @@ namespace craft {
             _ox = floor(_ox);
             _oy = floor(_oy);
         }
-        _dirty = true;
+        _setDirty();
     }
 
     /*
@@ -515,7 +531,17 @@ namespace craft {
      * Set self to dirty
      */
     void DisplayObject::dirty() {
-        if (_visible) _dirty = true;
+        if (_visible) _setDirty();
+    }
+
+    void DisplayObject::dirty(int16_t x, int16_t y, int16_t w, int16_t h) {
+        if (!_visible || (w <= 0) || (h <= 0)) return;
+        // The whole object is redrawn already
+        if (_dirty && !_isPartlyDirty()) return;
+        if (!_partialDirty) _partialDirty = new PartialDirty();
+        ClipRect area(x, y, w, h);
+        _partialDirty->area.grow(&area);
+        _dirty = true;
     }
 
     /**
