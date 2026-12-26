@@ -13,7 +13,7 @@ Craft Micro does not drive a display itself. A display adapter is a small class,
 |---|---|---|---|
 | `TFT_eSPI_display.h` | `craft::TFTeSPIDisplay` | [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | LilyGo T-Display S3, Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341 |
 | `ILI9341_t3_display.h` | `craft::ILI9341t3Display` | [ILI9341_t3](https://github.com/PaulStoffregen/ILI9341_t3) | Teensy 3.6 with a 320x240 ILI9341 |
-| `Adafruit_SPITFT_display.h` | `craft::AdafruitSPITFTDisplay` | [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) with one of Adafruit's display drivers (for example Adafruit_GC9A01A, Adafruit_ILI9341, Adafruit_ST7789) | Waveshare ESP32-S3-LCD-1.28-B |
+| `Adafruit_SPITFT_display.h` | `craft::AdafruitSPITFTDisplay` | [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) with one of Adafruit's display drivers (for example Adafruit_GC9A01A, Adafruit_ILI9341, Adafruit_ST7789) | Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341 |
 | `LovyanGFX_display.h` | `craft::LovyanGFXDisplay` | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) | Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341 |
 | `GC9A01_SPI_display.h` | `craft::GC9A01Display` | None (uses the framework's SPI library). For a 240x240 GC9A01 display on SPI; the default pins are those of the Waveshare ESP32-S3-LCD-1.28 | Waveshare ESP32-S3-LCD-1.28-B |
 | `ILI9341_SPI_display.h` | `craft::ILI9341Display` | None (uses the framework's SPI library). For a 240x320 ILI9341 display on SPI; the default pins are those of the wiring it was tested with (see the top of the file) | ESP32-WROVER-B (ESP32-DevKitC V4) |
@@ -39,9 +39,10 @@ The same comparison on the original ESP32: an ESP32-WROVER-B (ESP32-DevKitC V4) 
 |---|---|---|
 | `LovyanGFX_display.h` with DMA | 11.9 ms (84 fps) | 45.6 ms (21.9 fps) |
 | `TFT_eSPI_display.h` | 11.7 ms (86 fps) | 73.7 ms (13.6 fps) |
+| `Adafruit_SPITFT_display.h` | 11.2 ms (89 fps) | 74.3 ms (13.5 fps) |
 | `ILI9341_SPI_display.h` | 11.3 ms (89 fps) | 74.9 ms (13.3 fps) |
 
-About 30.7 ms of a full redraw is the time the pixels take on the SPI bus at 40 MHz. On the original ESP32, set `cfg.dma_channel = SPI_DMA_CH_AUTO` in the configuration of the LovyanGFX bus, or it does not send with DMA. For this panel, rotation 3 of LovyanGFX shows the picture the same way as rotation 1 of TFT_eSPI.
+About 30.7 ms of a full redraw is the time the pixels take on the SPI bus at 40 MHz. LovyanGFX is the only one of these that sends with DMA on the original ESP32: the Adafruit GFX library has DMA for the ESP32-S2 and ESP32-S3 but not for this chip, so `-DUSE_SPI_DMA` changes nothing there. On the original ESP32, set `cfg.dma_channel = SPI_DMA_CH_AUTO` in the configuration of the LovyanGFX bus, or it does not send with DMA. For this panel, rotation 3 of LovyanGFX shows the picture the same way as rotation 1 of TFT_eSPI.
 
 On an ESP32 with PSRAM, the heap gives large blocks from the PSRAM, and the SPI hardware cannot send from PSRAM with DMA. Craft Micro therefore takes its transfer buffers from internal RAM. A framebuffer that the adapter or the sketch allocates itself is not affected by this.
 
