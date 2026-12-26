@@ -5,6 +5,9 @@ difficult to keep track of the current state of the library. This file is for
 recording what's currently being worked on (before it gets moved to the
 CHANGELOG).
 
+Frame times measured on boards are not kept here: they are in
+`MEASUREMENTS.md`.
+
 ## 25 December 2026
 
 Public properties that change how an object is drawn but do not mark it dirty.

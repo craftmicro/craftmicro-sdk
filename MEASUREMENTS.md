@@ -1,0 +1,149 @@
+# Craft Micro SDK - display measurements
+
+Measured frame times of the SDK on real boards, with different display
+adapters and different ways of buffering the pixels (one transfer buffer, two
+transfer buffers with DMA, a framebuffer of the whole display). Add new
+measurements here, not to `WIP.md`.
+
+## How the times are measured
+
+All times are for the scene of `examples/012-benchmark` unless a row says
+otherwise, built with `-O2`. The sketch renders 100 frames in each of three
+modes and prints the average time of one frame:
+
+- **Idle:** nothing changes, so nothing is composed or sent.
+- **Animated:** a few objects move. On a 320x240 display about 4,500 pixels
+  are sent per frame, in 5 areas.
+- **Full redraw:** every pixel is composed and sent.
+
+`../sdk-testing/025-benchmark` builds this sketch for the boards below. Every
+time is followed by the frames per second it corresponds to. The transfer
+buffer has the default size (`Display::bufferPixels` = 4096 pixels, 8,192
+bytes) in every row.
+
+A frame time is the time to compose the pixels plus the time to send them,
+unless the adapter sends with DMA: then a block is sent while the next block
+is composed, and the two times overlap.
+
+## ESP32-WROVER-B, ILI9341 320x240 on SPI
+
+ESP32-DevKitC V4 (original ESP32, two cores at 240 MHz, 8 MB PSRAM), display
+on a breadboard, `espressif32@9.0.0`. The bus time of a full redraw is 30.7 ms
+at 40 MHz (153,600 bytes).
+
+### Adapters, 40 MHz, PSRAM enabled (26 December 2026)
+
+Built with `-DBOARD_HAS_PSRAM`. The transfer buffers are in internal RAM.
+
+| Adapter | Idle | Animated | Full redraw |
+|---|---|---|---|
+| `LovyanGFX_display.h`, two buffers, DMA | 147 µs (6,803 fps) | 11,932 µs (83.8 fps) | 45,630 µs (21.9 fps) |
+| `TFT_eSPI_display.h` | 245 µs (4,082 fps) | 11,660 µs (85.8 fps) | 73,715 µs (13.6 fps) |
+| `Adafruit_SPITFT_display.h` | 110 µs (9,091 fps) | 11,197 µs (89.3 fps) | 74,323 µs (13.5 fps) |
+| `Adafruit_SPITFT_display.h` with `-DUSE_SPI_DMA` | 110 µs (9,091 fps) | 11,204 µs (89.3 fps) | 74,332 µs (13.5 fps) |
+| `ILI9341_SPI_display.h` | 110 µs (9,091 fps) | 11,278 µs (88.7 fps) | 74,925 µs (13.3 fps) |
+
+- The Adafruit GFX library has no DMA on the original ESP32, so
+  `-DUSE_SPI_DMA` changes nothing there.
+- With DMA, the full redraw takes as long as composing alone (45,550 µs, see
+  the framebuffer table): the bus time is hidden completely.
+
+### Without PSRAM, 40 MHz (26 December 2026)
+
+Built without `-DBOARD_HAS_PSRAM`. This is also what an ESP32-WROOM-32D should
+give, because it has the same chip and no PSRAM (not measured on one).
+
+| Adapter | Idle | Animated | Full redraw |
+|---|---|---|---|
+| `LovyanGFX_display.h`, two buffers, DMA | 210 µs (4,762 fps) | 12,612 µs (79.3 fps) | 46,578 µs (21.5 fps) |
+| `TFT_eSPI_display.h` | 128 µs (7,813 fps) | 11,726 µs (85.3 fps) | 74,530 µs (13.4 fps) |
+
+### Transfer buffers in PSRAM (the fault fixed in pull request #120)
+
+Before the fix, a build with `-DBOARD_HAS_PSRAM` got its transfer buffers from
+the PSRAM (addresses from `0x3F800000`), and the SPI hardware cannot send from
+PSRAM with DMA. `Display` now takes them from internal RAM.
+
+| Adapter | Transfer buffers | Idle | Animated | Full redraw |
+|---|---|---|---|---|
+| `LovyanGFX_display.h` | in PSRAM (before) | 144 µs (6,944 fps) | 11,008 µs (90.8 fps) | 71,482 µs (14.0 fps) |
+| `LovyanGFX_display.h` | in internal RAM (after) | 147 µs (6,803 fps) | 11,932 µs (83.8 fps) | 45,630 µs (21.9 fps) |
+| `TFT_eSPI_display.h` | in PSRAM (before) | 428 µs (2,336 fps) | 11,204 µs (89.3 fps) | 71,785 µs (13.9 fps) |
+| `TFT_eSPI_display.h` | in internal RAM (after) | 245 µs (4,082 fps) | 11,660 µs (85.8 fps) | 73,715 µs (13.6 fps) |
+
+- With LovyanGFX, small blocks were about 0.9 ms per frame faster when they
+  were sent without DMA (the "before" row). The comment at the top of
+  `drawPixels565` in `LovyanGFX_display.h` describes a possible change that
+  uses this; it waits for measurements on more boards.
+- The idle time is higher in builds with PSRAM enabled. The cause is not
+  known.
+
+### A framebuffer of the whole display (26 December 2026)
+
+A test display in `../sdk-testing/025-benchmark` (`FramebufferDisplay`) sets
+`Display::framebuffer` to 153,600 bytes. The stage composes each dirty area
+into the framebuffer, and `drawEnd` then sends that area with LovyanGFX
+without DMA. 40 MHz, PSRAM enabled.
+
+| Configuration | Idle | Animated | Full redraw |
+|---|---|---|---|
+| Framebuffer in PSRAM, sent | 111 µs (9,009 fps) | 11,241 µs (89.0 fps) | 81,491 µs (12.3 fps) |
+| Framebuffer in PSRAM, nothing sent | 111 µs (9,009 fps) | 8,726 µs (114.6 fps) | 49,197 µs (20.3 fps) |
+| Transfer buffer in internal RAM, nothing sent | 111 µs (9,009 fps) | 9,956 µs (100.4 fps) | 45,550 µs (22.0 fps) |
+| For comparison: two transfer buffers, DMA | 147 µs (6,803 fps) | 11,932 µs (83.8 fps) | 45,630 µs (21.9 fps) |
+
+- Composing a full redraw into PSRAM takes 8% longer than into internal RAM
+  (49.2 ms against 45.6 ms).
+- Sending from the framebuffer adds 32.3 ms, because the area is composed
+  first and sent afterwards.
+- A framebuffer in internal RAM is not possible on this chip: the allocation
+  of 153,600 bytes fails, because no single free block is that large.
+- A framebuffer would only be faster than the transfer buffers with DMA if it
+  were sent while the stage composes, for example from a task on the second
+  core. That is not built.
+
+### SPI clock at 80 MHz (26 December 2026)
+
+| Adapter | Idle | Animated | Full redraw | Picture |
+|---|---|---|---|---|
+| `LovyanGFX_display.h`, two buffers, DMA | 147 µs (6,803 fps) | 11,032 µs (90.6 fps) | 42,670 µs (23.4 fps) | Garbled |
+| `TFT_eSPI_display.h` | 309 µs (3,236 fps) | 10,857 µs (92.1 fps) | 58,099 µs (17.2 fps) | Not looked at |
+
+80 MHz is not usable with this display on a breadboard. The ESP32 divides
+80 MHz by a whole number, so the next clock below it is 40 MHz.
+
+## Waveshare ESP32-S3-LCD-1.28-B, GC9A01 240x240 on SPI
+
+ESP32-S3 (two cores at 240 MHz), SPI at 80 MHz, `espressif32@9.0.0`, built by
+`../sdk-testing/022-gc9a01-display` (December 2026). The bus time of a full
+redraw is 11.5 ms (115,200 bytes). The idle time was not recorded.
+
+| Adapter | Animated | Full redraw | Flash used |
+|---|---|---|---|
+| `LovyanGFX_display.h`, two buffers, DMA | 9.5 to 9.8 ms (105 to 102 fps) | 28.5 ms (35.1 fps) | 434,403 bytes |
+| `Adafruit_SPITFT_display.h`, two buffers, DMA (`-DUSE_SPI_DMA`) | 10.2 to 10.3 ms (98 to 97 fps) | 29.4 ms (34.0 fps) | 397,149 bytes |
+| `LovyanGFX_display.h`, one buffer, no DMA | 9.4 to 9.8 ms (106 to 102 fps) | 37.3 ms (26.8 fps) | 434,403 bytes |
+| `TFT_eSPI_display.h` | 9.2 to 9.6 ms (109 to 104 fps) | 40.9 ms (24.4 fps) | 373,093 bytes |
+| `Adafruit_SPITFT_display.h`, one buffer, no DMA | 9.5 to 9.8 ms (105 to 102 fps) | 42.5 ms (23.5 fps) | 373,289 bytes |
+| `GC9A01_SPI_display.h` | 9.5 to 9.8 ms (105 to 102 fps) | 42.6 ms (23.5 fps) | 365,213 bytes |
+
+The second transfer buffer costs 8,192 bytes of RAM.
+
+## LilyGO T-Display S3, ST7789 320x170, 8-bit parallel
+
+ESP32-S3, `TFT_eSPI_display.h`, `espressif32@9.0.0`, SDK at `9899a91`
+(26 December 2026).
+
+| Adapter | Idle | Animated | Full redraw |
+|---|---|---|---|
+| `TFT_eSPI_display.h` | 135 µs (7,407 fps) | 14,553 µs (68.7 fps) | 78,799 µs (12.7 fps) |
+
+## Teensy 3.6, ILI9341 320x240 on SPI
+
+180 MHz, SPI at 30 MHz (the highest clock without overclocking the bus),
+`ILI9341_t3_display.h`, SDK at `9899a91` (26 December 2026). The bus time of a
+full redraw is 41.0 ms.
+
+| Adapter | Idle | Animated | Full redraw |
+|---|---|---|---|
+| `ILI9341_t3_display.h` | 129 µs (7,752 fps) | 9,733 µs (102.7 fps) | 82,424 µs (12.1 fps) |
