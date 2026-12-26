@@ -187,14 +187,19 @@ namespace craft {
          * @brief Draw the placements of one layer over a run of pixels of one line
          *
          * The placements are drawn in the order of their y position (their depth line).
+         * Only the placements whose y position is from minDepth to maxDepth are drawn,
+         * which is how World draws the placements behind a character and those in
+         * front of it with two objects.
          *
          * @param layer The layer
          * @param x The x position of the first pixel, in pixels of the tile map
          * @param y The y position of the line, in pixels of the tile map
          * @param count The number of pixels
          * @param out (in/out) The pixels to draw over, as ARGB
+         * @param minDepth The lowest y position of a placement that is drawn
+         * @param maxDepth The highest y position of a placement that is drawn
          */
-        void blendPlacements(uint8_t layer, int32_t x, int32_t y, int32_t count, color8888* out);
+        void blendPlacements(uint8_t layer, int32_t x, int32_t y, int32_t count, color8888* out, int32_t minDepth = INT16_MIN, int32_t maxDepth = INT16_MAX);
 
         /**
          * @brief The number of placements of a layer that are in flash memory

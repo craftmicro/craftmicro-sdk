@@ -253,12 +253,23 @@ namespace craft {
         int animation(const char* name);
 
         /**
-         * @brief Set or change the position of the animation
+         * @brief Go to a time in the animation
          *
-         * @param dt The time from which to start the animation
-         * @param advance If true, will advance the position from the current position. Otherwise will start at the beginning
+         * Goes to the first frame of the animation and then moves forward by the
+         * time. seek(0) starts the animation again.
+         *
+         * @param time The time from the start of the animation, in seconds
          */
-        void position(float_t dt = 0, bool advance = false);
+        void seek(float_t time = 0);
+
+        /**
+         * @brief Move the animation forward from where it is now
+         *
+         * update calls this for every render while the sprite is playing.
+         *
+         * @param dt The time to move forward by, in seconds
+         */
+        void advance(float_t dt);
 
         /**
          * @brief Pause the animation at the current position

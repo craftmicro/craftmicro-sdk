@@ -76,6 +76,21 @@ namespace craft {
         int32_t viewY();
 
         /**
+         * @brief Set which parts of the layer this object draws
+         *
+         * By default an object draws the grid and all placements. World uses this to
+         * draw one layer with several objects, with the characters between them: the
+         * first draws the grid and the placements behind the first character, and so on.
+         * The y position of a placement is its depth line.
+         *
+         * @param grid true to draw the grid
+         * @param minDepth The lowest y position of a placement that is drawn
+         * @param maxDepth The highest y position of a placement that is drawn
+         * @param redraw true to redraw the object. With false, the caller makes sure that every pixel that changes is redrawn
+         */
+        void parts(bool grid, int32_t minDepth = INT16_MIN, int32_t maxDepth = INT16_MAX, bool redraw = true);
+
+        /**
          * @brief Add a placement to the layer and redraw this object
          *
          * The same as TileMap::addPlacement for this layer. If other TileMapLayer objects
@@ -110,14 +125,17 @@ namespace craft {
         void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) override;
 
         /**
-         * @return true if every pixel of the TileMapLayer is opaque: the grid of the layer
-         * has no transparent pixels and the view is inside the tile map
+         * @return true if every pixel of the TileMapLayer is opaque: it draws the grid, the
+         * grid of the layer has no transparent pixels and the view is inside the tile map
          */
         bool isOpaque() override;
 
     protected:
         TileMap* _tileMap = nullptr;
         uint8_t _layer = 0;
+        bool _grid = true;
+        int32_t _minDepth = INT16_MIN;
+        int32_t _maxDepth = INT16_MAX;
         int32_t _viewX = 0;
         int32_t _viewY = 0;
     };

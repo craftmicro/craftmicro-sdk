@@ -1,0 +1,122 @@
+{
+	"name": "tiny_world",
+
+	"tilesheet": {
+		"image": "tiny_town_tiles.t-16x16.p-ARGB8888.i-auto.png",
+		"tileSize": [16, 16]
+	},
+
+	"tiles": {
+		"grass": 0,
+		"grass_tufts": 1,
+		"grass_flowers": 2,
+
+		"dirt_nw": 12, "dirt_n": 13, "dirt_ne": 14,
+		"dirt_w": 24, "dirt": 25, "dirt_e": 26,
+		"dirt_sw": 36, "dirt_s": 37, "dirt_se": 38,
+		"dirt_grass_nw": 39, "dirt_grass_ne": 40, "dirt_grass_se": 41, "dirt_grass_sw": 42,
+		"stones": 43,
+
+		"tree_orange_top": 3, "tree_orange_bottom": 15,
+		"tree_green_top": 4, "tree_green_bottom": 16,
+		"bush": 5,
+		"sapling_orange": 27,
+		"sapling_green": 28,
+		"mushrooms": 29,
+
+		"roof_grey_nw": 48, "roof_grey_n": 49, "roof_grey_ne": 50, "roof_grey_chimney": 51,
+		"roof_grey_sw": 60, "roof_grey_s": 61, "roof_grey_se": 62, "roof_grey_gable": 63,
+		"roof_red_nw": 52, "roof_red_n": 53, "roof_red_ne": 54, "roof_red_chimney": 55,
+		"roof_red_sw": 64, "roof_red_s": 65, "roof_red_se": 66, "roof_red_gable": 67,
+
+		"wood_wall_w": 72, "wood_wall": 73, "wood_wall_e": 75,
+		"wood_window": 84, "wood_door": 85, "wood_door_left": 86, "wood_door_right": 87,
+		"stone_wall_w": 76, "stone_wall": 77, "stone_wall_e": 79,
+		"stone_window": 88, "stone_door": 89, "stone_door_left": 90, "stone_door_right": 91,
+
+		"fence_nw": 44, "fence_n": 45, "fence_ne": 46,
+		"fence_w": 56, "fence_e": 58,
+		"fence_sw": 68, "fence_gate": 69, "fence_se": 70,
+
+		"sign": 83,
+		"well_top": 92, "well_bottom": 104,
+		"beehive": 94,
+		"target": 95
+	},
+
+	"prefabs": {
+		"tree_orange": [
+			["tree_orange_top"],
+			["tree_orange_bottom"]
+		],
+		"tree_green": [
+			["tree_green_top"],
+			["tree_green_bottom"]
+		],
+		"grove_green": [
+			[null, {"tile": "tree_green_top", "offset": [-3, -4], "tint": {"color": "#1c4a2e", "amount": 0.5}}, null],
+			[{"tile": "tree_green_top", "flipX": true, "offset": [0, -2]}, [{"tile": "tree_green_bottom", "offset": [-3, -4], "tint": {"color": "#1c4a2e", "amount": 0.5}}, "tree_green_top"], {"tile": "tree_green_top", "offset": [5, 3], "tint": {"color": "#1c4a2e", "amount": 0.3}}],
+			[{"tile": "tree_green_bottom", "flipX": true, "offset": [0, -2]}, "tree_green_bottom", {"tile": "tree_green_bottom", "offset": [5, 3], "tint": {"color": "#1c4a2e", "amount": 0.3}}]
+		],
+		"grove_orange": [
+			[null, {"tile": "tree_orange_top", "offset": [4, -5], "tint": {"color": "#8a2a1c", "amount": 0.5}}, null],
+			[{"tile": "tree_orange_top", "offset": [-3, 2], "tint": {"color": "#8a2a1c", "amount": 0.3}}, [{"tile": "tree_orange_bottom", "offset": [4, -5], "tint": {"color": "#8a2a1c", "amount": 0.5}}, {"tile": "tree_orange_top", "flipX": true}], {"tile": "tree_orange_top", "flipX": true, "offset": [0, -3], "tint": {"color": "#8a2a1c", "amount": 0.15}}],
+			[{"tile": "tree_orange_bottom", "offset": [-3, 2], "tint": {"color": "#8a2a1c", "amount": 0.3}}, {"tile": "tree_orange_bottom", "flipX": true}, {"tile": "tree_orange_bottom", "flipX": true, "offset": [0, -3], "tint": {"color": "#8a2a1c", "amount": 0.15}}]
+		],
+		"well": [
+			["well_top"],
+			["well_bottom"]
+		],
+		"cottage_red": [
+			["roof_red_nw", "roof_red_n", "roof_red_ne"],
+			["roof_red_sw", "roof_red_gable", "roof_red_se"],
+			["wood_wall_w", "wood_door", "wood_wall_e"]
+		],
+		"cottage_grey": [
+			["roof_grey_nw", "roof_grey_n", "roof_grey_ne"],
+			["roof_grey_sw", "roof_grey_gable", "roof_grey_se"],
+			["stone_wall_w", "stone_door", "stone_wall_e"]
+		],
+		"house_red": [
+			["roof_red_nw", "roof_red_n", "roof_red_chimney", "roof_red_ne"],
+			["roof_red_sw", "roof_red_s", "roof_red_s", "roof_red_se"],
+			["wood_wall_w", "wood_window", "wood_door", "wood_wall_e"]
+		]
+	},
+
+	"map": {
+		"size": [20, 15],
+		"layers": [
+			{
+				"name": "ground",
+				"steps": [
+					{ "fill": "grass" },
+					{ "scatter": ["grass_tufts", "grass_tufts", "grass_flowers"], "chance": 0.16, "seed": 7 },
+					{ "ninepatch": ["dirt_nw", "dirt_n", "dirt_ne", "dirt_w", "dirt", "dirt_e", "dirt_sw", "dirt_s", "dirt_se"], "rect": [-1, 8, 22, 2] },
+					{ "place": "stones", "at": [[2, 4], [16, 12]] }
+				]
+			},
+			{
+				"name": "objects",
+				"objects": true,
+				"steps": [
+					{ "place": "cottage_red", "at": [[4, 1]] },
+					{ "place": "tree_green", "at": [[9, 2]] },
+					{ "place": "grove_green", "at": [[10, 1]] },
+
+					{ "place": "tree_orange", "at": [[3, 5]] },
+					{ "place": "well", "at": [[6, 5]] },
+					{ "place": "tree_green", "at": [[9, 5]] },
+					{ "place": "sign", "at": [[12, 6]] },
+
+					{ "place": "house_red", "at": [[15, 10]] },
+					{ "place": "cottage_grey", "at": [[2, 11]] },
+					{ "place": "grove_orange", "at": [[8, 11, 0, -6]] },
+					{ "place": "tree_green", "at": [[6, 12, 4, 0], [13, 11, -2, 5]] },
+					{ "place": "bush", "at": [[0, 6], [12, 13, 5, 0]] },
+					{ "place": "mushrooms", "at": [[1, 2]] }
+				]
+			}
+		]
+	}
+}

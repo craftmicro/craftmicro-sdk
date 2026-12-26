@@ -6,7 +6,8 @@ The files in this folder are the source of `../tiny_town_tiles.h` and
 | File | Content |
 | --- | --- |
 | `tiny_town_tiles.t-16x16.p-ARGB8888.i-auto.png` | The tilesheet: 132 tiles of 16 x 16 pixels in 34 colors. It is "Tiny Town" by Kenney (kenney.nl), which is in the public domain (CC0). The image is the artist's file, unchanged except for its name |
-| `tiny_town.json` | The description of the prefabs and of the map |
+| `tiny_town.json` | The description of the prefabs and of the map of example 016 |
+| `tiny_world.json` | The description of the map of `examples/017-world`, which is converted to `../tiny_world.h`. It uses the same tilesheet. Its second layer has `"objects": true`, so every tree and building is a placement with a depth line, and a `World` can draw a character in front of or behind each |
 
 ## The map
 
@@ -50,6 +51,7 @@ The commands are run from the folder of the SDK. They need Pillow
 ```bash
 python3 extras/scripts/images/pixmap_to_h.py "examples/resources/tiny_town/tiny_town_tiles.t-16x16.p-ARGB8888.i-auto.png" examples/resources/tiny_town_tiles.h
 python3 extras/scripts/maps/tilemap_to_h.py examples/resources/tiny_town/tiny_town.json examples/resources/tiny_town.h
+python3 extras/scripts/maps/tilemap_to_h.py examples/resources/tiny_town/tiny_world.json examples/resources/tiny_world.h
 ```
 
 The options in the name of the image give 16 x 16 tiles, 32-bit colors and a

@@ -30,6 +30,11 @@
   - `extras/scripts/maps/tilemap_to_h.py` converts a JSON description of prefabs and of a map to a header
   - `examples/016-tile-map` draws a part of a town beside a panel. The tiles are "Tiny Town" by Kenney (CC0)
   - The draft classes that this replaces are removed or renamed: the display object `Map` is now `TileMapLayer`, `PrefabItemData` is now `TileItemData` (8 bytes, was 16), `PrefabTransformFlag` is now `TileTransformFlag`, and `TileMap::goToSection`, which had no implementation, is removed
+- Added `World` (`display/World.h`): a display object that draws all layers of a `TileMap` and holds characters (any display object, positioned in pixels of the tile map). The placements of one layer and the characters are drawn in the order of their depth lines, so a character is in front of a tree when it stands lower on the screen than the base of the tree, and behind it otherwise
+  - `TileMapLayer::parts` limits an object to the placements in a range of depth, with or without the grid
+  - `extras/scripts/images/layered_sprite_to_h.py` makes a `LayeredSpriteData` header from tiles of an image and a JSON description of the frames
+  - `examples/017-world`: a character with a sword walks in front of and behind the objects of a small level. The character is from "Roguelike Characters" by Kenney (CC0)
+- Changed: `LayeredSprite::position(dt, advance)` is now two methods, `seek(time)` (from the start of the animation) and `advance(dt)` (from the current frame). The old name hid `DisplayObject::position(x, y)`, so `sprite->position(x, y)` set the time of the animation instead of the place of the sprite
 - Changed: `PlySprite` is now `LayeredSprite`, and the names of its data lost "Ply": `LayeredSpriteData` (was `PlySpriteData`), `SpriteAnim`, `SpriteFrame`, `SpriteLayer` and `SpritePart`. The Aseprite script is now `layered-sprite.lua` and the example is `examples/011-layered-sprite`. A header that the old script exported must be exported again, or the names in it changed by hand
 - `pixmap_to_h.py` can write a pixmap with a palette (`i-auto` in the name of the image), reads images that have a palette or a transparent color, and can convert one image named on the command line
 - Color functions that were defined in the display and data code are now in the color headers, where sketches can use them too

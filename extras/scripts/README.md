@@ -19,6 +19,11 @@ to header files. The following files are processed:
 Tile maps are not converted by `build_resources.py`. Convert each one
 with `maps/tilemap_to_h.py` ([read more](maps/README.md)).
 
+Layered sprites are not converted by it either. `images/layered_sprite_to_h.py`
+makes one from tiles of an image and a JSON description; the comment at the
+top of the script describes the JSON file. The Aseprite script
+`aseprite/layered-sprite.lua` exports one from a drawing.
+
 You can specify options in the filename of the resources. Be sure
 to check out the readme files in each of the sub-folders here to
 see which options are available for `audio`, `fonts` and `images`.
