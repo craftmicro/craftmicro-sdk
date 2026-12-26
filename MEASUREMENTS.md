@@ -41,8 +41,8 @@ Built with `-DBOARD_HAS_PSRAM`. The transfer buffers are in internal RAM.
 | `TFT_eSPI_display.h` | 245 µs (4,082 fps) | 11,660 µs (85.8 fps) | 73,715 µs (13.6 fps) |
 | `Adafruit_SPITFT_display.h` | 110 µs (9,091 fps) | 11,197 µs (89.3 fps) | 74,323 µs (13.5 fps) |
 | `Adafruit_SPITFT_display.h` with `-DUSE_SPI_DMA` | 110 µs (9,091 fps) | 11,204 µs (89.3 fps) | 74,332 µs (13.5 fps) |
-| `ILI9341_SPI_display.h`, two buffers, DMA (its default) | 111 µs (9,009 fps) | 12,662 µs (79.0 fps) | 47,382 µs (21.1 fps) |
-| `ILI9341_SPI_display.h` without DMA | 111 µs (9,009 fps) | 11,952 µs (83.7 fps) | 75,113 µs (13.3 fps) |
+| `ILI9341_SPI_display.h`, two buffers, DMA (its default) | 111 µs (9,009 fps) | 12,229 µs (81.8 fps) | 45,834 µs (21.8 fps) |
+| `ILI9341_SPI_display.h` without DMA | 111 µs (9,009 fps) | 11,484 µs (87.1 fps) | 74,799 µs (13.4 fps) |
 
 - The Adafruit GFX library has no DMA on the original ESP32, so
   `-DUSE_SPI_DMA` changes nothing there.
@@ -73,9 +73,13 @@ Average of three passes.
   (4,096 bytes), so the limits never applied, and the differences between the
   last four rows are measurement variation. With a small transfer buffer a
   limit is harmful (see the next table), so the adapter has none.
+- These rows were measured when the adapter started each DMA transfer with
+  `spi_device_queue_trans`. It now uses `spi_device_polling_start`, which is
+  faster (see the Waveshare section); the adapter table above has the times
+  of the current code.
 - All rows used the SPI driver of the ESP32 framework. That driver is about
-  0.7 ms per animated frame slower than the Arduino `SPI` class (12,662 µs
-  against 11,952 µs in the adapter table above; one firmware measured both,
+  0.7 ms per animated frame slower than the Arduino `SPI` class (12,229 µs
+  against 11,484 µs in the adapter table above; one firmware measured both,
   with a restart between them),
   because each area needs five short transfers before its pixels.
 
@@ -223,9 +227,41 @@ redraw is 11.5 ms (115,200 bytes). The idle time was not recorded.
 | `LovyanGFX_display.h`, one buffer, no DMA | 9.4 to 9.8 ms (106 to 102 fps) | 37.3 ms (26.8 fps) | 434,403 bytes |
 | `TFT_eSPI_display.h` | 9.2 to 9.6 ms (109 to 104 fps) | 40.9 ms (24.4 fps) | 373,093 bytes |
 | `Adafruit_SPITFT_display.h`, one buffer, no DMA | 9.5 to 9.8 ms (105 to 102 fps) | 42.5 ms (23.5 fps) | 373,289 bytes |
-| `GC9A01_SPI_display.h` | 9.5 to 9.8 ms (105 to 102 fps) | 42.6 ms (23.5 fps) | 365,213 bytes |
+| `GC9A01_SPI_display.h` (before it had DMA) | 9.5 to 9.8 ms (105 to 102 fps) | 42.6 ms (23.5 fps) | 365,213 bytes |
 
 The second transfer buffer costs 8,192 bytes of RAM.
+
+### DMA in `GC9A01_SPI_display.h` (26 December 2026)
+
+One firmware measured both settings of the constructor argument `dma`, with a
+restart between them. The build uses 391,097 bytes of flash.
+
+| `GC9A01_SPI_display.h` | Idle | Animated | Full redraw |
+|---|---|---|---|
+| `dma = true` (its default): SPI driver of the ESP32 framework, two buffers, DMA | 88 µs (11,364 fps) | 10,098 µs (99.0 fps) | 29,776 µs (33.6 fps) |
+| `dma = false`: Arduino `SPI` class, one buffer | 88 µs (11,364 fps) | 9,622 µs (103.9 fps) | 43,088 µs (23.2 fps) |
+
+### How the DMA transfers are started (26 December 2026)
+
+The SPI driver of the ESP32 framework can start a DMA transfer in two ways.
+`spi_device_queue_trans` passes the transfer through a queue and reports its
+end with an interrupt. `spi_device_polling_start` starts it and returns, and
+`spi_device_polling_end` waits in a loop, without an interrupt. "Bus held"
+means `spi_device_acquire_bus` for each area, so that the driver does not take
+and release the bus for every transfer. One firmware changed the setting on
+every frame in turn; the firmware did extra work per frame, so only the
+differences between the rows count. Average of two passes (three for
+animated).
+
+| Setting | Animated | Full redraw |
+|---|---|---|
+| Queue | 10,490 µs (95.3 fps) | 30,580 µs (32.7 fps) |
+| Polling | 10,462 µs (95.6 fps) | 29,996 µs (33.3 fps) |
+| Queue, bus held | 10,393 µs (96.2 fps) | 30,580 µs (32.7 fps) |
+| Polling, bus held (implemented in both direct adapters) | 10,390 µs (96.2 fps) | 29,894 µs (33.5 fps) |
+
+On the ESP32-WROVER-B the same change took a full redraw from 47,382 µs
+(21.1 fps) to 45,834 µs (21.8 fps), measured in two builds.
 
 ## LilyGO T-Display S3, ST7789 320x170, 8-bit parallel
 
