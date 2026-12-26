@@ -11,10 +11,10 @@ Craft Micro does not drive a display itself. A display adapter is a small class,
 
 | Adapter | Class | Display library | Tested on |
 |---|---|---|---|
-| `TFT_eSPI_display.h` | `craft::TFTeSPIDisplay` | [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | LilyGo T-Display S3, Waveshare ESP32-S3-LCD-1.28-B |
+| `TFT_eSPI_display.h` | `craft::TFTeSPIDisplay` | [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | LilyGo T-Display S3, Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341 |
 | `ILI9341_t3_display.h` | `craft::ILI9341t3Display` | [ILI9341_t3](https://github.com/PaulStoffregen/ILI9341_t3) | Teensy 3.6 with a 320x240 ILI9341 |
 | `Adafruit_SPITFT_display.h` | `craft::AdafruitSPITFTDisplay` | [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) with one of Adafruit's display drivers (for example Adafruit_GC9A01A, Adafruit_ILI9341, Adafruit_ST7789) | Waveshare ESP32-S3-LCD-1.28-B |
-| `LovyanGFX_display.h` | `craft::LovyanGFXDisplay` | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) | Waveshare ESP32-S3-LCD-1.28-B |
+| `LovyanGFX_display.h` | `craft::LovyanGFXDisplay` | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) | Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341 |
 | `GC9A01_SPI_display.h` | `craft::GC9A01Display` | None (uses the framework's SPI library). For a 240x240 GC9A01 display on SPI; the default pins are those of the Waveshare ESP32-S3-LCD-1.28 | Waveshare ESP32-S3-LCD-1.28-B |
 
 ### Choosing a display adapter
@@ -31,6 +31,17 @@ The four adapters that can drive a GC9A01 were compared on the Waveshare ESP32-S
 | `GC9A01_SPI_display.h` | 9.5 to 9.8 ms | 42.6 ms | 365,213 bytes |
 
 About 11.5 ms of a full redraw is the time the pixels take on the SPI bus at 80 MHz. Most of the rest is Craft Micro composing the picture, which is the same for every adapter. With DMA, a block of pixels is sent while Craft Micro composes the next block, which is why that row is faster. It uses a second transfer buffer (8,192 bytes more RAM at the default buffer size).
+
+The same comparison on the original ESP32: an ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341, SPI at 40 MHz, `-O2`, PSRAM enabled (`-DBOARD_HAS_PSRAM`):
+
+| Adapter | Small changes (animated) | Every pixel redrawn |
+|---|---|---|
+| `LovyanGFX_display.h` with DMA | 11.9 ms (84 fps) | 45.6 ms (21.9 fps) |
+| `TFT_eSPI_display.h` | 11.7 ms (86 fps) | 73.7 ms (13.6 fps) |
+
+About 30.7 ms of a full redraw is the time the pixels take on the SPI bus at 40 MHz. On the original ESP32, set `cfg.dma_channel = SPI_DMA_CH_AUTO` in the configuration of the LovyanGFX bus, or it does not send with DMA. For this panel, rotation 3 of LovyanGFX shows the picture the same way as rotation 1 of TFT_eSPI.
+
+On an ESP32 with PSRAM, the heap gives large blocks from the PSRAM, and the SPI hardware cannot send from PSRAM with DMA. Craft Micro therefore takes its transfer buffers from internal RAM. A framebuffer that the adapter or the sketch allocates itself is not affected by this.
 
 - **LovyanGFX** is configured in the sketch, with a class that names the panel, the bus and the pins. It supports many display chips and buses, and has ready-made configurations for many boards.
 - **Adafruit GFX** is configured in the sketch: the sketch creates the driver object for its display chip with the pins, and passes it to the adapter. Adafruit has a separate driver library for each display chip. It sends with DMA only if the library is compiled with `USE_SPI_DMA` (in PlatformIO, `-DUSE_SPI_DMA` in `build_flags`), which it supports on the ESP32-S2, ESP32-S3, SAMD21 and SAMD51. With DMA, a frame with small changes took about 0.5 ms longer in this test than without.

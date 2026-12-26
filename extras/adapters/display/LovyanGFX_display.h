@@ -66,6 +66,36 @@ namespace craft {
             gfx->setAddrWindow(rect->x, rect->y, rect->width, rect->height);
         }
         void drawPixels565(const uint16_t* data, int count) override {
+            // Possible speed improvement, not implemented yet: send a small block
+            // without DMA and a large block with it.
+            //
+            // Measured on an ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341
+            // on SPI at 40 MHz, with examples/012-benchmark:
+            //   - Every pixel redrawn (one area, blocks of 4096 pixels): 45.6 ms with
+            //     DMA, 71.5 ms without. DMA is faster, because the stage composes the
+            //     next block while this one is sent.
+            //   - Small changes (5 small areas for each frame): 11.9 ms with DMA,
+            //     11.0 ms without. DMA is slower, because each DMA transfer has a
+            //     cost to set up, and a small block gives the stage little time to
+            //     use while it is sent.
+            // The second pair was measured when a fault kept the transfer buffers in
+            // PSRAM, where LovyanGFX did not use DMA. A build without PSRAM showed
+            // the same direction: 12.6 ms with this adapter and DMA, 11.7 ms with
+            // the TFT_eSPI adapter, which has no DMA.
+            //
+            // Before this is implemented, measure on more boards to see whether the
+            // result is the same there. On the Waveshare ESP32-S3-LCD-1.28-B (SPI at
+            // 80 MHz) the small changes took 9.5 to 9.8 ms with DMA and 9.4 to 9.8 ms
+            // without, so no difference was seen on that board.
+            //
+            // What the change needs:
+            //   - A number of pixels below which the block is sent with writePixels.
+            //     It must be found by measurement, and may differ between boards.
+            //   - With DMA the pixels are stored high byte first (Display::swapBytes),
+            //     so that LovyanGFX sends them without a conversion. writePixels
+            //     must then be called with swap = false for the same buffer.
+            //   - writePixels returns when the block is sent, so two transfer buffers
+            //     stay correct: a buffer is never changed while it is being sent.
             if (_dma) {
                 // false: the pixels already have the high byte first. LovyanGFX
                 // waits for the previous transfer to end, starts this one and returns

@@ -1,14 +1,32 @@
 #include "../Display.h"
 #include <string.h>
+#include <stdlib.h>
+#if defined(ARDUINO_ARCH_ESP32)
+#include <esp_heap_caps.h>
+#endif
 
 namespace craft {
 
+    /**
+     * Allocate a transfer buffer.
+     *
+     * On an ESP32 with external RAM (PSRAM), the heap gives a large block from the
+     * external RAM. A transfer buffer must not be there: the SPI hardware cannot send
+     * from external RAM with DMA, so an adapter that sends with DMA falls back to a
+     * slower way, and external RAM is slower to write to than internal RAM. So the
+     * buffer is asked for from internal RAM that DMA can use. If there is none, the
+     * buffer comes from the heap as on other boards.
+     */
+    static void* allocateTransferBuffer(size_t bytes) {
+        #if defined(ARDUINO_ARCH_ESP32)
+        void* buffer = heap_caps_malloc(bytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+        if (buffer) return buffer;
+        #endif
+        return malloc(bytes);
+    }
+
     Display::~Display() {
-        for (int i = 0; i < 2; i++) {
-            if (!_buffers[i]) continue;
-            if (pixelFormat == PixelFormat::RGB565) delete[](uint16_t*)_buffers[i];
-            else delete[](uint8_t*)_buffers[i];
-        }
+        for (int i = 0; i < 2; i++) free(_buffers[i]);
     }
 
     /**
@@ -21,8 +39,8 @@ namespace craft {
             // At least one stage line, which is pixelScale rows of the display
             _bufferCapacity = max(bufferPixels, width * pixelScale);
             for (int i = 0; i < (doubleBuffer ? 2 : 1); i++) {
-                if (pixelFormat == PixelFormat::RGB565) _buffers[i] = new uint16_t[_bufferCapacity];
-                else if (pixelFormat == PixelFormat::RGB888) _buffers[i] = new uint8_t[_bufferCapacity * 3];
+                if (pixelFormat == PixelFormat::RGB565) _buffers[i] = allocateTransferBuffer(_bufferCapacity * sizeof(uint16_t));
+                else if (pixelFormat == PixelFormat::RGB888) _buffers[i] = allocateTransferBuffer(_bufferCapacity * 3);
             }
             _buffer = _buffers[0];
         }
