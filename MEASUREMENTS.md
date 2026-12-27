@@ -272,6 +272,21 @@ ESP32-S3, `TFT_eSPI_display.h`, `espressif32@9.0.0`, SDK at `9899a91`
 |---|---|---|---|
 | `TFT_eSPI_display.h` | 135 µs (7,407 fps) | 14,553 µs (68.7 fps) | 78,799 µs (12.7 fps) |
 
+## Teensy 4.1, ILI9341 320x240 on SPI
+
+600 MHz, SPI at 30 MHz (the default clock of ILI9341_t3), `ILI9341_t3_display.h`
+with chip select on pin 9 and no MISO wire, SDK at `c99dcf0` plus the Teensy 4
+audio adapter (27 December 2026), `../sdk-testing/025-benchmark` environment
+`teensy41`. The same display and wiring as the Teensy 3.6 below. The bus time
+of a full redraw is 41.0 ms, so about 6.8 ms of the full redraw is rendering
+and the adapter (41.4 ms on the Teensy 3.6).
+
+| Adapter | Idle | Animated | Full redraw |
+|---|---|---|---|
+| `ILI9341_t3_display.h` | 30 µs (33,333 fps) | 3,926 µs (254.7 fps) | 47,782 µs (20.9 fps) |
+
+The animated time is the mean of four runs (3,905 to 3,946 µs).
+
 ## Teensy 3.6, ILI9341 320x240 on SPI
 
 180 MHz, SPI at 30 MHz (the highest clock without overclocking the bus),
