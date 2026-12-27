@@ -19,6 +19,8 @@ typedef bool boolean;
 
 #define F(string_literal) (string_literal)
 #define INPUT 0
+#define INPUT_PULLUP 2
+#define INPUT_PULLDOWN 3
 #define LOW 0
 #define HIGH 1
 
@@ -27,9 +29,12 @@ uint32_t millis();
 void delay(uint32_t ms);
 void pinMode(int pin, int mode);
 int digitalRead(int pin);
+int analogRead(int pin);
 
 // Value that digitalRead returns for each pin. Tests set this to simulate a button
 extern int testPinState[64];
+// Value that analogRead returns for each pin, 0 to 1023
+extern int testAnalogState[64];
 
 struct SerialStub {
     void begin(int) {}

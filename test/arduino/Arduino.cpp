@@ -12,3 +12,5 @@ void delay(uint32_t) {}
 void pinMode(int, int) {}
 int testPinState[64] = {};
 int digitalRead(int pin) { return ((pin >= 0) && (pin < 64)) ? testPinState[pin] : LOW; }
+int testAnalogState[64] = {};
+int analogRead(int pin) { return ((pin >= 0) && (pin < 64)) ? testAnalogState[pin] : 0; }

@@ -118,6 +118,14 @@
 - Fixed: Crash when creating an `App` without a display
 - Fixed: Pixmap did not compile for Teensy
 - Unit tests cover rendering, pixmaps and the memory pool
+- **Changed (breaks existing sketches):** `Input` now takes its values from input devices, and supports analogue axes and motion (trackball, mouse) as well as buttons
+  - A device is a subclass of `InputDevice`. `PinButton`, `PinAxis` and `PinJoystick` (`input/PinInput.h`) read the processor's pins
+  - A sketch adds a device with `addDevice` and connects its outputs to identifiers of its own with `mapAxis`, `mapMotion` and `mapButton`
+  - `axis` returns the calibrated position of an axis from -1.0 to 1.0 with a dead zone (`axisDeadZone`). A device corrects for its own hardware: rest position, travel and direction (`calibrateCentre`, `range` and `invert` of `PinAxis` and `PinJoystick`, which use the shared `AxisCalibration`). `motion` returns the movement that was added up since it was last cleared. `button` returns the debounced state of a button
+  - `mapEvent` replaces `map(pin, pinType, clickType, event)`. `mapAxisEvent` sends an event when an axis passes a threshold
+  - `setActive` is now `active`
+  - Removed `setMode`, `setJoyPins`, `setDPadPins` (two of them did nothing), `InputType`, `PinType` and the type `pin`
+  - `examples/018-joystick`: an analogue joystick moves a box, and its switch works as the button of `examples/004-button`
 - Added the audio adapter `extras/adapters/audio/Teensy4_MQS_audio.h` (`Teensy4MqsAudio`): output on the MQS pins of a Teensy 4.0 or 4.1 (10 right, 12 left), sent with DMA
 - `examples/013-benchmark-music` runs on a Teensy 4.0 or 4.1 with MQS audio (display chip select on pin 9). `MUSIC_SAMPLE_RATE` sets its sample rate there
 - The SDK now runs on a Teensy 4.1 (tested with `ILI9341_t3_display.h`; times in `MEASUREMENTS.md`)
