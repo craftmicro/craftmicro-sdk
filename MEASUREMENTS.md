@@ -308,6 +308,8 @@ are valid as bus times, but the display did not receive the data correctly at
 60 MHz. In the sweep the display turned white after some passes and stayed
 white. The limit is the display and the wiring, not the processor.
 
+The 50 MHz build then ran for 5 to 6 hours with a correct picture.
+
 ## Teensy 3.6, ILI9341 320x240 on SPI
 
 180 MHz, SPI at 30 MHz (the highest clock without overclocking the bus),

@@ -2,12 +2,17 @@
 #include <vector>
 #include "display/Messenger.h"
 #include "input/Input.h"
+#include "input/PinInput.h"
 
 using namespace craft;
 
 namespace {
     const int PIN = 5;
-    enum { EV_DOWN = 1000, EV_UP, EV_CLICK, EV_DBL, EV_HOLD };
+    const int PIN_X = 6;
+    const int PIN_Y = 7;
+    enum { EV_DOWN = 1000, EV_UP, EV_CLICK, EV_DBL, EV_HOLD, EV_LEFT, EV_RIGHT, EV_MOVE, EV_RELEASE };
+    enum { BUTTON = 3 };
+    enum { AXIS_X = 0, AXIS_Y = 1 };
     std::vector<uint32_t> events;
     bool record(uint32_t event, void*) {
         events.push_back(event);
@@ -20,25 +25,47 @@ namespace {
         for (float_t t = 0; t < seconds; t += 0.005f) input.update(0.005f);
     }
 
+    // A button that is down while its pin is high
     struct Fixture {
         Messenger messenger;
         Input input;
-        Fixture() : input(&messenger) {
+        PinButton button;
+        Fixture() : input(&messenger), button(PIN, false, false) {
             events.clear();
             testPinState[PIN] = LOW;
+            input.addDevice(&button);
+            input.mapButton(BUTTON, &button);
             const ClickType types[] = { ClickType::down, ClickType::up, ClickType::click, ClickType::dbl_click, ClickType::hold };
             for (int i = 0; i < 5; i++) {
-                input.map(PIN, PinType::digital, types[i], EV_DOWN + i);
+                input.mapEvent(BUTTON, types[i], EV_DOWN + i);
                 messenger.addListener(EV_DOWN + i, new CallbackListener(record));
             }
         }
+    };
+
+    // A device whose values the test sets
+    struct TestDevice : public InputDevice {
+        int16_t axisValue = 0;
+        int32_t dx = 0;
+        int32_t dy = 0;
+        bool down = false;
+        int16_t axisRaw(uint8_t) override { return axisValue; }
+        void motion(uint8_t, int32_t& x, int32_t& y) override {
+            x = dx;
+            y = dy;
+            dx = 0;
+            dy = 0;
+        }
+        bool button(uint8_t) override { return down; }
     };
 }
 
 TEST_CASE("Button click") {
     Fixture f;
     run(f.input, HIGH, 0.1f);
+    REQUIRE(f.input.button(BUTTON));
     run(f.input, LOW, 0.5f);
+    REQUIRE(!f.input.button(BUTTON));
     REQUIRE(events == std::vector<uint32_t>{ EV_DOWN, EV_UP, EV_CLICK });
 }
 
@@ -49,9 +76,11 @@ TEST_CASE("Button double-click and hold") {
     run(f.input, HIGH, 0.1f);
     run(f.input, LOW, 0.5f);
     REQUIRE(events == std::vector<uint32_t>{ EV_DOWN, EV_UP, EV_DOWN, EV_DBL, EV_UP });
+    REQUIRE(!f.input.button(BUTTON));
 
     events.clear();
     run(f.input, HIGH, 1.0f);
+    REQUIRE(f.input.button(BUTTON));
     run(f.input, LOW, 0.5f);
     REQUIRE(events == std::vector<uint32_t>{ EV_DOWN, EV_HOLD, EV_UP });
 }
@@ -73,4 +102,219 @@ TEST_CASE("False release reading while a button is down") {
     run(f.input, HIGH, 0.4f);
     run(f.input, LOW, 0.5f);
     REQUIRE(events == std::vector<uint32_t>{ EV_DOWN, EV_HOLD, EV_UP });
+}
+
+TEST_CASE("A button that is down while its pin is low") {
+    Messenger messenger;
+    Input input(&messenger);
+    PinButton button(PIN);
+    testPinState[PIN] = HIGH;
+    input.addDevice(&button);
+    input.mapButton(0, &button);
+    for (int i = 0; i < 20; i++) input.update(0.005f);
+    REQUIRE(!input.button(0));
+    testPinState[PIN] = LOW;
+    for (int i = 0; i < 20; i++) input.update(0.005f);
+    REQUIRE(input.button(0));
+}
+
+TEST_CASE("Two devices mapped to one button") {
+    Messenger messenger;
+    Input input(&messenger);
+    TestDevice a, b;
+    input.addDevice(&a);
+    input.addDevice(&b);
+    input.mapButton(0, &a);
+    input.mapButton(0, &b);
+    b.down = true;
+    for (int i = 0; i < 20; i++) input.update(0.005f);
+    REQUIRE(input.button(0));
+    b.down = false;
+    for (int i = 0; i < 20; i++) input.update(0.005f);
+    REQUIRE(!input.button(0));
+
+    // After a device is removed, its output is no longer read
+    input.removeDevice(&b);
+    b.down = true;
+    for (int i = 0; i < 20; i++) input.update(0.005f);
+    REQUIRE(!input.button(0));
+}
+
+TEST_CASE("Analogue pin as an axis") {
+    Messenger messenger;
+    Input input(&messenger);
+    PinJoystick stick(PIN_X, PIN_Y);
+    // The stick rests a little off the middle of the range of 0 to 1023
+    testAnalogState[PIN_X] = 530;
+    testAnalogState[PIN_Y] = 500;
+    input.addDevice(&stick);
+    input.mapAxis(AXIS_X, &stick, 0);
+    input.mapAxis(AXIS_Y, &stick, 1);
+    stick.calibrateCentre();
+    input.update(0.01f);
+    REQUIRE(input.axis(AXIS_X) == 0);
+    REQUIRE(input.axis(AXIS_Y) == 0);
+    REQUIRE(input.axisRaw(AXIS_X) == 0);
+
+    // Both ends reach the whole range, although the centre is not in the middle
+    testAnalogState[PIN_X] = 1023;
+    testAnalogState[PIN_Y] = 0;
+    input.update(0.01f);
+    REQUIRE(input.axis(AXIS_X) == Approx(1.0f));
+    REQUIRE(input.axis(AXIS_Y) == Approx(-1.0f));
+    REQUIRE(input.axisRaw(AXIS_X) == 32767);
+    REQUIRE(input.axisRaw(AXIS_Y) == -32767);
+    REQUIRE(stick.reading(1) == -32768);
+
+    // Inside the dead zone the value is 0, and it rises from 0 at the edge of the zone
+    testAnalogState[PIN_X] = 530 + 30;      // 6% of the travel of 493
+    input.update(0.01f);
+    REQUIRE(input.axis(AXIS_X) == 0);
+    testAnalogState[PIN_X] = 530 + 271;     // 55% of the travel: half of what is outside the zone
+    input.update(0.01f);
+    REQUIRE(input.axis(AXIS_X) == Approx(0.5f).margin(0.01f));
+
+    // The pins are read only once per interval
+    testAnalogState[PIN_X] = 1023;
+    input.update(0.001f);
+    REQUIRE(input.axis(AXIS_X) == Approx(0.5f).margin(0.01f));
+    input.update(0.005f);
+    REQUIRE(input.axis(AXIS_X) == Approx(1.0f));
+}
+
+TEST_CASE("A device reverses the direction of its axis") {
+    Messenger messenger;
+    Input input(&messenger);
+    PinJoystick stick(PIN_X, PIN_Y);
+    testAnalogState[PIN_X] = 530;
+    testAnalogState[PIN_Y] = 500;
+    stick.invert(true, false);
+    input.addDevice(&stick);
+    input.mapAxis(AXIS_X, &stick, 0);
+    input.mapAxis(AXIS_Y, &stick, 1);
+    stick.calibrateCentre();
+    input.update(0.01f);
+    REQUIRE(input.axis(AXIS_X) == 0);
+
+    // The highest voltage is now the negative end of x, and still the positive end of y
+    testAnalogState[PIN_X] = 1023;
+    testAnalogState[PIN_Y] = 1023;
+    input.update(0.01f);
+    REQUIRE(input.axis(AXIS_X) == Approx(-1.0f));
+    REQUIRE(input.axis(AXIS_Y) == Approx(1.0f));
+    REQUIRE(input.axisRaw(AXIS_X) == -32767);
+    testAnalogState[PIN_X] = 0;
+    input.update(0.01f);
+    REQUIRE(input.axis(AXIS_X) == Approx(1.0f));
+}
+
+TEST_CASE("Events of an axis") {
+    Messenger messenger;
+    Input input(&messenger);
+    TestDevice device;
+    events.clear();
+    input.addDevice(&device);
+    input.mapAxis(AXIS_X, &device);
+    input.mapAxisEvent(AXIS_X, ClickType::move_negative, EV_LEFT);
+    input.mapAxisEvent(AXIS_X, ClickType::move_positive, EV_RIGHT);
+    input.mapAxisEvent(AXIS_X, ClickType::move, EV_MOVE);
+    input.mapAxisEvent(AXIS_X, ClickType::release, EV_RELEASE);
+    for (uint32_t e = EV_LEFT; e <= EV_RELEASE; e++) messenger.addListener(e, new CallbackListener(record));
+
+    auto set = [&](int16_t value) {
+        device.axisValue = value;
+        input.update(0.005f);
+        std::vector<uint32_t> sent = events;
+        std::sort(sent.begin(), sent.end());
+        events.clear();
+        return sent;
+    };
+    REQUIRE(set(0).empty());
+    REQUIRE(set(10000).empty());                                        // below the threshold of 0.5
+    REQUIRE(set(30000) == std::vector<uint32_t>{ EV_RIGHT, EV_MOVE });  // past it: sent once
+    REQUIRE(set(32000).empty());
+    REQUIRE(set(17000).empty());                                        // not yet back to 0.4
+    REQUIRE(set(0) == std::vector<uint32_t>{ EV_RELEASE });
+    REQUIRE(set(-30000) == std::vector<uint32_t>{ EV_LEFT, EV_MOVE });
+    REQUIRE(set(30000) == std::vector<uint32_t>{ EV_RIGHT });           // straight across: no release
+}
+
+TEST_CASE("Two devices mapped to one axis") {
+    Messenger messenger;
+    Input input(&messenger);
+    TestDevice stick, pad;
+    input.addDevice(&stick);
+    input.addDevice(&pad);
+    input.mapAxis(AXIS_X, &stick);
+    input.mapAxis(AXIS_X, &pad);
+    stick.axisValue = 8000;
+    pad.axisValue = -32768;
+    input.update(0.005f);
+    REQUIRE(input.axis(AXIS_X) == Approx(-1.0f));
+    pad.axisValue = 0;
+    input.update(0.005f);
+    REQUIRE(input.axis(AXIS_X) > 0);
+}
+
+TEST_CASE("Two sticks with different rest positions on one axis") {
+    Messenger messenger;
+    Input input(&messenger);
+    PinAxis first(PIN_X);
+    PinAxis second(PIN_Y);
+    testAnalogState[PIN_X] = 560;
+    testAnalogState[PIN_Y] = 450;
+    input.addDevice(&first);
+    input.addDevice(&second);
+    input.mapAxis(AXIS_X, &first);
+    input.mapAxis(AXIS_X, &second);
+    first.calibrateCentre();
+    second.calibrateCentre();
+    input.update(0.01f);
+    REQUIRE(input.axisRaw(AXIS_X) == 0);
+
+    // A limited travel: the second stick reaches only 100 to 900
+    second.range(-26363, second.reading(), 24887);
+    testAnalogState[PIN_Y] = 900;
+    input.update(0.01f);
+    REQUIRE(input.axis(AXIS_X) == Approx(1.0f).margin(0.01f));
+    testAnalogState[PIN_Y] = 450;
+    testAnalogState[PIN_X] = 0;
+    input.update(0.01f);
+    REQUIRE(input.axis(AXIS_X) == Approx(-1.0f));
+}
+
+TEST_CASE("Motion is added up until it is cleared") {
+    Messenger messenger;
+    Input input(&messenger);
+    TestDevice ball;
+    input.addDevice(&ball);
+    input.mapMotion(1, &ball);
+    int32_t dx, dy;
+    REQUIRE(!input.motion(1, dx, dy));
+
+    ball.dx = 3;
+    ball.dy = -2;
+    input.update(0.005f);
+    ball.dx = 4;
+    input.update(0.005f);
+    input.update(0.005f);
+
+    // Reading without clearing keeps the movement
+    REQUIRE(input.motion(1, dx, dy, false));
+    REQUIRE(dx == 7);
+    REQUIRE(dy == -2);
+    REQUIRE(input.motion(1, dx, dy));
+    REQUIRE(dx == 7);
+    REQUIRE(dy == -2);
+    REQUIRE(!input.motion(1, dx, dy));
+    REQUIRE(dx == 0);
+
+    ball.dy = 5;
+    input.update(0.005f);
+    input.clearMotion(1);
+    REQUIRE(!input.motion(1, dx, dy));
+
+    // An identifier that does not exist
+    REQUIRE(!input.mapMotion(200, &ball));
+    REQUIRE(!input.motion(200, dx, dy));
 }

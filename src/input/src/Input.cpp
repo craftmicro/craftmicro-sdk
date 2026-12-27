@@ -2,391 +2,513 @@
 
 namespace craft {
 
-    /*
-     * Constructor
-     *
-     */
     Input::Input(Messenger* messenger) {
         _messenger = messenger;
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_AXES; i++) {
+            InputAxis* a = &_axes[i];
+            a->sources = 0;
+            a->events = 0;
+            a->raw = 0;
+            a->deadZone = 0.1f;
+        }
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) {
+            InputMotion* m = &_motions[i];
+            m->sources = 0;
+            m->dx = 0;
+            m->dy = 0;
+        }
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_BUTTONS; i++) {
+            InputButton* b = &_buttons[i];
+            b->sources = 0;
+            b->events = 0;
+            b->state = ButtonState::psRest;
+            b->time = 0;
+            b->downTime = 0;
+            b->down = false;
+        }
     }
 
-    /*
-     * Sets the input mode to one of the preset modes. Additional mappings can be added
-     * as well, or instead of, setting the mode. See the definition for InputType for the
-     * pins that should be specified when calling this method.
-     * @param mode 		The input mode
-     */
-    void Input::setMode(InputType mode, pin p1, pin p2, pin p3, pin p4, pin p5, pin p6) {
+    Input::~Input() {
         unmapAll();
-        _mode = mode;
-        switch (mode) {
-            case craft::InputType::button1:
-                map(p1, craft::PinType::digital, craft::ClickType::click, craft::Event::input_next);
-                map(p1, craft::PinType::digital, craft::ClickType::dbl_click, craft::Event::input_action);
-                map(p1, craft::PinType::digital, craft::ClickType::hold, craft::Event::input_back);
-                break;
-            default:
-                break;
+        while (_devices) {
+            DeviceNode* next = _devices->next;
+            delete _devices;
+            _devices = next;
         }
     }
 
-    /*
-     * Sets analogue joystick pins. These are mapped automatically to the events for
-     * input_up, input_down, input_left and input_right with a threshhold of 50%.
-     * @param up    Pin to use for up
-     * @param down  Pin to use for down
-     * @param left  Pin to use for left
-     * @param right Pin to use for right
-     */
-    void Input::setJoyPins(pin up, pin down, pin left, pin right) {
-
-    }
-
-    /*
-     * Sets D-Pad pins. These are mapped automatically to the events for
-     * input_up, input_down, input_left and input_right.
-     * @param up    Pin to use for up
-     * @param down  Pin to use for down
-     * @param left  Pin to use for left
-     * @param right Pin to use for right
-     */
-    void Input::setDPadPins(pin up, pin down, pin left, pin right) {
-
-    }
-
-    /*
-     * Map a specific pin to an input event. Multiple events can be mapped to the same pin, as long
-     * as a different clickType is used for each. Examples:
-     * 		map( 12, digital, click, input_select ); // Map a click on pin 12 to the 'select' event
-     * 		map( 7, analog_mid, move, input_vaxis, 0.2 ); // Map analogue movement on pin 7 to the 'vertical axis' event after moving 20% from neutral
-     * 		map( 16, digital, click, input_next );			// Map a click on pin 16 to 'next', AND
-     * 		map( 16, digital, dbl_click, input_previous );	// Map a dbl-click on the same pin to 'previous'
-     * @param  pin       	The pin to map
-     * @param  pinType   	Digital or analogue pin type
-     * @param  clickType 	The type of click
-     * @param  event     	The event to fire
-     * @param  threshhold   If the pin is analogue, the associated threshhold
-     * @return           The input for chaining
-     */
-    Input* Input::map(pin pin, PinType pinType, ClickType clickType, uint32_t event, uint16_t threshhold) {
-
-        // First unmap the pin/clickType if it exists already
-        unmap(pin, clickType);
-
-        // First find pin
-        InputPin* ip = _pins;
-        while (ip) {
-            if (ip->pin == pin) break;
-            ip = ip->next;
+    InputDevice* Input::addDevice(InputDevice* device) {
+        if (!device) return device;
+        // Keep the order in which the devices were added
+        DeviceNode** link = &_devices;
+        while (*link) {
+            if ((*link)->device == device) return device;
+            link = &(*link)->next;
         }
-        // if pin doesn't exist, create it and add it
-        if (!ip || (ip->pin != pin)) {
-            ip = new InputPin();
-            ip->pin = pin;
-            ip->pinType = pinType;
-            ip->state = craft::PinState::psRest;
-            pinMode(pin, INPUT);
-
-            ip->next = _pins;
-            _pins = ip;
-        }
-
-        // Create and add the mapping
-        InputMap* im = new InputMap();
-        im->clickType = clickType;
-        im->event = event;
-        im->threshhold = threshhold;
-        im->next = ip->mappings;
-        ip->mappings = im;
-
-        // Chaining
-        return this;
+        DeviceNode* node = new DeviceNode();
+        node->device = device;
+        node->next = 0;
+        *link = node;
+        device->begin();
+        return device;
     }
 
-    /*
-     * Remove a pin mapping from a pin.
-     * @param  	pin 		The pin to unmap
-     * @param 	ClickType 	The click type to unmap. If 0 will unmap all clickTypes for pin
-     * @return     The input for chaining
-     */
-    Input* Input::unmap(pin pin, ClickType clickType) {
-        InputPin* ip = _pins;
-        while (ip) {
-            if (ip->pin == pin) {
-                InputMap* im = ip->mappings;
-                InputMap* im_prev = 0;
-                while (im) {
-                    InputMap* im_next = im->next;
-                    if ((clickType == ClickType::none) || (im->clickType == clickType)) {
-                        if (im_prev) im_prev->next = im->next;
-                        delete im;
-                    }
-                    else {
-                        im_prev = im;
-                    }
-                    im = im_next;
-                }
-                if (clickType == ClickType::none) {
-                    delete ip;
-                }
-                break;
+    void Input::removeDevice(InputDevice* device) {
+        if (!device) return;
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_AXES; i++) _removeSources(_axes[i].sources, device);
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) _removeSources(_motions[i].sources, device);
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_BUTTONS; i++) _removeSources(_buttons[i].sources, device);
+        DeviceNode** link = &_devices;
+        while (*link) {
+            DeviceNode* node = *link;
+            if (node->device == device) {
+                *link = node->next;
+                delete node;
+                return;
             }
-            ip = ip->next;
+            link = &node->next;
         }
-        return this;
     }
 
-    /*
-     * Remove all pin mappings
-     * @return     The input for chaining
-     */
-    Input* Input::unmapAll() {
-        InputPin* ip = _pins;
-        while (ip) {
-            InputPin* ip_next = ip->next;
-            InputMap* im = ip->mappings;
-            //Serial.printf("Unmapping pin %d\n", ip->pin);
-            while (im) {
-                InputMap* im_next = im->next;
-                //Serial.printf("  Click type %d\n", im->clickType);
-                delete im;
-                im = im_next;
-            }
-            delete ip;
-            ip = ip_next;
-        }
-        return this;
+    bool Input::mapAxis(uint8_t id, InputDevice* device, uint8_t output) {
+        if ((id >= CRAFTMICRO_INPUT_AXES) || !device) return false;
+        InputAxis* a = &_axes[id];
+        _addSource(a->sources, device, output);
+        // A first value, so that the axis can be read before the first update
+        a->raw = _readAxis(a);
+        return true;
     }
 
-    /*
-     * Set the active state of the Input object. If false will not fire input events, but will
-     * still process pins when update() is called.
-     * @param 	state 	true if active, false if not active
-     */
-    void Input::setActive(bool state) {
+    bool Input::mapMotion(uint8_t id, InputDevice* device, uint8_t output) {
+        if ((id >= CRAFTMICRO_INPUT_MOTIONS) || !device) return false;
+        _addSource(_motions[id].sources, device, output);
+        return true;
+    }
+
+    bool Input::mapButton(uint8_t id, InputDevice* device, uint8_t output) {
+        if ((id >= CRAFTMICRO_INPUT_BUTTONS) || !device) return false;
+        _addSource(_buttons[id].sources, device, output);
+        return true;
+    }
+
+    void Input::unmapAxis(uint8_t id) {
+        if (id < CRAFTMICRO_INPUT_AXES) _removeSources(_axes[id].sources, 0);
+    }
+
+    void Input::unmapMotion(uint8_t id) {
+        if (id < CRAFTMICRO_INPUT_MOTIONS) _removeSources(_motions[id].sources, 0);
+    }
+
+    void Input::unmapButton(uint8_t id) {
+        if (id < CRAFTMICRO_INPUT_BUTTONS) _removeSources(_buttons[id].sources, 0);
+    }
+
+    bool Input::mapEvent(uint8_t buttonId, ClickType clickType, uint32_t event) {
+        if (buttonId >= CRAFTMICRO_INPUT_BUTTONS) return false;
+        _addEvent(_buttons[buttonId].events, clickType, event, 0);
+        return true;
+    }
+
+    void Input::unmapEvent(uint8_t buttonId, ClickType clickType) {
+        if (buttonId < CRAFTMICRO_INPUT_BUTTONS) _removeEvents(_buttons[buttonId].events, clickType);
+    }
+
+    bool Input::mapAxisEvent(uint8_t axisId, ClickType clickType, uint32_t event, float_t threshold) {
+        if (axisId >= CRAFTMICRO_INPUT_AXES) return false;
+        _addEvent(_axes[axisId].events, clickType, event, threshold);
+        return true;
+    }
+
+    void Input::unmapAxisEvent(uint8_t axisId, ClickType clickType) {
+        if (axisId < CRAFTMICRO_INPUT_AXES) _removeEvents(_axes[axisId].events, clickType);
+    }
+
+    void Input::unmapAll() {
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_AXES; i++) {
+            _removeSources(_axes[i].sources, 0);
+            _removeEvents(_axes[i].events, ClickType::none);
+        }
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) {
+            _removeSources(_motions[i].sources, 0);
+        }
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_BUTTONS; i++) {
+            _removeSources(_buttons[i].sources, 0);
+            _removeEvents(_buttons[i].events, ClickType::none);
+        }
+    }
+
+    float_t Input::axis(uint8_t id) {
+        if (id >= CRAFTMICRO_INPUT_AXES) return 0;
+        return _axisValue(&_axes[id]);
+    }
+
+    int16_t Input::axisRaw(uint8_t id) {
+        if (id >= CRAFTMICRO_INPUT_AXES) return 0;
+        return _axes[id].raw;
+    }
+
+    float_t Input::axisDeadZone(uint8_t id) {
+        if (id >= CRAFTMICRO_INPUT_AXES) return 0;
+        return _axes[id].deadZone;
+    }
+
+    void Input::axisDeadZone(uint8_t id, float_t deadZone) {
+        if (id >= CRAFTMICRO_INPUT_AXES) return;
+        if (deadZone < 0) deadZone = 0;
+        if (deadZone > 0.95f) deadZone = 0.95f;
+        _axes[id].deadZone = deadZone;
+    }
+
+    bool Input::motion(uint8_t id, int32_t& dx, int32_t& dy, bool clear) {
+        if (id >= CRAFTMICRO_INPUT_MOTIONS) {
+            dx = 0;
+            dy = 0;
+            return false;
+        }
+        InputMotion* m = &_motions[id];
+        dx = m->dx;
+        dy = m->dy;
+        if (clear) {
+            m->dx = 0;
+            m->dy = 0;
+        }
+        return (dx != 0) || (dy != 0);
+    }
+
+    void Input::clearMotion(uint8_t id) {
+        if (id >= CRAFTMICRO_INPUT_MOTIONS) return;
+        _motions[id].dx = 0;
+        _motions[id].dy = 0;
+    }
+
+    bool Input::button(uint8_t id) {
+        if (id >= CRAFTMICRO_INPUT_BUTTONS) return false;
+        return _buttons[id].down;
+    }
+
+    bool Input::active() {
+        return _active;
+    }
+
+    void Input::active(bool state) {
         _active = state;
     }
 
-    /*
-     * Update inputs
-     */
     void Input::update(float_t dt) {
-        InputPin* ip = _pins;
-        int buttonState;
-        ClickType buttonClickType;
-        while (ip) {
-            buttonState = digitalRead(ip->pin);
-            buttonClickType = craft::ClickType::none;
+        // Read the hardware
+        for (DeviceNode* node = _devices; node; node = node->next) node->device->update(dt);
 
-            // Process digital pin
-            if (ip->pinType == craft::PinType::digital || ip->pinType == craft::PinType::digitalNC) {
-                int OPEN = (ip->pinType == craft::PinType::digital) ? HIGH : LOW;
-
-                // State based
-                switch (ip->state) {
-
-                    // Button is resting
-                    case craft::PinState::psRest:
-                        if (buttonState == OPEN) {
-                            ip->state = craft::PinState::psDown1DB;
-                            ip->time = 0;
-                        }
-                        break;
-
-                        // Button debouncing for first push
-                    case craft::PinState::psDown1DB:
-                        ip->time += dt;
-                        if (ip->time >= Input::TIME_DEBOUNCE) {
-                            if (buttonState == OPEN) {
-                                buttonClickType = craft::ClickType::down;
-                                ip->state = craft::PinState::psDown1;
-                                ip->time = 0;
-                            }
-                            else {
-                                ip->state = craft::PinState::psRest; // cancel
-                            }
-                        }
-                        break;
-
-                        // Button down for first click
-                    case craft::PinState::psDown1:
-                        ip->time += dt;
-                        if (ip->time >= Input::TIME_HOLD) {
-                            ip->state = craft::PinState::psHold;
-                            buttonClickType = craft::ClickType::hold;
-                        }
-                        else if (buttonState != OPEN) {
-                            // Remember how long the button was down, in case the release
-                            // is found to be a false reading
-                            ip->downTime = ip->time;
-                            ip->state = (ip->time < TIME_PRESS) ? craft::PinState::psUp1DB : craft::PinState::psPress1DB;
-                            ip->time = 0;
-                        }
-                        break;
-
-                        // Button held on first push
-                    case craft::PinState::psHold:
-                        if (buttonState != OPEN) {
-                            ip->state = craft::PinState::psLastDB;
-                            ip->time = 0;
-                        }
-                        break;
-
-                        // Button debouncing for first release
-                    case craft::PinState::psUp1DB:
-                        ip->time += dt;
-                        if (ip->time >= Input::TIME_DEBOUNCE) {
-                            if (buttonState != OPEN) {
-                                buttonClickType = craft::ClickType::up;
-                                ip->state = craft::PinState::psUp1;
-                                ip->time = 0;
-                            }
-                            else {
-                                // The button is still down, so the release was a false reading.
-                                // Continue the press. Going to rest here would send a second
-                                // 'down' event with no 'up' event between them
-                                ip->state = craft::PinState::psDown1;
-                                ip->time += ip->downTime;
-                            }
-                        }
-                        break;
-
-                        // Button debouncing for first release
-                    case craft::PinState::psUp1:
-                        ip->time += dt;
-                        if (buttonState == OPEN) {
-                            ip->state = craft::PinState::psDown2DB;
-                            ip->time = 0;
-                        }
-                        else if (ip->time >= Input::TIME_DBLCLICK) {
-                            ip->state = craft::PinState::psRest;
-                            buttonClickType = craft::ClickType::click;
-                        }
-                        break;
-
-                        // Button debouncing for first press release
-                    case craft::PinState::psPress1DB:
-                        ip->time += dt;
-                        if (ip->time >= Input::TIME_DEBOUNCE) {
-                            if (buttonState != OPEN) {
-                                buttonClickType = craft::ClickType::press;
-                                ip->state = craft::PinState::psRest;
-                            }
-                            else {
-                                // The button is still down, so the release was a false reading.
-                                // Continue the press. Going to rest here would send a second
-                                // 'down' event with no 'up' event between them
-                                ip->state = craft::PinState::psDown1;
-                                ip->time += ip->downTime;
-                            }
-                        }
-                        break;
-
-                        // Button debouncing for second push
-                    case craft::PinState::psDown2DB:
-                        ip->time += dt;
-                        if (ip->time >= Input::TIME_DEBOUNCE) {
-                            if (buttonState == OPEN) {
-                                buttonClickType = craft::ClickType::down;
-                                ip->state = craft::PinState::psDown2;
-                                ip->time = 0;
-                            }
-                            else {
-                                ip->state = craft::PinState::psRest; // cancel
-                            }
-                        }
-                        break;
-
-                        // Button down for second click
-                    case craft::PinState::psDown2:
-                        ip->time += dt;
-                        if (ip->time >= Input::TIME_HOLD) {
-                            ip->state = craft::PinState::psHold;
-                            buttonClickType = craft::ClickType::click_hold;
-                        }
-                        else if (buttonState != OPEN) {
-                            ip->downTime = ip->time;
-                            ip->state = (ip->time < TIME_PRESS) ? craft::PinState::psUp2DB : craft::PinState::psPress2DB;
-                            ip->time = 0;
-                        }
-                        break;
-
-                        // Button debouncing for first release
-                    case craft::PinState::psUp2DB:
-                        ip->time += dt;
-                        if (ip->time >= Input::TIME_DEBOUNCE) {
-                            if (buttonState != OPEN) {
-                                buttonClickType = craft::ClickType::dbl_click;
-                                ip->state = craft::PinState::psRest;
-                            }
-                            else {
-                                // The button is still down, so the release was a false reading.
-                                // Continue the press. Going to rest here would send a second
-                                // 'down' event with no 'up' event between them
-                                ip->state = craft::PinState::psDown2;
-                                ip->time += ip->downTime;
-                            }
-                        }
-                        break;
-
-                        // Button debouncing for second press release
-                    case craft::PinState::psPress2DB:
-                        ip->time += dt;
-                        if (ip->time >= Input::TIME_DEBOUNCE) {
-                            if (buttonState != OPEN) {
-                                buttonClickType = craft::ClickType::click_press;
-                                ip->state = craft::PinState::psRest;
-                            }
-                            else {
-                                // The button is still down, so the release was a false reading.
-                                // Continue the press. Going to rest here would send a second
-                                // 'down' event with no 'up' event between them
-                                ip->state = craft::PinState::psDown2;
-                                ip->time += ip->downTime;
-                            }
-                        }
-                        break;
-
-                        // Button debouncing for return to rest
-                    case craft::PinState::psLastDB:
-                        ip->time += dt;
-                        if (ip->time >= Input::TIME_DEBOUNCE) {
-                            if (buttonState != OPEN) {
-                                buttonClickType = craft::ClickType::up;
-                                ip->state = craft::PinState::psRest;
-                                ip->time = 0;
-                            }
-                        }
-                        break;
-                }
-
-            }
-
-            // Process analogue pin
-            else {
-
-
-            }
-
-            // If we have triggered a ClickType, see if it is mapped (only if active)
-            if ((buttonClickType != ClickType::none) && _active) {
-                InputMap* im = ip->mappings;
-                // If the click type is press, click_press or dbl_click, we also need to fire the 'up' events
-                bool alsoUp = (buttonClickType == ClickType::press) || (buttonClickType == ClickType::click_press) || (buttonClickType == ClickType::dbl_click);
-                while (im) {
-                    // Trigger event for click type
-                    if (im->clickType == buttonClickType) {
-                        _messenger->sendMessage(im->event);
-                    }
-                    // Trigger event for alternative click type
-                    if (alsoUp && (im->clickType == craft::ClickType::up)) {
-                        _messenger->sendMessage(im->event);
-                    }
-                    im = im->next;
+        // Buttons
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_BUTTONS; i++) {
+            InputButton* b = &_buttons[i];
+            if (!b->sources) continue;
+            bool down = false;
+            for (InputSource* s = b->sources; s; s = s->next) {
+                if (s->device->button(s->output)) {
+                    down = true;
+                    break;
                 }
             }
-            ip = ip->next;
+            ClickType type = _updateButton(b, down, dt);
+            if (type == ClickType::none) continue;
+
+            // These actions end with the button up, so they also send the 'up' events
+            bool alsoUp = (type == ClickType::press) || (type == ClickType::click_press) || (type == ClickType::dbl_click);
+            if (type == ClickType::down) b->down = true;
+            else if (alsoUp || (type == ClickType::up)) b->down = false;
+
+            if (!_active) continue;
+            for (InputEventMap* im = b->events; im; im = im->next) {
+                if (im->clickType == type) _messenger->sendMessage(im->event);
+                if (alsoUp && (im->clickType == ClickType::up)) _messenger->sendMessage(im->event);
+            }
         }
+
+        // Axes
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_AXES; i++) {
+            InputAxis* a = &_axes[i];
+            if (!a->sources) continue;
+            a->raw = _readAxis(a);
+            if (!a->events) continue;
+            float_t v = _axisValue(a);
+            for (InputEventMap* im = a->events; im; im = im->next) {
+                // The distance past the centre in the direction of this mapping
+                float_t d;
+                if (im->clickType == ClickType::move_positive) d = v;
+                else if (im->clickType == ClickType::move_negative) d = -v;
+                else d = (v < 0) ? -v : v;
+                bool wasPast = im->past;
+                if (!wasPast && (d >= im->threshold)) im->past = true;
+                else if (wasPast && (d < im->threshold * 0.8f)) im->past = false;
+                if ((im->past == wasPast) || !_active) continue;
+                // 'release' is sent on the return, the others when the threshold is passed
+                if ((im->clickType == ClickType::release) != im->past) _messenger->sendMessage(im->event);
+            }
+        }
+
+        // Motion: add what the devices counted since the previous update
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) {
+            InputMotion* m = &_motions[i];
+            for (InputSource* s = m->sources; s; s = s->next) {
+                int32_t dx = 0;
+                int32_t dy = 0;
+                s->device->motion(s->output, dx, dy);
+                m->dx += dx;
+                m->dy += dy;
+            }
+        }
+    }
+
+    void Input::_addSource(InputSource*& list, InputDevice* device, uint8_t output) {
+        // Add at the end, so that the first one mapped stays the first
+        InputSource** link = &list;
+        while (*link) {
+            if (((*link)->device == device) && ((*link)->output == output)) return;
+            link = &(*link)->next;
+        }
+        InputSource* s = new InputSource();
+        s->device = device;
+        s->output = output;
+        s->next = 0;
+        *link = s;
+    }
+
+    void Input::_removeSources(InputSource*& list, InputDevice* device) {
+        InputSource** link = &list;
+        while (*link) {
+            InputSource* s = *link;
+            if (!device || (s->device == device)) {
+                *link = s->next;
+                delete s;
+            }
+            else {
+                link = &s->next;
+            }
+        }
+    }
+
+    void Input::_removeEvents(InputEventMap*& list, ClickType clickType) {
+        InputEventMap** link = &list;
+        while (*link) {
+            InputEventMap* im = *link;
+            if ((clickType == ClickType::none) || (im->clickType == clickType)) {
+                *link = im->next;
+                delete im;
+            }
+            else {
+                link = &im->next;
+            }
+        }
+    }
+
+    void Input::_addEvent(InputEventMap*& list, ClickType clickType, uint32_t event, float_t threshold) {
+        _removeEvents(list, clickType);
+        InputEventMap* im = new InputEventMap();
+        im->clickType = clickType;
+        im->event = event;
+        im->threshold = threshold;
+        im->past = false;
+        im->next = list;
+        list = im;
+    }
+
+    int16_t Input::_readAxis(InputAxis* a) {
+        int16_t best = a->raw;
+        int32_t bestDistance = -1;
+        for (InputSource* s = a->sources; s; s = s->next) {
+            int16_t r = s->device->axisRaw(s->output);
+            int32_t distance = (r < 0) ? -(int32_t)r : r;
+            if (distance > bestDistance) {
+                bestDistance = distance;
+                best = r;
+            }
+        }
+        return best;
+    }
+
+    float_t Input::_axisValue(InputAxis* a) {
+        float_t v = (float_t)a->raw / 32767.0f;
+        float_t size = (v < 0) ? -v : v;
+        if (size <= a->deadZone) return 0;
+        if (size > 1) size = 1;
+        // Spread the travel outside the dead zone over 0 to 1
+        size = (size - a->deadZone) / (1 - a->deadZone);
+        return (v < 0) ? -size : size;
+    }
+
+    ClickType Input::_updateButton(InputButton* b, bool down, float_t dt) {
+        ClickType type = ClickType::none;
+        switch (b->state) {
+
+            // Button is resting
+            case ButtonState::psRest:
+                if (down) {
+                    b->state = ButtonState::psDown1DB;
+                    b->time = 0;
+                }
+                break;
+
+            // Button debouncing for first push
+            case ButtonState::psDown1DB:
+                b->time += dt;
+                if (b->time >= TIME_DEBOUNCE) {
+                    if (down) {
+                        type = ClickType::down;
+                        b->state = ButtonState::psDown1;
+                        b->time = 0;
+                    }
+                    else {
+                        b->state = ButtonState::psRest; // cancel
+                    }
+                }
+                break;
+
+            // Button down for first click
+            case ButtonState::psDown1:
+                b->time += dt;
+                if (b->time >= TIME_HOLD) {
+                    b->state = ButtonState::psHold;
+                    type = ClickType::hold;
+                }
+                else if (!down) {
+                    // Remember how long the button was down, in case the release
+                    // is found to be a false reading
+                    b->downTime = b->time;
+                    b->state = (b->time < TIME_PRESS) ? ButtonState::psUp1DB : ButtonState::psPress1DB;
+                    b->time = 0;
+                }
+                break;
+
+            // Button held
+            case ButtonState::psHold:
+                if (!down) {
+                    b->state = ButtonState::psLastDB;
+                    b->time = 0;
+                }
+                break;
+
+            // Button debouncing for first release
+            case ButtonState::psUp1DB:
+                b->time += dt;
+                if (b->time >= TIME_DEBOUNCE) {
+                    if (!down) {
+                        type = ClickType::up;
+                        b->state = ButtonState::psUp1;
+                        b->time = 0;
+                    }
+                    else {
+                        // The button is still down, so the release was a false reading.
+                        // Continue the press. Going to rest here would send a second
+                        // 'down' event with no 'up' event between them
+                        b->state = ButtonState::psDown1;
+                        b->time += b->downTime;
+                    }
+                }
+                break;
+
+            // Button up after the first click: wait for a second push
+            case ButtonState::psUp1:
+                b->time += dt;
+                if (down) {
+                    b->state = ButtonState::psDown2DB;
+                    b->time = 0;
+                }
+                else if (b->time >= TIME_DBLCLICK) {
+                    b->state = ButtonState::psRest;
+                    type = ClickType::click;
+                }
+                break;
+
+            // Button debouncing for first press release
+            case ButtonState::psPress1DB:
+                b->time += dt;
+                if (b->time >= TIME_DEBOUNCE) {
+                    if (!down) {
+                        type = ClickType::press;
+                        b->state = ButtonState::psRest;
+                    }
+                    else {
+                        // A false reading of a release: continue the press
+                        b->state = ButtonState::psDown1;
+                        b->time += b->downTime;
+                    }
+                }
+                break;
+
+            // Button debouncing for second push
+            case ButtonState::psDown2DB:
+                b->time += dt;
+                if (b->time >= TIME_DEBOUNCE) {
+                    if (down) {
+                        type = ClickType::down;
+                        b->state = ButtonState::psDown2;
+                        b->time = 0;
+                    }
+                    else {
+                        b->state = ButtonState::psRest; // cancel
+                    }
+                }
+                break;
+
+            // Button down for second click
+            case ButtonState::psDown2:
+                b->time += dt;
+                if (b->time >= TIME_HOLD) {
+                    b->state = ButtonState::psHold;
+                    type = ClickType::click_hold;
+                }
+                else if (!down) {
+                    b->downTime = b->time;
+                    b->state = (b->time < TIME_PRESS) ? ButtonState::psUp2DB : ButtonState::psPress2DB;
+                    b->time = 0;
+                }
+                break;
+
+            // Button debouncing for second release
+            case ButtonState::psUp2DB:
+                b->time += dt;
+                if (b->time >= TIME_DEBOUNCE) {
+                    if (!down) {
+                        type = ClickType::dbl_click;
+                        b->state = ButtonState::psRest;
+                    }
+                    else {
+                        // A false reading of a release: continue the press
+                        b->state = ButtonState::psDown2;
+                        b->time += b->downTime;
+                    }
+                }
+                break;
+
+            // Button debouncing for second press release
+            case ButtonState::psPress2DB:
+                b->time += dt;
+                if (b->time >= TIME_DEBOUNCE) {
+                    if (!down) {
+                        type = ClickType::click_press;
+                        b->state = ButtonState::psRest;
+                    }
+                    else {
+                        // A false reading of a release: continue the press
+                        b->state = ButtonState::psDown2;
+                        b->time += b->downTime;
+                    }
+                }
+                break;
+
+            // Button debouncing for return to rest
+            case ButtonState::psLastDB:
+                b->time += dt;
+                if (b->time >= TIME_DEBOUNCE) {
+                    if (!down) {
+                        type = ClickType::up;
+                        b->state = ButtonState::psRest;
+                        b->time = 0;
+                    }
+                }
+                break;
+        }
+        return type;
     }
 
 } // namespace craft

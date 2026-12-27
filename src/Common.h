@@ -39,6 +39,15 @@ namespace craft {
 
 
 	/**
+	 * The number of axes, motion inputs and buttons that Input holds. A sketch
+	 * gives each of them an identifier from 0 to one less than these numbers.
+	 * An axis uses 24 bytes, a motion input 16 and a button 24.
+	 */
+	#define CRAFTMICRO_INPUT_AXES 8
+	#define CRAFTMICRO_INPUT_MOTIONS 4
+	#define CRAFTMICRO_INPUT_BUTTONS 16
+
+	/**
 	 * @brief Maximum title length for GUI widgets (default 32)
 	 */
 	#define CRAFTMICRO_GUI_MAX_TITLE_LEN 32

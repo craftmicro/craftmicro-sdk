@@ -9,9 +9,17 @@ Box* box;
 Text* text;
 
 // The pin that the button is connected to
-pin BUTTON_PIN = 35;
-// Change this to PinType::digitalNC if the button is "normally closed" (i.e. normally HIGH, LOW when pressed)
-PinType BUTTON_TYPE = PinType::digital;
+const uint8_t BUTTON_PIN = 35;
+// false: the pin reads HIGH while the button is down. Change this to true if it reads LOW while the button is down
+const bool BUTTON_DOWN_IS_LOW = false;
+// false: the circuit has its own resistor that holds the pin at the level of a released button.
+// Change this to true to use the processor's internal resistor instead
+const bool BUTTON_INTERNAL_PULL = false;
+
+// The sketch's own names for its buttons. Input only sees the numbers
+enum Buttons : uint8_t {
+    mainButton
+};
 
 // Define custom events we want to capture. These events can be any number > 255 (0-255 are reserved)
 typedef enum {
@@ -72,13 +80,17 @@ void setup() {
     text->color(Color8888::White);
     app->stage->addChild(text);
 
+    // Add the button as an input device, and give it the name 'mainButton'
+    InputDevice* button = app->input->addDevice(new PinButton(BUTTON_PIN, BUTTON_DOWN_IS_LOW, BUTTON_INTERNAL_PULL));
+    app->input->mapButton(mainButton, button);
+
     // Define which actions we want events fired for
-    app->input->map(BUTTON_PIN, BUTTON_TYPE, ClickType::down, CustomEvent::button_down);
-    app->input->map(BUTTON_PIN, BUTTON_TYPE, ClickType::up, CustomEvent::button_up);
-    app->input->map(BUTTON_PIN, BUTTON_TYPE, ClickType::click, CustomEvent::button_click);           // A quick click of the button
-    app->input->map(BUTTON_PIN, BUTTON_TYPE, ClickType::dbl_click, CustomEvent::button_dblclick);    // A quick double-click of the button
-    app->input->map(BUTTON_PIN, BUTTON_TYPE, ClickType::hold, CustomEvent::button_hold);             // Hold the button down
-    app->input->map(BUTTON_PIN, BUTTON_TYPE, ClickType::click_hold, CustomEvent::button_clickhold);  // A quick click followed by holding the button down
+    app->input->mapEvent(mainButton, ClickType::down, CustomEvent::button_down);
+    app->input->mapEvent(mainButton, ClickType::up, CustomEvent::button_up);
+    app->input->mapEvent(mainButton, ClickType::click, CustomEvent::button_click);           // A quick click of the button
+    app->input->mapEvent(mainButton, ClickType::dbl_click, CustomEvent::button_dblclick);    // A quick double-click of the button
+    app->input->mapEvent(mainButton, ClickType::hold, CustomEvent::button_hold);             // Hold the button down
+    app->input->mapEvent(mainButton, ClickType::click_hold, CustomEvent::button_clickhold);  // A quick click followed by holding the button down
 
     // Listen for the events we are interested in
     app->messenger->addListener(CustomEvent::button_down, new CallbackListener(buttonEvent));
