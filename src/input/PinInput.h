@@ -63,6 +63,34 @@ namespace craft {
         bool invert();
 
         /**
+         * @brief Set the dead zone. Without this call it is 0.1
+         * @param deadZone Part of the travel around the rest position that gives 0 (0.0 to 0.95)
+         */
+        void deadZone(float_t deadZone);
+
+        /**
+         * @brief The dead zone
+         */
+        float_t deadZone();
+
+        /**
+         * @brief Set the shape of the response. Without this call it is 0
+         *
+         * At 0 the value rises in a straight line from rest to the end. Above
+         * 0 the control is more sensitive: the value rises quickly near rest
+         * and flattens towards the end. Below 0 it is less sensitive: the value
+         * stays low for longer and rises steeply towards the end.
+         *
+         * @param sensitivity -1.0 to 1.0
+         */
+        void sensitivity(float_t sensitivity);
+
+        /**
+         * @brief The shape of the response, -1.0 to 1.0
+         */
+        float_t sensitivity();
+
+        /**
          * @brief Read the pin now and take that reading as the position at rest
          *
          * Call it after Input::addDevice, while the control is at rest. A thumb
@@ -98,6 +126,8 @@ namespace craft {
         float_t _interval;
         float_t _time = 0;
         int16_t _reading = 0;
+        // The calibrated value of the last reading
+        int16_t _value = 0;
 
         // Read the pin and spread its range over that of int16_t
         void _read();
@@ -130,6 +160,31 @@ namespace craft {
          * @param y true to reverse the y axis
          */
         void invert(bool x, bool y);
+
+        /**
+         * @brief Set the dead zone of both axes. Without this call it is 0.1
+         * @param deadZone Part of the travel around the rest position that gives 0 (0.0 to 0.95)
+         */
+        void deadZone(float_t deadZone);
+
+        /**
+         * @brief Set the shape of the response of both axes. Without this call it is 0
+         *
+         * At 0 the value rises in a straight line from rest to the end. Above
+         * 0 the stick is more sensitive: the value rises quickly near rest and
+         * flattens towards the end. Below 0 it is less sensitive: the value
+         * stays low for longer and rises steeply towards the end.
+         *
+         * @param sensitivity -1.0 to 1.0
+         */
+        void sensitivity(float_t sensitivity);
+
+        /**
+         * @brief Set the shape of the response of each axis
+         * @param x -1.0 to 1.0 for the x axis
+         * @param y -1.0 to 1.0 for the y axis
+         */
+        void sensitivity(float_t x, float_t y);
 
         /**
          * @brief Read both axes now and take those readings as the position at rest

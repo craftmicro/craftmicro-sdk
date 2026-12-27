@@ -12,6 +12,9 @@ namespace craft {
      * other. A device class that has an axis keeps one of these per axis, so
      * that every device has the same calibration without its own code for it.
      *
+     * The steps, in this order: the rest position and the travel, the dead
+     * zone, the sensitivity curve, the direction.
+     *
      * Readings are in the range of int16_t: the lowest value the hardware can
      * give is -32768 and the highest is 32767.
      */
@@ -22,11 +25,31 @@ namespace craft {
         bool invert = false; ///< true to reverse the direction, to suit how the control is mounted
 
         /**
+         * Part of the travel around the rest position that gives 0 (0.0 to
+         * 0.95). The rest of the travel is spread over the whole range, so the
+         * value rises from 0 at the edge of the dead zone.
+         */
+        float_t deadZone = 0.1f;
+
+        /**
+         * The shape of the response, -1.0 to 1.0. At 0 the value rises in a
+         * straight line from rest to the end. Above 0 the control is more
+         * sensitive: the value rises quickly near rest and flattens towards
+         * the end. Below 0 it is less sensitive: the value stays low for
+         * longer and rises steeply towards the end. Rest and both ends give
+         * the same values at every setting.
+         */
+        float_t sensitivity = 0;
+
+        /**
          * @brief The calibrated value of a reading
          *
          * The travel on each side of the centre is spread over the whole
          * range separately, so a control that does not rest in the middle of
          * its range still reaches both ends.
+         *
+         * This does floating point arithmetic, so a device calls it when it
+         * has a new reading and keeps the result, not in every axisRaw call.
          *
          * @param reading The reading of the hardware
          * @return int16_t -32767 to 32767, and 0 at the centre
@@ -35,10 +58,25 @@ namespace craft {
             int32_t d = (int32_t)reading - centre;
             int32_t span = (d >= 0) ? ((int32_t)max - centre) : ((int32_t)centre - min);
             if (span <= 0) return 0;
-            int32_t v = (int32_t)(((int64_t)d * 32767) / span);
-            if (v > 32767) v = 32767;
-            if (v < -32767) v = -32767;
-            return (int16_t)(invert ? -v : v);
+            bool negative = (d < 0);
+            // The distance from rest, 0 to 1
+            float_t t = (float_t)(negative ? -d : d) / (float_t)span;
+            if (t <= deadZone) return 0;
+            if (t > 1) t = 1;
+            t = (t - deadZone) / (1 - deadZone);
+            // The curve t(1+k)/(1+kt) rises steeply at first and flattens.
+            // Its mirror image t/(1+k-kt) does the opposite. k = 0 is a straight line
+            if (sensitivity > 0) {
+                float_t k = sensitivity * 4;
+                t = (t * (1 + k)) / (1 + k * t);
+            }
+            else if (sensitivity < 0) {
+                float_t k = -sensitivity * 4;
+                t = t / (1 + k - k * t);
+            }
+            int32_t v = (int32_t)(t * 32767 + 0.5f);
+            if (negative != invert) v = -v;
+            return (int16_t)v;
         }
     };
 

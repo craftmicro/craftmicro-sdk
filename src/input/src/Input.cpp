@@ -9,7 +9,6 @@ namespace craft {
             a->sources = 0;
             a->events = 0;
             a->raw = 0;
-            a->deadZone = 0.1f;
         }
         for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) {
             InputMotion* m = &_motions[i];
@@ -145,18 +144,6 @@ namespace craft {
     int16_t Input::axisRaw(uint8_t id) {
         if (id >= CRAFTMICRO_INPUT_AXES) return 0;
         return _axes[id].raw;
-    }
-
-    float_t Input::axisDeadZone(uint8_t id) {
-        if (id >= CRAFTMICRO_INPUT_AXES) return 0;
-        return _axes[id].deadZone;
-    }
-
-    void Input::axisDeadZone(uint8_t id, float_t deadZone) {
-        if (id >= CRAFTMICRO_INPUT_AXES) return;
-        if (deadZone < 0) deadZone = 0;
-        if (deadZone > 0.95f) deadZone = 0.95f;
-        _axes[id].deadZone = deadZone;
     }
 
     bool Input::motion(uint8_t id, int32_t& dx, int32_t& dy, bool clear) {
@@ -327,13 +314,9 @@ namespace craft {
     }
 
     float_t Input::_axisValue(InputAxis* a) {
-        float_t v = (float_t)a->raw / 32767.0f;
-        float_t size = (v < 0) ? -v : v;
-        if (size <= a->deadZone) return 0;
-        if (size > 1) size = 1;
-        // Spread the travel outside the dead zone over 0 to 1
-        size = (size - a->deadZone) / (1 - a->deadZone);
-        return (v < 0) ? -size : size;
+        // A device may return -32768, which is one step past the end
+        if (a->raw < -32767) return -1;
+        return (float_t)a->raw / 32767.0f;
     }
 
     ClickType Input::_updateButton(InputButton* b, bool down, float_t dt) {
