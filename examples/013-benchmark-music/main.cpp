@@ -7,6 +7,9 @@
 #if defined(ARDUINO_ARCH_ESP32)
 #include "TFT_eSPI_display.h"
 #include "ESP32_USB_stream_audio.h"
+#elif defined(__IMXRT1062__)
+#include "ILI9341_t3_display.h"
+#include "Teensy4_MQS_audio.h"
 #else
 #include "ILI9341_t3_display.h"
 #include "Teensy3_DAC_audio.h"
@@ -18,7 +21,7 @@ using namespace craft;
  * Draws the benchmark scene at 30 frames per second while music plays.
  *
  * It shows that audio does not depend on drawing: the audio output supplies
- * itself from a timer interrupt (Teensy) or a task on the other processor
+ * itself from an interrupt (Teensy) or a task on the other processor
  * core (ESP32), so the music does not stop or stutter during a slow frame.
  *
  * The music is "Napping on a Cloud" by congusbongus, released as CC0 (public
@@ -41,6 +44,11 @@ using namespace craft;
 #define BENCHMARK_PIXEL_SCALE 1
 #endif
 
+// Frames per second of the audio on a Teensy 4
+#ifndef MUSIC_SAMPLE_RATE
+#define MUSIC_SAMPLE_RATE 24000
+#endif
+
 // Volume of the music, 0.0 to 1.0
 #ifndef MUSIC_VOLUME
 #define MUSIC_VOLUME 1.0f
@@ -51,10 +59,14 @@ BenchmarkScene* scene;
 XmMusic* music;
 
 // ESP32: a display driven by TFT_eSPI, and audio over USB.
+// Teensy 4.0 or 4.1: an ILI9341 display, and audio on the MQS pins 10 and 12.
 // Teensy 3.5 or 3.6: an ILI9341 display, and audio on the DAC pins A21 and A22
 #if defined(ARDUINO_ARCH_ESP32)
 typedef TFTeSPIDisplay ExampleDisplay;
 ESP32UsbStreamAudio audio;
+#elif defined(__IMXRT1062__)
+typedef ILI9341t3Display ExampleDisplay;
+Teensy4MqsAudio audio(MUSIC_SAMPLE_RATE);
 #else
 typedef ILI9341t3Display ExampleDisplay;
 // true: the DAC uses its internal 1.2 V reference, so that noise which the
@@ -80,7 +92,13 @@ bool onRenderFrame(uint32_t event, void* data) {
 
 void setup() {
     // Create a new application
+#if defined(__IMXRT1062__)
+    // The display's chip select is on pin 9 and its MISO is not connected,
+    // because pins 10 and 12 are the MQS outputs
+    app = new App(new ExampleDisplay(1, BENCHMARK_PIXEL_SCALE, 9, 15, 4, 11, 13, 255, 6));
+#else
     app = new App(new ExampleDisplay(1, BENCHMARK_PIXEL_SCALE));
+#endif
     Serial.begin(115200);
 
     // Draw 30 frames per second
