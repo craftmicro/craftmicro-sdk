@@ -244,11 +244,11 @@ void loop() {
 
 `XmMusic` has these settings:
 
-- `setVolume(0.0 to 1.0, fadeSeconds)`: the volume of this music. It is separate from the volume that the music sets with its own commands, and can be changed while the music plays. The optional second argument is the time over which the volume moves to the new value.
-- `setRepeat(false)`: play the music once. By default it plays again when it reaches its end. Jumps that the composer put in the music are always followed. `isFinished()` tells when music with repeat off has ended.
-- `setResetVolumeOnRepeat(false)`: keep the music's own volume when it repeats. Some music lowers its own volume at its end to fade out and never raises it again, so by default each new pass starts at the music's initial volume.
+- `volume(0.0 to 1.0, fadeSeconds)`: the volume of this music. It is separate from the volume that the music sets with its own commands, and can be changed while the music plays. The optional second argument is the time over which the volume moves to the new value.
+- `repeat(false)`: play the music once. By default it plays again when it reaches its end. Jumps that the composer put in the music are always followed. `isFinished()` tells when music with repeat off has ended.
+- `resetVolumeOnRepeat(false)`: keep the music's own volume when it repeats. Some music lowers its own volume at its end to fade out and never raises it again, so by default each new pass starts at the music's initial volume.
 
-Call `setRepeat` and `setResetVolumeOnRepeat` before the output's `begin`.
+Call `repeat` and `resetVolumeOnRepeat` before the output's `begin`.
 
 `restart()` starts the music again from its beginning. Call it only while no output is playing that music.
 
@@ -280,21 +280,21 @@ Describe the layers, the mixes (which layers are heard) and the sections in a JS
 #include "song.h"   // made by pack.sh with the name "song"
 
 XmMusic music(song, song_size);
-music.setAdaptive(&song_adaptive);
-music.setMix(SONG_MIX_CALM);
-music.setSection(SONG_SECTION_INTRO);
+music.adaptive(&song_adaptive);
+music.mix(SONG_MIX_CALM);
+music.section(SONG_SECTION_INTRO);
 audio.begin(&music);
 ...
 // A battle starts: more layers over half a second, and the battle section
 // from the next bar
-music.setMix(SONG_MIX_BATTLE, 0.5, XmMusic::nextBar);
-music.setSection(SONG_SECTION_BATTLE, XmMusic::nextBar);
+music.mix(SONG_MIX_BATTLE, 0.5, XmMusic::nextBar);
+music.section(SONG_SECTION_BATTLE, XmMusic::nextBar);
 ...
 // One layer directly
-music.setChannels(song_layers[SONG_LAYER_DRUMS], 0.0, 2.0);   // fade out over 2 s
+music.channelVolumes(song_layers[SONG_LAYER_DRUMS], 0.0, 2.0);   // fade out over 2 s
 ```
 
-A change takes effect at `XmMusic::now`, `nextRow`, `nextBeat`, `nextBar` or `nextPattern`. A file does not say how many rows a beat or a bar has, so the description does (`rows_per_beat`, `beats_per_bar`; a section can have its own). Bars are counted from the start of each pattern. `setSection` takes two options, combined with `|`: `XmMusic::keepRow` starts the new section at the row the music is at, for sections that are variations of the same music, and `XmMusic::fadeNotes` fades out the notes that are sounding at the jump.
+A change takes effect at `XmMusic::now`, `nextRow`, `nextBeat`, `nextBar` or `nextPattern`. A file does not say how many rows a beat or a bar has, so the description does (`rows_per_beat`, `beats_per_bar`; a section can have its own). Bars are counted from the start of each pattern. `section` takes two options, combined with `|`: `XmMusic::keepRow` starts the new section at the row the music is at, for sections that are variations of the same music, and `XmMusic::fadeNotes` fades out the notes that are sounding at the jump.
 
 For the composer:
 
@@ -302,7 +302,7 @@ For the composer:
 - When a section starts, its tempo, BPM and global volume are set to the values they have at that place when the song is played from its start, so a section sounds the same whichever section came before it. Other state is not set: `pack.sh` prints a warning for a note with no instrument number that depends on what was played before its section. Give such a note its instrument number.
 - A section can end with a jump back to its own start, so that it also repeats in the tracker.
 
-With sections, the music has no end: `setRepeat` and `setResetVolumeOnRepeat` have no effect and `isFinished()` stays false. Only the first 32 channels can be controlled. The functions can be called while the music plays, from one task. Each call waits in a queue of 15 until the next audio is produced; a function returns `false` when the queue is full.
+With sections, the music has no end: `repeat` and `resetVolumeOnRepeat` have no effect and `isFinished()` stays false. Only the first 32 channels can be controlled. The functions can be called while the music plays, from one task. Each call waits in a queue of 15 until the next audio is produced; a function returns `false` when the queue is full.
 
 The outputs play 24000 frames per second unless the sketch passes another rate to the constructor. That is enough for a game, and producing the audio takes about half the processor time of 48000. Pass 48000 where sound quality matters more, such as in a music player. At 24000 an analogue output needs a low-pass filter (around 10 kHz) after the DAC pins, or it adds noise above 12 kHz.
 
@@ -329,39 +329,39 @@ The output plays the `XmSfx`, and the `XmSfx` plays the music:
 
 XmSfx effects(sfx, sfx_size, 8);   // up to 8 effects at the same time
 XmMusic* song = new XmMusic(level1, level1_size);
-effects.setMusic(song);
+effects.music(song);
 audio.begin(&effects);
 
 effects.play(SFX_COIN, XmSfx::single);             // a repeat cuts the previous coin
 effects.play(SFX_ALARM, XmSfx::priority);          // not cut by other effects
 uint32_t engine = effects.play(SFX_ENGINE, XmSfx::none, 0.8, -0.5);   // volume, pan
-effects.setPitch(engine, 7);                       // 7 semitones higher, while it plays
+effects.pitch(engine, 7);                       // 7 semitones higher, while it plays
 effects.stop(engine);
 
 // Other music, while the effects continue
 XmMusic* next = new XmMusic(level2, level2_size);
-effects.setMusic(next);
+effects.music(next);
 delete song;
 ```
 
-`setMusic` changes the music at once. `changeMusic(next, seconds)` fades the playing music out over that time and then starts the other music; the effects are not faded. It returns immediately, and the previous music is in use until `isChangingMusic()` returns false, so delete it only after that.
+`music` changes the music at once. `changeMusic(next, seconds)` fades the playing music out over that time and then starts the other music; the effects are not faded. It returns immediately, and the previous music is in use until `isChangingMusic()` returns false, so delete it only after that.
 
 The third constructor argument is the number of slots: the number of effects that can sound at the same time. It is an ordinary argument, so one effects image can be used with fewer slots on a slower board. Each slot uses about 0.9 kB of RAM (`ramBytes` gives the total). When every slot is in use, a new effect cuts the one that started first, but an effect played with `XmSfx::priority` is cut only when every slot plays a priority effect and the new one has priority too.
 
 `examples/014-sound-effects` is a complete sketch, and `examples/resources/sfx` is the folder its effects image was made from.
 
-An effect ends when its sample ends. An effect whose sample loops (`"loop": true` in `sfx.json`) plays until the sketch stops it. `play`, `stop`, `setPitch` and `setVolumePan` can be called while the output runs; call them from one task only. Up to 15 of these calls are held between two blocks of audio; `play` returns 0 if there is no room.
+An effect ends when its sample ends. An effect whose sample loops (`"loop": true` in `sfx.json`) plays until the sketch stops it. `play`, `stop`, `pitch` and `volumePan` can be called while the output runs; call them from one task only. Up to 15 of these calls are held between two blocks of audio; `play` returns 0 if there is no room.
 
 ### Writing an audio adapter
 
 **An output.** Derive a class from `craft::AudioOutput`, set `sampleRate`, and implement:
 
-- `begin(AudioSource* source)`: call `source->setSampleRate(sampleRate)`, then start the hardware. Return false if it could not start.
+- `begin(AudioSource* source)`: call `source->sampleRate(sampleRate)`, then start the hardware. Return false if it could not start.
 - `end()`: stop the hardware. The source must not be used after this returns.
 
 While it runs, the output calls `source->generate(buffer, frames)` to get audio: 16-bit signed stereo, left sample then right sample for each frame. The output must keep itself supplied from a timer interrupt or a task, and not rely on the sketch's `loop`, because drawing a frame can take longer than the audio it has buffered. Ask for blocks of a few hundred frames: many small blocks take more processor time. Count missing audio in `underruns`.
 
-**A source.** Derive a class from `craft::AudioSource` and implement `setSampleRate` and `generate`. `generate` is called from an interrupt or another task: it must not wait, allocate memory or print.
+**A source.** Derive a class from `craft::AudioSource` and implement `sampleRate` and `generate`. `generate` is called from an interrupt or another task: it must not wait, allocate memory or print.
 
 ## Input adapters
 

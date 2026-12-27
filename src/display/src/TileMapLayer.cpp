@@ -65,13 +65,13 @@ namespace craft {
         if (!_tileMap) return CRAFTMICRO_TILEMAP_NO_PLACEMENT;
         uint32_t id = _tileMap->addPlacement(_layer, prefab, x, y, flags, effect);
         PlacementData placement;
-        if (_tileMap->getPlacement(_layer, id, placement)) dirtyPlacement(placement);
+        if (_tileMap->placement(_layer, id, placement)) dirtyPlacement(placement);
         return id;
     }
 
     bool TileMapLayer::removePlacement(uint32_t id) {
         PlacementData placement;
-        if (!_tileMap || !_tileMap->getPlacement(_layer, id, placement)) return false;
+        if (!_tileMap || !_tileMap->placement(_layer, id, placement)) return false;
         if (!_tileMap->removePlacement(_layer, id)) return false;
         dirtyPlacement(placement);
         return true;

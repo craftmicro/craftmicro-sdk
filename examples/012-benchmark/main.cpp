@@ -28,7 +28,7 @@ void setup() {
     app->serialBegin(true);
 
     // Render on every update, so that each call to app->update() is one frame
-    app->setRenderFPS(0);
+    app->renderFPS(0);
 
     scene = new BenchmarkScene(app);
     scene->setMode(modes[modeIndex]);

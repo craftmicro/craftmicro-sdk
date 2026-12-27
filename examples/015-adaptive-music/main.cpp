@@ -110,15 +110,15 @@ uint32_t sequenceStart = 0;
 
 // Ask the music for a step of the sequence
 void request(const Step& step) {
-    if (step.section != music->getSection()) {
+    if (step.section != music->section()) {
         // Another section: at the next bar, with the mix changing at the same bar and no fade.
         // fadeNotes: notes of the old section that still sound are faded out. Without it, a
         // looped sample would continue in every channel that the new section does not use
-        music->setMix(step.mix, 0, XmMusic::nextBar);
-        music->setSection(step.section, XmMusic::nextBar, XmMusic::fadeNotes);
+        music->mix(step.mix, 0, XmMusic::nextBar);
+        music->section(step.section, XmMusic::nextBar, XmMusic::fadeNotes);
     } else {
         // Another mix in the same section: at the next bar, with a fade of one second
-        music->setMix(step.mix, 1.0f, XmMusic::nextBar);
+        music->mix(step.mix, 1.0f, XmMusic::nextBar);
     }
 }
 
@@ -126,9 +126,9 @@ void request(const Step& step) {
 // mix is found from one channel of each layer that the mixes add in turn
 // (channel 0 is the first channel)
 int playingMix() {
-    if (music->getChannelVolume(3) > 0) return NEON_TECHNO_MIX_FULL;      // layer "lead"
-    if (music->getChannelVolume(0) > 0) return NEON_TECHNO_MIX_CHORDS;    // layer "chords"
-    if (music->getChannelVolume(2) > 0) return NEON_TECHNO_MIX_GROOVE;    // layer "bass"
+    if (music->channelVolume(3) > 0) return NEON_TECHNO_MIX_FULL;      // layer "lead"
+    if (music->channelVolume(0) > 0) return NEON_TECHNO_MIX_CHORDS;    // layer "chords"
+    if (music->channelVolume(2) > 0) return NEON_TECHNO_MIX_GROOVE;    // layer "bass"
     return NEON_TECHNO_MIX_BEAT;
 }
 
@@ -145,7 +145,7 @@ bool onRenderFrame(uint32_t event, void* data) {
         request(steps[nextStep]);
         nextStep++;
     }
-    view->show(music->getSection(), playingMix());
+    view->show(music->section(), playingMix());
 
 #if !defined(ARDUINO_ARCH_ESP32)
     // Once per second, print what plays and how much processor time the music takes
@@ -153,7 +153,7 @@ bool onRenderFrame(uint32_t event, void* data) {
     if (millis() - printed >= 1000) {
         printed = millis();
         Serial.printf("time=%lu s  section=%s  mix=%s  audio load=%.1f%%  underruns=%lu\n",
-            (unsigned long)seconds, sectionNames[music->getSection()], mixNames[playingMix()],
+            (unsigned long)seconds, sectionNames[music->section()], mixNames[playingMix()],
             audio.loadPermille / 10.0f, (unsigned long)audio.underruns);
     }
 #endif
@@ -164,16 +164,16 @@ void setup() {
     // Create a new application
     app = new App(new ExampleDisplay(1, ADAPTIVE_PIXEL_SCALE));
     Serial.begin(115200);
-    app->setRenderFPS(30);
+    app->renderFPS(30);
 
     view = new AdaptiveMusicView(app, sectionNames, NEON_TECHNO_SECTION_COUNT,
         NEON_TECHNO_SECTION_MAIN, mixNames, NEON_TECHNO_MIX_COUNT);
 
     // Start the music in its first section
     music = new XmMusic(neon_techno, neon_techno_size);
-    music->setAdaptive(&neon_techno_adaptive);
-    music->setVolume(MUSIC_VOLUME);
-    music->setSection(steps[0].section, XmMusic::now);
+    music->adaptive(&neon_techno_adaptive);
+    music->volume(MUSIC_VOLUME);
+    music->section(steps[0].section, XmMusic::now);
     nextStep = 1;
     sequenceStart = millis();
     if (music->isValid()) audio.begin(music);

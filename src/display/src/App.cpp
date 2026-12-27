@@ -30,9 +30,14 @@ namespace craft {
         delete this->stage;
     }
 
-    void App::setRenderFPS(uint16_t fps) {
+    void App::renderFPS(uint16_t fps) {
         if (fps == 0) _renderDeltaMicrosMax = 0;
         else _renderDeltaMicrosMax = (1 / (float_t)fps) * 1000000;
+    }
+
+    uint16_t App::renderFPS() {
+        if (_renderDeltaMicrosMax == 0) return 0;
+        return (uint16_t)((1000000 + _renderDeltaMicrosMax / 2) / _renderDeltaMicrosMax);
     }
 
     void App::update() {

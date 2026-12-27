@@ -61,7 +61,7 @@ namespace craft {
             // The clock divider that the lowest rates need does not fit its register
             if (sampleRate < 11025 || sampleRate > 48000) return false;
             _source = source;
-            _source->setSampleRate(sampleRate);
+            _source->sampleRate(sampleRate);
             _instance() = this;
             _generateMicros = 0;
             _generateFrames = 0;

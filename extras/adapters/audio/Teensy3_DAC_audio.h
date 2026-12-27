@@ -57,7 +57,7 @@ namespace craft {
         bool begin(AudioSource* source) override {
             end();
             _source = source;
-            _source->setSampleRate(sampleRate);
+            _source->sampleRate(sampleRate);
             _head = _tail = 0;
             _instance() = this;
             analogWriteResolution(12);

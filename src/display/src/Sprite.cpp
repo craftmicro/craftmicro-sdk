@@ -153,7 +153,7 @@ namespace craft {
     }
 
     int LayeredSprite::animation(const char* name) {
-        int index = getAnimationIndex(name);
+        int index = animationIndex(name);
         if (index >= 0) animation(index);
         return index;
     }
@@ -245,7 +245,7 @@ namespace craft {
         DisplayObject::update(dt, isRenderUpdate);
     }
 
-    int LayeredSprite::getAnimationIndex(const char* name) {
+    int LayeredSprite::animationIndex(const char* name) {
         int offset = 0;
         int len = 0;
         bool matched = true;
