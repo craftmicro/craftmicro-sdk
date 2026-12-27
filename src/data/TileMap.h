@@ -257,7 +257,7 @@ namespace craft {
          * @param placement (out) The placement
          * @return true if the placement exists and is not removed
          */
-        bool getPlacement(uint8_t layer, uint32_t id, PlacementData& placement) const;
+        bool placement(uint8_t layer, uint32_t id, PlacementData& placement) const;
 
     private:
         // A placement that was added while the program runs

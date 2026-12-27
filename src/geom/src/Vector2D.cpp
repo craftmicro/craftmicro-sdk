@@ -39,7 +39,7 @@ namespace craft {
         this->y += v->y;
         this->calc();
     }
-    Vector2F* Vector2F::getAdded(Vector2F* v) {
+    Vector2F* Vector2F::added(Vector2F* v) {
         Vector2F* v2 = new Vector2F(this->x + v->x, this->y + v->y);
         return v2;
     }
@@ -49,7 +49,7 @@ namespace craft {
         this->y -= v->y;
         this->calc();
     }
-    Vector2F* Vector2F::getSubtracted(Vector2F* v) {
+    Vector2F* Vector2F::subtracted(Vector2F* v) {
         Vector2F* v2 = new Vector2F(this->x - v->x, this->y - v->y);
         return v2;
     }
@@ -58,7 +58,7 @@ namespace craft {
         this->m = 1;
         this->calcXY();
     }
-    Vector2F* Vector2F::getNormalized() {
+    Vector2F* Vector2F::normalized() {
         Vector2F* v = new Vector2F();
         v->m = 1;
         v->a = this->a;
@@ -71,7 +71,7 @@ namespace craft {
         this->a -= M_2PI * floor(this->a * M_1_2PI);
         this->calcXY();
     }
-    Vector2F* Vector2F::getRotated(float_t a) {
+    Vector2F* Vector2F::rotated(float_t a) {
         Vector2F* v = new Vector2F();
         v->m = this->m;
         v->a = this->a + a;

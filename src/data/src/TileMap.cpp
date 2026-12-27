@@ -282,7 +282,7 @@ namespace craft {
         return true;
     }
 
-    bool TileMap::getPlacement(uint8_t layer, uint32_t id, PlacementData& placement) const {
+    bool TileMap::placement(uint8_t layer, uint32_t id, PlacementData& placement) const {
         if (layer >= map->layerCount) return false;
         const LayerState& state = _layers[layer];
         if (id < map->layers[layer].placementCount) {

@@ -67,14 +67,14 @@
   - The audio outputs play 24000 frames per second unless the sketch passes another rate
   - `examples/013-benchmark-music` draws the benchmark scene at 30 frames per second while music plays. The music is "Napping on a Cloud" by congusbongus (CC0)
   - `Teensy3DacAudio` can use the DAC's internal 1.2 V reference (second constructor argument), which gives a line-level output and keeps supply noise from a display out of the audio
-  - `XmMusic` has a volume (`setVolume`), can play once or repeat (`setRepeat`, `isFinished`), and by default sets the music's own volume back when it repeats (`setResetVolumeOnRepeat`)
+  - `XmMusic` has a volume (`volume`), can play once or repeat (`repeat`, `isFinished`), and by default sets the music's own volume back when it repeats (`resetVolumeOnRepeat`)
   - `Teensy3_DAC_audio.h`: output on the two DAC pins of a Teensy 3.5 or 3.6
   - `ESP32_USB_stream_audio.h`: sends audio over USB to a computer, for boards without audio hardware
   - `libxm_music.h`: plays XM, MOD and S3M music from flash with [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm)
   - `libxm_sfx.h`: plays sound effects made from WAV files, mixed with music (`XmSfx`). The music can be replaced while effects play. Needs craftmicro-libxm 0.3.0 or newer
   - The images in `examples/resources` (`napping_on_a_cloud.h`, `sfx.h`) are made again for craftmicro-libxm 0.3.0, whose default options changed to use less RAM. Images made with an older version are rejected (`isValid()` is false)
-  - Adaptive music in `XmMusic`: a description file next to the module names layers (channels), mixes (which layers are heard) and sections (parts of the song that repeat until the sketch asks for another). `setMix`, `setChannels` and `setSection` change them while the music plays, at once or at the next row, beat, bar or pattern, with an optional fade. Needs craftmicro-libxm 0.4.0
-  - `XmMusic::setVolume` takes an optional fade time, and `XmMusic::restart` starts the music again
+  - Adaptive music in `XmMusic`: a description file next to the module names layers (channels), mixes (which layers are heard) and sections (parts of the song that repeat until the sketch asks for another). `mix`, `channelVolumes` and `section` change them while the music plays, at once or at the next row, beat, bar or pattern, with an optional fade. Needs craftmicro-libxm 0.4.0
+  - `XmMusic::volume` takes an optional fade time, and `XmMusic::restart` starts the music again
   - `XmSfx::changeMusic` fades out the music that is playing and then starts other music, without waiting in the sketch
   - Changed: `XmMusic` keeps its position and its mixer when an output starts with the sample rate the music already has. Before, notes that were sounding were cut
   - `examples/014-sound-effects` plays five effects (all CC0) over the music: a loop, repeats at a rising pitch, panning that moves, a pitch that changes while the effect plays, and replacing the music
@@ -118,6 +118,12 @@
 - Fixed: Crash when creating an `App` without a display
 - Fixed: Pixmap did not compile for Teensy
 - Unit tests cover rendering, pixmaps and the memory pool
+- **Changed (breaks existing sketches):** getters and setters have one name without a `get` or `set` prefix
+  - `App::setRenderFPS` is now `renderFPS(fps)`, and `renderFPS()` reads it
+  - `XmMusic`: `volume`, `repeat`, `resetVolumeOnRepeat`, `section`, `mix`, `meter`, `adaptive`, `channelVolume`, and `channelVolumes` (was `setChannels`)
+  - `XmSfx`: `volume`, `music`, `pitch`, `volumePan`. `AudioSource::setSampleRate` is now `sampleRate(rate)`
+  - `TileMap::getPlacement` is now `placement`. `Sprite::getAnimationIndex` is now `animationIndex`
+  - `Vector2F`: `added`, `subtracted`, `normalized`, `rotated` (were `getAdded` and so on). `IDrawable`: `calcColor`, `calcAlpha`
 - **Changed (breaks existing sketches):** `Input` now takes its values from input devices, and supports analogue axes and motion (trackball, mouse) as well as buttons
   - A device is a subclass of `InputDevice`. `PinButton`, `PinAxis` and `PinJoystick` (`input/PinInput.h`) read the processor's pins
   - A sketch adds a device with `addDevice` and connects its outputs to identifiers of its own with `mapAxis`, `mapMotion` and `mapButton`

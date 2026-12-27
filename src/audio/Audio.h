@@ -22,7 +22,7 @@ namespace craft {
          *
          * @param sampleRate    Frames per second
          */
-        virtual void setSampleRate(uint32_t sampleRate) = 0;
+        virtual void sampleRate(uint32_t sampleRate) = 0;
 
         /**
          * @brief Produce the next frames of audio

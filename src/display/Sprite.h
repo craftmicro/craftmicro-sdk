@@ -309,7 +309,7 @@ namespace craft {
          * @param name The animation name
          * @return int The index
          */
-        int getAnimationIndex(const char* name);
+        int animationIndex(const char* name);
 
     protected:
         /**

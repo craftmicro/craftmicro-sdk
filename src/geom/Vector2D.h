@@ -76,7 +76,7 @@ namespace craft {
          * @param v The vector to add
          * @return A new vector (allocated with new)
          */
-        Vector2F* getAdded(Vector2F* v);
+        Vector2F* added(Vector2F* v);
 
         /**
          * Subtract a vector from this one
@@ -89,7 +89,7 @@ namespace craft {
          * @param v The vector to subtract
          * @return A new vector (allocated with new)
          */
-        Vector2F* getSubtracted(Vector2F* v);
+        Vector2F* subtracted(Vector2F* v);
 
         /**
          * Normalise the vector: set the magnitude to 1 and keep the angle
@@ -100,7 +100,7 @@ namespace craft {
          * Create a new vector with the same angle as this one and a magnitude of 1. This vector is not changed.
          * @return A new vector (allocated with new)
          */
-        Vector2F* getNormalized();
+        Vector2F* normalized();
 
         /**
          * Rotate the vector. The resulting angle is kept in the range 0 to 2 * pi.
@@ -113,7 +113,7 @@ namespace craft {
          * @param a The angle to add, in radians
          * @return A new vector (allocated with new)
          */
-        Vector2F* getRotated(float_t a);
+        Vector2F* rotated(float_t a);
 
     };
 

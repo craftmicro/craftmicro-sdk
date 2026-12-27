@@ -23,13 +23,13 @@
  * fastmix/tools/adaptive_build.py in craftmicro-libxm.
  *
  *     XmMusic song(music, music_size);
- *     song.setAdaptive(&music_adaptive);
- *     song.setMix(MUSIC_MIX_CALM);
- *     song.setSection(MUSIC_SECTION_VILLAGE);
+ *     song.adaptive(&music_adaptive);
+ *     song.mix(MUSIC_MIX_CALM);
+ *     song.section(MUSIC_SECTION_VILLAGE);
  *     audio.begin(&song);
  *     ...
- *     song.setMix(MUSIC_MIX_BATTLE, 0.5, XmMusic::nextBar);  // fade over 0.5 s
- *     song.setSection(MUSIC_SECTION_BATTLE, XmMusic::nextBar);
+ *     song.mix(MUSIC_MIX_BATTLE, 0.5, XmMusic::nextBar);  // fade over 0.5 s
+ *     song.section(MUSIC_SECTION_BATTLE, XmMusic::nextBar);
  *
  * craftmicro-libxm is written in C23 and needs GCC 14 or newer. On ESP32 that
  * is PlatformIO platform espressif32 9.0.0 or newer.
@@ -69,7 +69,7 @@ namespace craft {
         };
 
         /**
-         * @brief Options for setSection. Combine them with |
+         * @brief Options for section(). Combine them with |
          */
         enum SectionFlags : uint8_t {
             none = 0,
@@ -134,7 +134,7 @@ namespace craft {
          * position, but channel volumes go back to full and requests that
          * have not taken effect are lost, so make them again.
          */
-        void setSampleRate(uint32_t sampleRate) override {
+        void sampleRate(uint32_t sampleRate) override {
             if (!_ctx) return;
             if (_mix && sampleRate == _sampleRate) return;
             _sampleRate = sampleRate;
@@ -165,7 +165,7 @@ namespace craft {
          * @param fadeSeconds   The time over which the volume moves to the
          *                  new value. 0: at once
          */
-        void setVolume(float_t volume, float_t fadeSeconds = 0) {
+        void volume(float_t volume, float_t fadeSeconds = 0) {
             if (volume < 0) volume = 0;
             if (volume > 1) volume = 1;
             if (fadeSeconds < 0) fadeSeconds = 0;
@@ -178,7 +178,7 @@ namespace craft {
          * @brief Get the volume of this music now, 0.0 to 1.0. During a fade
          * it is between the old and the new value
          */
-        float_t getVolume() {
+        float_t volume() {
             return _volumeNow / (float_t)256;
         }
 
@@ -187,26 +187,26 @@ namespace craft {
          * into the music's header (for music.h it is music_adaptive)
          *
          * Call it before the output's begin(). If the description has
-         * sections, the music has no end: setRepeat and
-         * setResetVolumeOnRepeat have no effect and isFinished stays false.
+         * sections, the music has no end: repeat() and
+         * resetVolumeOnRepeat() have no effect and isFinished stays false.
          *
          * @param info      The description. It must exist for as long as
          *                  this object does
          */
-        void setAdaptive(const xm_adaptive_info_t* info) {
+        void adaptive(const xm_adaptive_info_t* info) {
             _info = info;
             if (_adaptive && info) xm_adaptive_configure(_adaptive, info);
         }
 
         /**
          * @brief Tell the music how it counts, for nextBeat and nextBar. A
-         * description given to setAdaptive already sets this. Call it before
+         * description given to adaptive() already sets this. Call it before
          * the output's begin()
          *
          * @param rowsPerBeat   Rows in a beat (default 4)
          * @param beatsPerBar   Beats in a bar (default 4)
          */
-        void setMeter(uint8_t rowsPerBeat, uint8_t beatsPerBar) {
+        void meter(uint8_t rowsPerBeat, uint8_t beatsPerBar) {
             _rowsPerBeat = rowsPerBeat;
             _beatsPerBar = beatsPerBar;
             if (_adaptive) xm_adaptive_set_meter(_adaptive, rowsPerBeat, beatsPerBar);
@@ -227,7 +227,7 @@ namespace craft {
          * @return false if the mix does not exist or too many requests are
          *         waiting for the next audio (try again later)
          */
-        bool setMix(uint8_t mix, float_t fadeSeconds = 0, Sync sync = now) {
+        bool mix(uint8_t mix, float_t fadeSeconds = 0, Sync sync = now) {
             return _adaptive && xm_adaptive_set_mix(_adaptive, mix, toMs(fadeSeconds), sync);
         }
 
@@ -243,7 +243,7 @@ namespace craft {
          * @param sync      When the change starts
          * @return false if too many requests are waiting for the next audio
          */
-        bool setChannels(uint32_t channels, float_t volume, float_t fadeSeconds = 0, Sync sync = now) {
+        bool channelVolumes(uint32_t channels, float_t volume, float_t fadeSeconds = 0, Sync sync = now) {
             if (volume < 0) volume = 0;
             if (volume > 1) volume = 1;
             return _adaptive && xm_adaptive_set_channels(_adaptive, channels,
@@ -255,7 +255,7 @@ namespace craft {
          *
          * @param channel   0 is the first channel
          */
-        float_t getChannelVolume(uint8_t channel) {
+        float_t channelVolume(uint8_t channel) {
             return _adaptive ? xm_adaptive_get_channel_volume(_adaptive, channel) / (float_t)256 : 0;
         }
 
@@ -270,15 +270,15 @@ namespace craft {
          * @return false if the section does not exist or too many requests
          *         are waiting for the next audio
          */
-        bool setSection(uint8_t section, Sync sync = nextPattern, uint8_t flags = none) {
+        bool section(uint8_t section, Sync sync = nextPattern, uint8_t flags = none) {
             return _adaptive && xm_adaptive_set_section(_adaptive, section, sync, flags);
         }
 
         /**
-         * @brief Get the section that is playing, or -1 if setSection has not
+         * @brief Get the section that is playing, or -1 if section() has not
          * taken effect yet
          */
-        int16_t getSection() {
+        int16_t section() {
             return _adaptive ? xm_adaptive_get_section(_adaptive) : -1;
         }
 
@@ -292,7 +292,7 @@ namespace craft {
          *
          * @param repeat    true (the default): play again. false: play once
          */
-        void setRepeat(bool repeat) {
+        void repeat(bool repeat) {
             _repeat = repeat;
             if (_ctx) xm_set_max_loop_count(_ctx, repeat ? 0 : 1);
         }
@@ -308,7 +308,7 @@ namespace craft {
          *                  music's initial volume. false: the volume stays as
          *                  the music left it, as in most tracker programs
          */
-        void setResetVolumeOnRepeat(bool reset) {
+        void resetVolumeOnRepeat(bool reset) {
             _resetVolumeOnRepeat = reset;
             if (_mix) xm_fastmix_reset_volume_on_loop(_mix, reset);
         }

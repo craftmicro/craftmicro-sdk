@@ -27,7 +27,7 @@ using namespace craft;
  * The music is "Napping on a Cloud" by congusbongus, released as CC0 (public
  * domain) at https://opengameart.org/content/napping-on-a-cloud. The file
  * contains no jump commands: it plays again from its start because XmMusic
- * repeats music by default (see setRepeat).
+ * repeats music by default (see XmMusic::repeat).
  *
  * This example needs craftmicro-libxm, and the sketch must be compiled with
  * -DXM_SAMPLE_TYPE=int8_t, because resources/napping_on_a_cloud.h was made
@@ -102,7 +102,7 @@ void setup() {
     Serial.begin(115200);
 
     // Draw 30 frames per second
-    app->setRenderFPS(30);
+    app->renderFPS(30);
 
     // Some objects change on every frame, and only the areas that changed are redrawn
     scene = new BenchmarkScene(app);
@@ -111,8 +111,8 @@ void setup() {
 
     // Start the music. It repeats when it reaches its end
     music = new XmMusic(napping_on_a_cloud, napping_on_a_cloud_size);
-    music->setRepeat(true);
-    music->setVolume(MUSIC_VOLUME);
+    music->repeat(true);
+    music->volume(MUSIC_VOLUME);
     if (music->isValid()) audio.begin(music);
 }
 

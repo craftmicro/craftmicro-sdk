@@ -68,7 +68,7 @@ namespace craft {
          */
         void filterPixel(int16_t rx, int16_t ry, float_t& a, color888& c) override {
             map->calcPixel(rx, ry);
-            color8888 fc = map->getCalcColor();
+            color8888 fc = map->calcColor();
             float_t s, dx, dy;
             light->calc(rx, ry, s, dx, dy);
             // Horizontal (R)

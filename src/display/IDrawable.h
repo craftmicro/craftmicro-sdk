@@ -114,7 +114,7 @@ namespace craft {
          * @brief Return the color calculated by the last calcPixel call
          * @return color888 The color
          */
-        inline color888 getCalcColor() {
+        inline color888 calcColor() {
             return _rc;
         }
 
@@ -122,7 +122,7 @@ namespace craft {
          * @brief Return the alpha calculated by the last calcPixel call
          * @return float_t The alpha
          */
-        inline float_t getCalcAlpha() {
+        inline float_t calcAlpha() {
             return _ra;
         }
 

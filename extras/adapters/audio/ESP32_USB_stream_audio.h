@@ -57,7 +57,7 @@ namespace craft {
         bool begin(AudioSource* source) override {
             end();
             _source = source;
-            _source->setSampleRate(sampleRate);
+            _source->sampleRate(sampleRate);
             _stop = false;
             // Core 0. On boards with two cores the Arduino loop runs on core 1
             BaseType_t core = 0;

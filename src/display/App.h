@@ -67,7 +67,13 @@ namespace craft {
          * tweening and updating the display.
          * @param 	fps 	Default 30
          */
-        void setRenderFPS(uint16_t fps);
+        void renderFPS(uint16_t fps);
+
+        /**
+         * The target FPS for rendering functions, as set with renderFPS(fps).
+         * @return 0 if a frame is rendered on every update
+         */
+        uint16_t renderFPS();
 
         /**
          * Update the app
@@ -88,7 +94,7 @@ namespace craft {
         void _init();
 
         /**
-         * The time between two renders, in microseconds. Set by setRenderFPS. 0 means render on every update.
+         * The time between two renders, in microseconds. Set by renderFPS. 0 means render on every update.
          */
         uint32_t _renderDeltaMicrosMax = (1.0 / 30.0) * 1000000; // 30fps
 

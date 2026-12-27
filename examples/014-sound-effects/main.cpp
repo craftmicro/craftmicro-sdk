@@ -73,7 +73,7 @@ uint32_t step = 0;
 
 XmMusic* createMusic() {
     XmMusic* music = new XmMusic(napping_on_a_cloud, napping_on_a_cloud_size);
-    music->setVolume(MUSIC_VOLUME);
+    music->volume(MUSIC_VOLUME);
     return music;
 }
 
@@ -85,7 +85,7 @@ void setup() {
         Serial.println("error: an image was rejected (other libxm options?) or there is not enough RAM");
         delay(1000);
     }
-    effects->setMusic(song);
+    effects->music(song);
 #if defined(ARDUINO_ARCH_ESP32)
     audio.ramBytes = song->ramBytes + effects->ramBytes;
 #endif
@@ -108,16 +108,16 @@ void loop() {
 
     // Explosion: starts on the left and moves to the right over 3 seconds
     if (t == 100) explosion = effects->play(SFX_EXPLOSION, XmSfx::priority, 1, -1);
-    if (t > 100 && t <= 160) effects->setVolumePan(explosion, 1, -1 + (t - 100) / 30.0f);
+    if (t > 100 && t <= 160) effects->volumePan(explosion, 1, -1 + (t - 100) / 30.0f);
 
     // Engine: 6 seconds. Its pitch rises by an octave and falls again
     if (t == 200) engine = effects->play(SFX_ENGINE, XmSfx::none, 0.3f, 0.8f, -5);
     if (t > 200 && t < 320) {
         float_t position = (t - 200) / 120.0f;                              // 0 to 1
         float_t rise = position < 0.5f ? position * 2 : (1 - position) * 2; // 0 to 1 to 0
-        effects->setPitch(engine, -5 + rise * 12);
+        effects->pitch(engine, -5 + rise * 12);
         // Louder in the middle, as if it passes by
-        effects->setVolumePan(engine, 0.3f + rise * 0.7f, 0.8f - position * 1.6f);
+        effects->volumePan(engine, 0.3f + rise * 0.7f, 0.8f - position * 1.6f);
     }
     if (t == 320) effects->stop(engine);
 
@@ -126,7 +126,7 @@ void loop() {
         effects->play(SFX_SUCCESS, XmSfx::priority);
         if ((step / 480) % 2 == 1) {
             XmMusic* next = createMusic();
-            effects->setMusic(next);    // when this returns, the old music is not used any more
+            effects->music(next);    // when this returns, the old music is not used any more
             delete song;
             song = next;
         }

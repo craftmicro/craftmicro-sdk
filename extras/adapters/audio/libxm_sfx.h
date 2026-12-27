@@ -21,13 +21,13 @@
  *
  *     XmSfx effects(sfx, sfx_size, 8);
  *     XmMusic* song = new XmMusic(level1, level1_size);
- *     effects.setMusic(song);
+ *     effects.music(song);
  *     audio.begin(&effects);
  *     ...
  *     effects.play(SFX_COIN);
  *     ...
  *     XmMusic* next = new XmMusic(level2, level2_size);
- *     effects.setMusic(next);     // returns when the old music is not used any more
+ *     effects.music(next);     // returns when the old music is not used any more
  *     delete song;
  *
  * Or fade the old music out first, without waiting in the sketch:
@@ -99,7 +99,7 @@ namespace craft {
                 ramBytes = 0;
                 return;
             }
-            setSampleRate(24000);
+            sampleRate(24000);
         }
 
         ~XmSfx() {
@@ -121,10 +121,10 @@ namespace craft {
          * @brief Called by the output before it starts. Effects that are
          * playing are stopped
          */
-        void setSampleRate(uint32_t sampleRate) override {
+        void sampleRate(uint32_t sampleRate) override {
             _sampleRate = sampleRate;
             AudioSource* music = _music.load();
-            if (music) music->setSampleRate(sampleRate);
+            if (music) music->sampleRate(sampleRate);
             if (!_pool) return;
             _sfx = xm_sfx_create(_pool, _image, _slots, (uint16_t)sampleRate, _rampFrames);
             xm_sfx_set_volume(_sfx, _volume);
@@ -141,8 +141,8 @@ namespace craft {
          *                  nullptr for effects only. It must exist until it
          *                  is replaced
          */
-        void setMusic(AudioSource* music) {
-            if (music) music->setSampleRate(_sampleRate);
+        void music(AudioSource* music) {
+            if (music) music->sampleRate(_sampleRate);
             // Stop a change that changeMusic started, and let a generate()
             // that is in the middle of it finish
             _changing.store(false);
@@ -168,7 +168,7 @@ namespace craft {
          * @param fadeSeconds   The duration of the fade-out
          */
         void changeMusic(AudioSource* music, float_t fadeSeconds) {
-            if (music) music->setSampleRate(_sampleRate);
+            if (music) music->sampleRate(_sampleRate);
             if (fadeSeconds < 0) fadeSeconds = 0;
             uint32_t frames = (uint32_t)(fadeSeconds * _sampleRate);
             _fadeStep = frames ? 65536 / frames + 1 : 65536;
@@ -185,9 +185,9 @@ namespace craft {
         }
 
         /**
-         * @brief The music set with setMusic
+         * @brief The music set with music()
          */
-        AudioSource* getMusic() {
+        AudioSource* music() {
             return _music.load();
         }
 
@@ -211,7 +211,7 @@ namespace craft {
          * @param pitch     Change of pitch in semitones: 12 is one octave
          *                  higher. It also changes how long the effect lasts
          * @return A number that identifies this playing of the effect, for
-         *         stop, isPlaying, setPitch and setVolumePan. 0 if it could
+         *         stop(), isPlaying(), pitch() and volumePan(). 0 if it could
          *         not be played
          */
         uint32_t play(uint16_t effect, uint8_t flags = none, float_t volume = 1, float_t pan = 0, float_t pitch = 0) {
@@ -252,7 +252,7 @@ namespace craft {
          * @param pitch Change in semitones relative to the effect's own
          *              pitch. It replaces the pitch given to play()
          */
-        void setPitch(uint32_t id, float_t pitch) {
+        void pitch(uint32_t id, float_t pitch) {
             if (_sfx) xm_sfx_set_pitch(_sfx, id, toPitch(pitch));
         }
 
@@ -263,17 +263,17 @@ namespace craft {
          * @param volume    0.0 to 1.0
          * @param pan       -1.0 (left only) to 1.0 (right only)
          */
-        void setVolumePan(uint32_t id, float_t volume, float_t pan = 0) {
+        void volumePan(uint32_t id, float_t volume, float_t pan = 0) {
             if (_sfx) xm_sfx_set_volume_pan(_sfx, id, toVolume(volume), toPan(pan));
         }
 
         /**
          * @brief Set the volume of all effects, including those playing.
-         * The music has its own volume (XmMusic::setVolume)
+         * The music has its own volume (XmMusic::volume)
          *
          * @param volume    0.0 (silent) to 1.0 (full, the default)
          */
-        void setVolume(float_t volume) {
+        void volume(float_t volume) {
             _volume = toVolume(volume);
             if (_sfx) xm_sfx_set_volume(_sfx, _volume);
         }
@@ -281,7 +281,7 @@ namespace craft {
         /**
          * @brief Get the volume of all effects, 0.0 to 1.0
          */
-        float_t getVolume() {
+        float_t volume() {
             return _volume / (float_t)256;
         }
 

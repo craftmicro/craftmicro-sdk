@@ -127,13 +127,13 @@ namespace craft {
     uint32_t World::addPlacement(uint8_t layer, uint16_t prefab, int16_t x, int16_t y, uint8_t flags, uint8_t effect) {
         uint32_t id = _tileMap->addPlacement(layer, prefab, x, y, flags, effect);
         PlacementData placement;
-        if (_tileMap->getPlacement(layer, id, placement)) _dirtyPlacement(placement);
+        if (_tileMap->placement(layer, id, placement)) _dirtyPlacement(placement);
         return id;
     }
 
     bool World::removePlacement(uint8_t layer, uint32_t id) {
         PlacementData placement;
-        if (!_tileMap->getPlacement(layer, id, placement)) return false;
+        if (!_tileMap->placement(layer, id, placement)) return false;
         if (!_tileMap->removePlacement(layer, id)) return false;
         _dirtyPlacement(placement);
         return true;

@@ -463,7 +463,7 @@ TEST_CASE("Placements are added and removed") {
     PlacementData found;
 
     SECTION("A placement in flash memory is removed") {
-        CHECK(f.tileMap.getPlacement(0, 1, found));
+        CHECK(f.tileMap.placement(0, 1, found));
         CHECK(found.prefab == RED);
         CHECK(f.map->removePlacement(1));
         f.checkPartialRedraw();
@@ -473,9 +473,9 @@ TEST_CASE("Placements are added and removed") {
             _, _, _, _,
             _, _, _, _,
         });
-        CHECK_FALSE(f.tileMap.getPlacement(0, 1, found));
+        CHECK_FALSE(f.tileMap.placement(0, 1, found));
         CHECK_FALSE(f.map->removePlacement(1));
-        CHECK(f.tileMap.getPlacement(0, 0, found));
+        CHECK(f.tileMap.placement(0, 0, found));
     }
     SECTION("A placement is added and removed again") {
         uint32_t id = f.map->addPlacement(TILE1, 1, 4, FLIP);
@@ -487,14 +487,14 @@ TEST_CASE("Placements are added and removed") {
             _, B, A, _,
             _, D, C, _,
         });
-        CHECK(f.tileMap.getPlacement(0, id, found));
+        CHECK(f.tileMap.placement(0, id, found));
         CHECK(found.x == 1);
         CHECK(found.y == 4);
         CHECK(found.flags == FLIP);
         CHECK(f.map->removePlacement(id));
         f.checkPartialRedraw();
         f.check(start);
-        CHECK_FALSE(f.tileMap.getPlacement(0, id, found));
+        CHECK_FALSE(f.tileMap.placement(0, id, found));
         CHECK_FALSE(f.map->removePlacement(id));
     }
     SECTION("More placements than the first allocation holds") {
@@ -502,12 +502,12 @@ TEST_CASE("Placements are added and removed") {
         std::vector<uint32_t> ids;
         for (int i = 0; i < 20; i++) ids.push_back(f.tileMap.addPlacement(0, RED, 0, (int16_t)(40 - i)));
         for (int i = 0; i < 20; i++) {
-            REQUIRE(f.tileMap.getPlacement(0, ids[i], found));
+            REQUIRE(f.tileMap.placement(0, ids[i], found));
             CHECK(found.y == 40 - i);
         }
         // Remove every second one. The others are still found
         for (int i = 0; i < 20; i += 2) CHECK(f.tileMap.removePlacement(0, ids[i]));
-        for (int i = 0; i < 20; i++) CHECK(f.tileMap.getPlacement(0, ids[i], found) == (i % 2 == 1));
+        for (int i = 0; i < 20; i++) CHECK(f.tileMap.placement(0, ids[i], found) == (i % 2 == 1));
     }
     SECTION("A prefab, effect or layer that does not exist") {
         CHECK(f.map->addPlacement(6, 0, 0) == CRAFTMICRO_TILEMAP_NO_PLACEMENT);
