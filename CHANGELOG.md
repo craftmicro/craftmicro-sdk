@@ -118,6 +118,9 @@
 - Fixed: Crash when creating an `App` without a display
 - Fixed: Pixmap did not compile for Teensy
 - Unit tests cover rendering, pixmaps and the memory pool
+- Added the audio adapter `extras/adapters/audio/Teensy4_MQS_audio.h` (`Teensy4MqsAudio`): output on the MQS pins of a Teensy 4.0 or 4.1 (10 right, 12 left), sent with DMA
+- The SDK now runs on a Teensy 4.1 (tested with `ILI9341_t3_display.h`; times in `MEASUREMENTS.md`)
+- Added the input adapter `extras/adapters/input/PS2_trackball_input.h` (`PS2Trackball`): reads the movement of a trackball or mouse with a PS/2 interface, with no library. Not tested on a board yet
 
 ## v0.3.0
 

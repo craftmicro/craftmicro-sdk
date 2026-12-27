@@ -1,9 +1,10 @@
 # Craft Micro SDK - Adapters
 
-An adapter connects Craft Micro to hardware or to another library. The adapters are not compiled as part of the SDK, so the SDK does not depend on any other library. Use one by including its header in your sketch. They are in two folders: `display` and `audio`.
+An adapter connects Craft Micro to hardware or to another library. The adapters are not compiled as part of the SDK, so the SDK does not depend on any other library. Use one by including its header in your sketch. They are in three folders: `display`, `audio` and `input`.
 
 - [Display adapters](#display-adapters)
 - [Audio adapters](#audio-adapters)
+- [Input adapters](#input-adapters)
 
 ## Display adapters
 
@@ -12,7 +13,7 @@ Craft Micro does not drive a display itself. A display adapter is a small class,
 | Adapter | Class | Display library | Tested on |
 |---|---|---|---|
 | `TFT_eSPI_display.h` | `craft::TFTeSPIDisplay` | [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | LilyGo T-Display S3, Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341 |
-| `ILI9341_t3_display.h` | `craft::ILI9341t3Display` | [ILI9341_t3](https://github.com/PaulStoffregen/ILI9341_t3) | Teensy 3.6 with a 320x240 ILI9341 |
+| `ILI9341_t3_display.h` | `craft::ILI9341t3Display` | [ILI9341_t3](https://github.com/PaulStoffregen/ILI9341_t3) | Teensy 3.6 and Teensy 4.1 with a 320x240 ILI9341 |
 | `Adafruit_SPITFT_display.h` | `craft::AdafruitSPITFTDisplay` | [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) with one of Adafruit's display drivers (for example Adafruit_GC9A01A, Adafruit_ILI9341, Adafruit_ST7789) | Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341 |
 | `LovyanGFX_display.h` | `craft::LovyanGFXDisplay` | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) | Waveshare ESP32-S3-LCD-1.28-B, ESP32-WROVER-B (ESP32-DevKitC V4) with a 320x240 ILI9341, ZX2D10GE01R-V4848 (ST7701S on an RGB interface) |
 | `GC9A01_SPI_display.h` | `craft::GC9A01Display` | None (uses the framework's SPI library). For a 240x240 GC9A01 display on SPI; the default pins are those of the Waveshare ESP32-S3-LCD-1.28 | Waveshare ESP32-S3-LCD-1.28-B |
@@ -187,6 +188,7 @@ Audio has two sides, and each is a small class:
 | Adapter | Class | Kind | Needs | Tested on |
 |---|---|---|---|---|
 | `Teensy3_DAC_audio.h` | `craft::Teensy3DacAudio` | Output: the two DAC pins (A21 left, A22 right), 12-bit | Teensy 3.5 or 3.6 | Teensy 3.6 |
+| `Teensy4_MQS_audio.h` | `craft::Teensy4MqsAudio` | Output: the two MQS pins (10 right, 12 left). Each pin needs a low-pass filter (1 kΩ in series, 10 nF to ground) before an amplifier | Teensy 4.0 or 4.1 | Teensy 4.1 |
 | `ESP32_USB_stream_audio.h` | `craft::ESP32UsbStreamAudio` | Output: sends the audio over the USB serial port to a computer, which plays it. For development on boards without audio hardware | ESP32 | LilyGo T-Display S3 |
 | `libxm_music.h` | `craft::XmMusic` | Source: XM, MOD and S3M tracker music, played from flash | [craftmicro-libxm](https://github.com/craftmicro/craftmicro-libxm) 0.4.0 | Teensy 3.6, LilyGo T-Display S3 |
 
@@ -360,3 +362,41 @@ An effect ends when its sample ends. An effect whose sample loops (`"loop": true
 While it runs, the output calls `source->generate(buffer, frames)` to get audio: 16-bit signed stereo, left sample then right sample for each frame. The output must keep itself supplied from a timer interrupt or a task, and not rely on the sketch's `loop`, because drawing a frame can take longer than the audio it has buffered. Ask for blocks of a few hundred frames: many small blocks take more processor time. Count missing audio in `underruns`.
 
 **A source.** Derive a class from `craft::AudioSource` and implement `setSampleRate` and `generate`. `generate` is called from an interrupt or another task: it must not wait, allocate memory or print.
+
+## Input adapters
+
+An input adapter reads a control that the SDK's `Input` class does not cover. It does not use the rest of the SDK.
+
+| Adapter | Class | Library | Tested on |
+|---|---|---|---|
+| `PS2_trackball_input.h` | `craft::PS2Trackball` | None. For a trackball or mouse with a PS/2 interface, for example the Logitech T-SBC12 trackball module | No board yet (it compiles for Teensy 3.6, Teensy 4.1 and ESP32-S3) |
+
+Add the folder to the include path:
+
+```ini
+build_flags =
+    -I"<path to craftmicro-sdk>/extras/adapters/input"
+```
+
+### PS/2 trackball
+
+The device has four connections: VCC (normally 5 V), GND, CLK and DTA. CLK and DTA are open-collector lines with pull-up resistors to VCC, so with the device on 5 V they idle at 5 V. Connect them directly only to pins that tolerate 5 V. For a Teensy 3.6, Teensy 4.x or ESP32, put a bidirectional level shifter of the kind made for I2C between the device and the pins; a resistor divider does not work, because both lines carry signals in both directions. The clock pin must be able to call an interrupt.
+
+```cpp
+#include "PS2_trackball_input.h"
+
+craft::PS2Trackball trackball(2, 3); // Clock pin, data pin
+
+void setup() {
+    trackball.begin(); // Takes about 0.5 s. Returns false if the device does not answer
+}
+
+void loop() {
+    int16_t dx, dy;
+    if (trackball.read(dx, dy)) {
+        // The ball moved dx counts to the right and dy counts down since the last call
+    }
+}
+```
+
+`read` gives the movement since the previous call, collected in an interrupt, so call it once per frame. `buttons()` gives the buttons that the device reports. `isReady()` is false after the device lost power; call `begin()` again.

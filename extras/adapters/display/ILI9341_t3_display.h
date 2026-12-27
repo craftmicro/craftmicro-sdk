@@ -10,6 +10,7 @@
  *
  * Tested with the ILI9341_t3 version in PlatformIO's Teensy framework on:
  *   - Teensy 3.6 with a 320x240 ILI9341 display
+ *   - Teensy 4.1 with the same display (chip select on pin 9, no MISO)
  */
 
 #include <CraftMicro.h>
