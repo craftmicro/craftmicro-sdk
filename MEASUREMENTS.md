@@ -287,6 +287,27 @@ and the adapter (41.4 ms on the Teensy 3.6).
 
 The animated time is the mean of four runs (3,905 to 3,946 µs).
 
+### SPI clock (27 December 2026)
+
+The clock set with `tft.setClock` of ILI9341_t3, on a breadboard with wires of
+about 10 cm. One firmware that changes the clock after each pass of the three
+modes gave the times at 30, 40, 60 and 80 MHz (`-DCLOCK_SWEEP`); the 50 MHz
+time and the check of the picture are from builds with one fixed clock
+(`-DILI9341_T3_HZ`). Animated times are the mean of two or three runs.
+
+| SPI clock | Idle | Animated | Full redraw | Picture |
+|---|---|---|---|---|
+| 30 MHz | 30 µs (33,333 fps) | 3,919 µs (255.2 fps) | 47,784 µs (20.9 fps) | Correct |
+| 40 MHz | 30 µs (33,333 fps) | 3,313 µs (301.8 fps) | 37,509 µs (26.7 fps) | Correct |
+| 50 MHz | 30 µs (33,333 fps) | 3,015 µs (331.7 fps) | 32,356 µs (30.9 fps) | Correct |
+| 60 MHz | 30 µs (33,333 fps) | 2,702 µs (370.1 fps) | 27,233 µs (36.7 fps) | Nothing shown |
+| 80 MHz | 30 µs (33,333 fps) | 2,407 µs (415.5 fps) | 22,093 µs (45.3 fps) | Not checked alone |
+
+The Teensy sends at every one of these clocks, so the times at 60 and 80 MHz
+are valid as bus times, but the display did not receive the data correctly at
+60 MHz. In the sweep the display turned white after some passes and stayed
+white. The limit is the display and the wiring, not the processor.
+
 ## Teensy 3.6, ILI9341 320x240 on SPI
 
 180 MHz, SPI at 30 MHz (the highest clock without overclocking the bus),
