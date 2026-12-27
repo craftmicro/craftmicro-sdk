@@ -60,6 +60,29 @@ namespace craft {
 
     void PinAxis::invert(bool invert) {
         _calibration.invert = invert;
+        _value = _calibration.apply(_reading);
+    }
+
+    void PinAxis::deadZone(float_t deadZone) {
+        if (deadZone < 0) deadZone = 0;
+        if (deadZone > 0.95f) deadZone = 0.95f;
+        _calibration.deadZone = deadZone;
+        _value = _calibration.apply(_reading);
+    }
+
+    float_t PinAxis::deadZone() {
+        return _calibration.deadZone;
+    }
+
+    void PinAxis::sensitivity(float_t sensitivity) {
+        if (sensitivity < -1) sensitivity = -1;
+        if (sensitivity > 1) sensitivity = 1;
+        _calibration.sensitivity = sensitivity;
+        _value = _calibration.apply(_reading);
+    }
+
+    float_t PinAxis::sensitivity() {
+        return _calibration.sensitivity;
     }
 
     bool PinAxis::invert() {
@@ -69,12 +92,14 @@ namespace craft {
     void PinAxis::calibrateCentre() {
         _read();
         _calibration.centre = _reading;
+        _value = 0;
     }
 
     void PinAxis::range(int16_t min, int16_t centre, int16_t max) {
         _calibration.min = min;
         _calibration.centre = centre;
         _calibration.max = max;
+        _value = _calibration.apply(_reading);
     }
 
     int16_t PinAxis::reading() {
@@ -82,7 +107,7 @@ namespace craft {
     }
 
     int16_t PinAxis::axisRaw(uint8_t output) {
-        return _calibration.apply(_reading);
+        return _value;
     }
 
     void PinAxis::_read() {
@@ -91,6 +116,7 @@ namespace craft {
         if (value < 0) value = 0;
         if (value > top) value = top;
         _reading = (int16_t)(((value * 65535) / top) - 32768);
+        _value = _calibration.apply(_reading);
     }
 
     PinJoystick::PinJoystick(uint8_t xPin, uint8_t yPin, uint8_t buttonPin, float_t interval)
@@ -101,6 +127,21 @@ namespace craft {
     void PinJoystick::invert(bool x, bool y) {
         _x.invert(x);
         _y.invert(y);
+    }
+
+    void PinJoystick::deadZone(float_t deadZone) {
+        _x.deadZone(deadZone);
+        _y.deadZone(deadZone);
+    }
+
+    void PinJoystick::sensitivity(float_t sensitivity) {
+        _x.sensitivity(sensitivity);
+        _y.sensitivity(sensitivity);
+    }
+
+    void PinJoystick::sensitivity(float_t x, float_t y) {
+        _x.sensitivity(x);
+        _y.sensitivity(y);
     }
 
     void PinJoystick::calibrateCentre() {

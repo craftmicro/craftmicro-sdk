@@ -127,7 +127,7 @@
 - **Changed (breaks existing sketches):** `Input` now takes its values from input devices, and supports analogue axes and motion (trackball, mouse) as well as buttons
   - A device is a subclass of `InputDevice`. `PinButton`, `PinAxis` and `PinJoystick` (`input/PinInput.h`) read the processor's pins
   - A sketch adds a device with `addDevice` and connects its outputs to identifiers of its own with `mapAxis`, `mapMotion` and `mapButton`
-  - `axis` returns the calibrated position of an axis from -1.0 to 1.0 with a dead zone (`axisDeadZone`). A device corrects for its own hardware: rest position, travel and direction (`calibrateCentre`, `range` and `invert` of `PinAxis` and `PinJoystick`, which use the shared `AxisCalibration`). `motion` returns the movement that was added up since it was last cleared. `button` returns the debounced state of a button
+  - `axis` returns the calibrated position of an axis from -1.0 to 1.0 . A device shapes its own axes: rest position, travel, dead zone, sensitivity and direction (`calibrateCentre`, `range`, `deadZone`, `sensitivity` and `invert` of `PinAxis` and `PinJoystick`, which use the shared `AxisCalibration`). `sensitivity` is from -1.0 to 1.0: above 0 the value rises quickly near rest and flattens, below 0 it stays low for longer and rises towards the end. `motion` returns the movement that was added up since it was last cleared. `button` returns the debounced state of a button
   - `mapEvent` replaces `map(pin, pinType, clickType, event)`. `mapAxisEvent` sends an event when an axis passes a threshold
   - `setActive` is now `active`
   - Removed `setMode`, `setJoyPins`, `setDPadPins` (two of them did nothing), `InputType`, `PinType` and the type `pin`

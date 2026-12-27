@@ -256,6 +256,70 @@ TEST_CASE("Two devices mapped to one axis") {
     REQUIRE(input.axis(AXIS_X) > 0);
 }
 
+TEST_CASE("Sensitivity of an axis") {
+    AxisCalibration c;
+    c.deadZone = 0;
+    // A straight line
+    REQUIRE(c.apply(16384) == Approx(16384).margin(2));
+    // Rest and both ends are the same at every setting
+    for (float_t s = -1; s <= 1; s += 0.5f) {
+        c.sensitivity = s;
+        REQUIRE(c.apply(0) == 0);
+        REQUIRE(c.apply(32767) == 32767);
+        REQUIRE(c.apply(-32768) == -32767);
+    }
+    // More sensitive: above the line. Less sensitive: below it, by the mirror image
+    c.sensitivity = 1;
+    REQUIRE(c.apply(8192) == Approx(0.625f * 32767).margin(8));
+    REQUIRE(c.apply(-8192) == Approx(-0.625f * 32767).margin(8));
+    c.sensitivity = -1;
+    REQUIRE(c.apply(24575) == Approx(0.375f * 32767).margin(8));
+    c.sensitivity = 0.5f;
+    REQUIRE(c.apply(16384) > 16384);
+    c.sensitivity = -0.5f;
+    REQUIRE(c.apply(16384) < 16384);
+
+    // The value never falls as the control moves further
+    for (float_t s = -1; s <= 1; s += 0.25f) {
+        c.sensitivity = s;
+        int16_t last = -32767;
+        for (int32_t r = -32768; r <= 32767; r += 257) {
+            int16_t v = c.apply((int16_t)r);
+            REQUIRE(v >= last);
+            last = v;
+        }
+    }
+
+    // The dead zone comes before the curve, so noise at rest is not amplified
+    c.deadZone = 0.1f;
+    c.sensitivity = 1;
+    REQUIRE(c.apply(3000) == 0);
+    REQUIRE(c.apply(-3000) == 0);
+
+    // A joystick: one value for both axes, or one per axis
+    Messenger messenger;
+    Input input(&messenger);
+    PinJoystick stick(PIN_X, PIN_Y);
+    testAnalogState[PIN_X] = 512;
+    testAnalogState[PIN_Y] = 512;
+    input.addDevice(&stick);
+    input.mapAxis(AXIS_X, &stick, 0);
+    input.mapAxis(AXIS_Y, &stick, 1);
+    stick.calibrateCentre();
+    stick.deadZone(0);
+    testAnalogState[PIN_X] = 768;
+    testAnalogState[PIN_Y] = 768;
+    stick.sensitivity(1);
+    input.update(0.01f);
+    REQUIRE(input.axis(AXIS_X) == Approx(0.833f).margin(0.01f));
+    REQUIRE(input.axis(AXIS_Y) == Approx(0.833f).margin(0.01f));
+    stick.sensitivity(0, -1);
+    REQUIRE(input.axis(AXIS_X) == Approx(0.833f).margin(0.01f));    // not read again yet
+    input.update(0.01f);
+    REQUIRE(input.axis(AXIS_X) == Approx(0.5f).margin(0.01f));
+    REQUIRE(input.axis(AXIS_Y) == Approx(0.167f).margin(0.01f));
+}
+
 TEST_CASE("Two sticks with different rest positions on one axis") {
     Messenger messenger;
     Input input(&messenger);

@@ -48,8 +48,15 @@ using namespace craft;
 #define JOY_INVERT_Y false
 #endif
 
+// How the box's speed follows the stick, -1.0 to 1.0. At 0 the speed rises in a
+// straight line with the stick. Above 0 a small push already gives a high speed.
+// Below 0 the speed stays low for longer, which makes small movements easier
+#ifndef JOY_SENSITIVITY
+#define JOY_SENSITIVITY 0.0f
+#endif
+
 // Pixels that the box moves per frame when the stick is pushed all the way
-const float_t SPEED = 3.0f;
+const float_t SPEED = 6.0f;
 
 App* app;
 Box* box;
@@ -159,6 +166,7 @@ void setup() {
     // Add the joystick as an input device. Its outputs are axis 0 (x), axis 1 (y) and button 0 (the switch)
     PinJoystick* joystick = new PinJoystick(JOY_X_PIN, JOY_Y_PIN, JOY_BUTTON_PIN);
     joystick->invert(JOY_INVERT_X, JOY_INVERT_Y);
+    joystick->sensitivity(JOY_SENSITIVITY);
     app->input->addDevice(joystick);
 
     // The stick is at rest now: take its position as the centre. A stick seldom

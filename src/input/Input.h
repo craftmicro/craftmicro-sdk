@@ -81,13 +81,12 @@ namespace craft {
     };
 
     /**
-     * @brief An axis of Input, with its sources, its dead zone and its event mappings
+     * @brief An axis of Input, with its sources and its event mappings
      */
     struct InputAxis {
         InputSource* sources; ///< The device outputs that supply this axis
         InputEventMap* events; ///< The first event mapping, or null
         int16_t raw; ///< The value read at the last update: 0 at rest, -32767 and 32767 at the ends
-        float_t deadZone; ///< Part of the travel around the centre that reads as 0
     };
 
     /**
@@ -118,8 +117,8 @@ namespace craft {
      *
      * There are three kinds of identifier, each numbered separately from 0:
      *   - An axis is a position. axis() returns -1.0 to 1.0, and 0 at rest. The
-     *     device corrects for its hardware (rest position, travel, direction);
-     *     Input adds a dead zone around the rest position.
+     *     device corrects for its hardware (rest position, travel, direction)
+     *     and applies its dead zone and sensitivity.
      *   - A motion input is a movement (a trackball, a mouse). motion() returns
      *     the counts moved since the movement was last cleared.
      *   - A button is down or up. Clicks, double clicks and holds are detected
@@ -223,7 +222,7 @@ namespace craft {
         bool mapButton(uint8_t id, InputDevice* device, uint8_t output = 0);
 
         /**
-         * @brief Remove the device outputs of an axis identifier. Its event mappings and dead zone stay
+         * @brief Remove the device outputs of an axis identifier. Its event mappings stay
          */
         void unmapAxis(uint8_t id);
 
@@ -291,8 +290,8 @@ namespace craft {
         /**
          * @brief The position of an axis
          *
-         * The dead zone is taken out and the rest of the travel is spread over
-         * the whole range, so the value rises from 0 at the edge of the dead zone.
+         * The device has already applied its calibration: rest position,
+         * travel, dead zone, sensitivity and direction.
          *
          * @param id The axis identifier
          * @return float_t -1.0 to 1.0, and 0 at rest
@@ -300,24 +299,11 @@ namespace craft {
         float_t axis(uint8_t id);
 
         /**
-         * @brief The position of an axis as its device gives it, before the dead zone
+         * @brief The position of an axis as its device gives it, as an integer
          * @param id The axis identifier
          * @return int16_t 0 at rest, -32767 at one end and 32767 at the other
          */
         int16_t axisRaw(uint8_t id);
-
-        /**
-         * @brief Set the dead zone of an axis. Without this call it is 0.1
-         * @param id        The axis identifier
-         * @param deadZone  Part of the travel around the rest position that reads as 0 (0.0 to 0.95)
-         */
-        void axisDeadZone(uint8_t id, float_t deadZone);
-
-        /**
-         * @brief The dead zone of an axis
-         * @param id The axis identifier
-         */
-        float_t axisDeadZone(uint8_t id);
 
         /**
          * @brief The movement of a motion input since it was last cleared
@@ -402,7 +388,7 @@ namespace craft {
         void _addEvent(InputEventMap*& list, ClickType clickType, uint32_t event, float_t threshold);
         // Read the sources of an axis and return the value furthest from rest
         int16_t _readAxis(InputAxis* a);
-        // The value of an axis from its last raw value, with the dead zone taken out
+        // The value of an axis from its last raw value, as -1.0 to 1.0
         float_t _axisValue(InputAxis* a);
         // Advance the click detection of a button. Returns the action detected, or none
         ClickType _updateButton(InputButton* b, bool down, float_t dt);
