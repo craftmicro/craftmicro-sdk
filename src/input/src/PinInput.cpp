@@ -3,11 +3,7 @@
 namespace craft {
 
     // Number of bits that analogRead returns unless the sketch changes it
-#if defined(ARDUINO_ARCH_ESP32)
-    static const uint8_t ANALOG_BITS = 12;
-#else
-    static const uint8_t ANALOG_BITS = 10;
-#endif
+    static const uint8_t ANALOG_BITS = CRAFTMICRO_ANALOG_READ_BITS;
 
     PinButton::PinButton(uint8_t pin, bool downIsLow, bool internalPull) {
         _pin = pin;
@@ -19,7 +15,7 @@ namespace craft {
         if (!_internalPull) pinMode(_pin, INPUT);
         else if (_downIsLow) pinMode(_pin, INPUT_PULLUP);
         else {
-#if defined(INPUT_PULLDOWN)
+#if CRAFTMICRO_HAS_INPUT_PULLDOWN
             pinMode(_pin, INPUT_PULLDOWN);
 #else
             pinMode(_pin, INPUT);
@@ -39,10 +35,8 @@ namespace craft {
     }
 
     bool PinAxis::begin() {
-#if defined(INPUT_DISABLE)
-        // Teensy: switch off the pin's digital input. On a Teensy 4 it has a
-        // "keeper" that pulls the pin towards its last digital level, which
-        // shifts the voltage of a potentiometer
+#if CRAFTMICRO_HAS_INPUT_DISABLE
+        // Switch off the pin's digital input (see Common.h)
         pinMode(_pin, INPUT_DISABLE);
 #endif
         // A first value, so that the axis can be read before the first update

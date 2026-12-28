@@ -1,7 +1,7 @@
 #include "../Display.h"
 #include <string.h>
 #include <stdlib.h>
-#if defined(ARDUINO_ARCH_ESP32)
+#if CRAFTMICRO_HAS_DMA_HEAP
 #include <esp_heap_caps.h>
 #endif
 
@@ -18,7 +18,7 @@ namespace craft {
      * buffer comes from the heap as on other boards.
      */
     static void* allocateTransferBuffer(size_t bytes) {
-        #if defined(ARDUINO_ARCH_ESP32)
+        #if CRAFTMICRO_HAS_DMA_HEAP
         void* buffer = heap_caps_malloc(bytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
         if (buffer) return buffer;
         #endif

@@ -118,6 +118,7 @@
 - Fixed: Crash when creating an `App` without a display
 - Fixed: Pixmap did not compile for Teensy
 - Unit tests cover rendering, pixmaps and the memory pool
+- **Changed:** the SDK's source tests the platform in one place, `Common.h`, which defines `CRAFTMICRO_PLATFORM_ESP32`, `CRAFTMICRO_PLATFORM_TEENSY`, `CRAFTMICRO_PLATFORM_OTHER` and what the platform has (`CRAFTMICRO_ANALOG_READ_BITS`, `CRAFTMICRO_HAS_DMA_HEAP`, `CRAFTMICRO_HAS_INPUT_PULLDOWN`, `CRAFTMICRO_HAS_INPUT_DISABLE`). A build flag can override each of the last four
 - **Changed (breaks existing sketches):** getters and setters have one name without a `get` or `set` prefix
   - `App::setRenderFPS` is now `renderFPS(fps)`, and `renderFPS()` reads it
   - `XmMusic`: `volume`, `repeat`, `resetVolumeOnRepeat`, `section`, `mix`, `meter`, `adaptive`, `channelVolume`, and `channelVolumes` (was `setChannels`)
