@@ -62,6 +62,81 @@ namespace craft {
 	 */
 
 	/**
+	 * The platform that the SDK is compiled for. Exactly one of these is 1.
+	 * This is the only place in the SDK's source (the `src` folder) that tests
+	 * the framework's or the compiler's own names for a processor family. The
+	 * rest of the source uses the CRAFTMICRO_PLATFORM_* and CRAFTMICRO_HAS_*
+	 * defines below, so support for a new platform is added here.
+	 */
+	#if defined(ARDUINO_ARCH_ESP32)
+	#define CRAFTMICRO_PLATFORM_ESP32 1
+	#else
+	#define CRAFTMICRO_PLATFORM_ESP32 0
+	#endif
+	#if defined(TEENSYDUINO)
+	#define CRAFTMICRO_PLATFORM_TEENSY 1
+	#else
+	#define CRAFTMICRO_PLATFORM_TEENSY 0
+	#endif
+	#if !CRAFTMICRO_PLATFORM_ESP32 && !CRAFTMICRO_PLATFORM_TEENSY
+	#define CRAFTMICRO_PLATFORM_OTHER 1
+	#else
+	#define CRAFTMICRO_PLATFORM_OTHER 0
+	#endif
+
+	/**
+	 * What the platform has. Each is set from the platform unless the build
+	 * already defines it (for example with -D in the build flags), so a
+	 * project can correct a value for a board that differs from its family.
+	 */
+
+	/**
+	 * The number of bits that analogRead returns unless the sketch changes it
+	 */
+	#ifndef CRAFTMICRO_ANALOG_READ_BITS
+	#if CRAFTMICRO_PLATFORM_ESP32
+	#define CRAFTMICRO_ANALOG_READ_BITS 12
+	#else
+	#define CRAFTMICRO_ANALOG_READ_BITS 10
+	#endif
+	#endif
+
+	/**
+	 * 1 if memory for DMA has to be asked for separately from the normal heap.
+	 * On an ESP32 the normal heap can give a block from external RAM (PSRAM),
+	 * which the SPI hardware cannot send from with DMA. A display's transfer
+	 * buffer is then allocated with heap_caps_malloc from internal RAM.
+	 */
+	#ifndef CRAFTMICRO_HAS_DMA_HEAP
+	#define CRAFTMICRO_HAS_DMA_HEAP CRAFTMICRO_PLATFORM_ESP32
+	#endif
+
+	/**
+	 * 1 if pinMode has INPUT_PULLDOWN (an internal resistor to ground).
+	 * On a platform that is not named above, this is found from the
+	 * framework's #define. Some frameworks have INPUT_PULLDOWN as an
+	 * enumeration value, which the preprocessor cannot see: set this to 1 in
+	 * the build flags for those.
+	 */
+	#ifndef CRAFTMICRO_HAS_INPUT_PULLDOWN
+	#if CRAFTMICRO_PLATFORM_ESP32 || CRAFTMICRO_PLATFORM_TEENSY || defined(INPUT_PULLDOWN)
+	#define CRAFTMICRO_HAS_INPUT_PULLDOWN 1
+	#else
+	#define CRAFTMICRO_HAS_INPUT_PULLDOWN 0
+	#endif
+	#endif
+
+	/**
+	 * 1 if pinMode has INPUT_DISABLE, which switches off the digital input of
+	 * a pin that is read as an analogue voltage. Only a Teensy has it. On a Teensy 4
+	 * the digital input has a "keeper" that pulls the pin towards its last
+	 * digital level, which shifts the voltage of a potentiometer.
+	 */
+	#ifndef CRAFTMICRO_HAS_INPUT_DISABLE
+	#define CRAFTMICRO_HAS_INPUT_DISABLE CRAFTMICRO_PLATFORM_TEENSY
+	#endif
+
+	/**
 	 * Define the floating point type to be used by the library
 	 * Possible: float (default), double
 	 */

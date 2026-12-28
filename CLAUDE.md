@@ -90,7 +90,7 @@ Both are exported from Aseprite by the Lua scripts in `extras/scripts/aseprite/`
 - Opening braces on the same line; `*` and `&` attached to the type (`MyObject* obj`).
 - Doxygen comment blocks on classes and methods in headers.
 - Use `float_t` (set by `CRAFTMICRO_USE_DOUBLE`), not `float`.
-- Code must be portable across board families.
+- Code must be portable across board families. Code in `src` does not test the framework's or the compiler's names for a processor family (`ARDUINO_ARCH_ESP32`, `TEENSYDUINO`, `__IMXRT1062__` and so on) or the framework's optional names (`INPUT_PULLDOWN`, `INPUT_DISABLE`). `Common.h` is the only place that does: it defines `CRAFTMICRO_PLATFORM_ESP32`, `CRAFTMICRO_PLATFORM_TEENSY` and `CRAFTMICRO_PLATFORM_OTHER` (each 0 or 1), and from them what the platform has (`CRAFTMICRO_ANALOG_READ_BITS`, `CRAFTMICRO_HAS_DMA_HEAP`, `CRAFTMICRO_HAS_INPUT_PULLDOWN`, `CRAFTMICRO_HAS_INPUT_DISABLE`; a build flag can override each). The rest of `src` tests those with `#if`, and prefers a `CRAFTMICRO_HAS_*` define to a platform define; add a new one to `Common.h` when code needs another difference. Adapters and examples are outside `src` and test the framework's names directly.
 
 ## Sibling directories
 
