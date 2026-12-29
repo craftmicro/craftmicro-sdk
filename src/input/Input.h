@@ -1,6 +1,6 @@
 #pragma once
 
-#include "display/Messenger.h"
+#include "core/Messenger.h"
 #include "input/InputDevice.h"
 #include "utils/LinkedList.h"
 

@@ -1,6 +1,6 @@
 #include "catch.hpp"
 #include <vector>
-#include "display/Messenger.h"
+#include "core/Messenger.h"
 
 using namespace craft;
 

@@ -1,5 +1,5 @@
 #include "catch.hpp"
-#include "physics/Tween.h"
+#include "core/Tween.h"
 
 using namespace craft;
 

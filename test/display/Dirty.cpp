@@ -1,7 +1,7 @@
 #include "catch.hpp"
 #include <string>
 #include <vector>
-#include "display/App.h"
+#include "core/App.h"
 #include "display/Box.h"
 
 using namespace craft;

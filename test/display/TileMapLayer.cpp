@@ -1,6 +1,6 @@
 #include "catch.hpp"
 #include <vector>
-#include "display/App.h"
+#include "core/App.h"
 #include "display/TileMapLayer.h"
 #include "resources/tiny_town_tiles.h"
 #include "resources/tiny_town.h"
