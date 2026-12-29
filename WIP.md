@@ -8,6 +8,11 @@ CHANGELOG).
 Frame times measured on boards are not kept here: they are in
 `MEASUREMENTS.md`.
 
+## 30 December 2026: vector rasteriser (design)
+
+The design and plan for a vector rasteriser are in `RASTERISER.md`. Nothing is
+implemented yet, and the design is still being discussed.
+
 ## 25 December 2026
 
 Public properties that change how an object is drawn but do not mark it dirty.
