@@ -6,10 +6,10 @@
 namespace craft {
 
     /**
-     * @brief The actions of a button or an axis that can be mapped to an event
+     * @brief The actions of a button that can be mapped to an event
      */
     enum class ClickType {
-        none = 0, ///< No action. In Input::unmapEvent and unmapAxisEvent this means all click types
+        none = 0, ///< No action. In Input::unmapEvent this means all click types
 
         // Normal button actions
         click = 1, ///< Short click and release
@@ -21,13 +21,18 @@ namespace craft {
 
         // Other button actions
         down = 10, ///< Any time a button goes from off to on
-        up = 11, ///< Any time a button goes on to off
+        up = 11 ///< Any time a button goes on to off
+    };
 
-        // Axis actions
-        move = 20, ///< The axis moves further from its centre than the threshold, in either direction
-        move_positive = 21, ///< The axis moves past the threshold in the positive direction
-        move_negative = 22, ///< The axis moves past the threshold in the negative direction
-        release = 30  ///< The axis returns to inside the threshold
+    /**
+     * @brief The actions of an axis that can be mapped to an event
+     */
+    enum class MoveType {
+        none = 0, ///< No action. In Input::unmapAxisEvent this means all move types
+        move = 1, ///< The axis moves further from its centre than the threshold, in either direction
+        move_positive = 2, ///< The axis moves past the threshold in the positive direction
+        move_negative = 3, ///< The axis moves past the threshold in the negative direction
+        release = 4 ///< The axis returns to inside the threshold
     };
 
     /**
@@ -49,14 +54,24 @@ namespace craft {
     };
 
     /**
-     * @brief A mapping from one action of a button or axis to an event
+     * @brief A mapping from one action of a button to an event
      */
     struct InputEventMap {
         ClickType clickType; ///< The action that sends the event
         uint32_t event; ///< The event that is sent through the Messenger
-        float_t threshold; ///< For an axis: the distance from the centre, 0.0 to 1.0
-        bool past; ///< For an axis: whether the axis was past the threshold at the last update
-        InputEventMap* next; ///< The next mapping of the same button or axis, or null
+        InputEventMap* next; ///< The next mapping of the same button, or null
+    };
+
+    /**
+     * @brief A mapping from one action of an axis to an event
+     */
+    struct InputAxisEventMap {
+        MoveType moveType; ///< The action that sends the event
+        uint32_t event; ///< The event that is sent through the Messenger
+        float_t threshold; ///< The distance from the centre, 0.0 to 1.0
+        float_t repeatTime; ///< Seconds until the event is next repeated, while the axis is past the threshold
+        bool past; ///< Whether the axis was past the threshold at the last update
+        InputAxisEventMap* next; ///< The next mapping of the same axis, or null
     };
 
     /**
@@ -85,7 +100,9 @@ namespace craft {
      */
     struct InputAxis {
         InputSource* sources; ///< The device outputs that supply this axis
-        InputEventMap* events; ///< The first event mapping, or null
+        InputAxisEventMap* events; ///< The first event mapping, or null
+        float_t repeatPeriod; ///< Seconds between repeats of the events while the axis stays past a threshold. 0: no repeat
+        float_t firstRepeatPeriod; ///< Seconds from an event to its first repeat
         int16_t raw; ///< The value read at the last update: 0 at rest, -32767 and 32767 at the ends
     };
 
@@ -262,25 +279,50 @@ namespace craft {
          * @brief Send an event when an axis passes a threshold
          *
          * This makes an axis usable as buttons, for example to step through a menu:
-         *      mapAxisEvent(moveY, ClickType::move_negative, Event::input_up);
-         *      mapAxisEvent(moveY, ClickType::move_positive, Event::input_down);
+         *      mapAxisEvent(moveY, MoveType::move_negative, Event::input_up);
+         *      mapAxisEvent(moveY, MoveType::move_positive, Event::input_down);
          * The event is sent once each time the axis passes the threshold. The
-         * axis must return to four fifths of the threshold before it is sent again.
+         * axis must return to four fifths of the threshold before it is sent again,
+         * unless the axis has a repeat.
+         *
+         * The two repeat parameters are a short way to call axisEventRepeat.
+         * The repeat belongs to the axis and not to one mapping: if more than
+         * one call for an axis gives a repeat period, the last one is used for
+         * all events of the axis.
+         *      mapAxisEvent(moveY, MoveType::move_negative, Event::input_up, 0.5f, 0.2f, 0.5f);
          *
          * @param axisId    The axis identifier
-         * @param clickType ClickType::move, move_positive, move_negative or release
+         * @param moveType  MoveType::move, move_positive, move_negative or release
          * @param event     The event to send through the Messenger
          * @param threshold The distance from the centre, 0.0 to 1.0, as axis() returns it
+         * @param repeatPeriod      Seconds between repeats (see axisEventRepeat). 0 leaves the repeat of the axis as it is
+         * @param firstRepeatPeriod Seconds to the first repeat. 0 is the same as repeatPeriod
          * @return false if the identifier is out of range
          */
-        bool mapAxisEvent(uint8_t axisId, ClickType clickType, uint32_t event, float_t threshold = 0.5f);
+        bool mapAxisEvent(uint8_t axisId, MoveType moveType, uint32_t event, float_t threshold = 0.5f, float_t repeatPeriod = 0, float_t firstRepeatPeriod = 0);
 
         /**
-         * @brief Remove event mappings of an axis
+         * @brief Remove event mappings of an axis. The repeat of the axis stays
          * @param axisId    The axis identifier
-         * @param clickType The action to remove. ClickType::none removes all of them
+         * @param moveType  The action to remove. MoveType::none removes all of them
          */
-        void unmapAxisEvent(uint8_t axisId, ClickType clickType = ClickType::none);
+        void unmapAxisEvent(uint8_t axisId, MoveType moveType = MoveType::none);
+
+        /**
+         * @brief Repeat the events of an axis while it stays past their threshold
+         *
+         * For example, a stick that is held up sends Event::input_up when it
+         * passes the threshold, again after half a second, and then five times
+         * per second:
+         *      axisEventRepeat(moveY, 0.2f, 0.5f);
+         * The repeat ends when the axis returns to four fifths of the
+         * threshold. MoveType::release events are not repeated.
+         *
+         * @param axisId            The axis identifier
+         * @param repeatPeriod      Seconds between repeats. 0 turns the repeat off
+         * @param firstRepeatPeriod Seconds from the event to its first repeat. 0 is the same as repeatPeriod
+         */
+        void axisEventRepeat(uint8_t axisId, float_t repeatPeriod, float_t firstRepeatPeriod = 0);
 
         /**
          * @brief Remove every mapping of device outputs and of events. The devices stay
@@ -385,7 +427,10 @@ namespace craft {
         // Remove event mappings of one click type from a list, or all if clickType is none
         void _removeEvents(InputEventMap*& list, ClickType clickType);
         // Add an event mapping to a list, in place of one with the same click type
-        void _addEvent(InputEventMap*& list, ClickType clickType, uint32_t event, float_t threshold);
+        void _addEvent(InputEventMap*& list, ClickType clickType, uint32_t event);
+        // The same two for the event mappings of an axis
+        void _removeAxisEvents(InputAxisEventMap*& list, MoveType moveType);
+        void _addAxisEvent(InputAxisEventMap*& list, MoveType moveType, uint32_t event, float_t threshold);
         // Read the sources of an axis and return the value furthest from rest
         int16_t _readAxis(InputAxis* a);
         // The value of an axis from its last raw value, as -1.0 to 1.0
