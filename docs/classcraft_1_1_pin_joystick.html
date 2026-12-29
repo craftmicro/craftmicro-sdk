@@ -128,20 +128,28 @@ Public Member Functions</h2></td></tr>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:a219e7ba0b9fe919a87b2c20dc6324657" id="r_a219e7ba0b9fe919a87b2c20dc6324657"><td class="memItemLeft"><a id="a219e7ba0b9fe919a87b2c20dc6324657" name="a219e7ba0b9fe919a87b2c20dc6324657"></a>
 <a class="el" href="classcraft_1_1_pin_axis.html">PinAxis</a>&#160;</td><td class="memItemRight"><b>_x</b></td></tr>
+<tr class="memdesc:a219e7ba0b9fe919a87b2c20dc6324657"><td class="mdescLeft">&#160;</td><td class="mdescRight">The x axis, output 0. <br /></td></tr>
 <tr class="memitem:a3ffbefd397eee4873f3d8a4d17ba0ba8" id="r_a3ffbefd397eee4873f3d8a4d17ba0ba8"><td class="memItemLeft"><a id="a3ffbefd397eee4873f3d8a4d17ba0ba8" name="a3ffbefd397eee4873f3d8a4d17ba0ba8"></a>
 <a class="el" href="classcraft_1_1_pin_axis.html">PinAxis</a>&#160;</td><td class="memItemRight"><b>_y</b></td></tr>
+<tr class="memdesc:a3ffbefd397eee4873f3d8a4d17ba0ba8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The y axis, output 1. <br /></td></tr>
 <tr class="memitem:a3a8807ee2c97fdb8aceaab31d643fb45" id="r_a3a8807ee2c97fdb8aceaab31d643fb45"><td class="memItemLeft"><a id="a3a8807ee2c97fdb8aceaab31d643fb45" name="a3a8807ee2c97fdb8aceaab31d643fb45"></a>
 <a class="el" href="classcraft_1_1_pin_button.html">PinButton</a>&#160;</td><td class="memItemRight"><b>_button</b></td></tr>
+<tr class="memdesc:a3a8807ee2c97fdb8aceaab31d643fb45"><td class="mdescLeft">&#160;</td><td class="mdescRight">The switch of the stick. Not used if _hasButton is false. <br /></td></tr>
 <tr class="memitem:a55ea193dc5665e4c1e952279f57d265a" id="r_a55ea193dc5665e4c1e952279f57d265a"><td class="memItemLeft"><a id="a55ea193dc5665e4c1e952279f57d265a" name="a55ea193dc5665e4c1e952279f57d265a"></a>
 bool&#160;</td><td class="memItemRight"><b>_hasButton</b></td></tr>
+<tr class="memdesc:a55ea193dc5665e4c1e952279f57d265a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the joystick has a switch. <br /></td></tr>
 <tr class="memitem:acac6384150fd890fd175a923811255e6" id="r_acac6384150fd890fd175a923811255e6"><td class="memItemLeft"><a id="acac6384150fd890fd175a923811255e6" name="acac6384150fd890fd175a923811255e6"></a>
 <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><b>_repeatPeriod</b> = 0.2f</td></tr>
+<tr class="memdesc:acac6384150fd890fd175a923811255e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds between repeats of the standard events while the stick is held. 0 for no repeat. <br /></td></tr>
 <tr class="memitem:a9a8970f9af6416843c41e8ef164f6a2f" id="r_a9a8970f9af6416843c41e8ef164f6a2f"><td class="memItemLeft"><a id="a9a8970f9af6416843c41e8ef164f6a2f" name="a9a8970f9af6416843c41e8ef164f6a2f"></a>
 <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><b>_firstRepeatPeriod</b> = 0.5f</td></tr>
+<tr class="memdesc:a9a8970f9af6416843c41e8ef164f6a2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds from a standard event to its first repeat. <br /></td></tr>
 <tr class="memitem:a4765de8b7d7d89e23268a5dcce3aa591" id="r_a4765de8b7d7d89e23268a5dcce3aa591"><td class="memItemLeft"><a id="a4765de8b7d7d89e23268a5dcce3aa591" name="a4765de8b7d7d89e23268a5dcce3aa591"></a>
 <a class="el" href="classcraft_1_1_input.html">Input</a> *&#160;</td><td class="memItemRight"><b>_standardInput</b> = 0</td></tr>
+<tr class="memdesc:a4765de8b7d7d89e23268a5dcce3aa591"><td class="mdescLeft">&#160;</td><td class="mdescRight">The <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a> that mapStandardEvents mapped the axes on, or null. <br /></td></tr>
 <tr class="memitem:a1ba9d29060ab275ea16d841480cf63e4" id="r_a1ba9d29060ab275ea16d841480cf63e4"><td class="memItemLeft"><a id="a1ba9d29060ab275ea16d841480cf63e4" name="a1ba9d29060ab275ea16d841480cf63e4"></a>
 uint8_t&#160;</td><td class="memItemRight"><b>_standardAxis</b> [2] = { 255, 255 }</td></tr>
+<tr class="memdesc:a1ba9d29060ab275ea16d841480cf63e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The axis identifiers that mapStandardEvents took, x then y. 255: none. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>An analogue thumb stick: two axes and, optionally, the switch under the stick. </p>

@@ -40,7 +40,7 @@ Convert images (`.png`, `.bmp`, `.jpg`), `.bdf` fonts and `.xm` music in `resour
 python3 extras/scripts/build_resources.py
 ```
 
-`docs/` is Doxygen output. Regenerate it with `cd docs && (ulimit -s 65520 && doxygen Doxyfile)`; do not edit the HTML by hand. Doxygen 1.18.0 ends with a bus error in its comment scanner with the default stack size of 8 MB, which is why the command raises it. Doxygen does not delete the pages of classes and files that no longer exist: remove the files in `docs` that a run did not write again, except `Doxyfile`, `craftmicro-doxygen-theme.css` and `craftmicro-logo-docs.png`. `../craftmicro-website/docs` is an exact copy of this folder.
+`docs/` is Doxygen output. Regenerate it with `cd docs && doxygen Doxyfile`; do not edit the HTML by hand. Doxygen 1.18.0 sometimes ends with a bus error in its comment scanner (exit code 138; 3 of about 20 runs in December 2026, cause unknown, and the stack size makes no difference) and then leaves `doxygen_crawl.html` emptied: check the exit code and run it again. A run should print no warnings: every member has a comment, the private ones included. Doxygen does not delete the pages of classes and files that no longer exist: remove the files in `docs` that a run did not write again, except `Doxyfile`, `craftmicro-doxygen-theme.css` and `craftmicro-logo-docs.png`. `../craftmicro-website/docs` is an exact copy of this folder.
 
 ## Architecture
 

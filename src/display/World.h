@@ -134,48 +134,86 @@ namespace craft {
         void update(float_t dt, boolean isRenderUpdate = false) override;
 
     protected:
+        /**
+         * @brief A character of the world
+         */
         struct Character {
-            DisplayObject* object;
-            float_t depthOffset;
-            int32_t depth;
+            DisplayObject* object; ///< The display object of the character
+            float_t depthOffset; ///< Pixels from the y position of the object down to its depth line, as given to addCharacter
+            int32_t depth; ///< The depth line at the last sort: the y position of the object plus depthOffset, rounded down
         };
 
-        TileMap* _tileMap = nullptr;
-        uint8_t _characterLayer = 0;
-        int16_t _viewWidth = 0;
-        int16_t _viewHeight = 0;
-        int32_t _viewX = 0;
-        int32_t _viewY = 0;
+        TileMap* _tileMap = nullptr; ///< The tile map whose layers are drawn
+        uint8_t _characterLayer = 0; ///< The number of the layer that the characters are drawn in
+        int16_t _viewWidth = 0; ///< The width of the view in pixels
+        int16_t _viewHeight = 0; ///< The height of the view in pixels
+        int32_t _viewX = 0; ///< The x position in the tile map, in pixels, of the left edge of the view
+        int32_t _viewY = 0; ///< The y position in the tile map, in pixels, of the top edge of the view
 
-        // The parent of the layers and the characters. It is moved against the view, so
-        // that the positions of its children are in pixels of the tile map
+        /**
+         * The parent of the layers and the characters. It is moved against the view, so
+         * that the positions of its children are in pixels of the tile map
+         */
         DisplayObject* _content = nullptr;
 
-        // One object for each layer of the tile map. The entry of the character layer is not used
+        /**
+         * One object for each layer of the tile map. The entry of the character layer is null
+         */
         TileMapLayer** _layers = nullptr;
 
-        // The objects that draw the character layer: one more than the number of characters
+        /**
+         * The objects that draw the character layer. Each draws the placements between two
+         * neighbouring characters, so there is one more than the number of characters
+         */
         TileMapLayer** _slices = nullptr;
-        uint16_t _sliceCount = 0;
 
-        // The characters, sorted by depth
+        uint16_t _sliceCount = 0; ///< The number of objects in _slices
+
+        /**
+         * The characters, sorted by depth
+         */
         Character* _characters = nullptr;
-        uint16_t _characterCount = 0;
-        uint16_t _characterCapacity = 0;
 
+        uint16_t _characterCount = 0; ///< The number of characters in _characters
+        uint16_t _characterCapacity = 0; ///< The number of characters that the memory of _characters has room for
+
+        /**
+         * @brief Set up the world. Called once, when the world is created
+         * @param tileMap           The tile map
+         * @param w                 The width of the view in pixels
+         * @param h                 The height of the view in pixels
+         * @param characterLayer    The number of the layer for the characters. A number past the last layer means the last layer
+         */
         void _set(TileMap* tileMap, int16_t w, int16_t h, uint8_t characterLayer);
 
-        // Create a layer object at the position of the view
+        /**
+         * @brief Create a layer object at the position of the view
+         * @param layer The number of the layer in the tile map
+         * @return The new object. It is not yet a child of _content
+         */
         TileMapLayer* _createLayer(uint8_t layer);
 
-        // Add the layers to _content in the order in which they are drawn
+        /**
+         * @brief Create the first object of the character layer, and add the layers to _content in the order in which they are drawn
+         *
+         * The order is: the layers under the character layer, the object of
+         * the character layer, the layers over it. There are no characters yet.
+         */
         void _arrange();
 
-        // Sort the characters by depth and give each slice its range of depth. If the
-        // order changed, or place is true, put the characters between the slices
+        /**
+         * @brief Sort the characters by depth and give each slice its range of depth
+         * @param place true to put the characters between the slices even if their order did not change
+         */
         void _sort(bool place = false);
 
-        // Redraw the area of a placement, where it is inside the view
+        /**
+         * @brief Redraw the area of a placement of any layer, where it is inside the view
+         *
+         * Every layer and character is redrawn in that area.
+         *
+         * @param placement The placement
+         */
         void _dirtyPlacement(const PlacementData& placement);
     };
 

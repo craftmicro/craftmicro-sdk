@@ -140,28 +140,40 @@ bool&#160;</td><td class="memItemRight"><b>keys</b> ()</td></tr>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:a2f9d50bb78f797b093d626e12a60e1cb" id="r_a2f9d50bb78f797b093d626e12a60e1cb"><td class="memItemLeft"><a id="a2f9d50bb78f797b093d626e12a60e1cb" name="a2f9d50bb78f797b093d626e12a60e1cb"></a>
 uint8_t&#160;</td><td class="memItemRight"><b>_pins</b> [5]</td></tr>
+<tr class="memdesc:a2f9d50bb78f797b093d626e12a60e1cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">The digital pins of the switches, in the order of <a class="el" href="#aff93a5fbed9ee2f18ada5d95a7bae060" title="The numbers of the button outputs.">Button</a>. 255: no switch. <br /></td></tr>
 <tr class="memitem:ae7c0a5cfcf5d3704927c0946e7841ab7" id="r_ae7c0a5cfcf5d3704927c0946e7841ab7"><td class="memItemLeft"><a id="ae7c0a5cfcf5d3704927c0946e7841ab7" name="ae7c0a5cfcf5d3704927c0946e7841ab7"></a>
 bool&#160;</td><td class="memItemRight"><b>_down</b> [5] = { false, false, false, false, false }</td></tr>
+<tr class="memdesc:ae7c0a5cfcf5d3704927c0946e7841ab7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether each switch was closed at the last update, in the order of <a class="el" href="#aff93a5fbed9ee2f18ada5d95a7bae060" title="The numbers of the button outputs.">Button</a>, after invert. <br /></td></tr>
 <tr class="memitem:ac8652b5a13bf2ffb088c95d05e251192" id="r_ac8652b5a13bf2ffb088c95d05e251192"><td class="memItemLeft"><a id="ac8652b5a13bf2ffb088c95d05e251192" name="ac8652b5a13bf2ffb088c95d05e251192"></a>
 <a class="el" href="structcraft_1_1_key_state.html">KeyState</a>&#160;</td><td class="memItemRight"><b>_key</b> [4]</td></tr>
+<tr class="memdesc:ac8652b5a13bf2ffb088c95d05e251192"><td class="mdescLeft">&#160;</td><td class="mdescRight">The debounce and repeat of the four directions as keys: up, down, left, right. <br /></td></tr>
 <tr class="memitem:a2584d629b0efb983c8ecfc82917cebe7" id="r_a2584d629b0efb983c8ecfc82917cebe7"><td class="memItemLeft"><a id="a2584d629b0efb983c8ecfc82917cebe7" name="a2584d629b0efb983c8ecfc82917cebe7"></a>
 <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><b>_repeatPeriod</b> = 0.2f</td></tr>
+<tr class="memdesc:a2584d629b0efb983c8ecfc82917cebe7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds between repeats of the direction keys. 0 for no repeat. <br /></td></tr>
 <tr class="memitem:ab9eb1cf7c3e1c89c8474d0d492c51711" id="r_ab9eb1cf7c3e1c89c8474d0d492c51711"><td class="memItemLeft"><a id="ab9eb1cf7c3e1c89c8474d0d492c51711" name="ab9eb1cf7c3e1c89c8474d0d492c51711"></a>
 <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><b>_firstRepeatPeriod</b> = 0.5f</td></tr>
+<tr class="memdesc:ab9eb1cf7c3e1c89c8474d0d492c51711"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds from a direction key going down to its first repeat. <br /></td></tr>
 <tr class="memitem:a099943144dae9f05602c62c112730fe6" id="r_a099943144dae9f05602c62c112730fe6"><td class="memItemLeft"><a id="a099943144dae9f05602c62c112730fe6" name="a099943144dae9f05602c62c112730fe6"></a>
 bool&#160;</td><td class="memItemRight"><b>_keys</b> = false</td></tr>
+<tr class="memdesc:a099943144dae9f05602c62c112730fe6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the four direction buttons are keys. <br /></td></tr>
 <tr class="memitem:a9f3f490b54dc2db7befdce7a39e0e996" id="r_a9f3f490b54dc2db7befdce7a39e0e996"><td class="memItemLeft"><a id="a9f3f490b54dc2db7befdce7a39e0e996" name="a9f3f490b54dc2db7befdce7a39e0e996"></a>
 int16_t&#160;</td><td class="memItemRight"><b>_axis</b> [2] = { 0, 0 }</td></tr>
+<tr class="memdesc:a9f3f490b54dc2db7befdce7a39e0e996"><td class="mdescLeft">&#160;</td><td class="mdescRight">The values of the x and y axes at the last update. <br /></td></tr>
 <tr class="memitem:a8a82919c9dda1d5b71a5cb489e83c1b1" id="r_a8a82919c9dda1d5b71a5cb489e83c1b1"><td class="memItemLeft"><a id="a8a82919c9dda1d5b71a5cb489e83c1b1" name="a8a82919c9dda1d5b71a5cb489e83c1b1"></a>
 bool&#160;</td><td class="memItemRight"><b>_downIsLow</b></td></tr>
+<tr class="memdesc:a8a82919c9dda1d5b71a5cb489e83c1b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">true: a pin reads low while its switch is closed <br /></td></tr>
 <tr class="memitem:a88831fa9b375e33d30463744c4020964" id="r_a88831fa9b375e33d30463744c4020964"><td class="memItemLeft"><a id="a88831fa9b375e33d30463744c4020964" name="a88831fa9b375e33d30463744c4020964"></a>
 bool&#160;</td><td class="memItemRight"><b>_internalPull</b></td></tr>
+<tr class="memdesc:a88831fa9b375e33d30463744c4020964"><td class="mdescLeft">&#160;</td><td class="mdescRight">true: the processor's resistors hold the pins at the level of an open switch <br /></td></tr>
 <tr class="memitem:ae98a4a133f8f231bec909635a729be7c" id="r_ae98a4a133f8f231bec909635a729be7c"><td class="memItemLeft"><a id="ae98a4a133f8f231bec909635a729be7c" name="ae98a4a133f8f231bec909635a729be7c"></a>
 bool&#160;</td><td class="memItemRight"><b>_invertX</b> = false</td></tr>
+<tr class="memdesc:ae98a4a133f8f231bec909635a729be7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether left and right are exchanged. <br /></td></tr>
 <tr class="memitem:a3191cdf7e6044ae56519dd17b178a269" id="r_a3191cdf7e6044ae56519dd17b178a269"><td class="memItemLeft"><a id="a3191cdf7e6044ae56519dd17b178a269" name="a3191cdf7e6044ae56519dd17b178a269"></a>
 bool&#160;</td><td class="memItemRight"><b>_invertY</b> = false</td></tr>
+<tr class="memdesc:a3191cdf7e6044ae56519dd17b178a269"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether up and down are exchanged. <br /></td></tr>
 <tr class="memitem:ac416fcac6bfaab162da29bdb4b6d1a32" id="r_ac416fcac6bfaab162da29bdb4b6d1a32"><td class="memItemLeft"><a id="ac416fcac6bfaab162da29bdb4b6d1a32" name="ac416fcac6bfaab162da29bdb4b6d1a32"></a>
 bool&#160;</td><td class="memItemRight"><b>_scaleDiagonals</b> = true</td></tr>
+<tr class="memdesc:ac416fcac6bfaab162da29bdb4b6d1a32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether both axes are reduced to 0.707 while two directions are pushed together. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A joystick or direction pad made of switches, on digital pins. </p>

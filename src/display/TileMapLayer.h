@@ -138,13 +138,13 @@ namespace craft {
         bool isOpaque() override;
 
     protected:
-        TileMap* _tileMap = nullptr;
-        uint8_t _layer = 0;
-        bool _grid = true;
-        int32_t _minDepth = INT16_MIN;
-        int32_t _maxDepth = INT16_MAX;
-        int32_t _viewX = 0;
-        int32_t _viewY = 0;
+        TileMap* _tileMap = nullptr; ///< The tile map that holds the layer
+        uint8_t _layer = 0; ///< The number of the layer in the tile map
+        bool _grid = true; ///< Whether this object draws the grid of the layer (see parts)
+        int32_t _minDepth = INT16_MIN; ///< The lowest y position of a placement that this object draws (see parts)
+        int32_t _maxDepth = INT16_MAX; ///< The highest y position of a placement that this object draws (see parts)
+        int32_t _viewX = 0; ///< The x position in the layer, in pixels, of the left edge of this object
+        int32_t _viewY = 0; ///< The y position in the layer, in pixels, of the top edge of this object
     };
 
 }
