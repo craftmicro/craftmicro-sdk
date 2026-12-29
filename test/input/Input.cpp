@@ -46,15 +46,23 @@ namespace {
     // A device whose values the test sets
     struct TestDevice : public InputDevice {
         int16_t axisValue = 0;
+        // Counts that the device has collected. The next update takes them
         int32_t dx = 0;
         int32_t dy = 0;
+        // Counts of the last update, which motion() returns
+        int32_t updateDx = 0;
+        int32_t updateDy = 0;
         bool down = false;
         int16_t axisRaw(uint8_t) override { return axisValue; }
-        void motion(uint8_t, int32_t& x, int32_t& y) override {
-            x = dx;
-            y = dy;
+        void update(float_t) override {
+            updateDx = dx;
+            updateDy = dy;
             dx = 0;
             dy = 0;
+        }
+        void motion(uint8_t, int32_t& x, int32_t& y) override {
+            x = updateDx;
+            y = updateDy;
         }
         bool button(uint8_t) override { return down; }
     };
@@ -293,6 +301,225 @@ TEST_CASE("A device reverses the direction of its axis") {
     REQUIRE(input.axis(AXIS_X) == Approx(1.0f));
 }
 
+TEST_CASE("A direction pad gives two axes and five buttons") {
+    Messenger messenger;
+    Input input(&messenger);
+    const uint8_t UP = 20, DOWN = 21, LEFT = 22, RIGHT = 23, CENTRE = 24;
+    for (uint8_t pin = UP; pin <= CENTRE; pin++) testPinState[pin] = HIGH;
+    PinDPad pad(UP, DOWN, LEFT, RIGHT, CENTRE);
+    input.addDevice(&pad);
+    input.mapAxis(AXIS_X, &pad, 0);
+    input.mapAxis(AXIS_Y, &pad, 1);
+    input.mapButton(0, &pad, PinDPad::centre);
+    input.mapButton(1, &pad, PinDPad::up);
+    input.mapButton(2, &pad, PinDPad::right);
+
+    // Close the switches of the pins given (the pins read low), and update for 100 ms
+    auto push = [&](std::vector<uint8_t> pins) {
+        for (uint8_t pin = UP; pin <= CENTRE; pin++) testPinState[pin] = HIGH;
+        for (uint8_t pin : pins) testPinState[pin] = LOW;
+        for (int i = 0; i < 20; i++) input.update(0.005f);
+    };
+    push({});
+    REQUIRE(input.axis(AXIS_X) == 0);
+    REQUIRE(input.axis(AXIS_Y) == 0);
+    REQUIRE(!input.button(0));
+
+    push({ LEFT });
+    REQUIRE(input.axis(AXIS_X) == Approx(-1.0f));
+    REQUIRE(input.axis(AXIS_Y) == 0);
+    push({ DOWN });
+    REQUIRE(input.axis(AXIS_X) == 0);
+    REQUIRE(input.axis(AXIS_Y) == Approx(1.0f));
+    REQUIRE(!input.button(1));
+
+    // A diagonal is reduced, so that the distance from rest stays 1
+    push({ UP, RIGHT });
+    REQUIRE(input.axis(AXIS_X) == Approx(0.7071f).margin(0.001f));
+    REQUIRE(input.axis(AXIS_Y) == Approx(-0.7071f).margin(0.001f));
+    REQUIRE(input.button(1));
+    REQUIRE(input.button(2));
+    pad.scaleDiagonals(false);
+    push({ UP, RIGHT });
+    REQUIRE(input.axis(AXIS_X) == Approx(1.0f));
+    REQUIRE(input.axis(AXIS_Y) == Approx(-1.0f));
+
+    // Opposite switches together give rest
+    push({ LEFT, RIGHT });
+    REQUIRE(input.axis(AXIS_X) == 0);
+
+    // The centre switch does not move the axes
+    push({ CENTRE });
+    REQUIRE(input.button(0));
+    REQUIRE(input.axis(AXIS_X) == 0);
+    REQUIRE(input.axis(AXIS_Y) == 0);
+
+    // Reversed: the axes and the direction buttons both change
+    pad.invert(true, true);
+    push({ UP, RIGHT });
+    REQUIRE(input.axis(AXIS_X) == Approx(-1.0f));
+    REQUIRE(input.axis(AXIS_Y) == Approx(1.0f));
+    REQUIRE(!input.button(1));
+    REQUIRE(!input.button(2));
+}
+
+TEST_CASE("The directions of a direction pad as keys") {
+    Messenger messenger;
+    Input input(&messenger);
+    const uint8_t UP = 20, DOWN = 21, LEFT = 22, RIGHT = 23, CENTRE = 24;
+    for (uint8_t pin = UP; pin <= CENTRE; pin++) testPinState[pin] = HIGH;
+    PinDPad pad(UP, DOWN, LEFT, RIGHT, CENTRE);
+    pad.keys(true);
+    pad.repeat(0.2f, 0.5f);
+    events.clear();
+    input.addDevice(&pad);
+    input.mapAxis(AXIS_X, &pad, 0);
+    input.mapButton(0, &pad, PinDPad::centre);
+    input.mapButton(1, &pad, PinDPad::left);
+    input.mapEvent(0, ClickType::click, EV_CLICK);
+    input.mapEvent(1, ClickType::click, EV_LEFT);
+    input.mapEvent(1, ClickType::hold, EV_HOLD);
+    for (uint32_t e = EV_DOWN; e <= EV_RELEASE; e++) messenger.addListener(e, new CallbackListener(record));
+
+    // Hold one pin low (or none, with 255) for a time, in updates of 5 ms, and return the events sent
+    auto hold = [&](uint8_t lowPin, float_t seconds) {
+        for (uint8_t pin = UP; pin <= CENTRE; pin++) testPinState[pin] = (pin == lowPin) ? LOW : HIGH;
+        int steps = (int)(seconds * 200 + 0.5f);
+        for (int i = 0; i < steps; i++) input.update(0.005f);
+        std::vector<uint32_t> sent = events;
+        events.clear();
+        return sent;
+    };
+    REQUIRE(hold(255, 0.1f).empty());
+    // A direction: the click comes with the push and repeats, and there is no hold
+    REQUIRE(hold(LEFT, 0.005f) == std::vector<uint32_t>{ EV_LEFT });
+    REQUIRE(hold(LEFT, 0.44f).empty());
+    REQUIRE(hold(LEFT, 0.1f) == std::vector<uint32_t>{ EV_LEFT });
+    REQUIRE(hold(LEFT, 0.4f) == std::vector<uint32_t>{ EV_LEFT, EV_LEFT });
+    // The axis does not follow the repeats: it stays at its end while the direction is held
+    REQUIRE(input.axis(AXIS_X) == Approx(-1.0f));
+    REQUIRE(hold(255, 0.1f).empty());
+
+    // The centre switch is a normal button: its click is sent after the release
+    REQUIRE(hold(CENTRE, 0.1f).empty());
+    REQUIRE(hold(255, 0.4f) == std::vector<uint32_t>{ EV_CLICK });
+
+    // Without keys, a direction is a normal button again
+    pad.keys(false);
+    input.mapButton(2, &pad, PinDPad::right);
+    input.mapEvent(2, ClickType::click, EV_RIGHT);
+    REQUIRE(hold(RIGHT, 0.1f).empty());
+    REQUIRE(hold(255, 0.4f) == std::vector<uint32_t>{ EV_RIGHT });
+}
+
+TEST_CASE("A device maps its standard events") {
+    Messenger messenger;
+    Input input(&messenger);
+    const uint8_t UP = 20, DOWN = 21, LEFT = 22, RIGHT = 23, CENTRE = 24;
+    for (uint8_t pin = UP; pin <= CENTRE; pin++) testPinState[pin] = HIGH;
+    testPinState[PIN] = HIGH;
+    PinDPad pad(UP, DOWN, LEFT, RIGHT, CENTRE);
+    PinButton button(PIN);
+    TestDevice other;
+    events.clear();
+    // A device that is added without its standard events takes no identifiers
+    input.addDevice(&pad, false);
+    input.addDevice(&other);
+    REQUIRE(!pad.keys());
+    // The sketch's own identifiers, numbered from 0, are not taken
+    input.mapButton(0, &other);
+    REQUIRE(input.unusedButton() == 255 - 1);
+    REQUIRE(pad.mapStandardEvents(&input));
+    REQUIRE(pad.keys());
+    REQUIRE(input.unusedButton() == 255 - 6);
+    // By default, addDevice maps the standard events
+    input.addDevice(&button);
+    REQUIRE(input.unusedButton() == 255 - 7);
+    // A device without a standard mapping
+    REQUIRE(!other.mapStandardEvents(&input));
+
+    const uint32_t all[] = { Event::input_up, Event::input_down, Event::input_left, Event::input_right,
+        Event::input_action, Event::input_next, Event::input_previous };
+    for (uint32_t e : all) messenger.addListener(e, new CallbackListener(record));
+
+    // Hold one pin low (or none, with 255) for a time, in updates of 5 ms, and return the events sent
+    auto hold = [&](uint8_t lowPin, float_t seconds) {
+        for (uint8_t pin = UP; pin <= CENTRE; pin++) testPinState[pin] = (pin == lowPin) ? LOW : HIGH;
+        testPinState[PIN] = (lowPin == PIN) ? LOW : HIGH;
+        int steps = (int)(seconds * 200 + 0.5f);
+        for (int i = 0; i < steps; i++) input.update(0.005f);
+        std::vector<uint32_t> sent = events;
+        events.clear();
+        return sent;
+    };
+    hold(255, 0.1f);
+    REQUIRE(hold(UP, 0.005f) == std::vector<uint32_t>{ Event::input_up });
+    hold(255, 0.1f);
+    REQUIRE(hold(DOWN, 0.005f) == std::vector<uint32_t>{ Event::input_down });
+    hold(255, 0.1f);
+    REQUIRE(hold(LEFT, 0.005f) == std::vector<uint32_t>{ Event::input_left });
+    hold(255, 0.1f);
+    REQUIRE(hold(RIGHT, 0.005f) == std::vector<uint32_t>{ Event::input_right });
+    hold(255, 0.1f);
+    hold(CENTRE, 0.1f);
+    REQUIRE(hold(255, 0.4f) == std::vector<uint32_t>{ Event::input_action });
+    // One button: click is next, hold is previous
+    hold(PIN, 0.1f);
+    REQUIRE(hold(255, 0.4f) == std::vector<uint32_t>{ Event::input_next });
+    REQUIRE(hold(PIN, 1.0f) == std::vector<uint32_t>{ Event::input_previous });
+    hold(255, 0.4f);
+    events.clear();
+
+    // Not enough identifiers left
+    for (uint8_t i = 1; i < 255; i++) input.mapButton(i, &other);
+    REQUIRE(input.unusedButton() == 255);
+    PinKey key(PIN);
+    REQUIRE(!key.mapStandardEvents(&input));
+}
+
+TEST_CASE("A joystick maps its standard events") {
+    Messenger messenger;
+    Input input(&messenger);
+    const uint8_t PIN_X = 30, PIN_Y = 31, PIN_SW = 32;
+    testAnalogState[PIN_X] = 512;
+    testAnalogState[PIN_Y] = 512;
+    testPinState[PIN_SW] = HIGH;
+    PinJoystick stick(PIN_X, PIN_Y, PIN_SW, 0);
+    events.clear();
+    input.addDevice(&stick);
+    REQUIRE(input.unusedAxis() == 255 - 3);
+    REQUIRE(input.unusedButton() == 255 - 2);
+    const uint32_t all[] = { Event::input_up, Event::input_down, Event::input_left, Event::input_right, Event::input_action };
+    for (uint32_t e : all) messenger.addListener(e, new CallbackListener(record));
+
+    auto run = [&](float_t seconds) {
+        int steps = (int)(seconds * 200 + 0.5f);
+        for (int i = 0; i < steps; i++) input.update(0.005f);
+        std::vector<uint32_t> sent = events;
+        events.clear();
+        return sent;
+    };
+    REQUIRE(run(0.1f).empty());
+    testAnalogState[PIN_X] = 0;
+    REQUIRE(run(0.1f) == std::vector<uint32_t>{ Event::input_left });
+    REQUIRE(run(0.45f) == std::vector<uint32_t>{ Event::input_left });   // the first repeat, 0.5 s after the event
+    testAnalogState[PIN_X] = 512;
+    testAnalogState[PIN_Y] = 1023;
+    REQUIRE(run(0.1f) == std::vector<uint32_t>{ Event::input_down });
+    testAnalogState[PIN_Y] = 512;
+    run(0.1f);
+    testPinState[PIN_SW] = LOW;
+    run(0.1f);
+    testPinState[PIN_SW] = HIGH;
+    REQUIRE(run(0.4f) == std::vector<uint32_t>{ Event::input_action });
+
+    // The repeat can be changed after the mapping
+    stick.repeat(0.1f);
+    testAnalogState[PIN_Y] = 0;
+    REQUIRE(run(0.35f) == std::vector<uint32_t>{ Event::input_up, Event::input_up, Event::input_up, Event::input_up });
+    testAnalogState[PIN_Y] = 512;
+}
+
 TEST_CASE("Events of an axis") {
     Messenger messenger;
     Input input(&messenger);
@@ -507,7 +734,41 @@ TEST_CASE("Motion is added up until it is cleared") {
     input.clearMotion(1);
     REQUIRE(!input.motion(1, dx, dy));
 
-    // An identifier that does not exist
-    REQUIRE(!input.mapMotion(200, &ball));
+    // One output mapped to two identifiers: both receive the movement, and each is cleared separately
+    input.mapMotion(2, &ball);
+    input.mapMotion(3, &ball);
+    ball.dx = 7;
+    ball.dy = -2;
+    input.update(0.005f);
+    input.update(0.005f);   // an update without movement adds nothing
+    REQUIRE(input.motion(2, dx, dy, false));
+    REQUIRE(dx == 7);
+    REQUIRE(dy == -2);
+    REQUIRE(input.motion(3, dx, dy));
+    REQUIRE(dx == 7);
+    REQUIRE(dy == -2);
+    REQUIRE(input.motion(2, dx, dy));
+    REQUIRE(dx == 7);
+    REQUIRE(!input.motion(3, dx, dy));
+    input.unmapMotion(2);
+    input.unmapMotion(3);
+
+    // An identifier that was not mapped gives nothing, and 255 cannot be mapped
+    REQUIRE(!input.motion(200, dx, dy));
+    REQUIRE(!input.mapMotion(255, &ball));
+    REQUIRE(!input.mapButton(255, &ball));
+    REQUIRE(!input.mapAxis(255, &ball));
+
+    // Any other number is an identifier, without a limit on how many are used
+    TestDevice others;
+    for (uint8_t id = 0; id < 255; id++) REQUIRE(input.mapMotion(id, (id == 200) ? &ball : &others));
+    ball.dx = 3;
+    input.update(0.005f);
+    REQUIRE(input.motion(200, dx, dy));
+    REQUIRE(dx == 3);
+    REQUIRE(!input.motion(199, dx, dy));
+    input.unmapAll();
+    ball.dx = 3;
+    input.update(0.005f);
     REQUIRE(!input.motion(200, dx, dy));
 }

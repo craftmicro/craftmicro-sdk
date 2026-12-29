@@ -4,6 +4,8 @@
 
 namespace craft {
 
+    class Input;
+
     /**
      * @brief The calibration of one axis of a device
      *
@@ -106,6 +108,10 @@ namespace craft {
 
         /**
          * @brief Read the hardware. Input::update calls it on every update
+         *
+         * A device with a motion output takes the counts that it collected
+         * since the previous call here, and keeps them for motion() to return.
+         *
          * @param dt Seconds since the previous call
          */
         virtual void update(float_t dt) {}
@@ -123,9 +129,17 @@ namespace craft {
         virtual int16_t axisRaw(uint8_t output) { return 0; }
 
         /**
-         * @brief The movement of a motion output since the previous call of this method
+         * @brief The movement of a motion output between the last two calls of update()
          *
-         * The device sets its own count back to zero in this call.
+         * This method does not change anything in the device: every call
+         * between two updates returns the same counts, as axisRaw() and
+         * button() return the same state. Input calls it once for each
+         * identifier that the output is mapped to, so all of them receive the
+         * movement.
+         *
+         * A device that counts in an interrupt moves its count to a second
+         * pair of variables in update(), with interrupts off for that moment,
+         * sets the count back to zero there, and returns the second pair here.
          *
          * @param output The number of the motion output, from 0
          * @param dx (out) Counts moved in x. Right is positive
@@ -155,6 +169,29 @@ namespace craft {
          * @param output The number of the button, from 0
          */
         virtual bool buttonIsKey(uint8_t output) { return false; }
+
+        /**
+         * @brief Map the outputs of this device to the built-in input events, in the usual way for its kind of control
+         *
+         * This is a short way to make the calls of Input::mapButton,
+         * Input::mapEvent and Input::mapAxisEvent that most sketches would make
+         * for this device. For example, a direction pad sends Event::input_up,
+         * input_down, input_left and input_right for its directions. The sketch
+         * then only listens for the events.
+         *
+         * Input::addDevice calls it unless its second parameter is false, so a
+         * sketch seldom calls it.
+         *
+         * The device takes identifiers that are not in use from the highest
+         * number down (Input::unusedButton, Input::unusedAxis), so they do not
+         * meet identifiers that the sketch numbers from 0. The mappings are
+         * ordinary ones, and the sketch can change them afterwards.
+         *
+         * @param input The Input that the device was added to
+         * @return false if the device has no standard mapping, or if there were not
+         *         enough unused identifiers (some outputs may then be mapped already)
+         */
+        virtual bool mapStandardEvents(Input* input) { return false; }
     };
 
 } // namespace craft

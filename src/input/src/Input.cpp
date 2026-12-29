@@ -4,30 +4,6 @@ namespace craft {
 
     Input::Input(Messenger* messenger) {
         _messenger = messenger;
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_AXES; i++) {
-            InputAxis* a = &_axes[i];
-            a->sources = 0;
-            a->events = 0;
-            a->repeatPeriod = 0;
-            a->firstRepeatPeriod = 0;
-            a->raw = 0;
-        }
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) {
-            InputMotion* m = &_motions[i];
-            m->sources = 0;
-            m->dx = 0;
-            m->dy = 0;
-        }
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_BUTTONS; i++) {
-            InputButton* b = &_buttons[i];
-            b->sources = 0;
-            b->events = 0;
-            b->state = ButtonState::psRest;
-            b->time = 0;
-            b->downTime = 0;
-            b->down = false;
-            b->key = false;
-        }
     }
 
     Input::~Input() {
@@ -39,7 +15,7 @@ namespace craft {
         }
     }
 
-    InputDevice* Input::addDevice(InputDevice* device) {
+    InputDevice* Input::addDevice(InputDevice* device, bool mapStandardEvents) {
         if (!device) return device;
         // Keep the order in which the devices were added
         DeviceNode** link = &_devices;
@@ -52,16 +28,17 @@ namespace craft {
         node->next = 0;
         *link = node;
         device->begin();
+        if (mapStandardEvents) device->mapStandardEvents(this);
         return device;
     }
 
     void Input::removeDevice(InputDevice* device) {
         if (!device) return;
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_AXES; i++) _removeSources(_axes[i].sources, device);
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) _removeSources(_motions[i].sources, device);
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_BUTTONS; i++) {
-            _removeSources(_buttons[i].sources, device);
-            _updateIsKey(&_buttons[i]);
+        for (InputAxis* a = _axes; a; a = a->next()) _removeSources(a->sources, device);
+        for (InputMotion* m = _motions; m; m = m->next()) _removeSources(m->sources, device);
+        for (InputButton* b = _buttons; b; b = b->next()) {
+            _removeSources(b->sources, device);
+            _updateIsKey(b);
         }
         DeviceNode** link = &_devices;
         while (*link) {
@@ -76,8 +53,8 @@ namespace craft {
     }
 
     bool Input::mapAxis(uint8_t id, InputDevice* device, uint8_t output) {
-        if ((id >= CRAFTMICRO_INPUT_AXES) || !device) return false;
-        InputAxis* a = &_axes[id];
+        if ((id == 255) || !device) return false;
+        InputAxis* a = _findAxis(id, true);
         _addSource(a->sources, device, output);
         // A first value, so that the axis can be read before the first update
         a->raw = _readAxis(a);
@@ -85,94 +62,159 @@ namespace craft {
     }
 
     bool Input::mapMotion(uint8_t id, InputDevice* device, uint8_t output) {
-        if ((id >= CRAFTMICRO_INPUT_MOTIONS) || !device) return false;
-        _addSource(_motions[id].sources, device, output);
+        if ((id == 255) || !device) return false;
+        _addSource(_findMotion(id, true)->sources, device, output);
         return true;
     }
 
     bool Input::mapButton(uint8_t id, InputDevice* device, uint8_t output) {
-        if ((id >= CRAFTMICRO_INPUT_BUTTONS) || !device) return false;
-        _addSource(_buttons[id].sources, device, output);
-        _updateIsKey(&_buttons[id]);
+        if ((id == 255) || !device) return false;
+        InputButton* b = _findButton(id, true);
+        _addSource(b->sources, device, output);
+        _updateIsKey(b);
         return true;
     }
 
+    uint8_t Input::unusedButton() {
+        for (uint8_t id = 254; id != 255; id--) {
+            InputButton* b = _findButton(id, false);
+            if (!b || (!b->sources && !b->events)) return id;
+        }
+        return 255;
+    }
+
+    uint8_t Input::unusedAxis() {
+        for (uint8_t id = 254; id != 255; id--) {
+            InputAxis* a = _findAxis(id, false);
+            if (!a || (!a->sources && !a->events)) return id;
+        }
+        return 255;
+    }
+
     void Input::unmapAxis(uint8_t id) {
-        if (id < CRAFTMICRO_INPUT_AXES) _removeSources(_axes[id].sources, 0);
+        InputAxis* a = _findAxis(id, false);
+        if (a) _removeSources(a->sources, 0);
     }
 
     void Input::unmapMotion(uint8_t id) {
-        if (id < CRAFTMICRO_INPUT_MOTIONS) _removeSources(_motions[id].sources, 0);
+        InputMotion* m = _findMotion(id, false);
+        if (m) _removeSources(m->sources, 0);
     }
 
     void Input::unmapButton(uint8_t id) {
-        if (id >= CRAFTMICRO_INPUT_BUTTONS) return;
-        _removeSources(_buttons[id].sources, 0);
-        _updateIsKey(&_buttons[id]);
+        InputButton* b = _findButton(id, false);
+        if (!b) return;
+        _removeSources(b->sources, 0);
+        _updateIsKey(b);
     }
 
     bool Input::mapEvent(uint8_t buttonId, ClickType clickType, uint32_t event) {
-        if (buttonId >= CRAFTMICRO_INPUT_BUTTONS) return false;
-        _addEvent(_buttons[buttonId].events, clickType, event);
+        if (buttonId == 255) return false;
+        _addEvent(_findButton(buttonId, true)->events, clickType, event);
         return true;
     }
 
     void Input::unmapEvent(uint8_t buttonId, ClickType clickType) {
-        if (buttonId < CRAFTMICRO_INPUT_BUTTONS) _removeEvents(_buttons[buttonId].events, clickType);
+        InputButton* b = _findButton(buttonId, false);
+        if (b) _removeEvents(b->events, clickType);
     }
 
     bool Input::mapAxisEvent(uint8_t axisId, MoveType moveType, uint32_t event, float_t threshold, float_t repeatPeriod, float_t firstRepeatPeriod) {
-        if (axisId >= CRAFTMICRO_INPUT_AXES) return false;
-        _addAxisEvent(_axes[axisId].events, moveType, event, threshold);
+        if (axisId == 255) return false;
+        _addAxisEvent(_findAxis(axisId, true)->events, moveType, event, threshold);
         if (repeatPeriod > 0) axisEventRepeat(axisId, repeatPeriod, firstRepeatPeriod);
         return true;
     }
 
     void Input::unmapAxisEvent(uint8_t axisId, MoveType moveType) {
-        if (axisId < CRAFTMICRO_INPUT_AXES) _removeAxisEvents(_axes[axisId].events, moveType);
+        InputAxis* a = _findAxis(axisId, false);
+        if (a) _removeAxisEvents(a->events, moveType);
     }
 
     void Input::axisEventRepeat(uint8_t axisId, float_t repeatPeriod, float_t firstRepeatPeriod) {
-        if (axisId >= CRAFTMICRO_INPUT_AXES) return;
-        InputAxis* a = &_axes[axisId];
+        if (axisId == 255) return;
+        InputAxis* a = _findAxis(axisId, true);
         a->repeatPeriod = (repeatPeriod > 0) ? repeatPeriod : 0;
         a->firstRepeatPeriod = (firstRepeatPeriod > 0) ? firstRepeatPeriod : a->repeatPeriod;
     }
 
     void Input::unmapAll() {
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_AXES; i++) {
-            _removeSources(_axes[i].sources, 0);
-            _removeAxisEvents(_axes[i].events, MoveType::none);
-            _axes[i].repeatPeriod = 0;
-            _axes[i].firstRepeatPeriod = 0;
+        // Delete every axis, motion input and button with its mappings
+        while (_axes) {
+            InputAxis* a = _axes;
+            _axes = a->next();
+            _removeSources(a->sources, 0);
+            _removeAxisEvents(a->events, MoveType::none);
+            delete a;
         }
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) {
-            _removeSources(_motions[i].sources, 0);
+        while (_motions) {
+            InputMotion* m = _motions;
+            _motions = m->next();
+            _removeSources(m->sources, 0);
+            delete m;
         }
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_BUTTONS; i++) {
-            _removeSources(_buttons[i].sources, 0);
-            _updateIsKey(&_buttons[i]);
-            _removeEvents(_buttons[i].events, ClickType::none);
+        while (_buttons) {
+            InputButton* b = _buttons;
+            _buttons = b->next();
+            _removeSources(b->sources, 0);
+            _removeEvents(b->events, ClickType::none);
+            delete b;
         }
+    }
+
+    InputAxis* Input::_findAxis(uint8_t id, bool create) {
+        for (InputAxis* a = _axes; a; a = a->next()) {
+            if (a->id == id) return a;
+        }
+        if (!create) return 0;
+        InputAxis* a = new InputAxis();
+        a->id = id;
+        if (_axes) _axes->before(a);
+        _axes = a;
+        return a;
+    }
+
+    InputMotion* Input::_findMotion(uint8_t id, bool create) {
+        for (InputMotion* m = _motions; m; m = m->next()) {
+            if (m->id == id) return m;
+        }
+        if (!create) return 0;
+        InputMotion* m = new InputMotion();
+        m->id = id;
+        if (_motions) _motions->before(m);
+        _motions = m;
+        return m;
+    }
+
+    InputButton* Input::_findButton(uint8_t id, bool create) {
+        for (InputButton* b = _buttons; b; b = b->next()) {
+            if (b->id == id) return b;
+        }
+        if (!create) return 0;
+        InputButton* b = new InputButton();
+        b->id = id;
+        if (_buttons) _buttons->before(b);
+        _buttons = b;
+        return b;
     }
 
     float_t Input::axis(uint8_t id) {
-        if (id >= CRAFTMICRO_INPUT_AXES) return 0;
-        return _axisValue(&_axes[id]);
+        InputAxis* a = _findAxis(id, false);
+        return a ? _axisValue(a) : 0;
     }
 
     int16_t Input::axisRaw(uint8_t id) {
-        if (id >= CRAFTMICRO_INPUT_AXES) return 0;
-        return _axes[id].raw;
+        InputAxis* a = _findAxis(id, false);
+        return a ? a->raw : 0;
     }
 
     bool Input::motion(uint8_t id, int32_t& dx, int32_t& dy, bool clear) {
-        if (id >= CRAFTMICRO_INPUT_MOTIONS) {
+        InputMotion* m = _findMotion(id, false);
+        if (!m) {
             dx = 0;
             dy = 0;
             return false;
         }
-        InputMotion* m = &_motions[id];
         dx = m->dx;
         dy = m->dy;
         if (clear) {
@@ -183,14 +225,15 @@ namespace craft {
     }
 
     void Input::clearMotion(uint8_t id) {
-        if (id >= CRAFTMICRO_INPUT_MOTIONS) return;
-        _motions[id].dx = 0;
-        _motions[id].dy = 0;
+        InputMotion* m = _findMotion(id, false);
+        if (!m) return;
+        m->dx = 0;
+        m->dy = 0;
     }
 
     bool Input::button(uint8_t id) {
-        if (id >= CRAFTMICRO_INPUT_BUTTONS) return false;
-        return _buttons[id].down;
+        InputButton* b = _findButton(id, false);
+        return b ? b->down : false;
     }
 
     bool Input::active() {
@@ -206,8 +249,7 @@ namespace craft {
         for (DeviceNode* node = _devices; node; node = node->next) node->device->update(dt);
 
         // Buttons
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_BUTTONS; i++) {
-            InputButton* b = &_buttons[i];
+        for (InputButton* b = _buttons; b; b = b->next()) {
             if (!b->sources) continue;
             bool down = false;
             for (InputSource* s = b->sources; s; s = s->next) {
@@ -249,8 +291,7 @@ namespace craft {
         }
 
         // Axes
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_AXES; i++) {
-            InputAxis* a = &_axes[i];
+        for (InputAxis* a = _axes; a; a = a->next()) {
             if (!a->sources) continue;
             a->raw = _readAxis(a);
             if (!a->events) continue;
@@ -284,8 +325,7 @@ namespace craft {
         }
 
         // Motion: add what the devices counted since the previous update
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) {
-            InputMotion* m = &_motions[i];
+        for (InputMotion* m = _motions; m; m = m->next()) {
             for (InputSource* s = m->sources; s; s = s->next) {
                 int32_t dx = 0;
                 int32_t dy = 0;

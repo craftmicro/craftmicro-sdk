@@ -167,7 +167,9 @@ void setup() {
     PinJoystick* joystick = new PinJoystick(JOY_X_PIN, JOY_Y_PIN, JOY_BUTTON_PIN);
     joystick->invert(JOY_INVERT_X, JOY_INVERT_Y);
     joystick->sensitivity(JOY_SENSITIVITY);
-    app->input->addDevice(joystick);
+    // The 'false' means that the device is not also mapped to the built-in input events,
+    // because this sketch maps the outputs itself
+    app->input->addDevice(joystick, false);
 
     // The stick is at rest now: take its position as the centre. A stick seldom
     // rests at exactly the middle of its range, and the box would drift without this

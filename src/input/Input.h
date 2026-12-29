@@ -2,6 +2,7 @@
 
 #include "display/Messenger.h"
 #include "input/InputDevice.h"
+#include "utils/LinkedList.h"
 
 namespace craft {
 
@@ -85,35 +86,44 @@ namespace craft {
 
     /**
      * @brief A button of Input, with its sources, its state and its event mappings
+     *
+     * Input keeps its buttons, axes and motion inputs in three linked lists,
+     * and makes an entry when an identifier is first mapped.
      */
-    struct InputButton {
-        InputSource* sources; ///< The device outputs that supply this button
-        InputEventMap* events; ///< The first event mapping, or null
-        ButtonState state; ///< The current state of click detection
-        float_t time; ///< Seconds counted in the current state
-        float_t downTime; ///< How long the button was down when a release was first read
-        bool down; ///< Whether the button is down, after debouncing
-        bool key; ///< Whether all sources are keys (InputDevice::buttonIsKey): only down, click and up are sent
+    class InputButton : public LinkedList<InputButton> {
+    public:
+        uint8_t id = 0; ///< The identifier that the sketch gave to the button
+        InputSource* sources = 0; ///< The device outputs that supply this button
+        InputEventMap* events = 0; ///< The first event mapping, or null
+        ButtonState state = ButtonState::psRest; ///< The current state of click detection
+        float_t time = 0; ///< Seconds counted in the current state
+        float_t downTime = 0; ///< How long the button was down when a release was first read
+        bool down = false; ///< Whether the button is down, after debouncing
+        bool key = false; ///< Whether all sources are keys (InputDevice::buttonIsKey): only down, click and up are sent
     };
 
     /**
      * @brief An axis of Input, with its sources and its event mappings
      */
-    struct InputAxis {
-        InputSource* sources; ///< The device outputs that supply this axis
-        InputAxisEventMap* events; ///< The first event mapping, or null
-        float_t repeatPeriod; ///< Seconds between repeats of the events while the axis stays past a threshold. 0: no repeat
-        float_t firstRepeatPeriod; ///< Seconds from an event to its first repeat
-        int16_t raw; ///< The value read at the last update: 0 at rest, -32767 and 32767 at the ends
+    class InputAxis : public LinkedList<InputAxis> {
+    public:
+        uint8_t id = 0; ///< The identifier that the sketch gave to the axis
+        InputSource* sources = 0; ///< The device outputs that supply this axis
+        InputAxisEventMap* events = 0; ///< The first event mapping, or null
+        float_t repeatPeriod = 0; ///< Seconds between repeats of the events while the axis stays past a threshold. 0: no repeat
+        float_t firstRepeatPeriod = 0; ///< Seconds from an event to its first repeat
+        int16_t raw = 0; ///< The value read at the last update: 0 at rest, -32767 and 32767 at the ends
     };
 
     /**
      * @brief A motion input of Input, with its sources and the movement not yet cleared
      */
-    struct InputMotion {
-        InputSource* sources; ///< The device outputs that supply this motion input
-        int32_t dx; ///< Counts moved in x since the last clear
-        int32_t dy; ///< Counts moved in y since the last clear
+    class InputMotion : public LinkedList<InputMotion> {
+    public:
+        uint8_t id = 0; ///< The identifier that the sketch gave to the motion input
+        InputSource* sources = 0; ///< The device outputs that supply this motion input
+        int32_t dx = 0; ///< Counts moved in x since the last clear
+        int32_t dy = 0; ///< Counts moved in y since the last clear
     };
 
     /**
@@ -133,7 +143,8 @@ namespace craft {
      *      app->input->mapAxis(moveY, stick, 1);
      *      app->input->mapButton(fire, stick, 0);
      *
-     * There are three kinds of identifier, each numbered separately from 0:
+     * There are three kinds of identifier, each numbered separately. An identifier
+     * is any number from 0 to 254, and there is no limit on how many are used:
      *   - An axis is a position. axis() returns -1.0 to 1.0, and 0 at rest. The
      *     device corrects for its hardware (rest position, travel, direction)
      *     and applies its dead zone and sensitivity.
@@ -186,12 +197,25 @@ namespace craft {
         /**
          * @brief Add a device. Its begin() is called, and from then on its update() on every update
          *
+         * Unless mapStandardEvents is false, the device also maps its outputs
+         * to the built-in input events in the usual way for its kind of
+         * control (InputDevice::mapStandardEvents). For example, a direction
+         * pad then sends Event::input_up, input_down, input_left and
+         * input_right, and a sketch only has to listen for them. The device
+         * takes unused identifiers from the highest number down for this, so
+         * the sketch can still map the same outputs to identifiers of its own.
+         *
+         * Pass false if the sketch does not use the built-in events: the
+         * device then uses no identifiers, and a direction pad's directions
+         * stay normal buttons.
+         *
          * Input does not delete the device.
          *
-         * @param device The device
+         * @param device            The device
+         * @param mapStandardEvents true to map the device to the built-in input events
          * @return The same device, for the calls that map its outputs
          */
-        InputDevice* addDevice(InputDevice* device);
+        InputDevice* addDevice(InputDevice* device, bool mapStandardEvents = true);
 
         /**
          * @brief Remove a device and every mapping of its outputs
@@ -206,10 +230,10 @@ namespace craft {
          * stick and a D-pad): the one that is furthest from its rest position is
          * used. Each device calibrates its own axes, so they need not agree.
          *
-         * @param id        The identifier, 0 to CRAFTMICRO_INPUT_AXES - 1
+         * @param id        The identifier, 0 to 254
          * @param device    A device that was added with addDevice
          * @param output    The number of the axis output of the device
-         * @return false if the identifier is out of range
+         * @return false if the identifier is 255, which is not a valid identifier
          */
         bool mapAxis(uint8_t id, InputDevice* device, uint8_t output = 0);
 
@@ -218,11 +242,13 @@ namespace craft {
          *
          * If more than one output is mapped to one identifier, their movements
          * are added.
+         * One output can be mapped to more than one identifier: each of them
+         * receives the movement, and each is cleared separately.
          *
-         * @param id        The identifier, 0 to CRAFTMICRO_INPUT_MOTIONS - 1
+         * @param id        The identifier, 0 to 254
          * @param device    A device that was added with addDevice
          * @param output    The number of the motion output of the device
-         * @return false if the identifier is out of range
+         * @return false if the identifier is 255, which is not a valid identifier
          */
         bool mapMotion(uint8_t id, InputDevice* device, uint8_t output = 0);
 
@@ -236,12 +262,29 @@ namespace craft {
          * the identifier is a key: it has only the actions down, click and up,
          * and the click is sent when it goes down. See PinKey.
          *
-         * @param id        The identifier, 0 to CRAFTMICRO_INPUT_BUTTONS - 1
+         * @param id        The identifier, 0 to 254
          * @param device    A device that was added with addDevice
          * @param output    The number of the button output of the device
-         * @return false if the identifier is out of range
+         * @return false if the identifier is 255, which is not a valid identifier
          */
         bool mapButton(uint8_t id, InputDevice* device, uint8_t output = 0);
+
+        /**
+         * @brief A button identifier that has no device outputs and no event mappings
+         *
+         * The highest free number is returned, so that it does not meet the
+         * identifiers of a sketch that numbers its own from 0.
+         * InputDevice::mapStandardEvents uses it.
+         *
+         * @return The identifier, or 255 if all are in use
+         */
+        uint8_t unusedButton();
+
+        /**
+         * @brief An axis identifier that has no device outputs and no event mappings
+         * @return The highest free identifier, or 255 if all are in use
+         */
+        uint8_t unusedAxis();
 
         /**
          * @brief Remove the device outputs of an axis identifier. Its event mappings stay
@@ -269,7 +312,7 @@ namespace craft {
          * @param buttonId  The button identifier
          * @param clickType The action of the button
          * @param event     The event to send through the Messenger
-         * @return false if the identifier is out of range
+         * @return false if the identifier is 255, which is not a valid identifier
          */
         bool mapEvent(uint8_t buttonId, ClickType clickType, uint32_t event);
 
@@ -302,7 +345,7 @@ namespace craft {
          * @param threshold The distance from the centre, 0.0 to 1.0, as axis() returns it
          * @param repeatPeriod      Seconds between repeats (see axisEventRepeat). 0 leaves the repeat of the axis as it is
          * @param firstRepeatPeriod Seconds to the first repeat. 0 is the same as repeatPeriod
-         * @return false if the identifier is out of range
+         * @return false if the identifier is 255, which is not a valid identifier
          */
         bool mapAxisEvent(uint8_t axisId, MoveType moveType, uint32_t event, float_t threshold = 0.5f, float_t repeatPeriod = 0, float_t firstRepeatPeriod = 0);
 
@@ -421,9 +464,17 @@ namespace craft {
          */
         DeviceNode* _devices = 0;
 
-        InputAxis _axes[CRAFTMICRO_INPUT_AXES];
-        InputMotion _motions[CRAFTMICRO_INPUT_MOTIONS];
-        InputButton _buttons[CRAFTMICRO_INPUT_BUTTONS];
+        /**
+         * The axes, motion inputs and buttons that have been mapped, as linked lists
+         */
+        InputAxis* _axes = 0;
+        InputMotion* _motions = 0;
+        InputButton* _buttons = 0;
+
+        // Find the entry of an identifier. If there is none, make one (create is true) or return null
+        InputAxis* _findAxis(uint8_t id, bool create);
+        InputMotion* _findMotion(uint8_t id, bool create);
+        InputButton* _findButton(uint8_t id, bool create);
 
         // Add a device output to a list of sources
         void _addSource(InputSource*& list, InputDevice* device, uint8_t output);
