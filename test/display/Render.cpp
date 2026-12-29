@@ -2,7 +2,6 @@
 #include <vector>
 #include "core/App.h"
 #include "display/Box.h"
-#include "display/Pixel.h"
 #include "display/filters/BumpFilter.h"
 
 using namespace craft;
@@ -32,34 +31,6 @@ namespace {
         std::vector<uint8_t> out;
         while (count--) out.insert(out.end(), { r, g, b });
         return out;
-    }
-}
-
-TEST_CASE("Pixel stack") {
-    SECTION("Keeps existing pixels when it grows") {
-        // Solid pixel at the bottom, under enough transparent ones to need more capacity
-        PixelStack stack;
-        for (int i = 0; i < 40; i++) REQUIRE_FALSE(stack.push(0x00ff00, 0.0f));
-        REQUIRE(stack.push(0x123456, 1.0f));
-        REQUIRE((stack.flatten(0) & 0xffffff) == 0x123456);
-
-        // Visible top pixel, pushed before the stack grows
-        PixelStack stack2;
-        stack2.push(0xffffff, 0.99f);
-        for (int i = 0; i < 40; i++) stack2.push(0x000000, 0.0f);
-        REQUIRE(red(stack2.flatten(0)) > 200);
-    }
-    SECTION("Blends from the last pushed to the first pushed") {
-        // The first pushed is on top: half white over opaque red over the base
-        PixelStack stack;
-        stack.push(0xffffff, 0.5f);
-        stack.push(0xff0000, 1.0f);
-        REQUIRE(stack.flatten(0x00ff00) == 0xff8080);
-        // Without an opaque entry, the base is under the entries
-        stack.push(0xffffff, 0.5f);
-        REQUIRE(stack.flatten(0x000000) == 0x808080);
-        stack.push(0x123456, 0.0f);
-        REQUIRE(stack.flatten(0x654321) == 0x654321);
     }
 }
 

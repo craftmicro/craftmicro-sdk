@@ -135,7 +135,9 @@ Classes</h2></td></tr>
 <tr class="memitem:InputEventMap" id="r_InputEventMap"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_input_event_map.html">InputEventMap</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A mapping from one action of a button to an event.  <a href="structcraft_1_1_input_event_map.html#details">More...</a><br /></td></tr>
 <tr class="memitem:InputMotion" id="r_InputMotion"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_input_motion.html">InputMotion</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A motion input of <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a>, with its sources and the movement not yet cleared.  <a href="classcraft_1_1_input_motion.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A motion input of <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a>, with its sources, its event mappings and the movement not yet cleared.  <a href="classcraft_1_1_input_motion.html#details">More...</a><br /></td></tr>
+<tr class="memitem:InputMotionEventMap" id="r_InputMotionEventMap"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_input_motion_event_map.html">InputMotionEventMap</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A mapping from movement of a motion input to an event.  <a href="structcraft_1_1_input_motion_event_map.html#details">More...</a><br /></td></tr>
 <tr class="memitem:InputSource" id="r_InputSource"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_input_source.html">InputSource</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One output of a device that supplies a button, an axis or a motion input.  <a href="structcraft_1_1_input_source.html#details">More...</a><br /></td></tr>
 <tr class="memitem:KeyState" id="r_KeyState"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_key_state.html">KeyState</a></td></tr>
@@ -180,14 +182,14 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A button or switch on a digital pin. It has one button output (0).  <a href="classcraft_1_1_pin_button.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PinDPad" id="r_PinDPad"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pin_d_pad.html">PinDPad</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A joystick or direction pad made of switches, on digital pins.  <a href="classcraft_1_1_pin_d_pad.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PinEncoder" id="r_PinEncoder"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pin_encoder.html">PinEncoder</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A rotary encoder on two digital pins, with an optional push switch. It has one motion output (0) and one button output (0).  <a href="classcraft_1_1_pin_encoder.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PinJoystick" id="r_PinJoystick"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pin_joystick.html">PinJoystick</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An analogue thumb stick: two axes and, optionally, the switch under the stick.  <a href="classcraft_1_1_pin_joystick.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PinKey" id="r_PinKey"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pin_key.html">PinKey</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A key on a digital pin: a button whose click is sent when it goes down. It has one button output (0).  <a href="classcraft_1_1_pin_key.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PinMatrix" id="r_PinMatrix"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pin_matrix.html">PinMatrix</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A device for a matrix of switches on digital pins of the processor (a keypad or a block of buttons).  <a href="classcraft_1_1_pin_matrix.html#details">More...</a><br /></td></tr>
-<tr class="memitem:PixelStack" id="r_PixelStack"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pixel_stack.html">PixelStack</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A list of colors with alpha values for one pixel, which can be blended into one color. Colors are added with <span class="tt"><a class="el" href="classcraft_1_1_pixel_stack.html#a446c582bdf80e7be09604d8cb0883317" title="Add an entry to the end of the stack. The capacity increases by 16 entries when the stack is full.">push</a></span> and blended with <span class="tt"><a class="el" href="classcraft_1_1_pixel_stack.html#a7c439d49dc319c702f9e8340944014d1" title="Blend all entries into one color and empty the stack. If solid is true, the last entry replaces the b...">flatten</a></span>.  <a href="classcraft_1_1_pixel_stack.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Pixmap" id="r_Pixmap"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pixmap.html">Pixmap</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Class for accessing a pixmap.  <a href="classcraft_1_1_pixmap.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PixmapData" id="r_PixmapData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_pixmap_data.html">PixmapData</a></td></tr>
@@ -443,7 +445,7 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#a5436883b61fa1209dc996f84521702f3a123fead50246387983ee340507115ef4">release</a> = 4
 <br />
  }</td></tr>
-<tr class="memdesc:a5436883b61fa1209dc996f84521702f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The actions of an axis that can be mapped to an event.  <a href="#a5436883b61fa1209dc996f84521702f3">More...</a><br /></td></tr>
+<tr class="memdesc:a5436883b61fa1209dc996f84521702f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The actions of an axis or a motion input that can be mapped to an event.  <a href="#a5436883b61fa1209dc996f84521702f3">More...</a><br /></td></tr>
 <tr class="memitem:a032206e8e0534ceb9fe9855ef0675fb3" id="r_a032206e8e0534ceb9fe9855ef0675fb3"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3">ButtonState</a> { <br />
 &#160;&#160;<a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3af139cff62702f06f35fae2c56d87c771">psRest</a>
 , <a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3aecd7df678a9acd898e05ad86f549156e">psDown1DB</a>
@@ -1244,7 +1246,8 @@ template&lt;class T&gt; </td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>The actions of an axis that can be mapped to an event. </p>
+<p>The actions of an axis or a motion input that can be mapped to an event. </p>
+<p>For an axis the action is passing a threshold. For a motion input it is moving a number of counts (<a class="el" href="classcraft_1_1_input.html#ac184ccdd5bf3d51d0e413c534cc221a3" title="Send an event each time a motion input has moved a number of counts.">Input::mapMotionEvent</a>), and there is no release. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8" name="a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8"></a>none&#160;</td><td class="fielddoc"><p>No action. In <a class="el" href="classcraft_1_1_input.html#a6e00cf8dec53c392e7fae2906ee890e1" title="Remove event mappings of an axis. The repeat of the axis stays.">Input::unmapAxisEvent</a> this means all move types. </p>
 </td></tr>

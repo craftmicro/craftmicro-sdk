@@ -18,7 +18,7 @@ Unit tests use Catch and run on the host. All SDK sources are compiled against a
 cd test
 meson setup build             # once; build/ may already exist from Windows, use another name if Meson rejects it
 meson test -C build           # build and run everything
-./build/craftUnitTests "Pixel stack"   # one test case, by name (after building)
+./build/craftUnitTests "RGB888 display"   # one test case, by name (after building)
 ```
 
 Add new test files to `test_files` in `test/meson.build`.
