@@ -26,3 +26,12 @@ int digitalRead(int pin) {
 }
 int testAnalogState[64] = {};
 int analogRead(int pin) { return ((pin >= 0) && (pin < 64)) ? testAnalogState[pin] : 0; }
+void (*testInterruptFunction[64])() = {};
+void attachInterrupt(int interrupt, void (*function)(), int) {
+    if ((interrupt >= 0) && (interrupt < 64)) testInterruptFunction[interrupt] = function;
+}
+void detachInterrupt(int interrupt) {
+    if ((interrupt >= 0) && (interrupt < 64)) testInterruptFunction[interrupt] = 0;
+}
+void noInterrupts() {}
+void interrupts() {}

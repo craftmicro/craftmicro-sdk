@@ -475,4 +475,145 @@ namespace craft {
         return _keys && (output < _rows * _columns);
     }
 
+    PinEncoder* PinEncoder::_slots[PinEncoder::MAX_INTERRUPT_ENCODERS] = {};
+
+    void PinEncoder::_interrupt0() { if (_slots[0]) _slots[0]->_read(); }
+    void PinEncoder::_interrupt1() { if (_slots[1]) _slots[1]->_read(); }
+    void PinEncoder::_interrupt2() { if (_slots[2]) _slots[2]->_read(); }
+    void PinEncoder::_interrupt3() { if (_slots[3]) _slots[3]->_read(); }
+
+    PinEncoder::PinEncoder(uint8_t pinA, uint8_t pinB, uint8_t switchPin, bool internalPull) {
+        _pinA = pinA;
+        _pinB = pinB;
+        _switchPin = switchPin;
+        _internalPull = internalPull;
+    }
+
+    PinEncoder::~PinEncoder() {
+        if (_slot == 255) return;
+        detachInterrupt(digitalPinToInterrupt(_pinA));
+        detachInterrupt(digitalPinToInterrupt(_pinB));
+        _slots[_slot] = 0;
+    }
+
+    void PinEncoder::stepsPerDetent(uint8_t steps) {
+        _steps = ((steps == 1) || (steps == 2)) ? steps : 4;
+    }
+
+    uint8_t PinEncoder::stepsPerDetent() {
+        return _steps;
+    }
+
+    void PinEncoder::invert(bool invert) {
+        _invert = invert;
+    }
+
+    bool PinEncoder::invert() {
+        return _invert;
+    }
+
+    void PinEncoder::polled(bool polled) {
+        _polled = polled;
+    }
+
+    bool PinEncoder::polled() {
+        return _polled;
+    }
+
+    bool PinEncoder::begin() {
+        pinMode(_pinA, _internalPull ? INPUT_PULLUP : INPUT);
+        pinMode(_pinB, _internalPull ? INPUT_PULLUP : INPUT);
+        if (_switchPin != 255) pinMode(_switchPin, _internalPull ? INPUT_PULLUP : INPUT);
+
+        // The knob rests at a detent, so the state of the signals now is the state of a detent
+        _state = ((digitalRead(_pinA) == HIGH) ? 1 : 0) | ((digitalRead(_pinB) == HIGH) ? 2 : 0);
+        _rest = _state;
+        _changes = 0;
+        _count = 0;
+        _moved = 0;
+
+        if (_polled || (_slot != 255)) return true;
+        // Read the signals in an interrupt on both pins, if the pins have one and a function is free
+        int interruptA = digitalPinToInterrupt(_pinA);
+        int interruptB = digitalPinToInterrupt(_pinB);
+        static void (* const functions[MAX_INTERRUPT_ENCODERS])() = { _interrupt0, _interrupt1, _interrupt2, _interrupt3 };
+        if ((interruptA >= 0) && (interruptB >= 0)) {
+            for (uint8_t i = 0; i < MAX_INTERRUPT_ENCODERS; i++) {
+                if (_slots[i]) continue;
+                _slots[i] = this;
+                _slot = i;
+                attachInterrupt(interruptA, functions[i], CHANGE);
+                attachInterrupt(interruptB, functions[i], CHANGE);
+                break;
+            }
+        }
+        if (_slot == 255) _polled = true;
+        return true;
+    }
+
+    void PinEncoder::_read() {
+        uint8_t state = ((digitalRead(_pinA) == HIGH) ? 1 : 0) | ((digitalRead(_pinB) == HIGH) ? 2 : 0);
+        if (state == _state) return;
+        // The direction of each change from one state (row) to the next (column). The
+        // signals change one at a time: 3, 2, 0, 1, 3 while turning clockwise (A changes
+        // first). 0 is no change, or both signals changed, which has no direction
+        static const int8_t direction[4][4] = {
+            { 0, 1, -1, 0 },
+            { -1, 0, 0, 1 },
+            { 1, 0, 0, -1 },
+            { 0, -1, 1, 0 }
+        };
+        _changes += direction[_state][state];
+        _state = state;
+
+        // Count a detent when the signals reach the state of one
+        bool detent = (_steps == 1) || (state == _rest) || ((_steps == 2) && (state == (_rest ^ 3)));
+        if (!detent) return;
+        // With 4 changes per detent, 2 are enough: one change that was not seen (both
+        // signals then change at once) does not lose the detent. A bounce at the detent
+        // gives 0 changes and is not counted
+        int8_t needed = (_steps == 4) ? 2 : 1;
+        if (_changes >= needed) _count += _invert ? -1 : 1;
+        else if (_changes <= -needed) _count += _invert ? 1 : -1;
+        _changes = 0;
+    }
+
+    void PinEncoder::update(float_t dt) {
+        if (_polled) {
+            _read();
+            _moved = _count;
+            _count = 0;
+            return;
+        }
+        // Take the count of the interrupt, with interrupts off for that moment
+        noInterrupts();
+        _moved = _count;
+        _count = 0;
+        interrupts();
+    }
+
+    int32_t PinEncoder::motion(uint8_t output) {
+        return (output == 0) ? _moved : 0;
+    }
+
+    bool PinEncoder::button(uint8_t output) {
+        if ((output != 0) || (_switchPin == 255)) return false;
+        return digitalRead(_switchPin) == LOW;
+    }
+
+    bool PinEncoder::mapStandardEvents(Input* input) {
+        uint8_t id = input->unusedMotion();
+        if (id == 255) return false;
+        input->mapMotion(id, this, 0);
+        input->mapMotionEvent(id, MoveType::move_positive, Event::input_next);
+        input->mapMotionEvent(id, MoveType::move_negative, Event::input_previous);
+        if (_switchPin == 255) return true;
+        id = input->unusedButton();
+        if (id == 255) return false;
+        input->mapButton(id, this, 0);
+        input->mapEvent(id, ClickType::click, Event::input_action);
+        input->mapEvent(id, ClickType::hold, Event::input_back);
+        return true;
+    }
+
 } // namespace craft

@@ -87,7 +87,8 @@ namespace craft {
      *
      * A device has outputs of three kinds, each numbered from 0:
      *   - an axis is a position (a joystick direction, a slider, a trigger),
-     *   - a motion is a movement in x and y (a trackball, a mouse, a wheel),
+     *   - a motion is a movement along one line, counted in steps (a rotary
+     *     encoder, a wheel, one direction of a trackball or mouse),
      *   - a button is down or up.
      * A device does not know what the sketch uses its outputs for. The sketch
      * adds the device with Input::addDevice and connects each output it wants to
@@ -138,17 +139,19 @@ namespace craft {
          * movement.
          *
          * A device that counts in an interrupt moves its count to a second
-         * pair of variables in update(), with interrupts off for that moment,
-         * sets the count back to zero there, and returns the second pair here.
+         * variable in update(), with interrupts off for that moment, sets the
+         * count back to zero there, and returns the second variable here.
+         *
+         * A motion output has one direction. A control that moves in two (a
+         * trackball, a mouse) has two outputs: by convention x first, where
+         * right is positive, then y, where down is positive. A rotary encoder
+         * has one, where clockwise is positive, and counts one per detent
+         * whatever number of electrical steps a detent has.
          *
          * @param output The number of the motion output, from 0
-         * @param dx (out) Counts moved in x. Right is positive
-         * @param dy (out) Counts moved in y. Down is positive
+         * @return int32_t Counts moved, positive or negative
          */
-        virtual void motion(uint8_t output, int32_t& dx, int32_t& dy) {
-            dx = 0;
-            dy = 0;
-        }
+        virtual int32_t motion(uint8_t output) { return 0; }
 
         /**
          * @brief Whether a button is down. The device does not need to debounce it

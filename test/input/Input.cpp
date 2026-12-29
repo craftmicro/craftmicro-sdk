@@ -46,7 +46,7 @@ namespace {
     // A device whose values the test sets
     struct TestDevice : public InputDevice {
         int16_t axisValue = 0;
-        // Counts that the device has collected. The next update takes them
+        // Counts that the device has collected on its two motion outputs (0: x, 1: y). The next update takes them
         int32_t dx = 0;
         int32_t dy = 0;
         // Counts of the last update, which motion() returns
@@ -60,10 +60,7 @@ namespace {
             dx = 0;
             dy = 0;
         }
-        void motion(uint8_t, int32_t& x, int32_t& y) override {
-            x = updateDx;
-            y = updateDy;
-        }
+        int32_t motion(uint8_t output) override { return (output == 0) ? updateDx : updateDy; }
         bool button(uint8_t) override { return down; }
     };
 }
@@ -708,9 +705,10 @@ TEST_CASE("Motion is added up until it is cleared") {
     Input input(&messenger);
     TestDevice ball;
     input.addDevice(&ball);
-    input.mapMotion(1, &ball);
-    int32_t dx, dy;
-    REQUIRE(!input.motion(1, dx, dy));
+    // The two outputs of the device are two motion inputs
+    input.mapMotion(1, &ball, 0);
+    input.mapMotion(4, &ball, 1);
+    REQUIRE(input.motion(1) == 0);
 
     ball.dx = 3;
     ball.dy = -2;
@@ -720,57 +718,219 @@ TEST_CASE("Motion is added up until it is cleared") {
     input.update(0.005f);
 
     // Reading without clearing keeps the movement
-    REQUIRE(input.motion(1, dx, dy, false));
-    REQUIRE(dx == 7);
-    REQUIRE(dy == -2);
-    REQUIRE(input.motion(1, dx, dy));
-    REQUIRE(dx == 7);
-    REQUIRE(dy == -2);
-    REQUIRE(!input.motion(1, dx, dy));
-    REQUIRE(dx == 0);
+    REQUIRE(input.motion(1, false) == 7);
+    REQUIRE(input.motion(4, false) == -2);
+    REQUIRE(input.motion(1) == 7);
+    REQUIRE(input.motion(1) == 0);
+    // Each motion input is cleared separately
+    REQUIRE(input.motion(4) == -2);
+    REQUIRE(input.motion(4) == 0);
 
     ball.dy = 5;
     input.update(0.005f);
-    input.clearMotion(1);
-    REQUIRE(!input.motion(1, dx, dy));
+    input.clearMotion(4);
+    REQUIRE(input.motion(4) == 0);
 
     // One output mapped to two identifiers: both receive the movement, and each is cleared separately
     input.mapMotion(2, &ball);
     input.mapMotion(3, &ball);
     ball.dx = 7;
-    ball.dy = -2;
     input.update(0.005f);
     input.update(0.005f);   // an update without movement adds nothing
-    REQUIRE(input.motion(2, dx, dy, false));
-    REQUIRE(dx == 7);
-    REQUIRE(dy == -2);
-    REQUIRE(input.motion(3, dx, dy));
-    REQUIRE(dx == 7);
-    REQUIRE(dy == -2);
-    REQUIRE(input.motion(2, dx, dy));
-    REQUIRE(dx == 7);
-    REQUIRE(!input.motion(3, dx, dy));
+    REQUIRE(input.motion(2, false) == 7);
+    REQUIRE(input.motion(3) == 7);
+    REQUIRE(input.motion(2) == 7);
+    REQUIRE(input.motion(3) == 0);
     input.unmapMotion(2);
     input.unmapMotion(3);
 
+    // Two outputs mapped to one identifier: their movements are added
+    input.mapMotion(5, &ball, 0);
+    input.mapMotion(5, &ball, 1);
+    ball.dx = 7;
+    ball.dy = -2;
+    input.update(0.005f);
+    REQUIRE(input.motion(5) == 5);
+    input.unmapMotion(5);
+
     // An identifier that was not mapped gives nothing, and 255 cannot be mapped
-    REQUIRE(!input.motion(200, dx, dy));
+    REQUIRE(input.motion(200) == 0);
     REQUIRE(!input.mapMotion(255, &ball));
     REQUIRE(!input.mapButton(255, &ball));
     REQUIRE(!input.mapAxis(255, &ball));
 
     // Any other number is an identifier, without a limit on how many are used
-    TestDevice others;
-    for (uint8_t id = 0; id < 255; id++) REQUIRE(input.mapMotion(id, (id == 200) ? &ball : &others));
-    ball.dx = 3;
-    input.update(0.005f);
-    REQUIRE(input.motion(200, dx, dy));
-    REQUIRE(dx == 3);
-    REQUIRE(!input.motion(199, dx, dy));
     input.unmapAll();
+    TestDevice others;
+    REQUIRE(input.unusedMotion() == 254);
+    for (uint8_t id = 0; id < 255; id++) REQUIRE(input.mapMotion(id, (id == 200) ? &ball : &others));
+    REQUIRE(input.unusedMotion() == 255);
     ball.dx = 3;
     input.update(0.005f);
-    REQUIRE(!input.motion(200, dx, dy));
+    REQUIRE(input.motion(200) == 3);
+    REQUIRE(input.motion(199) == 0);
+    input.unmapAll();
+    REQUIRE(input.unusedMotion() == 254);
+    ball.dx = 3;
+    input.update(0.005f);
+    REQUIRE(input.motion(200) == 0);
+}
+
+namespace {
+    // Counts the events that the motion tests receive
+    int motionNext = 0;
+    int motionPrevious = 0;
+    int motionAny = 0;
+    bool onMotionNext(uint32_t, void*) { motionNext++; return true; }
+    bool onMotionPrevious(uint32_t, void*) { motionPrevious++; return true; }
+    bool onMotionAny(uint32_t, void*) { motionAny++; return true; }
+}
+
+TEST_CASE("A motion input sends an event for every count of a rotary encoder") {
+    enum { DIAL = 0, EV_NEXT = 300, EV_PREVIOUS, EV_ANY };
+    Messenger messenger;
+    Input input(&messenger);
+    TestDevice dial;
+    input.addDevice(&dial);
+    input.mapMotion(DIAL, &dial);
+    REQUIRE(input.mapMotionEvent(DIAL, MoveType::move_positive, EV_NEXT));
+    REQUIRE(input.mapMotionEvent(DIAL, MoveType::move_negative, EV_PREVIOUS));
+    REQUIRE(input.mapMotionEvent(DIAL, MoveType::move, EV_ANY));
+    messenger.addListener(EV_NEXT, new CallbackListener(onMotionNext));
+    messenger.addListener(EV_PREVIOUS, new CallbackListener(onMotionPrevious));
+    messenger.addListener(EV_ANY, new CallbackListener(onMotionAny));
+    motionNext = motionPrevious = motionAny = 0;
+
+    // No movement, no events
+    input.update(0.005f);
+    REQUIRE(motionNext + motionPrevious + motionAny == 0);
+
+    // One detent
+    dial.dx = 1;
+    input.update(0.005f);
+    REQUIRE(motionNext == 1);
+    REQUIRE(motionPrevious == 0);
+    REQUIRE(motionAny == 1);
+    // The device reports nothing new, so nothing is sent again
+    input.update(0.005f);
+    REQUIRE(motionNext == 1);
+
+    // Three detents in one update send three events
+    dial.dx = 3;
+    input.update(0.005f);
+    REQUIRE(motionNext == 4);
+    REQUIRE(motionAny == 4);
+
+    // The other direction
+    dial.dx = -2;
+    input.update(0.005f);
+    REQUIRE(motionNext == 4);
+    REQUIRE(motionPrevious == 2);
+    REQUIRE(motionAny == 6);
+
+    // Reading or clearing the movement does not change the events
+    REQUIRE(input.motion(DIAL) == 2);
+    dial.dx = 1;
+    input.update(0.005f);
+    input.clearMotion(DIAL);
+    REQUIRE(motionNext == 5);
+
+    // Movement while not active sends nothing, also not later
+    input.active(false);
+    dial.dx = 4;
+    input.update(0.005f);
+    input.active(true);
+    input.update(0.005f);
+    REQUIRE(motionNext == 5);
+    REQUIRE(motionAny == 7);
+    REQUIRE(input.motion(DIAL) == 4);   // the movement itself is still counted
+
+    // Mappings are removed by move type, or all at once
+    input.unmapMotionEvent(DIAL, MoveType::move_positive);
+    dial.dx = 1;
+    input.update(0.005f);
+    REQUIRE(motionNext == 5);
+    REQUIRE(motionAny == 8);
+    input.unmapMotionEvent(DIAL);
+    dial.dx = -1;
+    input.update(0.005f);
+    REQUIRE(motionPrevious == 2);
+    REQUIRE(motionAny == 8);
+
+    // The mapping of the device output stays after its events are removed, and the other way round
+    REQUIRE(input.motion(DIAL) == 0);
+    dial.dx = 2;
+    input.update(0.005f);
+    REQUIRE(input.motion(DIAL) == 2);
+
+    // Not valid: the identifier 255, and the move types none and release
+    REQUIRE(!input.mapMotionEvent(255, MoveType::move, EV_ANY));
+    REQUIRE(!input.mapMotionEvent(DIAL, MoveType::none, EV_ANY));
+    REQUIRE(!input.mapMotionEvent(DIAL, MoveType::release, EV_ANY));
+}
+
+TEST_CASE("A motion input sends an event per number of counts") {
+    enum { BALL_Y = 7, EV_DOWN = 310, EV_UP, EV_ANY };
+    Messenger messenger;
+    Input input(&messenger);
+    TestDevice ball;
+    input.addDevice(&ball);
+    input.mapMotion(BALL_Y, &ball, 1);
+    input.mapMotionEvent(BALL_Y, MoveType::move_positive, EV_DOWN, 10);
+    input.mapMotionEvent(BALL_Y, MoveType::move_negative, EV_UP, 10);
+    input.mapMotionEvent(BALL_Y, MoveType::move, EV_ANY, 10);
+    messenger.addListener(EV_DOWN, new CallbackListener(onMotionNext));
+    messenger.addListener(EV_UP, new CallbackListener(onMotionPrevious));
+    messenger.addListener(EV_ANY, new CallbackListener(onMotionAny));
+    motionNext = motionPrevious = motionAny = 0;
+
+    // Less than the number of counts is kept for the next update
+    ball.dy = 6;
+    input.update(0.005f);
+    REQUIRE(motionNext == 0);
+    ball.dy = 6;
+    input.update(0.005f);
+    REQUIRE(motionNext == 1);   // 12 counts: one event, 2 are kept
+    REQUIRE(motionAny == 1);
+
+    // A large movement sends several events
+    ball.dy = 29;
+    input.update(0.005f);
+    REQUIRE(motionNext == 4);   // 2 + 29 = 31: three events, 1 is kept
+    REQUIRE(motionAny == 4);
+
+    // Movement the other way first takes away what was kept
+    ball.dy = -5;
+    input.update(0.005f);       // positive: 1 - 5, kept at 0. negative: 5. either: 1 - 5 = -4
+    REQUIRE(motionPrevious == 0);
+    ball.dy = -5;
+    input.update(0.005f);       // negative: 10, one event. either: -9
+    REQUIRE(motionPrevious == 1);
+    REQUIRE(motionAny == 4);
+    ball.dy = -1;
+    input.update(0.005f);       // either: -10, one event
+    REQUIRE(motionAny == 5);
+    REQUIRE(motionNext == 4);
+
+    // After movement the other way, the full number of counts is needed again
+    ball.dy = 9;
+    input.update(0.005f);
+    REQUIRE(motionNext == 4);
+    ball.dy = 1;
+    input.update(0.005f);
+    REQUIRE(motionNext == 5);
+
+    // The x output of the device is not mapped, so it sends nothing
+    ball.dx = 100;
+    input.update(0.005f);
+    REQUIRE(motionNext == 5);
+
+    // Less than 1 count per event is taken as 1
+    input.unmapMotionEvent(BALL_Y);
+    input.mapMotionEvent(BALL_Y, MoveType::move_positive, EV_DOWN, 0);
+    ball.dy = 2;
+    input.update(0.005f);
+    REQUIRE(motionNext == 7);
 }
 
 namespace {
@@ -920,4 +1080,234 @@ TEST_CASE("The buttons of a matrix as keys") {
     matrixClosed[1][2] = false;
     f.run();
     REQUIRE(events == std::vector<uint32_t>{ EV_UP });
+}
+
+namespace {
+    enum { ENC_A = 30, ENC_B = 31, ENC_SW = 32 };
+
+    // Set the two signals of an encoder (bit 0: A is high, bit 1: B is high) and run the interrupt, if one is attached
+    void encoderState(int state, int pinA = ENC_A, int pinB = ENC_B) {
+        testPinState[pinA] = (state & 1) ? HIGH : LOW;
+        testPinState[pinB] = (state & 2) ? HIGH : LOW;
+        if (testInterruptFunction[pinA]) testInterruptFunction[pinA]();
+    }
+
+    // Turn an encoder with 4 changes per detent by one detent, from rest (both signals high) to rest
+    void encoderDetent(bool clockwise, int pinA = ENC_A, int pinB = ENC_B) {
+        static const int cw[4] = { 2, 0, 1, 3 };
+        static const int ccw[4] = { 1, 0, 2, 3 };
+        for (int i = 0; i < 4; i++) encoderState(clockwise ? cw[i] : ccw[i], pinA, pinB);
+    }
+}
+
+TEST_CASE("PinEncoder counts detents in an interrupt") {
+    Messenger messenger;
+    Input input(&messenger);
+    testPinState[ENC_A] = testPinState[ENC_B] = testPinState[ENC_SW] = HIGH;
+    PinEncoder* encoder = new PinEncoder(ENC_A, ENC_B, ENC_SW);
+    input.addDevice(encoder, false);
+    input.mapMotion(0, encoder);
+    input.mapButton(0, encoder);
+    REQUIRE(testPinMode[ENC_A] == INPUT_PULLUP);
+    REQUIRE(testPinMode[ENC_SW] == INPUT_PULLUP);
+    REQUIRE(!encoder->polled());
+    REQUIRE(testInterruptFunction[ENC_A] != nullptr);
+    REQUIRE(testInterruptFunction[ENC_A] == testInterruptFunction[ENC_B]);
+
+    // Several detents between two updates are all counted
+    for (int i = 0; i < 3; i++) encoderDetent(true);
+    input.update(0.005f);
+    REQUIRE(input.motion(0) == 3);
+    // Nothing new at the next update
+    input.update(0.005f);
+    REQUIRE(input.motion(0) == 0);
+
+    encoderDetent(false);
+    encoderDetent(false);
+    input.update(0.005f);
+    REQUIRE(input.motion(0) == -2);
+
+    // Part of a detent is not counted until the detent is reached
+    encoderState(2);
+    encoderState(0);
+    input.update(0.005f);
+    REQUIRE(input.motion(0) == 0);
+    encoderState(1);
+    encoderState(3);
+    input.update(0.005f);
+    REQUIRE(input.motion(0) == 1);
+
+    // Leaving the detent and returning to it is not a count, nor is a bouncing contact
+    encoderState(2);
+    encoderState(3);
+    encoderState(2);
+    encoderState(0);
+    encoderState(2);
+    encoderState(3);
+    input.update(0.005f);
+    REQUIRE(input.motion(0) == 0);
+
+    // Bounces during a turn do not change the count
+    encoderState(2);
+    encoderState(3);
+    encoderState(2);
+    encoderState(0);
+    encoderState(2);
+    encoderState(0);
+    encoderState(1);
+    encoderState(0);
+    encoderState(1);
+    encoderState(3);
+    encoderState(1);
+    encoderState(3);
+    input.update(0.005f);
+    REQUIRE(input.motion(0) == 1);
+
+    // One change that was not seen (both signals then change at once) does not lose the detent
+    encoderState(2);
+    encoderState(1);
+    encoderState(3);
+    input.update(0.005f);
+    REQUIRE(input.motion(0) == 1);
+
+    // The other direction of count
+    encoder->invert(true);
+    encoderDetent(true);
+    input.update(0.005f);
+    REQUIRE(input.motion(0) == -1);
+    encoder->invert(false);
+
+    // The switch is a button, down while the pin is low
+    REQUIRE(!encoder->button(0));
+    testPinState[ENC_SW] = LOW;
+    REQUIRE(encoder->button(0));
+    REQUIRE(!encoder->button(1));
+    testPinState[ENC_SW] = HIGH;
+
+    // Deleting the encoder releases its interrupts
+    input.removeDevice(encoder);
+    delete encoder;
+    REQUIRE(testInterruptFunction[ENC_A] == nullptr);
+    REQUIRE(testInterruptFunction[ENC_B] == nullptr);
+}
+
+TEST_CASE("PinEncoder with 2 changes or 1 change per detent") {
+    testPinState[ENC_A] = testPinState[ENC_B] = HIGH;
+    PinEncoder encoder(ENC_A, ENC_B);
+    encoder.stepsPerDetent(2);
+    REQUIRE(encoder.stepsPerDetent() == 2);
+    encoder.begin();
+
+    // Detents where both signals are high and where both are low
+    encoderState(2);
+    encoder.update(0.005f);
+    REQUIRE(encoder.motion(0) == 0);
+    encoderState(0);
+    encoder.update(0.005f);
+    REQUIRE(encoder.motion(0) == 1);
+    encoderState(1);
+    encoderState(3);
+    encoderState(1);
+    encoderState(0);
+    encoder.update(0.005f);
+    REQUIRE(encoder.motion(0) == 0);    // one detent on and one back
+    encoderState(2);
+    encoderState(3);
+    encoder.update(0.005f);
+    REQUIRE(encoder.motion(0) == -1);
+
+    // Every change counts
+    encoder.stepsPerDetent(1);
+    encoderState(2);
+    encoderState(0);
+    encoderState(1);
+    encoder.update(0.005f);
+    REQUIRE(encoder.motion(0) == 3);
+    encoderState(0);
+    encoder.update(0.005f);
+    REQUIRE(encoder.motion(0) == -1);
+    encoderState(3);    // both signals changed: no direction
+
+    // Other values are taken as 4, and an encoder without a switch has no button
+    encoder.stepsPerDetent(3);
+    REQUIRE(encoder.stepsPerDetent() == 4);
+    REQUIRE(!encoder.button(0));
+}
+
+TEST_CASE("PinEncoder without an interrupt is read in update") {
+    // The stand-in has no interrupts for pins from 60
+    testPinState[60] = testPinState[61] = HIGH;
+    PinEncoder noInterrupt(60, 61);
+    noInterrupt.begin();
+    REQUIRE(noInterrupt.polled());
+    static const int cw[4] = { 2, 0, 1, 3 };
+    for (int i = 0; i < 4; i++) {
+        encoderState(cw[i], 60, 61);
+        noInterrupt.update(0.001f);
+        REQUIRE(noInterrupt.motion(0) == ((i == 3) ? 1 : 0));
+    }
+
+    // An encoder that was set to polled attaches no interrupt
+    testPinState[ENC_A] = testPinState[ENC_B] = HIGH;
+    PinEncoder polled(ENC_A, ENC_B);
+    polled.polled(true);
+    polled.begin();
+    REQUIRE(testInterruptFunction[ENC_A] == nullptr);
+
+    // Only MAX_INTERRUPT_ENCODERS encoders are read in interrupts. The next one is polled
+    PinEncoder* encoders[PinEncoder::MAX_INTERRUPT_ENCODERS + 1];
+    for (int i = 0; i <= PinEncoder::MAX_INTERRUPT_ENCODERS; i++) {
+        testPinState[40 + i * 2] = testPinState[41 + i * 2] = HIGH;
+        encoders[i] = new PinEncoder(40 + i * 2, 41 + i * 2);
+        encoders[i]->begin();
+        REQUIRE(encoders[i]->polled() == (i == PinEncoder::MAX_INTERRUPT_ENCODERS));
+    }
+    // Each interrupt reaches its own encoder
+    encoderDetent(true, 42, 43);
+    encoderDetent(false, 46, 47);
+    for (int i = 0; i <= PinEncoder::MAX_INTERRUPT_ENCODERS; i++) encoders[i]->update(0.005f);
+    REQUIRE(encoders[0]->motion(0) == 0);
+    REQUIRE(encoders[1]->motion(0) == 1);
+    REQUIRE(encoders[3]->motion(0) == -1);
+    // A deleted encoder frees its place for another
+    delete encoders[1];
+    PinEncoder again(42, 43);
+    again.begin();
+    REQUIRE(!again.polled());
+    for (int i = 0; i <= PinEncoder::MAX_INTERRUPT_ENCODERS; i++) if (i != 1) delete encoders[i];
+}
+
+TEST_CASE("PinEncoder standard events") {
+    Messenger messenger;
+    Input input(&messenger);
+    testPinState[ENC_A] = testPinState[ENC_B] = testPinState[ENC_SW] = HIGH;
+    PinEncoder encoder(ENC_A, ENC_B, ENC_SW);
+    input.addDevice(&encoder);
+    events.clear();
+    uint32_t all[] = { Event::input_next, Event::input_previous, Event::input_action, Event::input_back };
+    for (uint32_t e : all) messenger.addListener(e, new CallbackListener(record));
+
+    encoderDetent(true);
+    encoderDetent(true);
+    input.update(0.005f);
+    REQUIRE(events == std::vector<uint32_t>{ Event::input_next, Event::input_next });
+    events.clear();
+    encoderDetent(false);
+    input.update(0.005f);
+    REQUIRE(events == std::vector<uint32_t>{ Event::input_previous });
+    events.clear();
+
+    // A click of the switch, then a hold
+    testPinState[ENC_SW] = LOW;
+    for (int i = 0; i < 20; i++) input.update(0.005f);
+    testPinState[ENC_SW] = HIGH;
+    for (int i = 0; i < 120; i++) input.update(0.005f);
+    REQUIRE(events == std::vector<uint32_t>{ Event::input_action });
+    events.clear();
+    testPinState[ENC_SW] = LOW;
+    for (int i = 0; i < 400; i++) input.update(0.005f);
+    REQUIRE(events == std::vector<uint32_t>{ Event::input_back });
+    testPinState[ENC_SW] = HIGH;
+    for (int i = 0; i < 120; i++) input.update(0.005f);
+    input.removeDevice(&encoder);
 }
