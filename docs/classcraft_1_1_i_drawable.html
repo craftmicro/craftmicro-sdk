@@ -62,7 +62,6 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
-<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="classcraft_1_1_i_drawable-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">craft::IDrawable Class Reference</div></div>
@@ -83,12 +82,14 @@ Inheritance diagram for craft::IDrawable:</div>
 <area href="classcraft_1_1_filter.html" title="Base class for filters." alt="craft::Filter" shape="rect" coords="356,56,524,80"/>
 <area href="classcraft_1_1_gradient.html" title="Base class for gradients. A gradient is a list of color stops that a Box uses as its fill." alt="craft::Gradient" shape="rect" coords="712,56,880,80"/>
 <area href="classcraft_1_1_box.html" title="A display object that draws a rectangle filled with a color or a gradient." alt="craft::Box" shape="rect" coords="178,112,346,136"/>
-<area href="classcraft_1_1_ply_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,..." alt="craft::PlySprite" shape="rect" coords="178,168,346,192"/>
+<area href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,..." alt="craft::LayeredSprite" shape="rect" coords="178,168,346,192"/>
 <area href="classcraft_1_1_shape.html" title="A display object for a polygon that is defined by an array of points." alt="craft::Shape" shape="rect" coords="178,224,346,248"/>
 <area href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap. The tile can be flipped and rotated with transform,..." alt="craft::Sprite" shape="rect" coords="178,280,346,304"/>
 <area href="classcraft_1_1_stage.html" title="The root display object. It holds the tree of display objects and renders the changed areas to the di..." alt="craft::Stage" shape="rect" coords="178,336,346,360"/>
 <area href="classcraft_1_1_text.html" title="A display object that draws a text string with a packed BDF font. The text area has a width and a hei..." alt="craft::Text" shape="rect" coords="178,392,346,416"/>
-<area href="classcraft_1_1_widget.html" title="The base class of all GUI widgets. Provides functionality common to all GUI widgets: a style,..." alt="craft::Widget" shape="rect" coords="178,448,346,472"/>
+<area href="classcraft_1_1_tile_map_layer.html" title="A display object that draws one layer of a TileMap (a tiled level)." alt="craft::TileMapLayer" shape="rect" coords="178,448,346,472"/>
+<area href="classcraft_1_1_widget.html" title="The base class of all GUI widgets. Provides functionality common to all GUI widgets: a style,..." alt="craft::Widget" shape="rect" coords="178,504,346,528"/>
+<area href="classcraft_1_1_world.html" title="A display object that draws a TileMap (a tiled level) together with characters." alt="craft::World" shape="rect" coords="178,560,346,584"/>
 <area href="classcraft_1_1_bump_filter.html" title="A filter that lightens and darkens pixels using a normal map and a light source." alt="craft::BumpFilter" shape="rect" coords="534,112,702,136"/>
 <area href="classcraft_1_1_color_mask_filter.html" title="A filter that makes pixels of one specific color transparent." alt="craft::ColorMaskFilter" shape="rect" coords="534,168,702,192"/>
 <area href="classcraft_1_1_fuzzy_color_mask_filter.html" title="A filter that makes pixels transparent when their color is within a threshold of the mask color." alt="craft::FuzzyColorMaskFilter" shape="rect" coords="534,224,702,248"/>
@@ -117,16 +118,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ae0ac6f3c1c6f5c5bf86ea917cb61f925"><td class="mdescLeft">&#160;</td><td class="mdescRight">Skip the pixel at the current position.  <br /></td></tr>
 <tr class="memitem:ace33fb491121fcb021835fc41530bd1f" id="r_ace33fb491121fcb021835fc41530bd1f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ace33fb491121fcb021835fc41530bd1f">endRender</a> ()</td></tr>
 <tr class="memdesc:ace33fb491121fcb021835fc41530bd1f"><td class="mdescLeft">&#160;</td><td class="mdescRight">End the render sweep for the current frame.  <br /></td></tr>
-<tr class="memitem:a4d9901a1c3eb171e71e28263492850da" id="r_a4d9901a1c3eb171e71e28263492850da"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a6aa894cf17dbb4f37159c79d13b2db53">color888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4d9901a1c3eb171e71e28263492850da">getCalcColor</a> ()</td></tr>
-<tr class="memdesc:a4d9901a1c3eb171e71e28263492850da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the color calculated by the last calcPixel call.  <br /></td></tr>
-<tr class="memitem:a001ff91c984565ae7eaf5f63e5670cc1" id="r_a001ff91c984565ae7eaf5f63e5670cc1"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a001ff91c984565ae7eaf5f63e5670cc1">getCalcAlpha</a> ()</td></tr>
-<tr class="memdesc:a001ff91c984565ae7eaf5f63e5670cc1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the alpha calculated by the last calcPixel call.  <br /></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
-Static Public Member Functions</h2></td></tr>
-<tr class="memitem:af968a4af4c07c3492ab62ecffb703235" id="r_af968a4af4c07c3492ab62ecffb703235"><td class="memItemLeft"><a id="af968a4af4c07c3492ab62ecffb703235" name="af968a4af4c07c3492ab62ecffb703235"></a>
-static uint32_t&#160;</td><td class="memItemRight"><b>alphaToByte</b> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> a)</td></tr>
-<tr class="memdesc:af968a4af4c07c3492ab62ecffb703235"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert an alpha from 0.0 - 1.0 to 0 - 255. <br /></td></tr>
+<tr class="memitem:ac311c432c4de573b4ada2f348a2c2996" id="r_ac311c432c4de573b4ada2f348a2c2996"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a6aa894cf17dbb4f37159c79d13b2db53">color888</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac311c432c4de573b4ada2f348a2c2996">calcColor</a> ()</td></tr>
+<tr class="memdesc:ac311c432c4de573b4ada2f348a2c2996"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the color calculated by the last calcPixel call.  <br /></td></tr>
+<tr class="memitem:ad147b4647ca8bd9b5099d8262adf18bd" id="r_ad147b4647ca8bd9b5099d8262adf18bd"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad147b4647ca8bd9b5099d8262adf18bd">calcAlpha</a> ()</td></tr>
+<tr class="memdesc:ad147b4647ca8bd9b5099d8262adf18bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the alpha calculated by the last calcPixel call.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -172,7 +167,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#abd7dc5391938a90cebb7edc06706347a">craft::Box</a>, <a class="el" href="classcraft_1_1_bump_filter.html#adb2655d5c3e9c79691388c59a2608bc0">craft::BumpFilter</a>, <a class="el" href="classcraft_1_1_display_object.html#aa004e606c41a78e51242bf63d50b7134">craft::DisplayObject</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#a9746c63808433b6fdb36b24480fd327c">craft::LinearGradient</a>, <a class="el" href="classcraft_1_1_ply_sprite.html#a7899ed2127b6fb6ae953e84d9dd336c3">craft::PlySprite</a>, <a class="el" href="classcraft_1_1_shape.html#a8eb4634d41f3c980096a12e293c191a7">craft::Shape</a>, <a class="el" href="classcraft_1_1_sprite.html#a99527e9b6f923a0ff5896685d7be068f">craft::Sprite</a>, and <a class="el" href="classcraft_1_1_text.html#a766fbde5db6e7ff46acb57e6d8997ed5">craft::Text</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#abd7dc5391938a90cebb7edc06706347a">craft::Box</a>, <a class="el" href="classcraft_1_1_bump_filter.html#adb2655d5c3e9c79691388c59a2608bc0">craft::BumpFilter</a>, <a class="el" href="classcraft_1_1_layered_sprite.html#a67eb506f084b889ef15174c250ef1494">craft::LayeredSprite</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#a9746c63808433b6fdb36b24480fd327c">craft::LinearGradient</a>, <a class="el" href="classcraft_1_1_shape.html#a8eb4634d41f3c980096a12e293c191a7">craft::Shape</a>, <a class="el" href="classcraft_1_1_sprite.html#a99527e9b6f923a0ff5896685d7be068f">craft::Sprite</a>, and <a class="el" href="classcraft_1_1_text.html#a766fbde5db6e7ff46acb57e6d8997ed5">craft::Text</a>.</p>
 
 </div>
 </div>
@@ -209,7 +204,7 @@ Protected Attributes</h2></td></tr>
 <div class="line"><a class="code hl_function" href="#ace33fb491121fcb021835fc41530bd1f">endRender</a></div>
 <div class="ttc" id="aclasscraft_1_1_i_drawable_html_a1a6a6bc5a999fb2bc95db6814c540c87"><div class="ttname"><a href="#a1a6a6bc5a999fb2bc95db6814c540c87">craft::IDrawable::beginRender</a></div><div class="ttdeci">virtual void beginRender(ClipRect *updateArea)</div><div class="ttdoc">Begin the render sweep for the current frame.</div><div class="ttdef"><b>Definition</b> IDrawable.h:31</div></div>
 <div class="ttc" id="aclasscraft_1_1_i_drawable_html_aa10434ed08c487d6d35934bfb53cd3da"><div class="ttname"><a href="#aa10434ed08c487d6d35934bfb53cd3da">craft::IDrawable::beginLine</a></div><div class="ttdeci">virtual void beginLine(int16_t ry)</div><div class="ttdoc">Initialise the next line to be read for rendering.</div><div class="ttdef"><b>Definition</b> IDrawable.h:42</div></div>
-<div class="ttc" id="aclasscraft_1_1_i_drawable_html_ace33fb491121fcb021835fc41530bd1f"><div class="ttname"><a href="#ace33fb491121fcb021835fc41530bd1f">craft::IDrawable::endRender</a></div><div class="ttdeci">virtual void endRender()</div><div class="ttdoc">End the render sweep for the current frame.</div><div class="ttdef"><b>Definition</b> IDrawable.h:120</div></div>
+<div class="ttc" id="aclasscraft_1_1_i_drawable_html_ace33fb491121fcb021835fc41530bd1f"><div class="ttname"><a href="#ace33fb491121fcb021835fc41530bd1f">craft::IDrawable::endRender</a></div><div class="ttdeci">virtual void endRender()</div><div class="ttdoc">End the render sweep for the current frame.</div><div class="ttdef"><b>Definition</b> IDrawable.h:111</div></div>
 <div class="ttc" id="aclasscraft_1_1_i_drawable_html_af9219f6f5b580ecf0241f636f6dad795"><div class="ttname"><a href="#af9219f6f5b580ecf0241f636f6dad795">craft::IDrawable::renderSpan</a></div><div class="ttdeci">virtual void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888 *out)</div><div class="ttdoc">Calculate a run of pixels on the current line.</div><div class="ttdef"><b>Definition</b> IDrawable.h:80</div></div>
 </div><!-- fragment --><p> The sweep runs once for each dirty area that the object is in, so it can run more than once per frame. The default renderSpan calls calcPixel for each pixel. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -218,7 +213,63 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#afd615f9d65ad37ce0ec4a69df27506e1">craft::Box</a>, <a class="el" href="classcraft_1_1_conical_gradient.html#ac37eebde60b7b87a12a4be552310c177">craft::ConicalGradient</a>, <a class="el" href="classcraft_1_1_display_object.html#a1c5e045266a111aab503d2ddbcaafed4">craft::DisplayObject</a>, <a class="el" href="classcraft_1_1_display_object.html#a1c8627e9573bc6cc3c94bb8ea00d85d1">craft::DisplayObject</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#aa13f7ad33b23ffa386f4265abfda463c">craft::LinearGradient</a>, <a class="el" href="classcraft_1_1_radial_gradient.html#a42ba15f793937eefe11cc74d0f7a0889">craft::RadialGradient</a>, <a class="el" href="classcraft_1_1_text.html#adb5e979099ddd10c26ce297f2755a985">craft::Text</a>, and <a class="el" href="classcraft_1_1_widget.html#a3e9a1b6e9a28e79cda736422a8242916">craft::Widget</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#afd615f9d65ad37ce0ec4a69df27506e1">craft::Box</a>, <a class="el" href="classcraft_1_1_conical_gradient.html#ac37eebde60b7b87a12a4be552310c177">craft::ConicalGradient</a>, <a class="el" href="classcraft_1_1_display_object.html#a1c5e045266a111aab503d2ddbcaafed4">craft::DisplayObject</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#aa13f7ad33b23ffa386f4265abfda463c">craft::LinearGradient</a>, <a class="el" href="classcraft_1_1_radial_gradient.html#a42ba15f793937eefe11cc74d0f7a0889">craft::RadialGradient</a>, <a class="el" href="classcraft_1_1_text.html#adb5e979099ddd10c26ce297f2755a985">craft::Text</a>, and <a class="el" href="classcraft_1_1_widget.html#a3e9a1b6e9a28e79cda736422a8242916">craft::Widget</a>.</p>
+
+</div>
+</div>
+<a id="ad147b4647ca8bd9b5099d8262adf18bd" name="ad147b4647ca8bd9b5099d8262adf18bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad147b4647ca8bd9b5099d8262adf18bd">&#9670;&#160;</a></span>calcAlpha()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> craft::IDrawable::calcAlpha </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return the alpha calculated by the last calcPixel call. </p>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> The alpha </dd></dl>
+
+</div>
+</div>
+<a id="ac311c432c4de573b4ada2f348a2c2996" name="ac311c432c4de573b4ada2f348a2c2996"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac311c432c4de573b4ada2f348a2c2996">&#9670;&#160;</a></span>calcColor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacecraft.html#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> craft::IDrawable::calcColor </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return the color calculated by the last calcPixel call. </p>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacecraft.html#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> The color </dd></dl>
 
 </div>
 </div>
@@ -260,7 +311,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#aaec6f3cdfadf12d51d9ae8a5777b26ab">craft::Box</a>, <a class="el" href="classcraft_1_1_conical_gradient.html#a9a6ce59578494f7fe52d96cacb39f12e">craft::ConicalGradient</a>, <a class="el" href="classcraft_1_1_display_object.html#a0e11fba301eaa1c0a3114cb6ba3f159a">craft::DisplayObject</a>, <a class="el" href="classcraft_1_1_gradient.html#ace9c5052a0a764de23a8c8ecb2e692fb">craft::Gradient</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#ab61974afc95ae7ee6ba095cb1d465918">craft::LinearGradient</a>, <a class="el" href="classcraft_1_1_ply_sprite.html#adde5f144889683578b080ebd1bb3b2fa">craft::PlySprite</a>, <a class="el" href="classcraft_1_1_radial_gradient.html#a2dcec268871fe6c9b6b55881e4d7d6a7">craft::RadialGradient</a>, <a class="el" href="classcraft_1_1_shape.html#a65db1653de5c2d95ec3b5fcefea01b6b">craft::Shape</a>, <a class="el" href="classcraft_1_1_sprite.html#a5552ac67b873e1d9bbb734f066017ab2">craft::Sprite</a>, and <a class="el" href="classcraft_1_1_text.html#aa38f050438abf6443f79e2ec1af6d9b8">craft::Text</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#aaec6f3cdfadf12d51d9ae8a5777b26ab">craft::Box</a>, <a class="el" href="classcraft_1_1_conical_gradient.html#a9a6ce59578494f7fe52d96cacb39f12e">craft::ConicalGradient</a>, <a class="el" href="classcraft_1_1_gradient.html#ace9c5052a0a764de23a8c8ecb2e692fb">craft::Gradient</a>, <a class="el" href="classcraft_1_1_layered_sprite.html#aaafaa223d0d9be0aad66df5374923776">craft::LayeredSprite</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#ab61974afc95ae7ee6ba095cb1d465918">craft::LinearGradient</a>, <a class="el" href="classcraft_1_1_radial_gradient.html#a2dcec268871fe6c9b6b55881e4d7d6a7">craft::RadialGradient</a>, <a class="el" href="classcraft_1_1_shape.html#a65db1653de5c2d95ec3b5fcefea01b6b">craft::Shape</a>, <a class="el" href="classcraft_1_1_sprite.html#a5552ac67b873e1d9bbb734f066017ab2">craft::Sprite</a>, and <a class="el" href="classcraft_1_1_text.html#aa38f050438abf6443f79e2ec1af6d9b8">craft::Text</a>.</p>
 
 </div>
 </div>
@@ -290,63 +341,7 @@ Protected Attributes</h2></td></tr>
 <p>End the render sweep for the current frame. </p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a1a6a6bc5a999fb2bc95db6814c540c87" title="Begin the render sweep for the current frame.">beginRender</a> </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_display_object.html#a388679387f81d5fd37826fb59b3a97f9">craft::DisplayObject</a>, and <a class="el" href="classcraft_1_1_text.html#a90b050e1577f729e5504c112925bca14">craft::Text</a>.</p>
-
-</div>
-</div>
-<a id="a001ff91c984565ae7eaf5f63e5670cc1" name="a001ff91c984565ae7eaf5f63e5670cc1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a001ff91c984565ae7eaf5f63e5670cc1">&#9670;&#160;</a></span>getCalcAlpha()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> craft::IDrawable::getCalcAlpha </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Return the alpha calculated by the last calcPixel call. </p>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> The alpha </dd></dl>
-
-</div>
-</div>
-<a id="a4d9901a1c3eb171e71e28263492850da" name="a4d9901a1c3eb171e71e28263492850da"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4d9901a1c3eb171e71e28263492850da">&#9670;&#160;</a></span>getCalcColor()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespacecraft.html#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> craft::IDrawable::getCalcColor </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Return the color calculated by the last calcPixel call. </p>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacecraft.html#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> The color </dd></dl>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_text.html#a90b050e1577f729e5504c112925bca14">craft::Text</a>.</p>
 
 </div>
 </div>
@@ -376,7 +371,7 @@ Protected Attributes</h2></td></tr>
 <p>Report whether every pixel written by renderSpan is fully opaque. </p>
 <p>If true, the renderer skips blending for this object. Only return true if the alpha of every pixel is 255. </p>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#a50409b295f231ecb2ddebdda2fd23a49">craft::Box</a>, and <a class="el" href="classcraft_1_1_gradient.html#a6699ee7e785253ab04fb56e0a5171d6b">craft::Gradient</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#a50409b295f231ecb2ddebdda2fd23a49">craft::Box</a>, <a class="el" href="classcraft_1_1_gradient.html#a6699ee7e785253ab04fb56e0a5171d6b">craft::Gradient</a>, and <a class="el" href="classcraft_1_1_tile_map_layer.html#ac88c2966c9e5d70f7862a4f02947e49c">craft::TileMapLayer</a>.</p>
 
 </div>
 </div>
@@ -430,7 +425,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#a494dd4a8afa739a09abe340f05e4848c">craft::Box</a>, <a class="el" href="classcraft_1_1_conical_gradient.html#a00805e2e5108d6079f320db4c9be392f">craft::ConicalGradient</a>, <a class="el" href="classcraft_1_1_gradient.html#ae2e563fd4584d8abed39ed4518101505">craft::Gradient</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#a24dd9a9e46f04078f05ae9649397f768">craft::LinearGradient</a>, <a class="el" href="classcraft_1_1_ply_sprite.html#a6e44719ade2325c10e136f24d4037f50">craft::PlySprite</a>, <a class="el" href="classcraft_1_1_radial_gradient.html#a08a6cec9dbb0a2ebe73f1c7c07033fe8">craft::RadialGradient</a>, <a class="el" href="classcraft_1_1_sprite.html#a775697c195eff39957a82c519fe022c0">craft::Sprite</a>, and <a class="el" href="classcraft_1_1_text.html#a19a7ac6573ee69b6d5e794903df3d88a">craft::Text</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#a494dd4a8afa739a09abe340f05e4848c">craft::Box</a>, <a class="el" href="classcraft_1_1_conical_gradient.html#a00805e2e5108d6079f320db4c9be392f">craft::ConicalGradient</a>, <a class="el" href="classcraft_1_1_gradient.html#ae2e563fd4584d8abed39ed4518101505">craft::Gradient</a>, <a class="el" href="classcraft_1_1_layered_sprite.html#a7c748c014edb8f499689f7fccc86b304">craft::LayeredSprite</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#a24dd9a9e46f04078f05ae9649397f768">craft::LinearGradient</a>, <a class="el" href="classcraft_1_1_radial_gradient.html#a08a6cec9dbb0a2ebe73f1c7c07033fe8">craft::RadialGradient</a>, <a class="el" href="classcraft_1_1_sprite.html#a775697c195eff39957a82c519fe022c0">craft::Sprite</a>, <a class="el" href="classcraft_1_1_text.html#a19a7ac6573ee69b6d5e794903df3d88a">craft::Text</a>, and <a class="el" href="classcraft_1_1_tile_map_layer.html#a15b8494ad2efc3f08b5e9119ac73245d">craft::TileMapLayer</a>.</p>
 
 </div>
 </div>
@@ -471,7 +466,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#a07c5e311b02dc34038c745cf7919e32c">craft::Box</a>, <a class="el" href="classcraft_1_1_display_object.html#a12ed5a43d2cee271e12afcbb85f13664">craft::DisplayObject</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#a74bfa4b751a3eea0c2c499877d8e52f9">craft::LinearGradient</a>, and <a class="el" href="classcraft_1_1_sprite.html#ac5adcf4bffb559ab88019c31af90cd92">craft::Sprite</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#a07c5e311b02dc34038c745cf7919e32c">craft::Box</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#a74bfa4b751a3eea0c2c499877d8e52f9">craft::LinearGradient</a>, and <a class="el" href="classcraft_1_1_sprite.html#ac5adcf4bffb559ab88019c31af90cd92">craft::Sprite</a>.</p>
 
 </div>
 </div>

@@ -85,7 +85,9 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Sends events to the listeners that are registered for them, and runs timers. </p>
-<p>The listen method is called on the <a class="el" href="classcraft_1_1_listener.html" title="An object that listens for events sent by a Messenger.">Listener</a> when an event it is interested in is fired. </p>
+<p>The listen method is called on the <a class="el" href="classcraft_1_1_listener.html" title="An object that listens for events sent by a Messenger.">Listener</a> when an event it is interested in is fired.</p>
+<p>A listener can call any method of the <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a> from its listen method: it can add and remove listeners and timers, itself included, and send messages. A listener or timer that is added during a message is first called for the next message or update. One that is removed is not called again, also not for the message that is being sent.</p>
+<p>The <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a> does not delete the <a class="el" href="classcraft_1_1_listener.html" title="An object that listens for events sent by a Messenger.">Listener</a> objects. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a9d5163d7f99ab82811651a763014e25b" name="a9d5163d7f99ab82811651a763014e25b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9d5163d7f99ab82811651a763014e25b">&#9670;&#160;</a></span>addListener()</h2>
@@ -270,8 +272,8 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
-<li>src/display/<a class="el" href="_messenger_8h_source.html">Messenger.h</a></li>
-<li>src/display/src/<b>Messenger.cpp</b></li>
+<li>src/core/<a class="el" href="_messenger_8h_source.html">Messenger.h</a></li>
+<li>src/core/src/<b>Messenger.cpp</b></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

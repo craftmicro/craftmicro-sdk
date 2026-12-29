@@ -67,62 +67,111 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 </div><!--header-->
 <div class="contents">
 
-<p>One prefab: a rectangle of prefab tiles, from 1 to 16 tiles in each direction.  
+<p>One prefab: a reusable object (a tree, a building) made of tile items.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="_prefab_8h_source.html">Prefab.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:ab9ca9c5b1b5e3cc348fe5cb3b0698a66" id="r_ab9ca9c5b1b5e3cc348fe5cb3b0698a66"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#ab9ca9c5b1b5e3cc348fe5cb3b0698a66">size</a></td></tr>
-<tr class="memitem:a225c250152d2abe6622b0f8f2d157570" id="r_a225c250152d2abe6622b0f8f2d157570"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a225c250152d2abe6622b0f8f2d157570">reserved</a> [3]</td></tr>
-<tr class="memitem:a68f7df1597f95e4e6ceededcecce8c98" id="r_a68f7df1597f95e4e6ceededcecce8c98"><td class="memItemLeft"><a class="el" href="structcraft_1_1_prefab_tile_data.html">PrefabTileData</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a68f7df1597f95e4e6ceededcecce8c98">prefabData</a></td></tr>
+<tr class="memitem:a12238e1bb0867c32b810fd438ce3f67d" id="r_a12238e1bb0867c32b810fd438ce3f67d"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a12238e1bb0867c32b810fd438ce3f67d">firstItem</a></td></tr>
+<tr class="memitem:a714a546d4af161a81dfcc58cfa2c833d" id="r_a714a546d4af161a81dfcc58cfa2c833d"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a714a546d4af161a81dfcc58cfa2c833d">itemCount</a></td></tr>
+<tr class="memitem:a75ae39abd611dafa9a1d7f83122cee11" id="r_a75ae39abd611dafa9a1d7f83122cee11"><td class="memItemLeft">int16_t&#160;</td><td class="memItemRight"><a class="el" href="#a75ae39abd611dafa9a1d7f83122cee11">x</a></td></tr>
+<tr class="memitem:af4a8e4066fdecaee532ff1267b442855" id="r_af4a8e4066fdecaee532ff1267b442855"><td class="memItemLeft">int16_t&#160;</td><td class="memItemRight"><a class="el" href="#af4a8e4066fdecaee532ff1267b442855">y</a></td></tr>
+<tr class="memitem:a2a83fde4c494c5c86cbebbb8ed313844" id="r_a2a83fde4c494c5c86cbebbb8ed313844"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a2a83fde4c494c5c86cbebbb8ed313844">width</a></td></tr>
+<tr class="memitem:ac04478662e54d865ba18f5b15d786fe2" id="r_ac04478662e54d865ba18f5b15d786fe2"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#ac04478662e54d865ba18f5b15d786fe2">height</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>One prefab: a rectangle of prefab tiles, from 1 to 16 tiles in each direction. </p>
+<div class="textblock"><p>One prefab: a reusable object (a tree, a building) made of tile items. </p>
+<p>The origin of a prefab is at the left edge of its description and on its depth line. The depth line is the line where the object touches the ground: something whose own depth line is lower on the screen is drawn in front of the prefab. The items are drawn in order, so the first item is at the bottom. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a68f7df1597f95e4e6ceededcecce8c98" name="a68f7df1597f95e4e6ceededcecce8c98"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a68f7df1597f95e4e6ceededcecce8c98">&#9670;&#160;</a></span>prefabData</h2>
+<a id="a12238e1bb0867c32b810fd438ce3f67d" name="a12238e1bb0867c32b810fd438ce3f67d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a12238e1bb0867c32b810fd438ce3f67d">&#9670;&#160;</a></span>firstItem</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structcraft_1_1_prefab_tile_data.html">PrefabTileData</a>* craft::PrefabData::prefabData</td>
+          <td class="memname">uint16_t craft::PrefabData::firstItem</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The prefab tiles </p>
+<p>The index of the first item of this prefab in <a class="el" href="structcraft_1_1_prefab_map_data.html#a602661eeccce6f5682da951528a8cd2b">PrefabMapData::items</a> </p>
 
 </div>
 </div>
-<a id="a225c250152d2abe6622b0f8f2d157570" name="a225c250152d2abe6622b0f8f2d157570"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a225c250152d2abe6622b0f8f2d157570">&#9670;&#160;</a></span>reserved</h2>
+<a id="ac04478662e54d865ba18f5b15d786fe2" name="ac04478662e54d865ba18f5b15d786fe2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac04478662e54d865ba18f5b15d786fe2">&#9670;&#160;</a></span>height</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint8_t craft::PrefabData::reserved[3]</td>
+          <td class="memname">uint16_t craft::PrefabData::height</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Reserved </p>
+<p>The bounding box of all items: height in pixels </p>
 
 </div>
 </div>
-<a id="ab9ca9c5b1b5e3cc348fe5cb3b0698a66" name="ab9ca9c5b1b5e3cc348fe5cb3b0698a66"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab9ca9c5b1b5e3cc348fe5cb3b0698a66">&#9670;&#160;</a></span>size</h2>
+<a id="a714a546d4af161a81dfcc58cfa2c833d" name="a714a546d4af161a81dfcc58cfa2c833d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a714a546d4af161a81dfcc58cfa2c833d">&#9670;&#160;</a></span>itemCount</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint8_t craft::PrefabData::size</td>
+          <td class="memname">uint16_t craft::PrefabData::itemCount</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The 4 high bytes (size &gt;&gt; 4) + 1 are the width, the 4 low bytes (size &amp; 0x0F) + 1 are the height. The size is between 1 and 16 tiles in each direction. </p>
+<p>The number of items in this prefab </p>
+
+</div>
+</div>
+<a id="a2a83fde4c494c5c86cbebbb8ed313844" name="a2a83fde4c494c5c86cbebbb8ed313844"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a83fde4c494c5c86cbebbb8ed313844">&#9670;&#160;</a></span>width</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t craft::PrefabData::width</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The bounding box of all items: width in pixels </p>
+
+</div>
+</div>
+<a id="a75ae39abd611dafa9a1d7f83122cee11" name="a75ae39abd611dafa9a1d7f83122cee11"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a75ae39abd611dafa9a1d7f83122cee11">&#9670;&#160;</a></span>x</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int16_t craft::PrefabData::x</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The bounding box of all items: left edge, in pixels from the origin </p>
+
+</div>
+</div>
+<a id="af4a8e4066fdecaee532ff1267b442855" name="af4a8e4066fdecaee532ff1267b442855"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4a8e4066fdecaee532ff1267b442855">&#9670;&#160;</a></span>y</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int16_t craft::PrefabData::y</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The bounding box of all items: top edge, in pixels from the origin </p>
 
 </div>
 </div>

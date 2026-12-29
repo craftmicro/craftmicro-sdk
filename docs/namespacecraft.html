@@ -80,6 +80,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Audio output base class.  <a href="classcraft_1_1_audio_output.html#details">More...</a><br /></td></tr>
 <tr class="memitem:AudioSource" id="r_AudioSource"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_audio_source.html">AudioSource</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Something that produces audio, for example a music player.  <a href="classcraft_1_1_audio_source.html#details">More...</a><br /></td></tr>
+<tr class="memitem:AxisCalibration" id="r_AxisCalibration"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_axis_calibration.html">AxisCalibration</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The calibration of one axis of a device.  <a href="structcraft_1_1_axis_calibration.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Border" id="r_Border"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_border.html">Border</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size, color and alpha of the border on one edge of a box.  <a href="classcraft_1_1_border.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Borders" id="r_Borders"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_borders.html">Borders</a></td></tr>
@@ -121,11 +123,27 @@ Classes</h2></td></tr>
 <tr class="memitem:IDrawable" id="r_IDrawable"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_i_drawable.html">IDrawable</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The interface that the renderer uses to read pixels from an object (display objects, filters and gradients).  <a href="classcraft_1_1_i_drawable.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Input" id="r_Input"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_input.html">Input</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads input pins and sends an event when a mapped button action occurs.  <a href="classcraft_1_1_input.html#details">More...</a><br /></td></tr>
-<tr class="memitem:InputMapS" id="r_InputMapS"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_input_map_s.html">InputMapS</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A mapping from one click type on a pin to an event.  <a href="structcraft_1_1_input_map_s.html#details">More...</a><br /></td></tr>
-<tr class="memitem:InputPinS" id="r_InputPinS"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_input_pin_s.html">InputPinS</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A pin that <a class="el" href="classcraft_1_1_input.html" title="Reads input pins and sends an event when a mapped button action occurs.">Input</a> reads, with its current state and its mappings.  <a href="structcraft_1_1_input_pin_s.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads input devices and gives their values to the sketch.  <a href="classcraft_1_1_input.html#details">More...</a><br /></td></tr>
+<tr class="memitem:InputAxis" id="r_InputAxis"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_input_axis.html">InputAxis</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An axis of <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a>, with its sources and its event mappings.  <a href="classcraft_1_1_input_axis.html#details">More...</a><br /></td></tr>
+<tr class="memitem:InputAxisEventMap" id="r_InputAxisEventMap"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_input_axis_event_map.html">InputAxisEventMap</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A mapping from one action of an axis to an event.  <a href="structcraft_1_1_input_axis_event_map.html#details">More...</a><br /></td></tr>
+<tr class="memitem:InputButton" id="r_InputButton"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_input_button.html">InputButton</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A button of <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a>, with its sources, its state and its event mappings.  <a href="classcraft_1_1_input_button.html#details">More...</a><br /></td></tr>
+<tr class="memitem:InputDevice" id="r_InputDevice"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_input_device.html">InputDevice</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Base class of a source of input: something that <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a> reads values from.  <a href="classcraft_1_1_input_device.html#details">More...</a><br /></td></tr>
+<tr class="memitem:InputEventMap" id="r_InputEventMap"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_input_event_map.html">InputEventMap</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A mapping from one action of a button to an event.  <a href="structcraft_1_1_input_event_map.html#details">More...</a><br /></td></tr>
+<tr class="memitem:InputMotion" id="r_InputMotion"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_input_motion.html">InputMotion</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A motion input of <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a>, with its sources and the movement not yet cleared.  <a href="classcraft_1_1_input_motion.html#details">More...</a><br /></td></tr>
+<tr class="memitem:InputSource" id="r_InputSource"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_input_source.html">InputSource</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One output of a device that supplies a button, an axis or a motion input.  <a href="structcraft_1_1_input_source.html#details">More...</a><br /></td></tr>
+<tr class="memitem:KeyState" id="r_KeyState"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_key_state.html">KeyState</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of one key: its debouncing and its repeat while it is held.  <a href="structcraft_1_1_key_state.html#details">More...</a><br /></td></tr>
+<tr class="memitem:LayeredSprite" id="r_LayeredSprite"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_layered_sprite.html">LayeredSprite</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object that plays a layered animation made of reusable parts. The parts, frames and animations are in a <a class="el" href="structcraft_1_1_layered_sprite_data.html" title="The data of a LayeredSprite: its palette, parts and animations. The data is usually const data in a g...">LayeredSpriteData</a>.  <a href="classcraft_1_1_layered_sprite.html#details">More...</a><br /></td></tr>
+<tr class="memitem:LayeredSpriteData" id="r_LayeredSpriteData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_layered_sprite_data.html">LayeredSpriteData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The data of a <a class="el" href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">LayeredSprite</a>: its palette, parts and animations. The data is usually <span class="tt">const</span> data in a generated header.  <a href="structcraft_1_1_layered_sprite_data.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Light" id="r_Light"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_light.html">Light</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A light source.  <a href="classcraft_1_1_light.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Line" id="r_Line"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_line.html">Line</a></td></tr>
@@ -138,8 +156,6 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An object that listens for events sent by a <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a>.  <a href="classcraft_1_1_listener.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ListenerItem" id="r_ListenerItem"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_listener_item.html">ListenerItem</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One entry in a <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a>'s linked list of listeners: an event, a listener and its message data.  <a href="classcraft_1_1_listener_item.html#details">More...</a><br /></td></tr>
-<tr class="memitem:Map" id="r_Map"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_map.html">Map</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A tiled map that is drawn from a tilesheet and a set of prefabs.  <a href="classcraft_1_1_map.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Math" id="r_Math"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_math.html">Math</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classcraft_1_1_math.html" title="Math helper functions.">Math</a> helper functions.  <a href="classcraft_1_1_math.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Matrix" id="r_Matrix"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_matrix.html">Matrix</a></td></tr>
@@ -158,34 +174,32 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A font in the packed BDF format. The glyphs are stored as a stream of bits. Each glyph starts with a header (3 bits of encoding, then width, height, x offset, y offset and delta), followed by its pixels. The font can have two ranges of character codes. <a class="el" href="classcraft_1_1_font.html" title="Reads the glyph sizes and glyph pixels of a font in the packed BDF format. Text uses it to draw chara...">Font</a> reads this struct.  <a href="structcraft_1_1packedbdf__t.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PanelStyle" id="r_PanelStyle"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_panel_style.html">PanelStyle</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Colors for a panel element.  <a href="classcraft_1_1_panel_style.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PinAxis" id="r_PinAxis"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pin_axis.html">PinAxis</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A potentiometer or other voltage on an analogue pin. It has one axis output (0).  <a href="classcraft_1_1_pin_axis.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PinButton" id="r_PinButton"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pin_button.html">PinButton</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A button or switch on a digital pin. It has one button output (0).  <a href="classcraft_1_1_pin_button.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PinDPad" id="r_PinDPad"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pin_d_pad.html">PinDPad</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A joystick or direction pad made of switches, on digital pins.  <a href="classcraft_1_1_pin_d_pad.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PinJoystick" id="r_PinJoystick"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pin_joystick.html">PinJoystick</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An analogue thumb stick: two axes and, optionally, the switch under the stick.  <a href="classcraft_1_1_pin_joystick.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PinKey" id="r_PinKey"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pin_key.html">PinKey</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A key on a digital pin: a button whose click is sent when it goes down. It has one button output (0).  <a href="classcraft_1_1_pin_key.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PinMatrix" id="r_PinMatrix"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pin_matrix.html">PinMatrix</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A device for a matrix of switches on digital pins of the processor (a keypad or a block of buttons).  <a href="classcraft_1_1_pin_matrix.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PixelStack" id="r_PixelStack"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pixel_stack.html">PixelStack</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A list of colors with alpha values for one pixel, which can be blended into one color. Colors are added with <span class="tt"><a class="el" href="classcraft_1_1_pixel_stack.html#a446c582bdf80e7be09604d8cb0883317" title="Add an entry to the end of the stack. The capacity increases by 16 entries when the stack is full.">push</a></span> and blended with <span class="tt"><a class="el" href="classcraft_1_1_pixel_stack.html#a7c439d49dc319c702f9e8340944014d1" title="Blend all entries into one color and empty the stack. If solid is true, the last entry replaces the b...">flatten</a></span>.  <a href="classcraft_1_1_pixel_stack.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Pixmap" id="r_Pixmap"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pixmap.html">Pixmap</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Class for accessing a pixmap.  <a href="classcraft_1_1_pixmap.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PixmapData" id="r_PixmapData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_pixmap_data.html">PixmapData</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Holds details of a pixmap in flash memory.  <a href="structcraft_1_1_pixmap_data.html#details">More...</a><br /></td></tr>
-<tr class="memitem:PlySprite" id="r_PlySprite"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_ply_sprite.html">PlySprite</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object that plays a layered animation made of reusable parts. The parts, frames and animations are in a <a class="el" href="structcraft_1_1_ply_sprite_data.html" title="The data of a PlySprite: its palette, parts and animations. The data is usually const data in a gener...">PlySpriteData</a>.  <a href="classcraft_1_1_ply_sprite.html#details">More...</a><br /></td></tr>
-<tr class="memitem:PlySpriteAnim" id="r_PlySpriteAnim"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_ply_sprite_anim.html">PlySpriteAnim</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One animation of a <a class="el" href="classcraft_1_1_ply_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">PlySprite</a>: a list of frames and the direction to play them in.  <a href="structcraft_1_1_ply_sprite_anim.html#details">More...</a><br /></td></tr>
-<tr class="memitem:PlySpriteData" id="r_PlySpriteData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_ply_sprite_data.html">PlySpriteData</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The data of a <a class="el" href="classcraft_1_1_ply_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">PlySprite</a>: its palette, parts and animations. The data is usually <span class="tt">const</span> data in a generated header.  <a href="structcraft_1_1_ply_sprite_data.html#details">More...</a><br /></td></tr>
-<tr class="memitem:PlySpriteFrame" id="r_PlySpriteFrame"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_ply_sprite_frame.html">PlySpriteFrame</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One frame of a <a class="el" href="classcraft_1_1_ply_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">PlySprite</a> animation. A frame is a list of layers that is shown for a duration.  <a href="structcraft_1_1_ply_sprite_frame.html#details">More...</a><br /></td></tr>
-<tr class="memitem:PlySpriteLayer" id="r_PlySpriteLayer"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_ply_sprite_layer.html">PlySpriteLayer</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One layer of a <a class="el" href="classcraft_1_1_ply_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">PlySprite</a> frame. A layer draws one part at a position and orientation.  <a href="structcraft_1_1_ply_sprite_layer.html#details">More...</a><br /></td></tr>
-<tr class="memitem:PlySpritePart" id="r_PlySpritePart"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_ply_sprite_part.html">PlySpritePart</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One reusable image of a <a class="el" href="classcraft_1_1_ply_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">PlySprite</a>. A layer of a frame draws a part at a position and orientation.  <a href="structcraft_1_1_ply_sprite_part.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PlacementData" id="r_PlacementData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_placement_data.html">PlacementData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One prefab at one position in a layer of a tile map.  <a href="structcraft_1_1_placement_data.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Point" id="r_Point"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_point.html">Point</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A 2D point with floating point coordinates.  <a href="classcraft_1_1_point.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PrefabData" id="r_PrefabData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_prefab_data.html">PrefabData</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One prefab: a rectangle of prefab tiles, from 1 to 16 tiles in each direction.  <a href="structcraft_1_1_prefab_data.html#details">More...</a><br /></td></tr>
-<tr class="memitem:PrefabItemData" id="r_PrefabItemData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_prefab_item_data.html">PrefabItemData</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One item (a tile of the tilemap, with an offset and transforms) in a prefab tile.  <a href="structcraft_1_1_prefab_item_data.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One prefab: a reusable object (a tree, a building) made of tile items.  <a href="structcraft_1_1_prefab_data.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PrefabMapData" id="r_PrefabMapData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_prefab_map_data.html">PrefabMapData</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A prefab is a collection of layered tiles that are used to create a map.  <a href="structcraft_1_1_prefab_map_data.html#details">More...</a><br /></td></tr>
-<tr class="memitem:PrefabTileData" id="r_PrefabTileData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_prefab_tile_data.html">PrefabTileData</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One tile of a prefab. A tile is a list of items.  <a href="structcraft_1_1_prefab_tile_data.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The prefabs, tile stacks and effects that are made from one tilesheet.  <a href="structcraft_1_1_prefab_map_data.html#details">More...</a><br /></td></tr>
 <tr class="memitem:RadialGradient" id="r_RadialGradient"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_radial_gradient.html">RadialGradient</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A gradient whose color changes with the distance from a center point.  <a href="classcraft_1_1_radial_gradient.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Rect" id="r_Rect"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_rect.html">Rect</a></td></tr>
@@ -196,6 +210,14 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object for a polygon that is defined by an array of points.  <a href="classcraft_1_1_shape.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Sprite" id="r_Sprite"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_sprite.html">Sprite</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object that draws one tile of a <a class="el" href="classcraft_1_1_pixmap.html" title="Class for accessing a pixmap.">Pixmap</a>. The tile can be flipped and rotated with <span class="tt"><a class="el" href="classcraft_1_1_sprite.html#ad76e06b9782ce4134ee7ae6145089f6f">transform</a></span>, and is drawn with the blend mode in <span class="tt"><a class="el" href="classcraft_1_1_sprite.html#a383197033faa13bcccac72de04384fc5">blendMode</a></span>.  <a href="classcraft_1_1_sprite.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SpriteAnim" id="r_SpriteAnim"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_sprite_anim.html">SpriteAnim</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One animation of a <a class="el" href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">LayeredSprite</a>: a list of frames and the direction to play them in.  <a href="structcraft_1_1_sprite_anim.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SpriteFrame" id="r_SpriteFrame"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_sprite_frame.html">SpriteFrame</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One frame of a <a class="el" href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">LayeredSprite</a> animation. A frame is a list of layers that is shown for a duration.  <a href="structcraft_1_1_sprite_frame.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SpriteLayer" id="r_SpriteLayer"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_sprite_layer.html">SpriteLayer</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One layer of a <a class="el" href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">LayeredSprite</a> frame. A layer draws one part at a position and orientation.  <a href="structcraft_1_1_sprite_layer.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SpritePart" id="r_SpritePart"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_sprite_part.html">SpritePart</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One reusable image of a <a class="el" href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">LayeredSprite</a>. A layer of a frame draws a part at a position and orientation.  <a href="structcraft_1_1_sprite_part.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Stage" id="r_Stage"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_stage.html">Stage</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The root display object. It holds the tree of display objects and renders the changed areas to the display.  <a href="classcraft_1_1_stage.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Style" id="r_Style"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_style.html">Style</a></td></tr>
@@ -204,6 +226,20 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object that draws a text string with a packed BDF font. The text area has a width and a height. Each is either set, or calculated from the text string. Lines are aligned and wrapped inside the text area.  <a href="classcraft_1_1_text.html#details">More...</a><br /></td></tr>
 <tr class="memitem:TextStyle" id="r_TextStyle"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_text_style.html">TextStyle</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Colors for a text element.  <a href="classcraft_1_1_text_style.html#details">More...</a><br /></td></tr>
+<tr class="memitem:TileEffectData" id="r_TileEffectData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_tile_effect_data.html">TileEffectData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An effect: a change to the pixels of a tile item or of a whole placement.  <a href="structcraft_1_1_tile_effect_data.html#details">More...</a><br /></td></tr>
+<tr class="memitem:TileItemData" id="r_TileItemData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_tile_item_data.html">TileItemData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One tile of the tilesheet, with transforms and an effect.  <a href="structcraft_1_1_tile_item_data.html#details">More...</a><br /></td></tr>
+<tr class="memitem:TileMap" id="r_TileMap"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_tile_map.html">TileMap</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A tile map: a level that is drawn from a tilesheet, in layers.  <a href="classcraft_1_1_tile_map.html#details">More...</a><br /></td></tr>
+<tr class="memitem:TileMapData" id="r_TileMapData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_tile_map_data.html">TileMapData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A tile map in flash memory: the layers of a level.  <a href="structcraft_1_1_tile_map_data.html#details">More...</a><br /></td></tr>
+<tr class="memitem:TileMapLayer" id="r_TileMapLayer"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_tile_map_layer.html">TileMapLayer</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object that draws one layer of a <a class="el" href="classcraft_1_1_tile_map.html" title="A tile map: a level that is drawn from a tilesheet, in layers.">TileMap</a> (a tiled level).  <a href="classcraft_1_1_tile_map_layer.html#details">More...</a><br /></td></tr>
+<tr class="memitem:TileMapLayerData" id="r_TileMapLayerData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_tile_map_layer_data.html">TileMapLayerData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One layer of a tile map in flash memory.  <a href="structcraft_1_1_tile_map_layer_data.html#details">More...</a><br /></td></tr>
+<tr class="memitem:TileStackData" id="r_TileStackData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_tile_stack_data.html">TileStackData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A tile stack: the items that are drawn over each other in one cell of a grid.  <a href="structcraft_1_1_tile_stack_data.html#details">More...</a><br /></td></tr>
 <tr class="memitem:TimerItem" id="r_TimerItem"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_timer_item.html">TimerItem</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One entry in a <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a>'s linked list of timers. Its listener is called each time the trigger time has passed.  <a href="classcraft_1_1_timer_item.html#details">More...</a><br /></td></tr>
 <tr class="memitem:TintFilter" id="r_TintFilter"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_tint_filter.html">TintFilter</a></td></tr>
@@ -218,10 +254,16 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The base class of all GUI widgets. Provides functionality common to all GUI widgets: a style, a title, an icon and the arrangement of child widgets.  <a href="classcraft_1_1_widget.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Window" id="r_Window"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_window.html">Window</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A GUI widget with a background and a menu. A window can contain other widgets.  <a href="classcraft_1_1_window.html#details">More...</a><br /></td></tr>
+<tr class="memitem:World" id="r_World"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_world.html">World</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object that draws a <a class="el" href="classcraft_1_1_tile_map.html" title="A tile map: a level that is drawn from a tilesheet, in layers.">TileMap</a> (a tiled level) together with characters.  <a href="classcraft_1_1_world.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:a2c9327a8993924562e501b87a47321bf" id="r_a2c9327a8993924562e501b87a47321bf"><td class="memItemLeft">typedef float&#160;</td><td class="memItemRight"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td></tr>
+<tr class="memitem:a6587c652fac00650185424032d2ffab9" id="r_a6587c652fac00650185424032d2ffab9"><td class="memItemLeft">typedef <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>(*)&#160;</td><td class="memItemRight"><a class="el" href="#a6587c652fac00650185424032d2ffab9">EasingFunction</a>(<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>)</td></tr>
+<tr class="memdesc:a6587c652fac00650185424032d2ffab9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Function pointer to allow specifying any easing function.  <br /></td></tr>
+<tr class="memitem:a167fedddb60ede8afbd05f5903db4647" id="r_a167fedddb60ede8afbd05f5903db4647"><td class="memItemLeft">typedef void(*)&#160;</td><td class="memItemRight"><a class="el" href="#a167fedddb60ede8afbd05f5903db4647">TweenCallback</a>(void *)</td></tr>
+<tr class="memdesc:a167fedddb60ede8afbd05f5903db4647"><td class="mdescLeft">&#160;</td><td class="mdescRight">Function that a tween calls when it finishes.  <br /></td></tr>
 <tr class="memitem:a0715f25cdbba29759526a8dd3a2e3ce9" id="r_a0715f25cdbba29759526a8dd3a2e3ce9"><td class="memItemLeft">typedef uint32_t(*)&#160;</td><td class="memItemRight"><a class="el" href="#a0715f25cdbba29759526a8dd3a2e3ce9">accessBits</a>(uint8_t *, uint32_t)</td></tr>
 <tr class="memdesc:a0715f25cdbba29759526a8dd3a2e3ce9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type of a function that reads one value from packed data.  <br /></td></tr>
 <tr class="memitem:a535cef6567707a393e38e00770ba009e" id="r_a535cef6567707a393e38e00770ba009e"><td class="memItemLeft">typedef void(*)&#160;</td><td class="memItemRight"><a class="el" href="#a535cef6567707a393e38e00770ba009e">_pixmapGetPixel</a>(uint8_t *, <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *, <a class="el" href="#a61653b7469753277e18540a675c48752">access8888</a>, uint8_t, uint8_t, uint32_t, uint32_t &amp;)</td></tr>
@@ -240,66 +282,9 @@ Typedefs</h2></td></tr>
 <tr class="memitem:a692340d116fb14481cfde6bb5cf6ce52" id="r_a692340d116fb14481cfde6bb5cf6ce52"><td class="memItemLeft">typedef uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a692340d116fb14481cfde6bb5cf6ce52">color4444</a></td></tr>
 <tr class="memitem:a40cd70e770a454c8962d511bb3d5cf71" id="r_a40cd70e770a454c8962d511bb3d5cf71"><td class="memItemLeft">typedef uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a40cd70e770a454c8962d511bb3d5cf71">color6666</a></td></tr>
 <tr class="memitem:ac346189b178c858e7616b14e6b1315fa" id="r_ac346189b178c858e7616b14e6b1315fa"><td class="memItemLeft">typedef uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#ac346189b178c858e7616b14e6b1315fa">colorGray</a></td></tr>
-<tr class="memitem:afef18af0922965bf953fb92de1f898e0" id="r_afef18af0922965bf953fb92de1f898e0"><td class="memItemLeft"><a id="afef18af0922965bf953fb92de1f898e0" name="afef18af0922965bf953fb92de1f898e0"></a>
-typedef uint8_t&#160;</td><td class="memItemRight"><b>pin</b></td></tr>
-<tr class="memdesc:afef18af0922965bf953fb92de1f898e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">A pin number. <br /></td></tr>
-<tr class="memitem:a2148be1352ca5691b80543bce166b4f0" id="r_a2148be1352ca5691b80543bce166b4f0"><td class="memItemLeft"><a id="a2148be1352ca5691b80543bce166b4f0" name="a2148be1352ca5691b80543bce166b4f0"></a>
-typedef struct <a class="el" href="structcraft_1_1_input_map_s.html">craft::InputMapS</a>&#160;</td><td class="memItemRight"><b>InputMap</b></td></tr>
-<tr class="memdesc:a2148be1352ca5691b80543bce166b4f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">A mapping from one click type on a pin to an event. <br /></td></tr>
-<tr class="memitem:a075ee31deb02614dc3a86cd8d5b4d028" id="r_a075ee31deb02614dc3a86cd8d5b4d028"><td class="memItemLeft"><a id="a075ee31deb02614dc3a86cd8d5b4d028" name="a075ee31deb02614dc3a86cd8d5b4d028"></a>
-typedef struct <a class="el" href="structcraft_1_1_input_pin_s.html">craft::InputPinS</a>&#160;</td><td class="memItemRight"><b>InputPin</b></td></tr>
-<tr class="memdesc:a075ee31deb02614dc3a86cd8d5b4d028"><td class="mdescLeft">&#160;</td><td class="mdescRight">A pin that <a class="el" href="classcraft_1_1_input.html" title="Reads input pins and sends an event when a mapped button action occurs.">Input</a> reads, with its current state and its mappings. <br /></td></tr>
-<tr class="memitem:a6587c652fac00650185424032d2ffab9" id="r_a6587c652fac00650185424032d2ffab9"><td class="memItemLeft">typedef <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>(*)&#160;</td><td class="memItemRight"><a class="el" href="#a6587c652fac00650185424032d2ffab9">EasingFunction</a>(<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>)</td></tr>
-<tr class="memdesc:a6587c652fac00650185424032d2ffab9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Function pointer to allow specifying any easing function.  <br /></td></tr>
-<tr class="memitem:a167fedddb60ede8afbd05f5903db4647" id="r_a167fedddb60ede8afbd05f5903db4647"><td class="memItemLeft">typedef void(*)&#160;</td><td class="memItemRight"><a class="el" href="#a167fedddb60ede8afbd05f5903db4647">TweenCallback</a>(void *)</td></tr>
-<tr class="memdesc:a167fedddb60ede8afbd05f5903db4647"><td class="mdescLeft">&#160;</td><td class="mdescRight">Function that a tween calls when it finishes.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:a6e75aaf55a3787fce56e6b3ec80ce74d" id="r_a6e75aaf55a3787fce56e6b3ec80ce74d"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a6e75aaf55a3787fce56e6b3ec80ce74d">PrefabTransformFlag</a> { <br />
-&#160;&#160;<a class="el" href="#a6e75aaf55a3787fce56e6b3ec80ce74da3cd5b644c1fe365a60302eb7cfc24c29">FlipX</a> = 0x00000001
-, <a class="el" href="#a6e75aaf55a3787fce56e6b3ec80ce74da82d14e331a0756ad128974065fa096f4">FlipY</a> = 0x00000010
-, <a class="el" href="#a6e75aaf55a3787fce56e6b3ec80ce74da1d20b3969ea74725dd1a5b7669d60a98">Rotate90</a> = 0x00000100
-, <a class="el" href="#a6e75aaf55a3787fce56e6b3ec80ce74da371980c5d153a94cf022d6b4daa4d34c">Rotate180</a> = 0x00001000
-, <br />
-&#160;&#160;<a class="el" href="#a6e75aaf55a3787fce56e6b3ec80ce74da59c609399b2fb3956ecac7df34a76c2f">Rotate270</a> = 0x00001100
-, <a class="el" href="#a6e75aaf55a3787fce56e6b3ec80ce74da875599a8864e3ce5f5484ddc81ceaa0c">Stamp</a> = 0x00010000
-, <a class="el" href="#a6e75aaf55a3787fce56e6b3ec80ce74da6132295fcf5570fb8b0a944ef322a598">Alpha</a> = 0x00100000
-, <a class="el" href="#a6e75aaf55a3787fce56e6b3ec80ce74da13afe48a2dc84605511eb059c4d27dbe">Tint</a> = 0x01000000
-, <br />
-&#160;&#160;<a class="el" href="#a6e75aaf55a3787fce56e6b3ec80ce74daa212b19ef5f2fb30acf92e6cbccc1f2d">Wrap</a> = 0x10000000
-<br />
- }</td></tr>
-<tr class="memdesc:a6e75aaf55a3787fce56e6b3ec80ce74d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transforms that can be applied to an item of a prefab tile.  <a href="#a6e75aaf55a3787fce56e6b3ec80ce74d">More...</a><br /></td></tr>
-<tr class="memitem:a59bde65f663d4ba9cb0344782440f773" id="r_a59bde65f663d4ba9cb0344782440f773"><td class="memItemLeft"><a id="a59bde65f663d4ba9cb0344782440f773" name="a59bde65f663d4ba9cb0344782440f773"></a>enum class &#160;</td><td class="memItemRight"><a class="el" href="#a59bde65f663d4ba9cb0344782440f773">OriginType</a> { <br />
-&#160;&#160;<b>leftTop</b>
-, <b>centerTop</b>
-, <b>rightTop</b>
-, <b>leftCenter</b>
-, <br />
-&#160;&#160;<b>center</b>
-, <b>rightCenter</b>
-, <b>leftBottom</b>
-, <b>centerBottom</b>
-, <br />
-&#160;&#160;<b>rightBottom</b>
-<br />
- }</td></tr>
-<tr class="memdesc:a59bde65f663d4ba9cb0344782440f773"><td class="mdescLeft">&#160;</td><td class="mdescRight">Origin position type. <br /></td></tr>
-<tr class="memitem:a33c0aa7899d0528ebad063c54007d06b" id="r_a33c0aa7899d0528ebad063c54007d06b"><td class="memItemLeft"><a id="a33c0aa7899d0528ebad063c54007d06b" name="a33c0aa7899d0528ebad063c54007d06b"></a>enum class &#160;</td><td class="memItemRight"><a class="el" href="#a33c0aa7899d0528ebad063c54007d06b">MaskType</a> { <b>none</b>
-, <b>mask</b>
-, <b>inverse</b>
- }</td></tr>
-<tr class="memdesc:a33c0aa7899d0528ebad063c54007d06b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type of masking. <br /></td></tr>
-<tr class="memitem:a7498878e1677d94f5a611c2a86098773" id="r_a7498878e1677d94f5a611c2a86098773"><td class="memItemLeft"><a id="a7498878e1677d94f5a611c2a86098773" name="a7498878e1677d94f5a611c2a86098773"></a>enum &#160;</td><td class="memItemRight"><a class="el" href="#a7498878e1677d94f5a611c2a86098773">WidgetType</a> { <b>WTMin</b> = 1
-, <b>WTWindow</b> = 1
-, <b>WTMenu</b> = 2
-, <b>WTMax</b> = 2
- }</td></tr>
-<tr class="memdesc:a7498878e1677d94f5a611c2a86098773"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register of widget types. <br /></td></tr>
-<tr class="memitem:a171b19903f4667ff426a0594a74d845a" id="r_a171b19903f4667ff426a0594a74d845a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a171b19903f4667ff426a0594a74d845a">LightType</a> { <a class="el" href="#a171b19903f4667ff426a0594a74d845aab04a8341537fac392bfd17776491d03c">Directional</a>
- }</td></tr>
-<tr class="memdesc:a171b19903f4667ff426a0594a74d845a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The type of a light.  <a href="#a171b19903f4667ff426a0594a74d845a">More...</a><br /></td></tr>
 <tr class="memitem:a349a76d5c2b0e174b065b8d5152d9e26" id="r_a349a76d5c2b0e174b065b8d5152d9e26"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#a349a76d5c2b0e174b065b8d5152d9e26">Event</a> { <br />
 &#160;&#160;<b>input_next</b> = 1
 , <b>input_previous</b> = 2
@@ -342,6 +327,56 @@ Enumerations</h2></td></tr>
 , <b>gui_menuitem_selected</b> = 70
 <br />
  }</td></tr>
+<tr class="memitem:a93d219044bc1e8165b179d961fe77895" id="r_a93d219044bc1e8165b179d961fe77895"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a93d219044bc1e8165b179d961fe77895">TileTransformFlag</a> { <br />
+&#160;&#160;<a class="el" href="#a93d219044bc1e8165b179d961fe77895a3cd5b644c1fe365a60302eb7cfc24c29">FlipX</a> = 0b00000001
+, <a class="el" href="#a93d219044bc1e8165b179d961fe77895a82d14e331a0756ad128974065fa096f4">FlipY</a> = 0b00000010
+, <a class="el" href="#a93d219044bc1e8165b179d961fe77895a1d20b3969ea74725dd1a5b7669d60a98">Rotate90</a> = 0b00000100
+, <a class="el" href="#a93d219044bc1e8165b179d961fe77895a371980c5d153a94cf022d6b4daa4d34c">Rotate180</a> = 0b00001000
+, <br />
+&#160;&#160;<a class="el" href="#a93d219044bc1e8165b179d961fe77895a59c609399b2fb3956ecac7df34a76c2f">Rotate270</a> = 0b00001100
+<br />
+ }</td></tr>
+<tr class="memdesc:a93d219044bc1e8165b179d961fe77895"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transforms of a tile item (<a class="el" href="structcraft_1_1_tile_item_data.html#ab334e788e68757f87441b9715686f58e">TileItemData::transforms</a>).  <a href="#a93d219044bc1e8165b179d961fe77895">More...</a><br /></td></tr>
+<tr class="memitem:ad1a3bfabdae76b4a0a95673307f74a3b" id="r_ad1a3bfabdae76b4a0a95673307f74a3b"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ad1a3bfabdae76b4a0a95673307f74a3b">TileEffectFlag</a> { <a class="el" href="#ad1a3bfabdae76b4a0a95673307f74a3ba875599a8864e3ce5f5484ddc81ceaa0c">Stamp</a> = 0b00000001
+, <a class="el" href="#ad1a3bfabdae76b4a0a95673307f74a3ba13afe48a2dc84605511eb059c4d27dbe">Tint</a> = 0b00000010
+, <a class="el" href="#ad1a3bfabdae76b4a0a95673307f74a3ba6132295fcf5570fb8b0a944ef322a598">Alpha</a> = 0b00000100
+ }</td></tr>
+<tr class="memdesc:ad1a3bfabdae76b4a0a95673307f74a3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The changes that an effect makes to pixels (<a class="el" href="structcraft_1_1_tile_effect_data.html#a134f4d6340b47511fb1a6326d7453abb">TileEffectData::flags</a>).  <a href="#ad1a3bfabdae76b4a0a95673307f74a3b">More...</a><br /></td></tr>
+<tr class="memitem:a023ea014f7645610bf05623826e7df8f" id="r_a023ea014f7645610bf05623826e7df8f"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a023ea014f7645610bf05623826e7df8f">PlacementFlag</a> { <a class="el" href="#a023ea014f7645610bf05623826e7df8fa3cd5b644c1fe365a60302eb7cfc24c29">FlipX</a> = 0b00000001
+ }</td></tr>
+<tr class="memdesc:a023ea014f7645610bf05623826e7df8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flags of a placement (<a class="el" href="structcraft_1_1_placement_data.html#a8bb5555eed267d043ad0b014457c7bad">PlacementData::flags</a>).  <a href="#a023ea014f7645610bf05623826e7df8f">More...</a><br /></td></tr>
+<tr class="memitem:a2f4f9586721aaecb4a1b1c0f0687d00a" id="r_a2f4f9586721aaecb4a1b1c0f0687d00a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a2f4f9586721aaecb4a1b1c0f0687d00a">TileMapLayerFlag</a> { <a class="el" href="#a2f4f9586721aaecb4a1b1c0f0687d00aafaa90538de35640e4b1e31ccf35b6eb5">Opaque</a> = 0b00000001
+ }</td></tr>
+<tr class="memdesc:a2f4f9586721aaecb4a1b1c0f0687d00a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flags of one layer of a tile map (<a class="el" href="structcraft_1_1_tile_map_layer_data.html#a4e14e4fb7592de8861dadcebae9767cc">TileMapLayerData::flags</a>).  <a href="#a2f4f9586721aaecb4a1b1c0f0687d00a">More...</a><br /></td></tr>
+<tr class="memitem:a59bde65f663d4ba9cb0344782440f773" id="r_a59bde65f663d4ba9cb0344782440f773"><td class="memItemLeft"><a id="a59bde65f663d4ba9cb0344782440f773" name="a59bde65f663d4ba9cb0344782440f773"></a>enum class &#160;</td><td class="memItemRight"><a class="el" href="#a59bde65f663d4ba9cb0344782440f773">OriginType</a> { <br />
+&#160;&#160;<b>leftTop</b>
+, <b>centerTop</b>
+, <b>rightTop</b>
+, <b>leftCenter</b>
+, <br />
+&#160;&#160;<b>center</b>
+, <b>rightCenter</b>
+, <b>leftBottom</b>
+, <b>centerBottom</b>
+, <br />
+&#160;&#160;<b>rightBottom</b>
+<br />
+ }</td></tr>
+<tr class="memdesc:a59bde65f663d4ba9cb0344782440f773"><td class="mdescLeft">&#160;</td><td class="mdescRight">Origin position type. <br /></td></tr>
+<tr class="memitem:a33c0aa7899d0528ebad063c54007d06b" id="r_a33c0aa7899d0528ebad063c54007d06b"><td class="memItemLeft"><a id="a33c0aa7899d0528ebad063c54007d06b" name="a33c0aa7899d0528ebad063c54007d06b"></a>enum class &#160;</td><td class="memItemRight"><a class="el" href="#a33c0aa7899d0528ebad063c54007d06b">MaskType</a> { <b>none</b>
+, <b>mask</b>
+, <b>inverse</b>
+ }</td></tr>
+<tr class="memdesc:a33c0aa7899d0528ebad063c54007d06b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type of masking. <br /></td></tr>
+<tr class="memitem:a7498878e1677d94f5a611c2a86098773" id="r_a7498878e1677d94f5a611c2a86098773"><td class="memItemLeft"><a id="a7498878e1677d94f5a611c2a86098773" name="a7498878e1677d94f5a611c2a86098773"></a>enum &#160;</td><td class="memItemRight"><a class="el" href="#a7498878e1677d94f5a611c2a86098773">WidgetType</a> { <b>WTMin</b> = 1
+, <b>WTWindow</b> = 1
+, <b>WTMenu</b> = 2
+, <b>WTMax</b> = 2
+ }</td></tr>
+<tr class="memdesc:a7498878e1677d94f5a611c2a86098773"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register of widget types. <br /></td></tr>
+<tr class="memitem:a171b19903f4667ff426a0594a74d845a" id="r_a171b19903f4667ff426a0594a74d845a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a171b19903f4667ff426a0594a74d845a">LightType</a> { <a class="el" href="#a171b19903f4667ff426a0594a74d845aab04a8341537fac392bfd17776491d03c">Directional</a>
+ }</td></tr>
+<tr class="memdesc:a171b19903f4667ff426a0594a74d845a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The type of a light.  <a href="#a171b19903f4667ff426a0594a74d845a">More...</a><br /></td></tr>
 <tr class="memitem:acde3217ed6518c41781f2df782d764c2" id="r_acde3217ed6518c41781f2df782d764c2"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#acde3217ed6518c41781f2df782d764c2">BlendMode</a> { <b>Normal</b>
 , <b>Stamp</b>
  }</td></tr>
@@ -354,7 +389,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a2cfdfdade2c8b65d66a2bbade34d88a7afe09cd7df12e3ab4ab5d44e7328e80e8">Reverse</a> = 1
 , <a class="el" href="#a2cfdfdade2c8b65d66a2bbade34d88a7a253e45541b3844da750898e16fa094f7">PingPong</a> = 2
  }</td></tr>
-<tr class="memdesc:a2cfdfdade2c8b65d66a2bbade34d88a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The order in which a <a class="el" href="classcraft_1_1_ply_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">PlySprite</a> animation shows its frames.  <a href="#a2cfdfdade2c8b65d66a2bbade34d88a7">More...</a><br /></td></tr>
+<tr class="memdesc:a2cfdfdade2c8b65d66a2bbade34d88a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The order in which a <a class="el" href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">LayeredSprite</a> animation shows its frames.  <a href="#a2cfdfdade2c8b65d66a2bbade34d88a7">More...</a><br /></td></tr>
 <tr class="memitem:a54dadec1cabcefdc7d30c694ebbe5c9a" id="r_a54dadec1cabcefdc7d30c694ebbe5c9a"><td class="memItemLeft"><a id="a54dadec1cabcefdc7d30c694ebbe5c9a" name="a54dadec1cabcefdc7d30c694ebbe5c9a"></a>enum class &#160;</td><td class="memItemRight"><a class="el" href="#a54dadec1cabcefdc7d30c694ebbe5c9a">TextAlign</a> { <b>left</b>
 , <b>right</b>
 , <b>center</b>
@@ -384,17 +419,6 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#aca3c0a19d2f0a788f5584f993a7a5d38a278f9a3d3077c522e71022e302b9e0e4">Palette</a> = 128
 <br />
  }</td></tr>
-<tr class="memitem:a4821b3de6b365774de9fa946c560a546" id="r_a4821b3de6b365774de9fa946c560a546"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a4821b3de6b365774de9fa946c560a546">InputType</a> { <br />
-&#160;&#160;<a class="el" href="#a4821b3de6b365774de9fa946c560a546a4eb63c27325d4162f66d32ee9bdc65f9">button1</a> = 1
-, <a class="el" href="#a4821b3de6b365774de9fa946c560a546a8bcee3c0a4d9800b7177366127f8ea05">button3</a> = 3
-, <a class="el" href="#a4821b3de6b365774de9fa946c560a546a851d7fd7fda69f4a930cf340d01aaa08">dpad1</a> = 5
-, <a class="el" href="#a4821b3de6b365774de9fa946c560a546a94b7026b9c6bec45099955b638c389cd">dpad2</a> = 6
-, <br />
-&#160;&#160;<a class="el" href="#a4821b3de6b365774de9fa946c560a546a3bd969bc315df0a058e58c6efad83a32">joy1</a> = 7
-, <a class="el" href="#a4821b3de6b365774de9fa946c560a546a7ae795722e64b5642d5153ff3cb1edce">joy2</a> = 8
-<br />
- }</td></tr>
-<tr class="memdesc:a4821b3de6b365774de9fa946c560a546"><td class="mdescLeft">&#160;</td><td class="mdescRight">The preset input modes that can be passed to <a class="el" href="classcraft_1_1_input.html#a6ec5eb6584305fcc6e7085dcd024df56">Input::setMode</a>.  <a href="#a4821b3de6b365774de9fa946c560a546">More...</a><br /></td></tr>
 <tr class="memitem:a0723014539fd0098443314556d356e29" id="r_a0723014539fd0098443314556d356e29"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a0723014539fd0098443314556d356e29">ClickType</a> { <br />
 &#160;&#160;<a class="el" href="#a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8">none</a> = 0
 , <a class="el" href="#a0723014539fd0098443314556d356e29aa8affc088cbca89fa20dbd98c91362e4">click</a> = 1
@@ -407,38 +431,37 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a0723014539fd0098443314556d356e29a74e8333ad11685ff3bdae589c8f6e34d">down</a> = 10
 , <br />
 &#160;&#160;<a class="el" href="#a0723014539fd0098443314556d356e29a46c48bec0d282018b9d167eef7711b2c">up</a> = 11
-, <a class="el" href="#a0723014539fd0098443314556d356e29a3734a903022249b3010be1897042568e">move</a> = 20
-, <a class="el" href="#a0723014539fd0098443314556d356e29a674968039a42984fbbc960666b0d35a5">move_positive</a> = 21
-, <a class="el" href="#a0723014539fd0098443314556d356e29a9ea6b0f155619621a1c4f9dd8b27c94d">move_negative</a> = 22
-, <br />
-&#160;&#160;<a class="el" href="#a0723014539fd0098443314556d356e29a123fead50246387983ee340507115ef4">release</a> = 30
 <br />
  }</td></tr>
-<tr class="memdesc:a0723014539fd0098443314556d356e29"><td class="mdescLeft">&#160;</td><td class="mdescRight">The actions of a button or analogue input that can be mapped to an event.  <a href="#a0723014539fd0098443314556d356e29">More...</a><br /></td></tr>
-<tr class="memitem:a8911c82b156b1ad3eaedd2cf6d1e4cfa" id="r_a8911c82b156b1ad3eaedd2cf6d1e4cfa"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a8911c82b156b1ad3eaedd2cf6d1e4cfa">PinType</a> { <a class="el" href="#a8911c82b156b1ad3eaedd2cf6d1e4cfaae0e1d64fdac4188f087c4d44060de65e">digital</a>
-, <a class="el" href="#a8911c82b156b1ad3eaedd2cf6d1e4cfaa241456c3257c022dc8ad3b3f4d2e65e6">digitalNC</a>
-, <a class="el" href="#a8911c82b156b1ad3eaedd2cf6d1e4cfaa02c9adc0d63e270f7ea08ef4008e81bf">analog</a>
-, <a class="el" href="#a8911c82b156b1ad3eaedd2cf6d1e4cfaa6c6dcee7ace398864bc666f826466408">analog_mid</a>
- }</td></tr>
-<tr class="memdesc:a8911c82b156b1ad3eaedd2cf6d1e4cfa"><td class="mdescLeft">&#160;</td><td class="mdescRight">The electrical type of an input pin.  <a href="#a8911c82b156b1ad3eaedd2cf6d1e4cfa">More...</a><br /></td></tr>
-<tr class="memitem:ac3878a2c2fa62a44e3742329883dda05" id="r_ac3878a2c2fa62a44e3742329883dda05"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ac3878a2c2fa62a44e3742329883dda05">PinState</a> { <br />
-&#160;&#160;<a class="el" href="#ac3878a2c2fa62a44e3742329883dda05af139cff62702f06f35fae2c56d87c771">psRest</a>
-, <a class="el" href="#ac3878a2c2fa62a44e3742329883dda05aecd7df678a9acd898e05ad86f549156e">psDown1DB</a>
-, <a class="el" href="#ac3878a2c2fa62a44e3742329883dda05ab21ee3d31004bba9f36ebb89fc1d66d5">psDown1</a>
-, <a class="el" href="#ac3878a2c2fa62a44e3742329883dda05a940d2d145374826c0aa4593f45b494f0">psUp1DB</a>
+<tr class="memdesc:a0723014539fd0098443314556d356e29"><td class="mdescLeft">&#160;</td><td class="mdescRight">The actions of a button that can be mapped to an event.  <a href="#a0723014539fd0098443314556d356e29">More...</a><br /></td></tr>
+<tr class="memitem:a5436883b61fa1209dc996f84521702f3" id="r_a5436883b61fa1209dc996f84521702f3"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a5436883b61fa1209dc996f84521702f3">MoveType</a> { <br />
+&#160;&#160;<a class="el" href="#a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8">none</a> = 0
+, <a class="el" href="#a5436883b61fa1209dc996f84521702f3a3734a903022249b3010be1897042568e">move</a> = 1
+, <a class="el" href="#a5436883b61fa1209dc996f84521702f3a674968039a42984fbbc960666b0d35a5">move_positive</a> = 2
+, <a class="el" href="#a5436883b61fa1209dc996f84521702f3a9ea6b0f155619621a1c4f9dd8b27c94d">move_negative</a> = 3
 , <br />
-&#160;&#160;<a class="el" href="#ac3878a2c2fa62a44e3742329883dda05a076fec0efad338cddc68b99006de053e">psUp1</a>
-, <a class="el" href="#ac3878a2c2fa62a44e3742329883dda05a8d6cbf938d1f410fafb88c5338677c7d">psPress1DB</a>
-, <a class="el" href="#ac3878a2c2fa62a44e3742329883dda05a94e45be67ed676a68bb6e87af2187f3c">psDown2DB</a>
-, <a class="el" href="#ac3878a2c2fa62a44e3742329883dda05a0ded41f37bf9d5f4aab0e01fae3f24d6">psDown2</a>
-, <br />
-&#160;&#160;<a class="el" href="#ac3878a2c2fa62a44e3742329883dda05af04f4e2db9a9e7414b0872d6661f4e14">psUp2DB</a>
-, <a class="el" href="#ac3878a2c2fa62a44e3742329883dda05a0f7b76fe200ce9b35737e1011b618690">psPress2DB</a>
-, <a class="el" href="#ac3878a2c2fa62a44e3742329883dda05a143942c4263fcb2e0c3b0091a72f34da">psHold</a>
-, <a class="el" href="#ac3878a2c2fa62a44e3742329883dda05a2be009a5700524174d00a8cdfc41863f">psLastDB</a>
+&#160;&#160;<a class="el" href="#a5436883b61fa1209dc996f84521702f3a123fead50246387983ee340507115ef4">release</a> = 4
 <br />
  }</td></tr>
-<tr class="memdesc:ac3878a2c2fa62a44e3742329883dda05"><td class="mdescLeft">&#160;</td><td class="mdescRight">The states of a digital pin while <a class="el" href="classcraft_1_1_input.html#ad8f03022bd2d6d9fb7c47920914fb23f">Input::update</a> detects clicks, presses and holds.  <a href="#ac3878a2c2fa62a44e3742329883dda05">More...</a><br /></td></tr>
+<tr class="memdesc:a5436883b61fa1209dc996f84521702f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The actions of an axis that can be mapped to an event.  <a href="#a5436883b61fa1209dc996f84521702f3">More...</a><br /></td></tr>
+<tr class="memitem:a032206e8e0534ceb9fe9855ef0675fb3" id="r_a032206e8e0534ceb9fe9855ef0675fb3"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3">ButtonState</a> { <br />
+&#160;&#160;<a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3af139cff62702f06f35fae2c56d87c771">psRest</a>
+, <a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3aecd7df678a9acd898e05ad86f549156e">psDown1DB</a>
+, <a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3ab21ee3d31004bba9f36ebb89fc1d66d5">psDown1</a>
+, <a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3a940d2d145374826c0aa4593f45b494f0">psUp1DB</a>
+, <br />
+&#160;&#160;<a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3a076fec0efad338cddc68b99006de053e">psUp1</a>
+, <a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3a8d6cbf938d1f410fafb88c5338677c7d">psPress1DB</a>
+, <a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3a94e45be67ed676a68bb6e87af2187f3c">psDown2DB</a>
+, <a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3a0ded41f37bf9d5f4aab0e01fae3f24d6">psDown2</a>
+, <br />
+&#160;&#160;<a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3af04f4e2db9a9e7414b0872d6661f4e14">psUp2DB</a>
+, <a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3a0f7b76fe200ce9b35737e1011b618690">psPress2DB</a>
+, <a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3a143942c4263fcb2e0c3b0091a72f34da">psHold</a>
+, <a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3a2be009a5700524174d00a8cdfc41863f">psLastDB</a>
+<br />
+ }</td></tr>
+<tr class="memdesc:a032206e8e0534ceb9fe9855ef0675fb3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The states of a button while <a class="el" href="classcraft_1_1_input.html#ad8f03022bd2d6d9fb7c47920914fb23f">Input::update</a> detects clicks, presses and holds.  <a href="#a032206e8e0534ceb9fe9855ef0675fb3">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -446,6 +469,68 @@ Functions</h2></td></tr>
 template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a156442b985e3673b0f2ef0414ee89a38 template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><b>swap</b> (T &amp;a, T &amp;b)</td></tr>
 <tr class="memdesc:a156442b985e3673b0f2ef0414ee89a38"><td class="mdescLeft">&#160;</td><td class="mdescRight">Swap two values. <br /></td></tr>
+<tr class="memitem:a0f058103a0767aadf55bcb96c8d49c68" id="r_a0f058103a0767aadf55bcb96c8d49c68"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0f058103a0767aadf55bcb96c8d49c68">easeNone</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a0f058103a0767aadf55bcb96c8d49c68"><td class="mdescLeft">&#160;</td><td class="mdescRight">No easing: returns p unchanged, so the value changes at a constant rate.  <br /></td></tr>
+<tr class="memitem:ac529322b77a5d53f6a16fdaa2194fc85" id="r_ac529322b77a5d53f6a16fdaa2194fc85"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac529322b77a5d53f6a16fdaa2194fc85">quadraticEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:ac529322b77a5d53f6a16fdaa2194fc85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quadratic ease in: p^2. The change starts slowly and gets faster.  <br /></td></tr>
+<tr class="memitem:a97c12347db7269a961f57391c3df6e19" id="r_a97c12347db7269a961f57391c3df6e19"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a97c12347db7269a961f57391c3df6e19">quadraticEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a97c12347db7269a961f57391c3df6e19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quadratic ease out: -p^2 + 2p. The change starts fast and gets slower.  <br /></td></tr>
+<tr class="memitem:abdad49e51dea2c015519efaff437b66e" id="r_abdad49e51dea2c015519efaff437b66e"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#abdad49e51dea2c015519efaff437b66e">quadraticEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:abdad49e51dea2c015519efaff437b66e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quadratic ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
+<tr class="memitem:a81200b876fc1a4b8b30bfa3b2e493751" id="r_a81200b876fc1a4b8b30bfa3b2e493751"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a81200b876fc1a4b8b30bfa3b2e493751">cubicEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a81200b876fc1a4b8b30bfa3b2e493751"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cubic ease in: p^3. The change starts slowly and gets faster.  <br /></td></tr>
+<tr class="memitem:ab55613c1274e0d0ab3e994a513e4f8a6" id="r_ab55613c1274e0d0ab3e994a513e4f8a6"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab55613c1274e0d0ab3e994a513e4f8a6">cubicEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:ab55613c1274e0d0ab3e994a513e4f8a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cubic ease out: (p - 1)^3 + 1. The change starts fast and gets slower.  <br /></td></tr>
+<tr class="memitem:ad8ad81985defd490564d0bf1a7ce4f0a" id="r_ad8ad81985defd490564d0bf1a7ce4f0a"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad8ad81985defd490564d0bf1a7ce4f0a">cubicEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:ad8ad81985defd490564d0bf1a7ce4f0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cubic ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
+<tr class="memitem:ae0529200f8f1c74e2368125b3ec73ffd" id="r_ae0529200f8f1c74e2368125b3ec73ffd"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae0529200f8f1c74e2368125b3ec73ffd">quarticEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:ae0529200f8f1c74e2368125b3ec73ffd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quartic ease in: p^4. The change starts slowly and gets faster.  <br /></td></tr>
+<tr class="memitem:aa1aae9e37bf44f645475e7034b287cd1" id="r_aa1aae9e37bf44f645475e7034b287cd1"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa1aae9e37bf44f645475e7034b287cd1">quarticEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:aa1aae9e37bf44f645475e7034b287cd1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quartic ease out: 1 - (p - 1)^4. The change starts fast and gets slower.  <br /></td></tr>
+<tr class="memitem:a47b2976223e5a4fcc062231099686b3b" id="r_a47b2976223e5a4fcc062231099686b3b"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a47b2976223e5a4fcc062231099686b3b">quarticEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a47b2976223e5a4fcc062231099686b3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quartic ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
+<tr class="memitem:a5996bdfba3ba7db5a7db06212fd69537" id="r_a5996bdfba3ba7db5a7db06212fd69537"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5996bdfba3ba7db5a7db06212fd69537">quinticEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a5996bdfba3ba7db5a7db06212fd69537"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quintic ease in: p^5. The change starts slowly and gets faster.  <br /></td></tr>
+<tr class="memitem:a86d7a03a377d9eb5bb211eb425b00ec8" id="r_a86d7a03a377d9eb5bb211eb425b00ec8"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a86d7a03a377d9eb5bb211eb425b00ec8">quinticEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a86d7a03a377d9eb5bb211eb425b00ec8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quintic ease out: (p - 1)^5 + 1. The change starts fast and gets slower.  <br /></td></tr>
+<tr class="memitem:a2a9cc872e4b8613541c0f87ff6317f65" id="r_a2a9cc872e4b8613541c0f87ff6317f65"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2a9cc872e4b8613541c0f87ff6317f65">quinticEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a2a9cc872e4b8613541c0f87ff6317f65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quintic ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
+<tr class="memitem:a35ae11a6ea88cb4b55cad40edb49b0b1" id="r_a35ae11a6ea88cb4b55cad40edb49b0b1"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a35ae11a6ea88cb4b55cad40edb49b0b1">sineEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a35ae11a6ea88cb4b55cad40edb49b0b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sine ease in: sin((p - 1) * PI/2) + 1. The change starts slowly and gets faster.  <br /></td></tr>
+<tr class="memitem:ac78a79f1f12a2e20668061a9fbf475e0" id="r_ac78a79f1f12a2e20668061a9fbf475e0"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac78a79f1f12a2e20668061a9fbf475e0">sineEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:ac78a79f1f12a2e20668061a9fbf475e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sine ease out: sin(p * PI/2). The change starts fast and gets slower.  <br /></td></tr>
+<tr class="memitem:a35836cacbe19ed27acb1d06b3dd26387" id="r_a35836cacbe19ed27acb1d06b3dd26387"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a35836cacbe19ed27acb1d06b3dd26387">sineEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a35836cacbe19ed27acb1d06b3dd26387"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sine ease in and out: 0.5 * (1 - cos(p * PI)). The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
+<tr class="memitem:ac7453aed0b98385ec7bdaa8c9618b6c6" id="r_ac7453aed0b98385ec7bdaa8c9618b6c6"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac7453aed0b98385ec7bdaa8c9618b6c6">circularEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:ac7453aed0b98385ec7bdaa8c9618b6c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Circular ease in: 1 - sqrt(1 - p^2). The change starts slowly and gets faster.  <br /></td></tr>
+<tr class="memitem:a24b1901dbf61251c2dc272e835811fa2" id="r_a24b1901dbf61251c2dc272e835811fa2"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a24b1901dbf61251c2dc272e835811fa2">circularEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a24b1901dbf61251c2dc272e835811fa2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Circular ease out: sqrt((2 - p) * p). The change starts fast and gets slower.  <br /></td></tr>
+<tr class="memitem:a2db3025eff9461010e979d04553cfaa5" id="r_a2db3025eff9461010e979d04553cfaa5"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2db3025eff9461010e979d04553cfaa5">circularEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a2db3025eff9461010e979d04553cfaa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Circular ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
+<tr class="memitem:a05347741c7fda3162cb9022155ad57ae" id="r_a05347741c7fda3162cb9022155ad57ae"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a05347741c7fda3162cb9022155ad57ae">exponentialEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a05347741c7fda3162cb9022155ad57ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exponential ease in: 2^(10 * (p - 1)), and 0 when p is 0. The change starts slowly and gets faster.  <br /></td></tr>
+<tr class="memitem:a74075a7dfce0b1e869cb690d01c580b0" id="r_a74075a7dfce0b1e869cb690d01c580b0"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a74075a7dfce0b1e869cb690d01c580b0">exponentialEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a74075a7dfce0b1e869cb690d01c580b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exponential ease out: 1 - 2^(-10 * p), and 1 when p is 1. The change starts fast and gets slower.  <br /></td></tr>
+<tr class="memitem:aebbbcfd1a2d490aa62c66add0a99cc82" id="r_aebbbcfd1a2d490aa62c66add0a99cc82"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#aebbbcfd1a2d490aa62c66add0a99cc82">exponentialEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:aebbbcfd1a2d490aa62c66add0a99cc82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exponential ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
+<tr class="memitem:af7ed599ce1f7f41ad3a9ba94abf4fb30" id="r_af7ed599ce1f7f41ad3a9ba94abf4fb30"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#af7ed599ce1f7f41ad3a9ba94abf4fb30">elasticEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:af7ed599ce1f7f41ad3a9ba94abf4fb30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Elastic ease in: sin(13 * PI/2 * p) * 2^(10 * (p - 1)). The value moves above and below 0 by an increasing amount, then goes to 1.  <br /></td></tr>
+<tr class="memitem:aa456d98f592cbf67a9c2a2ec6eccff8b" id="r_aa456d98f592cbf67a9c2a2ec6eccff8b"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa456d98f592cbf67a9c2a2ec6eccff8b">elasticEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:aa456d98f592cbf67a9c2a2ec6eccff8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Elastic ease out: sin(-13 * PI/2 * (p + 1)) * 2^(-10 * p) + 1. The value goes past 1, then moves above and below 1 by a decreasing amount.  <br /></td></tr>
+<tr class="memitem:ab923da5e156ceb8d350d3bae76c9a710" id="r_ab923da5e156ceb8d350d3bae76c9a710"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab923da5e156ceb8d350d3bae76c9a710">elasticEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:ab923da5e156ceb8d350d3bae76c9a710"><td class="mdescLeft">&#160;</td><td class="mdescRight">Elastic ease in and out. The value moves above and below 0 in the first half and above and below 1 in the second half.  <br /></td></tr>
+<tr class="memitem:a1eedd2604844107210dcceef0bc42c30" id="r_a1eedd2604844107210dcceef0bc42c30"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1eedd2604844107210dcceef0bc42c30">backEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a1eedd2604844107210dcceef0bc42c30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Back ease in: p^3 - p * sin(p * PI). The value first goes below 0, then rises to 1.  <br /></td></tr>
+<tr class="memitem:ad82ae37ed7419643bf36d072c22c745d" id="r_ad82ae37ed7419643bf36d072c22c745d"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad82ae37ed7419643bf36d072c22c745d">backEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:ad82ae37ed7419643bf36d072c22c745d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Back ease out. The value rises above 1, then returns to 1.  <br /></td></tr>
+<tr class="memitem:a8e3adc380fef4c387fdb63ccba23bf71" id="r_a8e3adc380fef4c387fdb63ccba23bf71"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8e3adc380fef4c387fdb63ccba23bf71">backEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a8e3adc380fef4c387fdb63ccba23bf71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Back ease in and out. The value goes below 0 in the first half and above 1 in the second half.  <br /></td></tr>
+<tr class="memitem:aae978d146f991186942f3f2f40e867f9" id="r_aae978d146f991186942f3f2f40e867f9"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#aae978d146f991186942f3f2f40e867f9">bounceEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:aae978d146f991186942f3f2f40e867f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bounce ease in: 1 - bounceEaseOut(1 - p). The value leaves 0 and returns to 0 three times, by a larger amount each time, then rises to 1.  <br /></td></tr>
+<tr class="memitem:aa472692add0f14cf4bb6fd35d2a33116" id="r_aa472692add0f14cf4bb6fd35d2a33116"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa472692add0f14cf4bb6fd35d2a33116">bounceEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:aa472692add0f14cf4bb6fd35d2a33116"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bounce ease out, made of four parabola segments. The value reaches 1 four times. After each of the first three times it drops below 1 by a smaller amount.  <br /></td></tr>
+<tr class="memitem:a99b22ad0f07c1075e449fea17052bf8f" id="r_a99b22ad0f07c1075e449fea17052bf8f"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a99b22ad0f07c1075e449fea17052bf8f">bounceEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
+<tr class="memdesc:a99b22ad0f07c1075e449fea17052bf8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bounce ease in and out: bounceEaseIn for the first half and bounceEaseOut for the second half, each scaled to half of the range.  <br /></td></tr>
 <tr class="memitem:a9e7c442c08327fdd210ad2e06d309267" id="r_a9e7c442c08327fdd210ad2e06d309267"><td class="memItemLeft"><a class="el" href="#a0715f25cdbba29759526a8dd3a2e3ce9">accessBits</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9e7c442c08327fdd210ad2e06d309267">getAccessorForBits</a> (uint8_t bits)</td></tr>
 <tr class="memdesc:a9e7c442c08327fdd210ad2e06d309267"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the Accessor function for the required number of bits.  <br /></td></tr>
 <tr class="memitem:af9d33bec476a94e71bdc7d5206b016af" id="r_af9d33bec476a94e71bdc7d5206b016af"><td class="memItemLeft">uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#af9d33bec476a94e71bdc7d5206b016af">get32bits</a> (uint8_t *p, uint32_t i)</td></tr>
@@ -468,7 +553,6 @@ template&lt;typename T&gt; </td></tr>
 <tr class="memdesc:a8931830a7c0ad86378800a88746125fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read one pixel of a pixmap that has a palette.  <br /></td></tr>
 <tr class="memitem:a8d50019c252a4dd5b45b22666377bf9d" id="r_a8d50019c252a4dd5b45b22666377bf9d"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a8d50019c252a4dd5b45b22666377bf9d">compareDisplayObjectByPosition</a> (<a class="el" href="classcraft_1_1_display_object.html">DisplayObject</a> *a, <a class="el" href="classcraft_1_1_display_object.html">DisplayObject</a> *b)</td></tr>
 <tr class="memitem:ac59fe58d62faf732bb530c4d95c465a4" id="r_ac59fe58d62faf732bb530c4d95c465a4"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ac59fe58d62faf732bb530c4d95c465a4">compareDisplayObjectByDepth</a> (<a class="el" href="classcraft_1_1_display_object.html">DisplayObject</a> *a, <a class="el" href="classcraft_1_1_display_object.html">DisplayObject</a> *b)</td></tr>
-<tr class="memitem:ab2f06e1162de48556756b64c047bb872" id="r_ab2f06e1162de48556756b64c047bb872"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab2f06e1162de48556756b64c047bb872">beginLine</a> (<a class="el" href="classcraft_1_1_glyph_info.html">GlyphInfo</a> *glyph, int16_t y)</td></tr>
 <tr class="memitem:a2ee74b357ff71c1f731bd13bc3be4de2" id="r_a2ee74b357ff71c1f731bd13bc3be4de2"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2ee74b357ff71c1f731bd13bc3be4de2">pixelFormatHasAlpha</a> (<a class="el" href="#aca3c0a19d2f0a788f5584f993a7a5d38">PixelFormat</a> pixelFormat)</td></tr>
 <tr class="memitem:a35ca8d95be43fa72c2961074aa2ea558" id="r_a35ca8d95be43fa72c2961074aa2ea558"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a35ca8d95be43fa72c2961074aa2ea558">pixelFormatBitWidth</a> (<a class="el" href="#aca3c0a19d2f0a788f5584f993a7a5d38">PixelFormat</a> pixelFormat)</td></tr>
 <tr class="memitem:a226cf42a1c317f829947cec4369d2183" id="r_a226cf42a1c317f829947cec4369d2183"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a226cf42a1c317f829947cec4369d2183">pixelFormatByteWidth</a> (<a class="el" href="#aca3c0a19d2f0a788f5584f993a7a5d38">PixelFormat</a> pixelFormat)</td></tr>
@@ -547,6 +631,9 @@ template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a831d0a773f1fe91523e9d8f1ce77ec82" id="r_a831d0a773f1fe91523e9d8f1ce77ec82"><td class="memItemLeft"><a class="el" href="#a61653b7469753277e18540a675c48752">access8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a831d0a773f1fe91523e9d8f1ce77ec82">getAccessor8888</a> (<a class="el" href="#aca3c0a19d2f0a788f5584f993a7a5d38">PixelFormat</a> pixelFormat)</td></tr>
 <tr class="memitem:aee0b230d3034cc9e75024c60196b20b3" id="r_aee0b230d3034cc9e75024c60196b20b3"><td class="memItemLeft"><a class="el" href="#a513465efdcc0aec52e0a5522aa0bda2a">alpha_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#aee0b230d3034cc9e75024c60196b20b3">alphaClamp</a> (<a class="el" href="#a513465efdcc0aec52e0a5522aa0bda2a">alpha_t</a> a)</td></tr>
 <tr class="memitem:a9657fcb3c0e9d635db223965aa41d508" id="r_a9657fcb3c0e9d635db223965aa41d508"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a9657fcb3c0e9d635db223965aa41d508">alpha8bit</a> (<a class="el" href="#a513465efdcc0aec52e0a5522aa0bda2a">alpha_t</a> a)</td></tr>
+<tr class="memitem:adb99c3c2ea8f67e184665dd5ec03dae9" id="r_adb99c3c2ea8f67e184665dd5ec03dae9"><td class="memItemLeft"><a class="el" href="#a513465efdcc0aec52e0a5522aa0bda2a">alpha_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#adb99c3c2ea8f67e184665dd5ec03dae9">alphaFloat</a> (uint8_t a)</td></tr>
+<tr class="memitem:aed3057ec5ac701a5686593cfd916d820" id="r_aed3057ec5ac701a5686593cfd916d820"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#aed3057ec5ac701a5686593cfd916d820">alphaMultiply</a> (uint8_t a, uint8_t b)</td></tr>
+<tr class="memitem:ae230381ab6a0a4ceafb1747c7b573f57" id="r_ae230381ab6a0a4ceafb1747c7b573f57"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#ae230381ab6a0a4ceafb1747c7b573f57">alphaUnion</a> (uint8_t a, uint8_t b)</td></tr>
 <tr class="memitem:a1fbe275904ee03c55d7c384f30663a90" id="r_a1fbe275904ee03c55d7c384f30663a90"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1fbe275904ee03c55d7c384f30663a90">toRGBA</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> color, uint8_t &amp;r, uint8_t &amp;g, uint8_t &amp;b, uint8_t &amp;a)</td></tr>
 <tr class="memitem:aa7780482bfcb3232796ebb2508e29780" id="r_aa7780482bfcb3232796ebb2508e29780"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa7780482bfcb3232796ebb2508e29780">toRGB</a> (<a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> color, uint8_t &amp;r, uint8_t &amp;g, uint8_t &amp;b)</td></tr>
 <tr class="memitem:afea9fe76f6d350901e4d3ff8b24a147e" id="r_afea9fe76f6d350901e4d3ff8b24a147e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afea9fe76f6d350901e4d3ff8b24a147e">toRGB</a> (<a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a> color, uint8_t &amp;r, uint8_t &amp;g, uint8_t &amp;b)</td></tr>
@@ -563,6 +650,7 @@ template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a70ce62c611ffd3e83f1354c109b73582" id="r_a70ce62c611ffd3e83f1354c109b73582"><td class="memItemLeft"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a>&#160;</td><td class="memItemRight"><a class="el" href="#a70ce62c611ffd3e83f1354c109b73582">to565</a> (uint8_t r, uint8_t g, uint8_t b)</td></tr>
 <tr class="memitem:a9d2abb30c851b28e2241f603bc22c64b" id="r_a9d2abb30c851b28e2241f603bc22c64b"><td class="memItemLeft"><a class="el" href="#acb8e51fb68d776f740437b8755cf056d">color8565</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9d2abb30c851b28e2241f603bc22c64b">to8565</a> (uint8_t r, uint8_t g, uint8_t b, uint8_t a)</td></tr>
 <tr class="memitem:a37b88685b91f21117f77972fc26d8607" id="r_a37b88685b91f21117f77972fc26d8607"><td class="memItemLeft"><a class="el" href="#a3bb478f41b15c6cf61df3d04a1366fec">color5565</a>&#160;</td><td class="memItemRight"><a class="el" href="#a37b88685b91f21117f77972fc26d8607">to5565</a> (uint8_t r, uint8_t g, uint8_t b, uint8_t a)</td></tr>
+<tr class="memitem:a2965f9b371af350450f20febceddb0a8" id="r_a2965f9b371af350450f20febceddb0a8"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a2965f9b371af350450f20febceddb0a8">to565Swapped</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c)</td></tr>
 <tr class="memitem:aca4196f70f9324e790dc0dc5be91114d" id="r_aca4196f70f9324e790dc0dc5be91114d"><td class="memItemLeft"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a>&#160;</td><td class="memItemRight"><a class="el" href="#aca4196f70f9324e790dc0dc5be91114d">to565a8</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, uint8_t &amp;alpha)</td></tr>
 <tr class="memitem:ad120d2bbfa0cfcce646bb9621682fbc4" id="r_ad120d2bbfa0cfcce646bb9621682fbc4"><td class="memItemLeft"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad120d2bbfa0cfcce646bb9621682fbc4">to565a5</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, uint8_t &amp;alpha)</td></tr>
 <tr class="memitem:ab1ac734af7b6a9c279ccea9e2fcc6ef5" id="r_ab1ac734af7b6a9c279ccea9e2fcc6ef5"><td class="memItemLeft"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab1ac734af7b6a9c279ccea9e2fcc6ef5">to565</a> (<a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> c)</td></tr>
@@ -601,11 +689,19 @@ template&lt;typename T&gt; </td></tr>
 <tr class="memitem:aa26abcc3fd92e9ef2f2f94a292fb12bc" id="r_aa26abcc3fd92e9ef2f2f94a292fb12bc"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa26abcc3fd92e9ef2f2f94a292fb12bc">to8888</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> h, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> s, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> v)</td></tr>
 <tr class="memitem:a154e1d96eccfb13392613bbd44630c44" id="r_a154e1d96eccfb13392613bbd44630c44"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a154e1d96eccfb13392613bbd44630c44">toHSV</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> &amp;h, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> &amp;s, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> &amp;v)</td></tr>
 <tr class="memdesc:a154e1d96eccfb13392613bbd44630c44"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert an 8888 color value to HSV.  <br /></td></tr>
-<tr class="memitem:a1ffa6d27f288c2f9f0cd0dbd139ebacf" id="r_a1ffa6d27f288c2f9f0cd0dbd139ebacf"><td class="memItemLeft"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1ffa6d27f288c2f9f0cd0dbd139ebacf">blend888</a> (<a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> fg, <a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> bg, <a class="el" href="#a513465efdcc0aec52e0a5522aa0bda2a">alpha_t</a> alpha)</td></tr>
-<tr class="memitem:a296bd2c1a5ba9671a528baeceac52dbf" id="r_a296bd2c1a5ba9671a528baeceac52dbf"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a296bd2c1a5ba9671a528baeceac52dbf">blend8888</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> fg, <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> bg, <a class="el" href="#a513465efdcc0aec52e0a5522aa0bda2a">alpha_t</a> alpha)</td></tr>
 <tr class="memitem:a1abf36263241c7afe557eddba8797b63" id="r_a1abf36263241c7afe557eddba8797b63"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1abf36263241c7afe557eddba8797b63">prepare888</a> (<a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> c, uint32_t &amp;rb, uint32_t &amp;g)</td></tr>
 <tr class="memitem:a4dd97461471f0a8704819ccb85095e15" id="r_a4dd97461471f0a8704819ccb85095e15"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4dd97461471f0a8704819ccb85095e15">prepareRGB</a> (uint8_t r, uint8_t g, uint8_t b, uint32_t &amp;orb, uint32_t &amp;og)</td></tr>
 <tr class="memitem:a48122b8a1519540d87c195ed973b28c7" id="r_a48122b8a1519540d87c195ed973b28c7"><td class="memItemLeft"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a48122b8a1519540d87c195ed973b28c7">blendPrepared888</a> (uint32_t preparedRB, uint32_t preparedG, <a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> bg, uint8_t alpha)</td></tr>
+<tr class="memitem:a87d4f6c30fb1cafae80a6d7e02fb7015" id="r_a87d4f6c30fb1cafae80a6d7e02fb7015"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a87d4f6c30fb1cafae80a6d7e02fb7015">multiplyAlpha</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, uint8_t alpha)</td></tr>
+<tr class="memitem:ace2cd5ddb99a09de666c12ad50e869f2" id="r_ace2cd5ddb99a09de666c12ad50e869f2"><td class="memItemLeft"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a>&#160;</td><td class="memItemRight"><a class="el" href="#ace2cd5ddb99a09de666c12ad50e869f2">blendOver888</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> fg, <a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> bg)</td></tr>
+<tr class="memitem:a5109c3859463a9921664a7c4fd56e0ad" id="r_a5109c3859463a9921664a7c4fd56e0ad"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5109c3859463a9921664a7c4fd56e0ad">blendOver8888</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> fg, <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> bg)</td></tr>
+<tr class="memitem:aaa5c36bbc3b7fdb419b4b880f5c62d9a" id="r_aaa5c36bbc3b7fdb419b4b880f5c62d9a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aaa5c36bbc3b7fdb419b4b880f5c62d9a">blendSpanOver888</a> (<a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> *dst, const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *src, int32_t count)</td></tr>
+<tr class="memitem:ab40a2655f229c299d0dd92415e9d3141" id="r_ab40a2655f229c299d0dd92415e9d3141"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab40a2655f229c299d0dd92415e9d3141">blendSpanOver8888</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *dst, const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *src, int32_t count)</td></tr>
+<tr class="memitem:a1ffa6d27f288c2f9f0cd0dbd139ebacf" id="r_a1ffa6d27f288c2f9f0cd0dbd139ebacf"><td class="memItemLeft"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1ffa6d27f288c2f9f0cd0dbd139ebacf">blend888</a> (<a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> fg, <a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> bg, <a class="el" href="#a513465efdcc0aec52e0a5522aa0bda2a">alpha_t</a> alpha)</td></tr>
+<tr class="memitem:a296bd2c1a5ba9671a528baeceac52dbf" id="r_a296bd2c1a5ba9671a528baeceac52dbf"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a296bd2c1a5ba9671a528baeceac52dbf">blend8888</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> fg, <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> bg, <a class="el" href="#a513465efdcc0aec52e0a5522aa0bda2a">alpha_t</a> alpha)</td></tr>
+<tr class="memitem:a2cefc4f04236847849ebd0b3718474bb" id="r_a2cefc4f04236847849ebd0b3718474bb"><td class="memItemLeft"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2cefc4f04236847849ebd0b3718474bb">lerp888</a> (<a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> a, <a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> b, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> t)</td></tr>
+<tr class="memitem:ab5b843111c509d8df50ac80263b391e0" id="r_ab5b843111c509d8df50ac80263b391e0"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab5b843111c509d8df50ac80263b391e0">tintA8</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, <a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> t, uint8_t amount)</td></tr>
+<tr class="memitem:a4e5ca42ddde21f593547dfb2a65bf7b8" id="r_a4e5ca42ddde21f593547dfb2a65bf7b8"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4e5ca42ddde21f593547dfb2a65bf7b8">stamp</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, <a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> s)</td></tr>
 <tr class="memitem:aa79f49c53c40cbdfae6053f5db6ca8c1" id="r_aa79f49c53c40cbdfae6053f5db6ca8c1"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa79f49c53c40cbdfae6053f5db6ca8c1">tint</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> t, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> amount)</td></tr>
 <tr class="memdesc:aa79f49c53c40cbdfae6053f5db6ca8c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tint a color with another color The alpha of the orginal color is preserved.  <br /></td></tr>
 <tr class="memitem:a8ac02ce4e8eb92b2ae0d06944c14fd05" id="r_a8ac02ce4e8eb92b2ae0d06944c14fd05"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8ac02ce4e8eb92b2ae0d06944c14fd05">darken</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> amount)</td></tr>
@@ -624,68 +720,6 @@ template&lt;typename T&gt; </td></tr>
 <tr class="memdesc:a54512143e435b1fa55225aab8c40eb9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read one Grayscale4 pixel (4 bits) and convert it to 8-bit R, G and B components.  <br /></td></tr>
 <tr class="memitem:ab435dd7a51d3dc4d0fa59be0a026fec6" id="r_ab435dd7a51d3dc4d0fa59be0a026fec6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab435dd7a51d3dc4d0fa59be0a026fec6">get2asARGB</a> (uint8_t *p, uint8_t &amp;a, uint8_t &amp;r, uint8_t &amp;g, uint8_t &amp;b)</td></tr>
 <tr class="memdesc:ab435dd7a51d3dc4d0fa59be0a026fec6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read one Grayscale2 pixel (2 bits) and convert it to 8-bit R, G and B components.  <br /></td></tr>
-<tr class="memitem:a0f058103a0767aadf55bcb96c8d49c68" id="r_a0f058103a0767aadf55bcb96c8d49c68"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0f058103a0767aadf55bcb96c8d49c68">easeNone</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a0f058103a0767aadf55bcb96c8d49c68"><td class="mdescLeft">&#160;</td><td class="mdescRight">No easing: returns p unchanged, so the value changes at a constant rate.  <br /></td></tr>
-<tr class="memitem:ac529322b77a5d53f6a16fdaa2194fc85" id="r_ac529322b77a5d53f6a16fdaa2194fc85"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac529322b77a5d53f6a16fdaa2194fc85">quadraticEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:ac529322b77a5d53f6a16fdaa2194fc85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quadratic ease in: p^2. The change starts slowly and gets faster.  <br /></td></tr>
-<tr class="memitem:a97c12347db7269a961f57391c3df6e19" id="r_a97c12347db7269a961f57391c3df6e19"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a97c12347db7269a961f57391c3df6e19">quadraticEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a97c12347db7269a961f57391c3df6e19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quadratic ease out: -p^2 + 2p. The change starts fast and gets slower.  <br /></td></tr>
-<tr class="memitem:abdad49e51dea2c015519efaff437b66e" id="r_abdad49e51dea2c015519efaff437b66e"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#abdad49e51dea2c015519efaff437b66e">quadraticEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:abdad49e51dea2c015519efaff437b66e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quadratic ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
-<tr class="memitem:a81200b876fc1a4b8b30bfa3b2e493751" id="r_a81200b876fc1a4b8b30bfa3b2e493751"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a81200b876fc1a4b8b30bfa3b2e493751">cubicEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a81200b876fc1a4b8b30bfa3b2e493751"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cubic ease in: p^3. The change starts slowly and gets faster.  <br /></td></tr>
-<tr class="memitem:ab55613c1274e0d0ab3e994a513e4f8a6" id="r_ab55613c1274e0d0ab3e994a513e4f8a6"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab55613c1274e0d0ab3e994a513e4f8a6">cubicEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:ab55613c1274e0d0ab3e994a513e4f8a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cubic ease out: (p - 1)^3 + 1. The change starts fast and gets slower.  <br /></td></tr>
-<tr class="memitem:ad8ad81985defd490564d0bf1a7ce4f0a" id="r_ad8ad81985defd490564d0bf1a7ce4f0a"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad8ad81985defd490564d0bf1a7ce4f0a">cubicEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:ad8ad81985defd490564d0bf1a7ce4f0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cubic ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
-<tr class="memitem:ae0529200f8f1c74e2368125b3ec73ffd" id="r_ae0529200f8f1c74e2368125b3ec73ffd"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae0529200f8f1c74e2368125b3ec73ffd">quarticEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:ae0529200f8f1c74e2368125b3ec73ffd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quartic ease in: p^4. The change starts slowly and gets faster.  <br /></td></tr>
-<tr class="memitem:aa1aae9e37bf44f645475e7034b287cd1" id="r_aa1aae9e37bf44f645475e7034b287cd1"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa1aae9e37bf44f645475e7034b287cd1">quarticEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:aa1aae9e37bf44f645475e7034b287cd1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quartic ease out: 1 - (p - 1)^4. The change starts fast and gets slower.  <br /></td></tr>
-<tr class="memitem:a47b2976223e5a4fcc062231099686b3b" id="r_a47b2976223e5a4fcc062231099686b3b"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a47b2976223e5a4fcc062231099686b3b">quarticEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a47b2976223e5a4fcc062231099686b3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quartic ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
-<tr class="memitem:a5996bdfba3ba7db5a7db06212fd69537" id="r_a5996bdfba3ba7db5a7db06212fd69537"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5996bdfba3ba7db5a7db06212fd69537">quinticEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a5996bdfba3ba7db5a7db06212fd69537"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quintic ease in: p^5. The change starts slowly and gets faster.  <br /></td></tr>
-<tr class="memitem:a86d7a03a377d9eb5bb211eb425b00ec8" id="r_a86d7a03a377d9eb5bb211eb425b00ec8"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a86d7a03a377d9eb5bb211eb425b00ec8">quinticEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a86d7a03a377d9eb5bb211eb425b00ec8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quintic ease out: (p - 1)^5 + 1. The change starts fast and gets slower.  <br /></td></tr>
-<tr class="memitem:a2a9cc872e4b8613541c0f87ff6317f65" id="r_a2a9cc872e4b8613541c0f87ff6317f65"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2a9cc872e4b8613541c0f87ff6317f65">quinticEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a2a9cc872e4b8613541c0f87ff6317f65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quintic ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
-<tr class="memitem:a35ae11a6ea88cb4b55cad40edb49b0b1" id="r_a35ae11a6ea88cb4b55cad40edb49b0b1"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a35ae11a6ea88cb4b55cad40edb49b0b1">sineEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a35ae11a6ea88cb4b55cad40edb49b0b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sine ease in: sin((p - 1) * PI/2) + 1. The change starts slowly and gets faster.  <br /></td></tr>
-<tr class="memitem:ac78a79f1f12a2e20668061a9fbf475e0" id="r_ac78a79f1f12a2e20668061a9fbf475e0"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac78a79f1f12a2e20668061a9fbf475e0">sineEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:ac78a79f1f12a2e20668061a9fbf475e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sine ease out: sin(p * PI/2). The change starts fast and gets slower.  <br /></td></tr>
-<tr class="memitem:a35836cacbe19ed27acb1d06b3dd26387" id="r_a35836cacbe19ed27acb1d06b3dd26387"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a35836cacbe19ed27acb1d06b3dd26387">sineEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a35836cacbe19ed27acb1d06b3dd26387"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sine ease in and out: 0.5 * (1 - cos(p * PI)). The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
-<tr class="memitem:ac7453aed0b98385ec7bdaa8c9618b6c6" id="r_ac7453aed0b98385ec7bdaa8c9618b6c6"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac7453aed0b98385ec7bdaa8c9618b6c6">circularEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:ac7453aed0b98385ec7bdaa8c9618b6c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Circular ease in: 1 - sqrt(1 - p^2). The change starts slowly and gets faster.  <br /></td></tr>
-<tr class="memitem:a24b1901dbf61251c2dc272e835811fa2" id="r_a24b1901dbf61251c2dc272e835811fa2"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a24b1901dbf61251c2dc272e835811fa2">circularEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a24b1901dbf61251c2dc272e835811fa2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Circular ease out: sqrt((2 - p) * p). The change starts fast and gets slower.  <br /></td></tr>
-<tr class="memitem:a2db3025eff9461010e979d04553cfaa5" id="r_a2db3025eff9461010e979d04553cfaa5"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2db3025eff9461010e979d04553cfaa5">circularEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a2db3025eff9461010e979d04553cfaa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Circular ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
-<tr class="memitem:a05347741c7fda3162cb9022155ad57ae" id="r_a05347741c7fda3162cb9022155ad57ae"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a05347741c7fda3162cb9022155ad57ae">exponentialEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a05347741c7fda3162cb9022155ad57ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exponential ease in: 2^(10 * (p - 1)), and 0 when p is 0. The change starts slowly and gets faster.  <br /></td></tr>
-<tr class="memitem:a74075a7dfce0b1e869cb690d01c580b0" id="r_a74075a7dfce0b1e869cb690d01c580b0"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a74075a7dfce0b1e869cb690d01c580b0">exponentialEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a74075a7dfce0b1e869cb690d01c580b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exponential ease out: 1 - 2^(-10 * p), and 1 when p is 1. The change starts fast and gets slower.  <br /></td></tr>
-<tr class="memitem:aebbbcfd1a2d490aa62c66add0a99cc82" id="r_aebbbcfd1a2d490aa62c66add0a99cc82"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#aebbbcfd1a2d490aa62c66add0a99cc82">exponentialEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:aebbbcfd1a2d490aa62c66add0a99cc82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exponential ease in and out. The change starts slowly, is fastest at p = 0.5 and ends slowly.  <br /></td></tr>
-<tr class="memitem:af7ed599ce1f7f41ad3a9ba94abf4fb30" id="r_af7ed599ce1f7f41ad3a9ba94abf4fb30"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#af7ed599ce1f7f41ad3a9ba94abf4fb30">elasticEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:af7ed599ce1f7f41ad3a9ba94abf4fb30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Elastic ease in: sin(13 * PI/2 * p) * 2^(10 * (p - 1)). The value moves above and below 0 by an increasing amount, then goes to 1.  <br /></td></tr>
-<tr class="memitem:aa456d98f592cbf67a9c2a2ec6eccff8b" id="r_aa456d98f592cbf67a9c2a2ec6eccff8b"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa456d98f592cbf67a9c2a2ec6eccff8b">elasticEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:aa456d98f592cbf67a9c2a2ec6eccff8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Elastic ease out: sin(-13 * PI/2 * (p + 1)) * 2^(-10 * p) + 1. The value goes past 1, then moves above and below 1 by a decreasing amount.  <br /></td></tr>
-<tr class="memitem:ab923da5e156ceb8d350d3bae76c9a710" id="r_ab923da5e156ceb8d350d3bae76c9a710"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab923da5e156ceb8d350d3bae76c9a710">elasticEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:ab923da5e156ceb8d350d3bae76c9a710"><td class="mdescLeft">&#160;</td><td class="mdescRight">Elastic ease in and out. The value moves above and below 0 in the first half and above and below 1 in the second half.  <br /></td></tr>
-<tr class="memitem:a1eedd2604844107210dcceef0bc42c30" id="r_a1eedd2604844107210dcceef0bc42c30"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1eedd2604844107210dcceef0bc42c30">backEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a1eedd2604844107210dcceef0bc42c30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Back ease in: p^3 - p * sin(p * PI). The value first goes below 0, then rises to 1.  <br /></td></tr>
-<tr class="memitem:ad82ae37ed7419643bf36d072c22c745d" id="r_ad82ae37ed7419643bf36d072c22c745d"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad82ae37ed7419643bf36d072c22c745d">backEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:ad82ae37ed7419643bf36d072c22c745d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Back ease out. The value rises above 1, then returns to 1.  <br /></td></tr>
-<tr class="memitem:a8e3adc380fef4c387fdb63ccba23bf71" id="r_a8e3adc380fef4c387fdb63ccba23bf71"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8e3adc380fef4c387fdb63ccba23bf71">backEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a8e3adc380fef4c387fdb63ccba23bf71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Back ease in and out. The value goes below 0 in the first half and above 1 in the second half.  <br /></td></tr>
-<tr class="memitem:aae978d146f991186942f3f2f40e867f9" id="r_aae978d146f991186942f3f2f40e867f9"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#aae978d146f991186942f3f2f40e867f9">bounceEaseIn</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:aae978d146f991186942f3f2f40e867f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bounce ease in: 1 - bounceEaseOut(1 - p). The value leaves 0 and returns to 0 three times, by a larger amount each time, then rises to 1.  <br /></td></tr>
-<tr class="memitem:aa472692add0f14cf4bb6fd35d2a33116" id="r_aa472692add0f14cf4bb6fd35d2a33116"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa472692add0f14cf4bb6fd35d2a33116">bounceEaseOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:aa472692add0f14cf4bb6fd35d2a33116"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bounce ease out, made of four parabola segments. The value reaches 1 four times. After each of the first three times it drops below 1 by a smaller amount.  <br /></td></tr>
-<tr class="memitem:a99b22ad0f07c1075e449fea17052bf8f" id="r_a99b22ad0f07c1075e449fea17052bf8f"><td class="memItemLeft"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a99b22ad0f07c1075e449fea17052bf8f">bounceEaseInOut</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> p)</td></tr>
-<tr class="memdesc:a99b22ad0f07c1075e449fea17052bf8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bounce ease in and out: bounceEaseIn for the first half and bounceEaseOut for the second half, each scaled to half of the range.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -695,8 +729,8 @@ template&lt;class T&gt; </td></tr>
 <tr class="memdesc:af2ae164e1d127feec43520323206434f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The first recycled block of memory of class T, or null if the pool is empty. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>General functions for data access and manipulation</p>
-<p>Application</p>
+<div class="textblock"><p>Application</p>
+<p>General functions for data access and manipulation</p>
 <p>This is the original ILI9341_t3_font_t data structure by Paul Stoffregen, renamed as <a class="el" href="structcraft_1_1packedbdf__t.html" title="A font in the packed BDF format. The glyphs are stored as a stream of bits. Each glyph starts with a ...">packedbdf_t</a>. This is an attempt to make a generic name that is not dependend on any specific display or any specific microprocessor.</p>
 <p>Documentation on the <a class="el" href="structcraft_1_1packedbdf__t.html" title="A font in the packed BDF format. The glyphs are stored as a stream of bits. Each glyph starts with a ...">packedbdf_t</a> font data format: <a href="https://github.com/projectitis/packedbdf">https://github.com/projectitis/packedbdf</a></p>
 <p>Original documentation on the ILI9341_t3 font data format: <a href="https://forum.pjrc.com/threads/54316-ILI9341_t-font-structure-format">https://forum.pjrc.com/threads/54316-ILI9341_t-font-structure-format</a></p>
@@ -706,7 +740,7 @@ template&lt;class T&gt; </td></tr>
 <p>Transformation matrix</p>
 <p>2D <a class="el" href="classcraft_1_1_point.html" title="A 2D point with floating point coordinates.">Point</a></p>
 <p>2D Vector</p>
-<p>Bitmap and tilemap</p>
+<p>Pixel formats, and functions that read stored pixels (used by <a class="el" href="classcraft_1_1_pixmap.html" title="Class for accessing a pixmap.">Pixmap</a>)</p>
 <p>Color types and functions</p>
 <p>16-bit color 565 functions</p>
 <p>32-bit color 8888 (ARGB) </p>
@@ -754,7 +788,7 @@ template&lt;class T&gt; </td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Use getAccessor8565 on a tilemap to choose the correct data access function. </p>
+<p>Use getAccessor8565 with the pixel format of the image data to choose the correct data access function. </p>
 
 </div>
 </div>
@@ -769,7 +803,7 @@ template&lt;class T&gt; </td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Use getAccessor8888 on a tilemap to choose the correct data access function. </p>
+<p>Use getAccessor8888 with the pixel format of the image data to choose the correct data access function. </p>
 
 </div>
 </div>
@@ -784,7 +818,7 @@ template&lt;class T&gt; </td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Use getAccessorARGB on a tilemap to choose the correct data access function.</p>
+<p>Use getAccessorARGB with the pixel format of the image data to choose the correct data access function.</p>
 <p>Use getAccessorARGB to choose the correct data access function. </p>
 
 </div>
@@ -984,7 +1018,7 @@ template&lt;class T&gt; </td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>######## ONLY MAKE CHANGES ABOVE THIS LINE ########## Define the floating point type to be used by the library Possible: float (default), double </p>
+<p>Define the floating point type to be used by the library Possible: float (default), double </p>
 
 </div>
 </div>
@@ -1018,7 +1052,7 @@ template&lt;class T&gt; </td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>The order in which a <a class="el" href="classcraft_1_1_ply_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">PlySprite</a> animation shows its frames. </p>
+<p>The order in which a <a class="el" href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">LayeredSprite</a> animation shows its frames. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a2cfdfdade2c8b65d66a2bbade34d88a7ab222c2596868a5fb58af4d8b1d6b44e8" name="a2cfdfdade2c8b65d66a2bbade34d88a7ab222c2596868a5fb58af4d8b1d6b44e8"></a>Forward&#160;</td><td class="fielddoc"><p>First frame to last frame, then the first frame again. </p>
 </td></tr>
@@ -1053,6 +1087,56 @@ template&lt;class T&gt; </td></tr>
 
 </div>
 </div>
+<a id="a032206e8e0534ceb9fe9855ef0675fb3" name="a032206e8e0534ceb9fe9855ef0675fb3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a032206e8e0534ceb9fe9855ef0675fb3">&#9670;&#160;</a></span>ButtonState</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a032206e8e0534ceb9fe9855ef0675fb3">craft::ButtonState</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The states of a button while <a class="el" href="classcraft_1_1_input.html#ad8f03022bd2d6d9fb7c47920914fb23f">Input::update</a> detects clicks, presses and holds. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3af139cff62702f06f35fae2c56d87c771" name="a032206e8e0534ceb9fe9855ef0675fb3af139cff62702f06f35fae2c56d87c771"></a>psRest&#160;</td><td class="fielddoc"><p>Resting state. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3aecd7df678a9acd898e05ad86f549156e" name="a032206e8e0534ceb9fe9855ef0675fb3aecd7df678a9acd898e05ad86f549156e"></a>psDown1DB&#160;</td><td class="fielddoc"><p>Button down, debounce period. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3ab21ee3d31004bba9f36ebb89fc1d66d5" name="a032206e8e0534ceb9fe9855ef0675fb3ab21ee3d31004bba9f36ebb89fc1d66d5"></a>psDown1&#160;</td><td class="fielddoc"><p>Down. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3a940d2d145374826c0aa4593f45b494f0" name="a032206e8e0534ceb9fe9855ef0675fb3a940d2d145374826c0aa4593f45b494f0"></a>psUp1DB&#160;</td><td class="fielddoc"><p>Button up, debounce period. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3a076fec0efad338cddc68b99006de053e" name="a032206e8e0534ceb9fe9855ef0675fb3a076fec0efad338cddc68b99006de053e"></a>psUp1&#160;</td><td class="fielddoc"><p>Up after debounce. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3a8d6cbf938d1f410fafb88c5338677c7d" name="a032206e8e0534ceb9fe9855ef0675fb3a8d6cbf938d1f410fafb88c5338677c7d"></a>psPress1DB&#160;</td><td class="fielddoc"><p>Button up after press, debounce period. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3a94e45be67ed676a68bb6e87af2187f3c" name="a032206e8e0534ceb9fe9855ef0675fb3a94e45be67ed676a68bb6e87af2187f3c"></a>psDown2DB&#160;</td><td class="fielddoc"><p>Button down second time, debounce period. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3a0ded41f37bf9d5f4aab0e01fae3f24d6" name="a032206e8e0534ceb9fe9855ef0675fb3a0ded41f37bf9d5f4aab0e01fae3f24d6"></a>psDown2&#160;</td><td class="fielddoc"><p>Down second time. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3af04f4e2db9a9e7414b0872d6661f4e14" name="a032206e8e0534ceb9fe9855ef0675fb3af04f4e2db9a9e7414b0872d6661f4e14"></a>psUp2DB&#160;</td><td class="fielddoc"><p>Button up, debounce period. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3a0f7b76fe200ce9b35737e1011b618690" name="a032206e8e0534ceb9fe9855ef0675fb3a0f7b76fe200ce9b35737e1011b618690"></a>psPress2DB&#160;</td><td class="fielddoc"><p>Button up after second press, debounce period. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3a143942c4263fcb2e0c3b0091a72f34da" name="a032206e8e0534ceb9fe9855ef0675fb3a143942c4263fcb2e0c3b0091a72f34da"></a>psHold&#160;</td><td class="fielddoc"><p>Hold button down (first or second click). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a032206e8e0534ceb9fe9855ef0675fb3a2be009a5700524174d00a8cdfc41863f" name="a032206e8e0534ceb9fe9855ef0675fb3a2be009a5700524174d00a8cdfc41863f"></a>psLastDB&#160;</td><td class="fielddoc"><p>Button up, debounce period. Rest after. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
 <a id="a0723014539fd0098443314556d356e29" name="a0723014539fd0098443314556d356e29"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0723014539fd0098443314556d356e29">&#9670;&#160;</a></span>ClickType</h2>
 
@@ -1073,9 +1157,9 @@ template&lt;class T&gt; </td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>The actions of a button or analogue input that can be mapped to an event. </p>
+<p>The actions of a button that can be mapped to an event. </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8" name="a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8"></a>none&#160;</td><td class="fielddoc"><p>No action. In <a class="el" href="classcraft_1_1_input.html#a3b3c883b29d272fb4973f8694864e0b7">Input::unmap</a> this means all click types. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8" name="a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8"></a>none&#160;</td><td class="fielddoc"><p>No action. In <a class="el" href="classcraft_1_1_input.html#a7900cb119db80c260c5b8e9d167617c0" title="Remove event mappings of a button.">Input::unmapEvent</a> this means all click types. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a0723014539fd0098443314556d356e29aa8affc088cbca89fa20dbd98c91362e4" name="a0723014539fd0098443314556d356e29aa8affc088cbca89fa20dbd98c91362e4"></a>click&#160;</td><td class="fielddoc"><p>Short click and release. </p>
 </td></tr>
@@ -1093,14 +1177,6 @@ template&lt;class T&gt; </td></tr>
 </td></tr>
 <tr><td class="fieldname"><a id="a0723014539fd0098443314556d356e29a46c48bec0d282018b9d167eef7711b2c" name="a0723014539fd0098443314556d356e29a46c48bec0d282018b9d167eef7711b2c"></a>up&#160;</td><td class="fielddoc"><p>Any time a button goes on to off. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a0723014539fd0098443314556d356e29a3734a903022249b3010be1897042568e" name="a0723014539fd0098443314556d356e29a3734a903022249b3010be1897042568e"></a>move&#160;</td><td class="fielddoc"><p>For analogue inputs, this is any movement over the threshhold. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a0723014539fd0098443314556d356e29a674968039a42984fbbc960666b0d35a5" name="a0723014539fd0098443314556d356e29a674968039a42984fbbc960666b0d35a5"></a>move_positive&#160;</td><td class="fielddoc"><p>For analogue inputs, this is any positive movement over over the threshhold. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a0723014539fd0098443314556d356e29a9ea6b0f155619621a1c4f9dd8b27c94d" name="a0723014539fd0098443314556d356e29a9ea6b0f155619621a1c4f9dd8b27c94d"></a>move_negative&#160;</td><td class="fielddoc"><p>For analogue inputs, this is any negative movement over over the threshhold. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a0723014539fd0098443314556d356e29a123fead50246387983ee340507115ef4" name="a0723014539fd0098443314556d356e29a123fead50246387983ee340507115ef4"></a>release&#160;</td><td class="fielddoc"><p>For analogue inputs, this is a return to neutral. </p>
-</td></tr>
 </table>
 
 </div>
@@ -1117,45 +1193,6 @@ template&lt;class T&gt; </td></tr>
       </table>
 </div><div class="memdoc">
 <p>Common events. 0-255 are reserved. Define any user events from 256 onward. </p>
-
-</div>
-</div>
-<a id="a4821b3de6b365774de9fa946c560a546" name="a4821b3de6b365774de9fa946c560a546"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4821b3de6b365774de9fa946c560a546">&#9670;&#160;</a></span>InputType</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">enum class <a class="el" href="#a4821b3de6b365774de9fa946c560a546">craft::InputType</a></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>The preset input modes that can be passed to <a class="el" href="classcraft_1_1_input.html#a6ec5eb6584305fcc6e7085dcd024df56">Input::setMode</a>. </p>
-<p>The description of each mode lists the pins (p1 to p6) that setMode expects. </p>
-<table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a4821b3de6b365774de9fa946c560a546a4eb63c27325d4162f66d32ee9bdc65f9" name="a4821b3de6b365774de9fa946c560a546a4eb63c27325d4162f66d32ee9bdc65f9"></a>button1&#160;</td><td class="fielddoc"><p>ONE BUTTON mode B1: p1 Click: Next/Down Dbl-click: Select/Action Long press: Back </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a4821b3de6b365774de9fa946c560a546a8bcee3c0a4d9800b7177366127f8ea05" name="a4821b3de6b365774de9fa946c560a546a8bcee3c0a4d9800b7177366127f8ea05"></a>button3&#160;</td><td class="fielddoc"><p>THREE BUTTON mode B1: p1 Click: Next/Down B2: p2 Click: Previous/Up B3: p3 Click: Select/Action Long press: Back </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a4821b3de6b365774de9fa946c560a546a851d7fd7fda69f4a930cf340d01aaa08" name="a4821b3de6b365774de9fa946c560a546a851d7fd7fda69f4a930cf340d01aaa08"></a>dpad1&#160;</td><td class="fielddoc"><p>D-PAD + ONE BUTTON mode D1: p1 Click: Previous/Up Long press: Repeat D2: p2 Click: Next/Down Long press: Repeat D3: p3 Click: Left Long press: Repeat D4: p4 Click: Right Long press: Repeat B1: p5 Click: Select/Action Long press: Back </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a4821b3de6b365774de9fa946c560a546a94b7026b9c6bec45099955b638c389cd" name="a4821b3de6b365774de9fa946c560a546a94b7026b9c6bec45099955b638c389cd"></a>dpad2&#160;</td><td class="fielddoc"><p>D-PAD + TWO BUTTON mode D1: p1 Click: Previous/Up Long press: Repeat D2: p2 Click: Next/Down Long press: Repeat D3: p3 Click: Left Long press: Repeat D4: p4 Click: Right Long press: Repeat B1: p5 Click: Select/Action B2: p6 Click: Back </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a4821b3de6b365774de9fa946c560a546a3bd969bc315df0a058e58c6efad83a32" name="a4821b3de6b365774de9fa946c560a546a3bd969bc315df0a058e58c6efad83a32"></a>joy1&#160;</td><td class="fielddoc"><p>ANALOGUE JOY + ONE BUTTON mode (i.e. Joystick + 1 button) This could be an analogue joystick and a seperate button, or a stick that can also be depressed as a button. J1: p1 Click: Previous/Up Long press: Repeat J2: p2 Click: Next/Down Long press: Repeat J3: p3 Click: Left Long press: Repeat J4: p4 Click: Right Long press: Repeat B1: p5 Click: Select/Action Long press: Back </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a4821b3de6b365774de9fa946c560a546a7ae795722e64b5642d5153ff3cb1edce" name="a4821b3de6b365774de9fa946c560a546a7ae795722e64b5642d5153ff3cb1edce"></a>joy2&#160;</td><td class="fielddoc"><p>ANALOGUE JOY + TWO BUTTON mode (i.e. Joystick + 2 button) J1: p1 Click: Previous/Up Long press: Repeat J2: p2 Click: Next/Down Long press: Repeat J3: p3 Click: Left Long press: Repeat J4: p4 Click: Right Long press: Repeat B1: p5 Click: Select/Action B2: p6 Click: Back </p>
-</td></tr>
-</table>
 
 </div>
 </div>
@@ -1187,8 +1224,8 @@ template&lt;class T&gt; </td></tr>
 
 </div>
 </div>
-<a id="ac3878a2c2fa62a44e3742329883dda05" name="ac3878a2c2fa62a44e3742329883dda05"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac3878a2c2fa62a44e3742329883dda05">&#9670;&#160;</a></span>PinState</h2>
+<a id="a5436883b61fa1209dc996f84521702f3" name="a5436883b61fa1209dc996f84521702f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5436883b61fa1209dc996f84521702f3">&#9670;&#160;</a></span>MoveType</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1197,7 +1234,7 @@ template&lt;class T&gt; </td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">enum class <a class="el" href="#ac3878a2c2fa62a44e3742329883dda05">craft::PinState</a></td>
+          <td class="memname">enum class <a class="el" href="#a5436883b61fa1209dc996f84521702f3">craft::MoveType</a></td>
         </tr>
       </table>
   </td>
@@ -1207,65 +1244,17 @@ template&lt;class T&gt; </td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>The states of a digital pin while <a class="el" href="classcraft_1_1_input.html#ad8f03022bd2d6d9fb7c47920914fb23f">Input::update</a> detects clicks, presses and holds. </p>
+<p>The actions of an axis that can be mapped to an event. </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05af139cff62702f06f35fae2c56d87c771" name="ac3878a2c2fa62a44e3742329883dda05af139cff62702f06f35fae2c56d87c771"></a>psRest&#160;</td><td class="fielddoc"><p>Resting state. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8" name="a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8"></a>none&#160;</td><td class="fielddoc"><p>No action. In <a class="el" href="classcraft_1_1_input.html#a6e00cf8dec53c392e7fae2906ee890e1" title="Remove event mappings of an axis. The repeat of the axis stays.">Input::unmapAxisEvent</a> this means all move types. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05aecd7df678a9acd898e05ad86f549156e" name="ac3878a2c2fa62a44e3742329883dda05aecd7df678a9acd898e05ad86f549156e"></a>psDown1DB&#160;</td><td class="fielddoc"><p>Button down, debounce period. </p>
+<tr><td class="fieldname"><a id="a5436883b61fa1209dc996f84521702f3a3734a903022249b3010be1897042568e" name="a5436883b61fa1209dc996f84521702f3a3734a903022249b3010be1897042568e"></a>move&#160;</td><td class="fielddoc"><p>The axis moves further from its centre than the threshold, in either direction. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05ab21ee3d31004bba9f36ebb89fc1d66d5" name="ac3878a2c2fa62a44e3742329883dda05ab21ee3d31004bba9f36ebb89fc1d66d5"></a>psDown1&#160;</td><td class="fielddoc"><p>Down. </p>
+<tr><td class="fieldname"><a id="a5436883b61fa1209dc996f84521702f3a674968039a42984fbbc960666b0d35a5" name="a5436883b61fa1209dc996f84521702f3a674968039a42984fbbc960666b0d35a5"></a>move_positive&#160;</td><td class="fielddoc"><p>The axis moves past the threshold in the positive direction. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05a940d2d145374826c0aa4593f45b494f0" name="ac3878a2c2fa62a44e3742329883dda05a940d2d145374826c0aa4593f45b494f0"></a>psUp1DB&#160;</td><td class="fielddoc"><p>Button up, debounce period. </p>
+<tr><td class="fieldname"><a id="a5436883b61fa1209dc996f84521702f3a9ea6b0f155619621a1c4f9dd8b27c94d" name="a5436883b61fa1209dc996f84521702f3a9ea6b0f155619621a1c4f9dd8b27c94d"></a>move_negative&#160;</td><td class="fielddoc"><p>The axis moves past the threshold in the negative direction. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05a076fec0efad338cddc68b99006de053e" name="ac3878a2c2fa62a44e3742329883dda05a076fec0efad338cddc68b99006de053e"></a>psUp1&#160;</td><td class="fielddoc"><p>Up after debounce. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05a8d6cbf938d1f410fafb88c5338677c7d" name="ac3878a2c2fa62a44e3742329883dda05a8d6cbf938d1f410fafb88c5338677c7d"></a>psPress1DB&#160;</td><td class="fielddoc"><p>Button up after press, debounce period. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05a94e45be67ed676a68bb6e87af2187f3c" name="ac3878a2c2fa62a44e3742329883dda05a94e45be67ed676a68bb6e87af2187f3c"></a>psDown2DB&#160;</td><td class="fielddoc"><p>Button down second time, debounce period. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05a0ded41f37bf9d5f4aab0e01fae3f24d6" name="ac3878a2c2fa62a44e3742329883dda05a0ded41f37bf9d5f4aab0e01fae3f24d6"></a>psDown2&#160;</td><td class="fielddoc"><p>Down second time. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05af04f4e2db9a9e7414b0872d6661f4e14" name="ac3878a2c2fa62a44e3742329883dda05af04f4e2db9a9e7414b0872d6661f4e14"></a>psUp2DB&#160;</td><td class="fielddoc"><p>Button up, debounce period. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05a0f7b76fe200ce9b35737e1011b618690" name="ac3878a2c2fa62a44e3742329883dda05a0f7b76fe200ce9b35737e1011b618690"></a>psPress2DB&#160;</td><td class="fielddoc"><p>Button up after second press, debounce period. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05a143942c4263fcb2e0c3b0091a72f34da" name="ac3878a2c2fa62a44e3742329883dda05a143942c4263fcb2e0c3b0091a72f34da"></a>psHold&#160;</td><td class="fielddoc"><p>Hold button down (first or second click). </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ac3878a2c2fa62a44e3742329883dda05a2be009a5700524174d00a8cdfc41863f" name="ac3878a2c2fa62a44e3742329883dda05a2be009a5700524174d00a8cdfc41863f"></a>psLastDB&#160;</td><td class="fielddoc"><p>Button up, debounce period. Rest after. </p>
-</td></tr>
-</table>
-
-</div>
-</div>
-<a id="a8911c82b156b1ad3eaedd2cf6d1e4cfa" name="a8911c82b156b1ad3eaedd2cf6d1e4cfa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8911c82b156b1ad3eaedd2cf6d1e4cfa">&#9670;&#160;</a></span>PinType</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">enum class <a class="el" href="#a8911c82b156b1ad3eaedd2cf6d1e4cfa">craft::PinType</a></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>The electrical type of an input pin. </p>
-<table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a8911c82b156b1ad3eaedd2cf6d1e4cfaae0e1d64fdac4188f087c4d44060de65e" name="a8911c82b156b1ad3eaedd2cf6d1e4cfaae0e1d64fdac4188f087c4d44060de65e"></a>digital&#160;</td><td class="fielddoc"><p>Digital. The button is down when the pin reads HIGH. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a8911c82b156b1ad3eaedd2cf6d1e4cfaa241456c3257c022dc8ad3b3f4d2e65e6" name="a8911c82b156b1ad3eaedd2cf6d1e4cfaa241456c3257c022dc8ad3b3f4d2e65e6"></a>digitalNC&#160;</td><td class="fielddoc"><p>Digital. The button is down when the pin reads LOW. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a8911c82b156b1ad3eaedd2cf6d1e4cfaa02c9adc0d63e270f7ea08ef4008e81bf" name="a8911c82b156b1ad3eaedd2cf6d1e4cfaa02c9adc0d63e270f7ea08ef4008e81bf"></a>analog&#160;</td><td class="fielddoc"><p>Analogue, 0=off, &gt;0 is on. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="a8911c82b156b1ad3eaedd2cf6d1e4cfaa6c6dcee7ace398864bc666f826466408" name="a8911c82b156b1ad3eaedd2cf6d1e4cfaa6c6dcee7ace398864bc666f826466408"></a>analog_mid&#160;</td><td class="fielddoc"><p>Analogue, middle=off, away from middle is on (+ve and -ve). </p>
+<tr><td class="fieldname"><a id="a5436883b61fa1209dc996f84521702f3a123fead50246387983ee340507115ef4" name="a5436883b61fa1209dc996f84521702f3a123fead50246387983ee340507115ef4"></a>release&#160;</td><td class="fielddoc"><p>The axis returns to inside the threshold. </p>
 </td></tr>
 </table>
 
@@ -1322,8 +1311,8 @@ template&lt;class T&gt; </td></tr>
 
 </div>
 </div>
-<a id="a6e75aaf55a3787fce56e6b3ec80ce74d" name="a6e75aaf55a3787fce56e6b3ec80ce74d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6e75aaf55a3787fce56e6b3ec80ce74d">&#9670;&#160;</a></span>PrefabTransformFlag</h2>
+<a id="a023ea014f7645610bf05623826e7df8f" name="a023ea014f7645610bf05623826e7df8f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a023ea014f7645610bf05623826e7df8f">&#9670;&#160;</a></span>PlacementFlag</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1332,7 +1321,7 @@ template&lt;class T&gt; </td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">enum class <a class="el" href="#a6e75aaf55a3787fce56e6b3ec80ce74d">craft::PrefabTransformFlag</a></td>
+          <td class="memname">enum class <a class="el" href="#a023ea014f7645610bf05623826e7df8f">craft::PlacementFlag</a></td>
         </tr>
       </table>
   </td>
@@ -1342,25 +1331,107 @@ template&lt;class T&gt; </td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Transforms that can be applied to an item of a prefab tile. </p>
+<p>Flags of a placement (<a class="el" href="structcraft_1_1_placement_data.html#a8bb5555eed267d043ad0b014457c7bad">PlacementData::flags</a>). </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a6e75aaf55a3787fce56e6b3ec80ce74da3cd5b644c1fe365a60302eb7cfc24c29" name="a6e75aaf55a3787fce56e6b3ec80ce74da3cd5b644c1fe365a60302eb7cfc24c29"></a>FlipX&#160;</td><td class="fielddoc"><p>Flip horizontally. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a023ea014f7645610bf05623826e7df8fa3cd5b644c1fe365a60302eb7cfc24c29" name="a023ea014f7645610bf05623826e7df8fa3cd5b644c1fe365a60302eb7cfc24c29"></a>FlipX&#160;</td><td class="fielddoc"><p>Flip the whole prefab horizontally, inside its bounding box. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a6e75aaf55a3787fce56e6b3ec80ce74da82d14e331a0756ad128974065fa096f4" name="a6e75aaf55a3787fce56e6b3ec80ce74da82d14e331a0756ad128974065fa096f4"></a>FlipY&#160;</td><td class="fielddoc"><p>Flip vertically. </p>
+</table>
+
+</div>
+</div>
+<a id="ad1a3bfabdae76b4a0a95673307f74a3b" name="ad1a3bfabdae76b4a0a95673307f74a3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1a3bfabdae76b4a0a95673307f74a3b">&#9670;&#160;</a></span>TileEffectFlag</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ad1a3bfabdae76b4a0a95673307f74a3b">craft::TileEffectFlag</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The changes that an effect makes to pixels (<a class="el" href="structcraft_1_1_tile_effect_data.html#a134f4d6340b47511fb1a6326d7453abb">TileEffectData::flags</a>). </p>
+<p>The changes are made in the order Stamp, Tint, Alpha. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ad1a3bfabdae76b4a0a95673307f74a3ba875599a8864e3ce5f5484ddc81ceaa0c" name="ad1a3bfabdae76b4a0a95673307f74a3ba875599a8864e3ce5f5484ddc81ceaa0c"></a>Stamp&#160;</td><td class="fielddoc"><p>Draw the shape in one color: every pixel gets <a class="el" href="structcraft_1_1_tile_effect_data.html#a5f035d0578d3b914fd1096969dcd6c8a">TileEffectData::color</a> and keeps its alpha. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a6e75aaf55a3787fce56e6b3ec80ce74da1d20b3969ea74725dd1a5b7669d60a98" name="a6e75aaf55a3787fce56e6b3ec80ce74da1d20b3969ea74725dd1a5b7669d60a98"></a>Rotate90&#160;</td><td class="fielddoc"><p>Rotate by 90 degrees. </p>
+<tr><td class="fieldname"><a id="ad1a3bfabdae76b4a0a95673307f74a3ba13afe48a2dc84605511eb059c4d27dbe" name="ad1a3bfabdae76b4a0a95673307f74a3ba13afe48a2dc84605511eb059c4d27dbe"></a>Tint&#160;</td><td class="fielddoc"><p>Move the color of every pixel toward <a class="el" href="structcraft_1_1_tile_effect_data.html#a5f035d0578d3b914fd1096969dcd6c8a">TileEffectData::color</a> by <a class="el" href="structcraft_1_1_tile_effect_data.html#a7bdeec1d7ef68c95418b098a2e6a1222">TileEffectData::amount</a>. The alpha of the pixels is kept. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a6e75aaf55a3787fce56e6b3ec80ce74da371980c5d153a94cf022d6b4daa4d34c" name="a6e75aaf55a3787fce56e6b3ec80ce74da371980c5d153a94cf022d6b4daa4d34c"></a>Rotate180&#160;</td><td class="fielddoc"><p>Rotate by 180 degrees. </p>
+<tr><td class="fieldname"><a id="ad1a3bfabdae76b4a0a95673307f74a3ba6132295fcf5570fb8b0a944ef322a598" name="ad1a3bfabdae76b4a0a95673307f74a3ba6132295fcf5570fb8b0a944ef322a598"></a>Alpha&#160;</td><td class="fielddoc"><p>Multiply the alpha of every pixel by <a class="el" href="structcraft_1_1_tile_effect_data.html#a70f1b37aae7368a079b5c6d3c9d1a040">TileEffectData::alpha</a>. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a6e75aaf55a3787fce56e6b3ec80ce74da59c609399b2fb3956ecac7df34a76c2f" name="a6e75aaf55a3787fce56e6b3ec80ce74da59c609399b2fb3956ecac7df34a76c2f"></a>Rotate270&#160;</td><td class="fielddoc"><p>Rotate by 270 degrees. </p>
+</table>
+
+</div>
+</div>
+<a id="a2f4f9586721aaecb4a1b1c0f0687d00a" name="a2f4f9586721aaecb4a1b1c0f0687d00a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f4f9586721aaecb4a1b1c0f0687d00a">&#9670;&#160;</a></span>TileMapLayerFlag</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a2f4f9586721aaecb4a1b1c0f0687d00a">craft::TileMapLayerFlag</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Flags of one layer of a tile map (<a class="el" href="structcraft_1_1_tile_map_layer_data.html#a4e14e4fb7592de8861dadcebae9767cc">TileMapLayerData::flags</a>). </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a2f4f9586721aaecb4a1b1c0f0687d00aafaa90538de35640e4b1e31ccf35b6eb5" name="a2f4f9586721aaecb4a1b1c0f0687d00aafaa90538de35640e4b1e31ccf35b6eb5"></a>Opaque&#160;</td><td class="fielddoc"><p>Every cell of the grid is covered by an opaque tile, so no pixel of the layer is transparent. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a6e75aaf55a3787fce56e6b3ec80ce74da875599a8864e3ce5f5484ddc81ceaa0c" name="a6e75aaf55a3787fce56e6b3ec80ce74da875599a8864e3ce5f5484ddc81ceaa0c"></a>Stamp&#160;</td><td class="fielddoc"><p>Stamp. The lower 3 bytes of transformData[0] are the stamp color. </p>
+</table>
+
+</div>
+</div>
+<a id="a93d219044bc1e8165b179d961fe77895" name="a93d219044bc1e8165b179d961fe77895"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93d219044bc1e8165b179d961fe77895">&#9670;&#160;</a></span>TileTransformFlag</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a93d219044bc1e8165b179d961fe77895">craft::TileTransformFlag</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Transforms of a tile item (<a class="el" href="structcraft_1_1_tile_item_data.html#ab334e788e68757f87441b9715686f58e">TileItemData::transforms</a>). </p>
+<p>The tile is flipped first and then rotated. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a93d219044bc1e8165b179d961fe77895a3cd5b644c1fe365a60302eb7cfc24c29" name="a93d219044bc1e8165b179d961fe77895a3cd5b644c1fe365a60302eb7cfc24c29"></a>FlipX&#160;</td><td class="fielddoc"><p>Flip horizontally. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a6e75aaf55a3787fce56e6b3ec80ce74da6132295fcf5570fb8b0a944ef322a598" name="a6e75aaf55a3787fce56e6b3ec80ce74da6132295fcf5570fb8b0a944ef322a598"></a>Alpha&#160;</td><td class="fielddoc"><p>Alpha. The upper byte of transformData[0] is the alpha value. </p>
+<tr><td class="fieldname"><a id="a93d219044bc1e8165b179d961fe77895a82d14e331a0756ad128974065fa096f4" name="a93d219044bc1e8165b179d961fe77895a82d14e331a0756ad128974065fa096f4"></a>FlipY&#160;</td><td class="fielddoc"><p>Flip vertically. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a6e75aaf55a3787fce56e6b3ec80ce74da13afe48a2dc84605511eb059c4d27dbe" name="a6e75aaf55a3787fce56e6b3ec80ce74da13afe48a2dc84605511eb059c4d27dbe"></a>Tint&#160;</td><td class="fielddoc"><p>Tint. transformData[0] is the color, and its alpha is the amount. </p>
+<tr><td class="fieldname"><a id="a93d219044bc1e8165b179d961fe77895a1d20b3969ea74725dd1a5b7669d60a98" name="a93d219044bc1e8165b179d961fe77895a1d20b3969ea74725dd1a5b7669d60a98"></a>Rotate90&#160;</td><td class="fielddoc"><p>Rotate by 90 degrees clockwise. Needs square tiles. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a6e75aaf55a3787fce56e6b3ec80ce74daa212b19ef5f2fb30acf92e6cbccc1f2d" name="a6e75aaf55a3787fce56e6b3ec80ce74daa212b19ef5f2fb30acf92e6cbccc1f2d"></a>Wrap&#160;</td><td class="fielddoc"><p>Wrap pixels around if a position offset is set. The default is to crop. </p>
+<tr><td class="fieldname"><a id="a93d219044bc1e8165b179d961fe77895a371980c5d153a94cf022d6b4daa4d34c" name="a93d219044bc1e8165b179d961fe77895a371980c5d153a94cf022d6b4daa4d34c"></a>Rotate180&#160;</td><td class="fielddoc"><p>Rotate by 180 degrees. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a93d219044bc1e8165b179d961fe77895a59c609399b2fb3956ecac7df34a76c2f" name="a93d219044bc1e8165b179d961fe77895a59c609399b2fb3956ecac7df34a76c2f"></a>Rotate270&#160;</td><td class="fielddoc"><p>Rotate by 270 degrees clockwise. Needs square tiles. </p>
 </td></tr>
 </table>
 
@@ -1623,9 +1694,9 @@ template&lt;class T&gt; </td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Convert alpha from range 0.0-1.0 to 0-255 (8 bit) </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Convert alpha from range 0.0-1.0 to 0-255 (8 bit), rounded to the nearest value </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">a</td><td>The alpha 0.0 - 1.0 </td></tr>
+    <tr><td class="paramname">a</td><td>The alpha 0.0 - 1.0. Values outside the range are clamped </td></tr>
   </table>
   </dd>
 </dl>
@@ -1662,6 +1733,112 @@ template&lt;class T&gt; </td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The clamped value in the range 0.0 - 1.0 </dd></dl>
+
+</div>
+</div>
+<a id="adb99c3c2ea8f67e184665dd5ec03dae9" name="adb99c3c2ea8f67e184665dd5ec03dae9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adb99c3c2ea8f67e184665dd5ec03dae9">&#9670;&#160;</a></span>alphaFloat()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a513465efdcc0aec52e0a5522aa0bda2a">alpha_t</a> craft::alphaFloat </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Convert alpha from range 0-255 (8 bit) to 0.0-1.0 </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>The 8-bit alpha value </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The alpha 0.0 - 1.0 </dd></dl>
+
+</div>
+</div>
+<a id="aed3057ec5ac701a5686593cfd916d820" name="aed3057ec5ac701a5686593cfd916d820"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aed3057ec5ac701a5686593cfd916d820">&#9670;&#160;</a></span>alphaMultiply()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t craft::alphaMultiply </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Multiply two 8-bit alpha values: 255 x 255 is 255, and anything x 0 is 0 </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>The first alpha 0-255 </td></tr>
+    <tr><td class="paramname">b</td><td>The second alpha 0-255 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The product, 0-255 </dd></dl>
+
+</div>
+</div>
+<a id="ae230381ab6a0a4ceafb1747c7b573f57" name="ae230381ab6a0a4ceafb1747c7b573f57"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae230381ab6a0a4ceafb1747c7b573f57">&#9670;&#160;</a></span>alphaUnion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t craft::alphaUnion </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Combine two 8-bit alpha values as coverage: the result is the part that is covered by either. The same as a + b - a x b, with the values as 0.0 - 1.0 </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>The first alpha 0-255 </td></tr>
+    <tr><td class="paramname">b</td><td>The second alpha 0-255 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The combined alpha, 0-255 </dd></dl>
 
 </div>
 </div>
@@ -1740,34 +1917,6 @@ template&lt;class T&gt; </td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The eased value. It is 0 when p is 0 and 1 when p is 1 </dd></dl>
-
-</div>
-</div>
-<a id="ab2f06e1162de48556756b64c047bb872" name="ab2f06e1162de48556756b64c047bb872"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab2f06e1162de48556756b64c047bb872">&#9670;&#160;</a></span>beginLine()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void craft::beginLine </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classcraft_1_1_glyph_info.html">GlyphInfo</a> *</td>          <td class="paramname"><span class="paramname"><em>glyph</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int16_t</td>          <td class="paramname"><span class="paramname"><em>y</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Prepare to render the next line </p><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">glyph</td><td>The glyph info object containing the character details </td></tr>
-    <tr><td class="paramname">y</td><td>The y position in local coordinates </td></tr>
-  </table>
-  </dd>
-</dl>
 
 </div>
 </div>
@@ -1888,15 +2037,15 @@ template&lt;class T&gt; </td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Blend two RGB888 pixels </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Draw an RGB pixel over another RGB pixel with an alpha </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">fg</td><td>Color to draw in RGB 8-bit (24 bit) </td></tr>
-    <tr><td class="paramname">bg</td><td>Color to draw over in RGB 8-bit (24 bit) </td></tr>
-    <tr><td class="paramname">alpha</td><td>Alpha 0-255 </td></tr>
+    <tr><td class="paramname">fg</td><td>Color to draw in RGB 8-bit (24 bit). Its top byte is not used </td></tr>
+    <tr><td class="paramname">bg</td><td>Color to draw over in RGB 8-bit (24 bit). Its top byte is not used </td></tr>
+    <tr><td class="paramname">alpha</td><td>Alpha 0.0 - 1.0: the amount of fg in the result. The result is bg at 0.0 and fg at 1.0 </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Blended color </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Blended color. Its top byte is 0 </dd></dl>
 
 </div>
 </div>
@@ -1931,15 +2080,89 @@ template&lt;class T&gt; </td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Blend two ARGB8888 pixels. Calls blend888 with the same arguments, so the alpha channels of fg and bg are not used and the alpha channel of the result is 0. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Draw an ARGB pixel over another ARGB pixel with an alpha. The alpha of fg is multiplied by alpha, and the result is then the same as blendOver8888. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">fg</td><td>First color in ARGB 32-bit </td></tr>
-    <tr><td class="paramname">bg</td><td>Second color in ARGB 32-bit </td></tr>
-    <tr><td class="paramname">alpha</td><td>Alpha 0.0 - 1.0. The result is fg when alpha is 0.0, and is closer to bg when alpha is larger </td></tr>
+    <tr><td class="paramname">fg</td><td>Color to draw in ARGB 32-bit </td></tr>
+    <tr><td class="paramname">bg</td><td>Color to draw over in ARGB 32-bit </td></tr>
+    <tr><td class="paramname">alpha</td><td>Alpha 0.0 - 1.0, which the alpha of fg is multiplied by. The result is bg at 0.0 </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Blended color </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Blended color in ARGB 32-bit </dd></dl>
+
+</div>
+</div>
+<a id="ace2cd5ddb99a09de666c12ad50e869f2" name="ace2cd5ddb99a09de666c12ad50e869f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace2cd5ddb99a09de666c12ad50e869f2">&#9670;&#160;</a></span>blendOver888()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> craft::blendOver888 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a></td>          <td class="paramname"><span class="paramname"><em>fg</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a></td>          <td class="paramname"><span class="paramname"><em>bg</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Draw an ARGB pixel over an opaque pixel. The alpha of the ARGB pixel is the amount of it in the result. Uses integers only. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">fg</td><td>Color to draw in ARGB 32-bit </td></tr>
+    <tr><td class="paramname">bg</td><td>Color to draw over. Its alpha byte is not used (the pixel is taken as opaque) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Blended color. Its alpha byte has no meaning </dd></dl>
+
+</div>
+</div>
+<a id="a5109c3859463a9921664a7c4fd56e0ad" name="a5109c3859463a9921664a7c4fd56e0ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5109c3859463a9921664a7c4fd56e0ad">&#9670;&#160;</a></span>blendOver8888()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> craft::blendOver8888 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a></td>          <td class="paramname"><span class="paramname"><em>fg</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a></td>          <td class="paramname"><span class="paramname"><em>bg</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Draw an ARGB pixel over an ARGB pixel that can be transparent. Uses integers only. Over a pixel with alpha 0 the result is fg. Otherwise the colors are mixed by the alpha of fg, and the alpha of the result is the part covered by either pixel. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">fg</td><td>Color to draw in ARGB 32-bit </td></tr>
+    <tr><td class="paramname">bg</td><td>Color to draw over in ARGB 32-bit </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Blended color in ARGB 32-bit </dd></dl>
 
 </div>
 </div>
@@ -2046,7 +2269,7 @@ template&lt;class T&gt; </td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">bg</td><td>Color to draw over in RGB 8-bit (24 bit) </td></tr>
-    <tr><td class="paramname">alpha</td><td>Alpha 0-255 (</td></tr>
+    <tr><td class="paramname">alpha</td><td>Alpha 0-255: the amount of the prepared color in the result (</td></tr>
   </table>
   </dd>
 </dl>
@@ -2133,6 +2356,92 @@ template&lt;class T&gt; </td></tr>
     <tr><td class="paramname">r</td><td>(out) Blended R component </td></tr>
     <tr><td class="paramname">g</td><td>(out) Blended G component </td></tr>
     <tr><td class="paramname">b</td><td>(out) Blended B component </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aaa5c36bbc3b7fdb419b4b880f5c62d9a" name="aaa5c36bbc3b7fdb419b4b880f5c62d9a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa5c36bbc3b7fdb419b4b880f5c62d9a">&#9670;&#160;</a></span>blendSpanOver888()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::blendSpanOver888 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> *</td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Draw a run of ARGB pixels over a run of opaque pixels (</p><dl class="section see"><dt>See also</dt><dd><a class="el" href="#ace2cd5ddb99a09de666c12ad50e869f2">blendOver888</a>) </dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dst</td><td>(in/out) The pixels to draw over </td></tr>
+    <tr><td class="paramname">src</td><td>The ARGB pixels to draw </td></tr>
+    <tr><td class="paramname">count</td><td>The number of pixels </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ab40a2655f229c299d0dd92415e9d3141" name="ab40a2655f229c299d0dd92415e9d3141"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab40a2655f229c299d0dd92415e9d3141">&#9670;&#160;</a></span>blendSpanOver8888()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::blendSpanOver8888 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Draw a run of ARGB pixels over a run of ARGB pixels that can be transparent (</p><dl class="section see"><dt>See also</dt><dd><a class="el" href="#a5109c3859463a9921664a7c4fd56e0ad">blendOver8888</a>) </dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dst</td><td>(in/out) The pixels to draw over </td></tr>
+    <tr><td class="paramname">src</td><td>The ARGB pixels to draw </td></tr>
+    <tr><td class="paramname">count</td><td>The number of pixels </td></tr>
   </table>
   </dd>
 </dl>
@@ -4594,7 +4903,7 @@ autotoc_md12</h2>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Use getAccessor5565 on a tilemap to choose the correct data access function.</p>
+<p>Use getAccessor5565 with the pixel format of the image data to choose the correct data access function.</p>
 <p>Use getAccessor5565 to choose the correct data access function. </p>
 
 </div>
@@ -4786,6 +5095,49 @@ autotoc_md12</h2>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>uint8_t The 8-bit green value (0-255) </dd></dl>
+
+</div>
+</div>
+<a id="a2cefc4f04236847849ebd0b3718474bb" name="a2cefc4f04236847849ebd0b3718474bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2cefc4f04236847849ebd0b3718474bb">&#9670;&#160;</a></span>lerp888()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> craft::lerp888 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a></td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a></td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>t</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Interpolate between two RGB colors, channel by channel </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>First color in RGB 8-bit (24 bit) </td></tr>
+    <tr><td class="paramname">b</td><td>Second color in RGB 8-bit (24 bit) </td></tr>
+    <tr><td class="paramname">t</td><td>Position 0.0 - 1.0. The result is a at 0.0 and b at 1.0 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The color between the two. Its top byte is 0 </dd></dl>
 
 </div>
 </div>
@@ -4986,6 +5338,44 @@ autotoc_md12</h2>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a87d4f6c30fb1cafae80a6d7e02fb7015" name="a87d4f6c30fb1cafae80a6d7e02fb7015"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87d4f6c30fb1cafae80a6d7e02fb7015">&#9670;&#160;</a></span>multiplyAlpha()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> craft::multiplyAlpha </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a></td>          <td class="paramname"><span class="paramname"><em>c</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>alpha</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Multiply the alpha of an ARGB pixel by an 8-bit alpha </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">c</td><td>Color in ARGB 32-bit </td></tr>
+    <tr><td class="paramname">alpha</td><td>Alpha 0-255 (</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a9657fcb3c0e9d635db223965aa41d508">alpha8bit</a> if using 0.0 - 1.0) </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The color with its alpha multiplied </dd></dl>
 
 </div>
 </div>
@@ -5646,6 +6036,43 @@ false if the pixel format does not have an alpha channel </dd></dl>
 
 </div>
 </div>
+<a id="a4e5ca42ddde21f593547dfb2a65bf7b8" name="a4e5ca42ddde21f593547dfb2a65bf7b8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e5ca42ddde21f593547dfb2a65bf7b8">&#9670;&#160;</a></span>stamp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> craft::stamp </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a></td>          <td class="paramname"><span class="paramname"><em>c</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a></td>          <td class="paramname"><span class="paramname"><em>s</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Replace the color of a pixel and keep its alpha. Drawing every pixel of an image this way gives the shape of the image in one color. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">c</td><td>The pixel in ARGB 32-bit </td></tr>
+    <tr><td class="paramname">s</td><td>The color to give it. Its top byte is not used </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The color s with the alpha of c </dd></dl>
+
+</div>
+</div>
 <a id="a36cb33397bf2f6f7f454b10d64ac43c2" name="a36cb33397bf2f6f7f454b10d64ac43c2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a36cb33397bf2f6f7f454b10d64ac43c2">&#9670;&#160;</a></span>tint() <span class="overload">[1/2]</span></h2>
 
@@ -5733,6 +6160,49 @@ false if the pixel format does not have an alpha channel </dd></dl>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> The resulting color </dd></dl>
+
+</div>
+</div>
+<a id="ab5b843111c509d8df50ac80263b391e0" name="ab5b843111c509d8df50ac80263b391e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5b843111c509d8df50ac80263b391e0">&#9670;&#160;</a></span>tintA8()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> craft::tintA8 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a></td>          <td class="paramname"><span class="paramname"><em>c</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a></td>          <td class="paramname"><span class="paramname"><em>t</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>amount</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Tint a color with another color, with integers only. The alpha of the original color is preserved. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">c</td><td>The color to tint in ARGB 32-bit </td></tr>
+    <tr><td class="paramname">t</td><td>The color to tint with. Its top byte is not used </td></tr>
+    <tr><td class="paramname">amount</td><td>The amount to tint, 0-255. The color is c at 0 and t at 255 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The tinted color in ARGB 32-bit </dd></dl>
 
 </div>
 </div>
@@ -6033,6 +6503,37 @@ false if the pixel format does not have an alpha channel </dd></dl>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a> The grayscale color </dd></dl>
+
+</div>
+</div>
+<a id="a2965f9b371af350450f20febceddb0a8" name="a2965f9b371af350450f20febceddb0a8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2965f9b371af350450f20febceddb0a8">&#9670;&#160;</a></span>to565Swapped()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t craft::to565Swapped </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a></td>          <td class="paramname"><span class="paramname"><em>c</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Convert 32-bit ARGB to RGB565 with the two bytes exchanged: the low byte of the result holds red and the high bits of green. For displays that take the high byte first. Building the value in this order directly costs the same as the normal conversion. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">c</td><td>The ARGB 32-bit colour. The alpha is not used </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
