@@ -112,6 +112,10 @@ int&#160;</td><td class="memItemRight"><b>pixelScale</b> = 1</td></tr>
 <tr class="memdesc:ac438cdbe247bc7ab583e4b287a3e4795"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to the framebuffer.  <br /></td></tr>
 <tr class="memitem:a4fb23c456ff86e998a7ee520c66ecd61" id="r_a4fb23c456ff86e998a7ee520c66ecd61"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a4fb23c456ff86e998a7ee520c66ecd61">bufferPixels</a> = 4096</td></tr>
 <tr class="memdesc:a4fb23c456ff86e998a7ee520c66ecd61"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of the transfer buffer, in display pixels. Not used if a framebuffer is supplied.  <br /></td></tr>
+<tr class="memitem:a7a5b8716c05aca6ea01a424d647b9969" id="r_a7a5b8716c05aca6ea01a424d647b9969"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a7a5b8716c05aca6ea01a424d647b9969">doubleBuffer</a> = false</td></tr>
+<tr class="memdesc:a7a5b8716c05aca6ea01a424d647b9969"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use two transfer buffers in turn. Not used if a framebuffer is supplied.  <br /></td></tr>
+<tr class="memitem:a0096b9b7a2b7a474a5017b3d62cdd3e2" id="r_a0096b9b7a2b7a474a5017b3d62cdd3e2"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a0096b9b7a2b7a474a5017b3d62cdd3e2">swapBytes</a> = false</td></tr>
+<tr class="memdesc:a0096b9b7a2b7a474a5017b3d62cdd3e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">For RGB565: store each pixel with its high byte first in memory.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -138,7 +142,10 @@ bool&#160;</td><td class="memItemRight"><b>_hasFramebuffer</b> = false</td></tr>
 <tr class="memdesc:a99e4b00aaaeac67da4a549d6c8959858"><td class="mdescLeft">&#160;</td><td class="mdescRight">Has a user-provided framebuffer. <br /></td></tr>
 <tr class="memitem:a06d11dfa80e5789d945db6b01c2c2318" id="r_a06d11dfa80e5789d945db6b01c2c2318"><td class="memItemLeft"><a id="a06d11dfa80e5789d945db6b01c2c2318" name="a06d11dfa80e5789d945db6b01c2c2318"></a>
 void *&#160;</td><td class="memItemRight"><b>_buffer</b> = nullptr</td></tr>
-<tr class="memdesc:a06d11dfa80e5789d945db6b01c2c2318"><td class="mdescLeft">&#160;</td><td class="mdescRight">The transfer buffer (if there is no framebuffer). <br /></td></tr>
+<tr class="memdesc:a06d11dfa80e5789d945db6b01c2c2318"><td class="mdescLeft">&#160;</td><td class="mdescRight">The transfer buffer that is being filled (if there is no framebuffer). <br /></td></tr>
+<tr class="memitem:a7390e087f9f7efdec6d9f5a8ad6206ae" id="r_a7390e087f9f7efdec6d9f5a8ad6206ae"><td class="memItemLeft"><a id="a7390e087f9f7efdec6d9f5a8ad6206ae" name="a7390e087f9f7efdec6d9f5a8ad6206ae"></a>
+void *&#160;</td><td class="memItemRight"><b>_buffers</b> [2] = { nullptr, nullptr }</td></tr>
+<tr class="memdesc:a7390e087f9f7efdec6d9f5a8ad6206ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">The allocated transfer buffers. The second is null unless doubleBuffer is set. <br /></td></tr>
 <tr class="memitem:a60b4a64eee57ea0041b42cc8d6f12616" id="r_a60b4a64eee57ea0041b42cc8d6f12616"><td class="memItemLeft"><a id="a60b4a64eee57ea0041b42cc8d6f12616" name="a60b4a64eee57ea0041b42cc8d6f12616"></a>
 int&#160;</td><td class="memItemRight"><b>_bufferCapacity</b> = 0</td></tr>
 <tr class="memdesc:a60b4a64eee57ea0041b42cc8d6f12616"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of display pixels that fit in the transfer buffer. <br /></td></tr>
@@ -430,7 +437,7 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
 <p>Each call holds one or more whole rows of the area given to drawBegin, in order from the top.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">data</td><td>The pixels. Only valid during the call </td></tr>
+    <tr><td class="paramname">data</td><td>The pixels. Only valid during the call, unless doubleBuffer is set </td></tr>
     <tr><td class="paramname">count</td><td>The number of pixels </td></tr>
   </table>
   </dd>
@@ -469,7 +476,7 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
 <p>Override this if the display driver can send a block of pixels in one call. The default calls draw888 for each pixel.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">data</td><td>The pixels, 3 bytes each in the order red, green, blue. Only valid during the call </td></tr>
+    <tr><td class="paramname">data</td><td>The pixels, 3 bytes each in the order red, green, blue. Only valid during the call, unless doubleBuffer is set </td></tr>
     <tr><td class="paramname">count</td><td>The number of pixels </td></tr>
   </table>
   </dd>
@@ -495,6 +502,25 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
 
 </div>
 </div>
+<a id="a7a5b8716c05aca6ea01a424d647b9969" name="a7a5b8716c05aca6ea01a424d647b9969"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a5b8716c05aca6ea01a424d647b9969">&#9670;&#160;</a></span>doubleBuffer</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool craft::Display::doubleBuffer = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Use two transfer buffers in turn. Not used if a framebuffer is supplied. </p>
+<p>With one buffer (the default), the pixels given to drawPixels565 or drawPixels888 are overwritten as soon as that call returns, so the call must wait until they are sent.</p>
+<p>With two buffers, the pixels given to one call stay unchanged until the next call to drawPixels565 or drawPixels888 returns. An adapter can then start a transfer that continues after the call returns (for example with DMA), and the stage renders the next lines into the other buffer during the transfer. The adapter must make sure that the transfer of one call has ended before its next call returns, and before drawEnd returns.</p>
+<p>This uses twice the memory of bufferPixels. An adapter that supports it sets this in its constructor. Set it before the display is passed to <a class="el" href="classcraft_1_1_app.html" title="The application object. It owns the stage, input, messenger and tweens, and updates them.">App</a>. </p>
+
+</div>
+</div>
 <a id="ac438cdbe247bc7ab583e4b287a3e4795" name="ac438cdbe247bc7ab583e4b287a3e4795"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac438cdbe247bc7ab583e4b287a3e4795">&#9670;&#160;</a></span>framebuffer</h2>
 
@@ -510,6 +536,23 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
 <p>Pointer to the framebuffer. </p>
 <p>The framebuffer must be the size of the entire display, and the type must match the pixelFormat property. If pixelFormat is RGB565, the framebuffer must be an array of uint16_t[width * height] If pixelFormat is RGB888, the framebuffer must be an array of uint8_t[width * height * 3]</p>
 <p>If there is no framebuffer, implement drawBegin, drawEnd, and either drawPixel565 or drawPixel888. If a framebuffer is provided these functions do not need to be implemented. </p>
+
+</div>
+</div>
+<a id="a0096b9b7a2b7a474a5017b3d62cdd3e2" name="a0096b9b7a2b7a474a5017b3d62cdd3e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0096b9b7a2b7a474a5017b3d62cdd3e2">&#9670;&#160;</a></span>swapBytes</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool craft::Display::swapBytes = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>For RGB565: store each pixel with its high byte first in memory. </p>
+<p>A uint16_t is normally stored in the processor's byte order, which on most microcontrollers is the low byte first. Most displays expect the high byte first, so the adapter or the display library must exchange the bytes of every pixel when it sends them. With this set, the pixels given to drawPixels565 (or written to the framebuffer) already have the high byte first on such a processor, and can be sent as they are. Set it before the display is passed to <a class="el" href="classcraft_1_1_app.html" title="The application object. It owns the stage, input, messenger and tweens, and updates them.">App</a>. </p>
 
 </div>
 </div>

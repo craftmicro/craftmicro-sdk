@@ -61,29 +61,79 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div id="doc-content">
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-attribs">Static Public Attributes</a> &#124;
+<a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="classcraft_1_1_input-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">craft::Input Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Reads input pins and sends an event when a mapped button action occurs.  
+<p>Reads input devices and gives their values to the sketch.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="_input_8h_source.html">Input.h</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:DeviceNode" id="r_DeviceNode"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_input_1_1_device_node.html">DeviceNode</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ab1364735ff1120a5f7f6b6f2dd46c0c1" id="r_ab1364735ff1120a5f7f6b6f2dd46c0c1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab1364735ff1120a5f7f6b6f2dd46c0c1">Input</a> (<a class="el" href="classcraft_1_1_messenger.html">Messenger</a> *messenger)</td></tr>
-<tr class="memitem:a6ec5eb6584305fcc6e7085dcd024df56" id="r_a6ec5eb6584305fcc6e7085dcd024df56"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6ec5eb6584305fcc6e7085dcd024df56">setMode</a> (<a class="el" href="namespacecraft.html#a4821b3de6b365774de9fa946c560a546">InputType</a> mode, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> p1=0, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> p2=0, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> p3=0, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> p4=0, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> p5=0, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> p6=0)</td></tr>
-<tr class="memitem:ac2f1619c189ec9586d347d119bc17fb9" id="r_ac2f1619c189ec9586d347d119bc17fb9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac2f1619c189ec9586d347d119bc17fb9">setJoyPins</a> (<a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> up, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> down, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> left, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> right)</td></tr>
-<tr class="memitem:a1db33bcb0af07e50429f4c4ab1b00ead" id="r_a1db33bcb0af07e50429f4c4ab1b00ead"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1db33bcb0af07e50429f4c4ab1b00ead">setDPadPins</a> (<a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> up, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> down, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> left, <a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> right)</td></tr>
-<tr class="memitem:a41a03a26e16fd1d1a857337d9468ee23" id="r_a41a03a26e16fd1d1a857337d9468ee23"><td class="memItemLeft"><a class="el" href="#ab1364735ff1120a5f7f6b6f2dd46c0c1">Input</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a41a03a26e16fd1d1a857337d9468ee23">map</a> (pin<a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> pin<a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a>, <a class="el" href="namespacecraft.html#a8911c82b156b1ad3eaedd2cf6d1e4cfa">PinType</a> pinType, <a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29">ClickType</a> clickType, uint32_t event, uint16_t threshhold=0)</td></tr>
-<tr class="memitem:a3b3c883b29d272fb4973f8694864e0b7" id="r_a3b3c883b29d272fb4973f8694864e0b7"><td class="memItemLeft"><a class="el" href="#ab1364735ff1120a5f7f6b6f2dd46c0c1">Input</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a3b3c883b29d272fb4973f8694864e0b7">unmap</a> (pin<a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a> pin<a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a>, <a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29">ClickType</a> clickType=<a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8">craft::ClickType::none</a>)</td></tr>
-<tr class="memitem:a0e3e5a66d59c3e5599cb99091e1205f8" id="r_a0e3e5a66d59c3e5599cb99091e1205f8"><td class="memItemLeft"><a class="el" href="#ab1364735ff1120a5f7f6b6f2dd46c0c1">Input</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a0e3e5a66d59c3e5599cb99091e1205f8">unmapAll</a> ()</td></tr>
-<tr class="memitem:a16ab6e7265eba49303f589ffec584290" id="r_a16ab6e7265eba49303f589ffec584290"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a16ab6e7265eba49303f589ffec584290">setActive</a> (bool state)</td></tr>
+<tr class="memitem:a05434ce734dbdaaa6dd829efa7af2b7f" id="r_a05434ce734dbdaaa6dd829efa7af2b7f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a05434ce734dbdaaa6dd829efa7af2b7f">~Input</a> ()</td></tr>
+<tr class="memitem:a6a3d28bc32153c032242a89a6ff06d40" id="r_a6a3d28bc32153c032242a89a6ff06d40"><td class="memItemLeft"><a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a6a3d28bc32153c032242a89a6ff06d40">addDevice</a> (<a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *device, bool mapStandardEvents=true)</td></tr>
+<tr class="memdesc:a6a3d28bc32153c032242a89a6ff06d40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add a device. Its begin() is called, and from then on its <a class="el" href="#ad8f03022bd2d6d9fb7c47920914fb23f">update()</a> on every update.  <br /></td></tr>
+<tr class="memitem:a5362186230d05dd716055163a09bce87" id="r_a5362186230d05dd716055163a09bce87"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5362186230d05dd716055163a09bce87">removeDevice</a> (<a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *device)</td></tr>
+<tr class="memdesc:a5362186230d05dd716055163a09bce87"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove a device and every mapping of its outputs.  <br /></td></tr>
+<tr class="memitem:a5e14807022fe5ec96ce3bc17d9e46cea" id="r_a5e14807022fe5ec96ce3bc17d9e46cea"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5e14807022fe5ec96ce3bc17d9e46cea">mapAxis</a> (uint8_t id, <a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *device, uint8_t output=0)</td></tr>
+<tr class="memdesc:a5e14807022fe5ec96ce3bc17d9e46cea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Connect an axis output of a device to an axis identifier.  <br /></td></tr>
+<tr class="memitem:a7d92614b62ac41fa4e63c04b2bbc0a9d" id="r_a7d92614b62ac41fa4e63c04b2bbc0a9d"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a7d92614b62ac41fa4e63c04b2bbc0a9d">mapMotion</a> (uint8_t id, <a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *device, uint8_t output=0)</td></tr>
+<tr class="memdesc:a7d92614b62ac41fa4e63c04b2bbc0a9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Connect a motion output of a device to a motion identifier.  <br /></td></tr>
+<tr class="memitem:a3501c4ab1a699b8d9e6cf2bf42d7fc73" id="r_a3501c4ab1a699b8d9e6cf2bf42d7fc73"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a3501c4ab1a699b8d9e6cf2bf42d7fc73">mapButton</a> (uint8_t id, <a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *device, uint8_t output=0)</td></tr>
+<tr class="memdesc:a3501c4ab1a699b8d9e6cf2bf42d7fc73"><td class="mdescLeft">&#160;</td><td class="mdescRight">Connect a button output of a device to a button identifier.  <br /></td></tr>
+<tr class="memitem:abd8dcb25da89ba63bb881365e2df6442" id="r_abd8dcb25da89ba63bb881365e2df6442"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#abd8dcb25da89ba63bb881365e2df6442">unusedButton</a> ()</td></tr>
+<tr class="memdesc:abd8dcb25da89ba63bb881365e2df6442"><td class="mdescLeft">&#160;</td><td class="mdescRight">A button identifier that has no device outputs and no event mappings.  <br /></td></tr>
+<tr class="memitem:a51824003d84489b0a0da206af8f44693" id="r_a51824003d84489b0a0da206af8f44693"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a51824003d84489b0a0da206af8f44693">unusedAxis</a> ()</td></tr>
+<tr class="memdesc:a51824003d84489b0a0da206af8f44693"><td class="mdescLeft">&#160;</td><td class="mdescRight">An axis identifier that has no device outputs and no event mappings.  <br /></td></tr>
+<tr class="memitem:ac46b82337f5ec452e5bae733eb8c68b9" id="r_ac46b82337f5ec452e5bae733eb8c68b9"><td class="memItemLeft"><a id="ac46b82337f5ec452e5bae733eb8c68b9" name="ac46b82337f5ec452e5bae733eb8c68b9"></a>
+void&#160;</td><td class="memItemRight"><b>unmapAxis</b> (uint8_t id)</td></tr>
+<tr class="memdesc:ac46b82337f5ec452e5bae733eb8c68b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove the device outputs of an axis identifier. Its event mappings stay. <br /></td></tr>
+<tr class="memitem:a3748d05ffd0c1b2ac1676e1849595be7" id="r_a3748d05ffd0c1b2ac1676e1849595be7"><td class="memItemLeft"><a id="a3748d05ffd0c1b2ac1676e1849595be7" name="a3748d05ffd0c1b2ac1676e1849595be7"></a>
+void&#160;</td><td class="memItemRight"><b>unmapMotion</b> (uint8_t id)</td></tr>
+<tr class="memdesc:a3748d05ffd0c1b2ac1676e1849595be7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove the device outputs of a motion identifier. <br /></td></tr>
+<tr class="memitem:a9769825b352d11cb8fae4c158ef0b9dc" id="r_a9769825b352d11cb8fae4c158ef0b9dc"><td class="memItemLeft"><a id="a9769825b352d11cb8fae4c158ef0b9dc" name="a9769825b352d11cb8fae4c158ef0b9dc"></a>
+void&#160;</td><td class="memItemRight"><b>unmapButton</b> (uint8_t id)</td></tr>
+<tr class="memdesc:a9769825b352d11cb8fae4c158ef0b9dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove the device outputs of a button identifier. Its event mappings stay. <br /></td></tr>
+<tr class="memitem:a9bfa8a4ac32e270e430f5bd57da0a765" id="r_a9bfa8a4ac32e270e430f5bd57da0a765"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9bfa8a4ac32e270e430f5bd57da0a765">mapEvent</a> (uint8_t buttonId, <a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29">ClickType</a> clickType, uint32_t event)</td></tr>
+<tr class="memdesc:a9bfa8a4ac32e270e430f5bd57da0a765"><td class="mdescLeft">&#160;</td><td class="mdescRight">Send an event when a button does something.  <br /></td></tr>
+<tr class="memitem:a7900cb119db80c260c5b8e9d167617c0" id="r_a7900cb119db80c260c5b8e9d167617c0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7900cb119db80c260c5b8e9d167617c0">unmapEvent</a> (uint8_t buttonId, <a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29">ClickType</a> clickType=<a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8">ClickType::none</a>)</td></tr>
+<tr class="memdesc:a7900cb119db80c260c5b8e9d167617c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove event mappings of a button.  <br /></td></tr>
+<tr class="memitem:a207503bf34d6ab5b7733b51522de8653" id="r_a207503bf34d6ab5b7733b51522de8653"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a207503bf34d6ab5b7733b51522de8653">mapAxisEvent</a> (uint8_t axisId, <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a> moveType, uint32_t event, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> threshold=0.5f, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> repeatPeriod=0, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> firstRepeatPeriod=0)</td></tr>
+<tr class="memdesc:a207503bf34d6ab5b7733b51522de8653"><td class="mdescLeft">&#160;</td><td class="mdescRight">Send an event when an axis passes a threshold.  <br /></td></tr>
+<tr class="memitem:a6e00cf8dec53c392e7fae2906ee890e1" id="r_a6e00cf8dec53c392e7fae2906ee890e1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6e00cf8dec53c392e7fae2906ee890e1">unmapAxisEvent</a> (uint8_t axisId, <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a> moveType=<a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8">MoveType::none</a>)</td></tr>
+<tr class="memdesc:a6e00cf8dec53c392e7fae2906ee890e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove event mappings of an axis. The repeat of the axis stays.  <br /></td></tr>
+<tr class="memitem:aa2adc96c3d36ca1725a24889d46dd852" id="r_aa2adc96c3d36ca1725a24889d46dd852"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa2adc96c3d36ca1725a24889d46dd852">axisEventRepeat</a> (uint8_t axisId, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> repeatPeriod, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> firstRepeatPeriod=0)</td></tr>
+<tr class="memdesc:aa2adc96c3d36ca1725a24889d46dd852"><td class="mdescLeft">&#160;</td><td class="mdescRight">Repeat the events of an axis while it stays past their threshold.  <br /></td></tr>
+<tr class="memitem:a93bce4072c228aeafc2f3200386941a1" id="r_a93bce4072c228aeafc2f3200386941a1"><td class="memItemLeft"><a id="a93bce4072c228aeafc2f3200386941a1" name="a93bce4072c228aeafc2f3200386941a1"></a>
+void&#160;</td><td class="memItemRight"><b>unmapAll</b> ()</td></tr>
+<tr class="memdesc:a93bce4072c228aeafc2f3200386941a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove every mapping of device outputs and of events. The devices stay. <br /></td></tr>
+<tr class="memitem:adb8546af24e694efeb01b993647a6fc9" id="r_adb8546af24e694efeb01b993647a6fc9"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#adb8546af24e694efeb01b993647a6fc9">axis</a> (uint8_t id)</td></tr>
+<tr class="memdesc:adb8546af24e694efeb01b993647a6fc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The position of an axis.  <br /></td></tr>
+<tr class="memitem:a4d4a21be9b7531acb088f25c1499d40c" id="r_a4d4a21be9b7531acb088f25c1499d40c"><td class="memItemLeft">int16_t&#160;</td><td class="memItemRight"><a class="el" href="#a4d4a21be9b7531acb088f25c1499d40c">axisRaw</a> (uint8_t id)</td></tr>
+<tr class="memdesc:a4d4a21be9b7531acb088f25c1499d40c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The position of an axis as its device gives it, as an integer.  <br /></td></tr>
+<tr class="memitem:adba19f90efcb61d427d4cc5ac537caab" id="r_adba19f90efcb61d427d4cc5ac537caab"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#adba19f90efcb61d427d4cc5ac537caab">motion</a> (uint8_t id, int32_t &amp;dx, int32_t &amp;dy, bool clear=true)</td></tr>
+<tr class="memdesc:adba19f90efcb61d427d4cc5ac537caab"><td class="mdescLeft">&#160;</td><td class="mdescRight">The movement of a motion input since it was last cleared.  <br /></td></tr>
+<tr class="memitem:adf8813314ec6c0e775d1e11e2367a5a4" id="r_adf8813314ec6c0e775d1e11e2367a5a4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adf8813314ec6c0e775d1e11e2367a5a4">clearMotion</a> (uint8_t id)</td></tr>
+<tr class="memdesc:adf8813314ec6c0e775d1e11e2367a5a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the movement of a motion input back to zero.  <br /></td></tr>
+<tr class="memitem:a241238fc1c6a8e0b1405d210cc186ef5" id="r_a241238fc1c6a8e0b1405d210cc186ef5"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a241238fc1c6a8e0b1405d210cc186ef5">button</a> (uint8_t id)</td></tr>
+<tr class="memdesc:a241238fc1c6a8e0b1405d210cc186ef5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a button is down, after debouncing.  <br /></td></tr>
+<tr class="memitem:ab3230bfaa75057710ac16ad8afff7d25" id="r_ab3230bfaa75057710ac16ad8afff7d25"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab3230bfaa75057710ac16ad8afff7d25">active</a> (bool state)</td></tr>
+<tr class="memitem:a07450440aea90209dc7a1fca6da6f65d" id="r_a07450440aea90209dc7a1fca6da6f65d"><td class="memItemLeft"><a id="a07450440aea90209dc7a1fca6da6f65d" name="a07450440aea90209dc7a1fca6da6f65d"></a>
+bool&#160;</td><td class="memItemRight"><b>active</b> ()</td></tr>
+<tr class="memdesc:a07450440aea90209dc7a1fca6da6f65d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a> object sends input events. <br /></td></tr>
 <tr class="memitem:ad8f03022bd2d6d9fb7c47920914fb23f" id="r_ad8f03022bd2d6d9fb7c47920914fb23f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad8f03022bd2d6d9fb7c47920914fb23f">update</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> dt)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
@@ -93,16 +143,61 @@ Static Public Attributes</h2></td></tr>
 <tr class="memitem:a15c743f073135d027a40e28497dccb34" id="r_a15c743f073135d027a40e28497dccb34"><td class="memItemLeft">static constexpr <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a15c743f073135d027a40e28497dccb34">TIME_HOLD</a> = 0.6f</td></tr>
 <tr class="memitem:a651160d5d52918f251c24975d328cfa0" id="r_a651160d5d52918f251c24975d328cfa0"><td class="memItemLeft">static constexpr <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a651160d5d52918f251c24975d328cfa0">TIME_DBLCLICK</a> = 0.2f</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
+Protected Member Functions</h2></td></tr>
+<tr class="memitem:a516a45479c085f8ea88b769f52189cce" id="r_a516a45479c085f8ea88b769f52189cce"><td class="memItemLeft"><a id="a516a45479c085f8ea88b769f52189cce" name="a516a45479c085f8ea88b769f52189cce"></a>
+<a class="el" href="classcraft_1_1_input_axis.html">InputAxis</a> *&#160;</td><td class="memItemRight"><b>_findAxis</b> (uint8_t id, bool create)</td></tr>
+<tr class="memitem:a0f234f04d70401f50be9d09a7e78e288" id="r_a0f234f04d70401f50be9d09a7e78e288"><td class="memItemLeft"><a id="a0f234f04d70401f50be9d09a7e78e288" name="a0f234f04d70401f50be9d09a7e78e288"></a>
+<a class="el" href="classcraft_1_1_input_motion.html">InputMotion</a> *&#160;</td><td class="memItemRight"><b>_findMotion</b> (uint8_t id, bool create)</td></tr>
+<tr class="memitem:aba8d12f6cb7425096295f854ef50cf0a" id="r_aba8d12f6cb7425096295f854ef50cf0a"><td class="memItemLeft"><a id="aba8d12f6cb7425096295f854ef50cf0a" name="aba8d12f6cb7425096295f854ef50cf0a"></a>
+<a class="el" href="classcraft_1_1_input_button.html">InputButton</a> *&#160;</td><td class="memItemRight"><b>_findButton</b> (uint8_t id, bool create)</td></tr>
+<tr class="memitem:ad4660619c191778a08a191a9ddbfcc7e" id="r_ad4660619c191778a08a191a9ddbfcc7e"><td class="memItemLeft"><a id="ad4660619c191778a08a191a9ddbfcc7e" name="ad4660619c191778a08a191a9ddbfcc7e"></a>
+void&#160;</td><td class="memItemRight"><b>_addSource</b> (<a class="el" href="structcraft_1_1_input_source.html">InputSource</a> *&amp;list, <a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *device, uint8_t output)</td></tr>
+<tr class="memitem:a1ab3db81dd10626a03718731c1cc6bed" id="r_a1ab3db81dd10626a03718731c1cc6bed"><td class="memItemLeft"><a id="a1ab3db81dd10626a03718731c1cc6bed" name="a1ab3db81dd10626a03718731c1cc6bed"></a>
+void&#160;</td><td class="memItemRight"><b>_removeSources</b> (<a class="el" href="structcraft_1_1_input_source.html">InputSource</a> *&amp;list, <a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *device)</td></tr>
+<tr class="memitem:adbe2c3b1d0678653d1df2b51a7202f27" id="r_adbe2c3b1d0678653d1df2b51a7202f27"><td class="memItemLeft"><a id="adbe2c3b1d0678653d1df2b51a7202f27" name="adbe2c3b1d0678653d1df2b51a7202f27"></a>
+void&#160;</td><td class="memItemRight"><b>_removeEvents</b> (<a class="el" href="structcraft_1_1_input_event_map.html">InputEventMap</a> *&amp;list, <a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29">ClickType</a> clickType)</td></tr>
+<tr class="memitem:ab669fc09949a8438c65f6d50749bbc2b" id="r_ab669fc09949a8438c65f6d50749bbc2b"><td class="memItemLeft"><a id="ab669fc09949a8438c65f6d50749bbc2b" name="ab669fc09949a8438c65f6d50749bbc2b"></a>
+void&#160;</td><td class="memItemRight"><b>_addEvent</b> (<a class="el" href="structcraft_1_1_input_event_map.html">InputEventMap</a> *&amp;list, <a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29">ClickType</a> clickType, uint32_t event)</td></tr>
+<tr class="memitem:a04b1f0eaecd45723ed3a5b9119772279" id="r_a04b1f0eaecd45723ed3a5b9119772279"><td class="memItemLeft"><a id="a04b1f0eaecd45723ed3a5b9119772279" name="a04b1f0eaecd45723ed3a5b9119772279"></a>
+void&#160;</td><td class="memItemRight"><b>_removeAxisEvents</b> (<a class="el" href="structcraft_1_1_input_axis_event_map.html">InputAxisEventMap</a> *&amp;list, <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a> moveType)</td></tr>
+<tr class="memitem:afd63917c51d799ff2fdd565a562dd845" id="r_afd63917c51d799ff2fdd565a562dd845"><td class="memItemLeft"><a id="afd63917c51d799ff2fdd565a562dd845" name="afd63917c51d799ff2fdd565a562dd845"></a>
+void&#160;</td><td class="memItemRight"><b>_addAxisEvent</b> (<a class="el" href="structcraft_1_1_input_axis_event_map.html">InputAxisEventMap</a> *&amp;list, <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a> moveType, uint32_t event, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> threshold)</td></tr>
+<tr class="memitem:af3e2b511d0c798fa2429d4f833fb0816" id="r_af3e2b511d0c798fa2429d4f833fb0816"><td class="memItemLeft"><a id="af3e2b511d0c798fa2429d4f833fb0816" name="af3e2b511d0c798fa2429d4f833fb0816"></a>
+int16_t&#160;</td><td class="memItemRight"><b>_readAxis</b> (<a class="el" href="classcraft_1_1_input_axis.html">InputAxis</a> *a)</td></tr>
+<tr class="memitem:a43e854b2d1967b819dc42cde73581fb3" id="r_a43e854b2d1967b819dc42cde73581fb3"><td class="memItemLeft"><a id="a43e854b2d1967b819dc42cde73581fb3" name="a43e854b2d1967b819dc42cde73581fb3"></a>
+<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><b>_axisValue</b> (<a class="el" href="classcraft_1_1_input_axis.html">InputAxis</a> *a)</td></tr>
+<tr class="memitem:a8b9de1e4c657e21bb9ebfb38f6c89851" id="r_a8b9de1e4c657e21bb9ebfb38f6c89851"><td class="memItemLeft"><a id="a8b9de1e4c657e21bb9ebfb38f6c89851" name="a8b9de1e4c657e21bb9ebfb38f6c89851"></a>
+void&#160;</td><td class="memItemRight"><b>_updateIsKey</b> (<a class="el" href="classcraft_1_1_input_button.html">InputButton</a> *b)</td></tr>
+<tr class="memitem:aa400acda26b92035f2023358c728e31e" id="r_aa400acda26b92035f2023358c728e31e"><td class="memItemLeft"><a id="aa400acda26b92035f2023358c728e31e" name="aa400acda26b92035f2023358c728e31e"></a>
+<a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29">ClickType</a>&#160;</td><td class="memItemRight"><b>_updateButton</b> (<a class="el" href="classcraft_1_1_input_button.html">InputButton</a> *b, bool down, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> dt)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:a30bf22dea9ef628a48a899b087ac4124" id="r_a30bf22dea9ef628a48a899b087ac4124"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a30bf22dea9ef628a48a899b087ac4124">_active</a> = true</td></tr>
 <tr class="memitem:a41e438ded6d829d7441254285917b8f7" id="r_a41e438ded6d829d7441254285917b8f7"><td class="memItemLeft"><a class="el" href="classcraft_1_1_messenger.html">Messenger</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a41e438ded6d829d7441254285917b8f7">_messenger</a> = 0</td></tr>
-<tr class="memitem:ac51d2c218eccfa1aebac69e9a4183c9c" id="r_ac51d2c218eccfa1aebac69e9a4183c9c"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a4821b3de6b365774de9fa946c560a546">InputType</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac51d2c218eccfa1aebac69e9a4183c9c">_mode</a></td></tr>
-<tr class="memitem:ab7674fb096066e95ffee48588bb7a647" id="r_ab7674fb096066e95ffee48588bb7a647"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a075ee31deb02614dc3a86cd8d5b4d028">InputPin</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ab7674fb096066e95ffee48588bb7a647">_pins</a> = 0</td></tr>
+<tr class="memitem:a3a247c8ec6fa84909615b41c0c804a13" id="r_a3a247c8ec6fa84909615b41c0c804a13"><td class="memItemLeft"><a class="el" href="structcraft_1_1_input_1_1_device_node.html">DeviceNode</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a3a247c8ec6fa84909615b41c0c804a13">_devices</a> = 0</td></tr>
+<tr class="memitem:a18748eb05a6a4b5c445e3f41feed82c9" id="r_a18748eb05a6a4b5c445e3f41feed82c9"><td class="memItemLeft"><a class="el" href="classcraft_1_1_input_axis.html">InputAxis</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a18748eb05a6a4b5c445e3f41feed82c9">_axes</a> = 0</td></tr>
+<tr class="memitem:a59e7caf8845c10c10da3182a5ade85e6" id="r_a59e7caf8845c10c10da3182a5ade85e6"><td class="memItemLeft"><a id="a59e7caf8845c10c10da3182a5ade85e6" name="a59e7caf8845c10c10da3182a5ade85e6"></a>
+<a class="el" href="classcraft_1_1_input_motion.html">InputMotion</a> *&#160;</td><td class="memItemRight"><b>_motions</b> = 0</td></tr>
+<tr class="memitem:a72a709e93b24d162a45324e6d650ac9d" id="r_a72a709e93b24d162a45324e6d650ac9d"><td class="memItemLeft"><a id="a72a709e93b24d162a45324e6d650ac9d" name="a72a709e93b24d162a45324e6d650ac9d"></a>
+<a class="el" href="classcraft_1_1_input_button.html">InputButton</a> *&#160;</td><td class="memItemRight"><b>_buttons</b> = 0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Reads input pins and sends an event when a mapped button action occurs. </p>
-<p>Each mapped pin is read in <a class="el" href="#ad8f03022bd2d6d9fb7c47920914fb23f">update()</a>. Clicks, double clicks, presses and holds are detected from how long the pin stays in each state, and the event of each matching mapping is sent through the <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a>. </p>
+<div class="textblock"><p>Reads input devices and gives their values to the sketch. </p>
+<p>Values come from devices (<a class="el" href="classcraft_1_1_input_device.html" title="Base class of a source of input: something that Input reads values from.">InputDevice</a>): a button or a joystick on the processor's pins (<a class="el" href="_pin_input_8h_source.html">input/PinInput.h</a>), or an adapter from extras/adapters/input. A sketch adds each device with addDevice, and then connects the device's outputs to identifiers that the sketch chooses, most simply with an enum of its own: </p><pre class="fragment"> enum Axes : uint8_t { moveX, moveY };
+ enum Buttons : uint8_t { fire };
+
+ InputDevice* stick = app-&gt;input-&gt;addDevice(new PinJoystick(38, 39, 37));
+ app-&gt;input-&gt;mapAxis(moveX, stick, 0);
+ app-&gt;input-&gt;mapAxis(moveY, stick, 1);
+ app-&gt;input-&gt;mapButton(fire, stick, 0);
+</pre><p>There are three kinds of identifier, each numbered separately. An identifier is any number from 0 to 254, and there is no limit on how many are used:</p><ul>
+<li>An axis is a position. <a class="el" href="#adb8546af24e694efeb01b993647a6fc9" title="The position of an axis.">axis()</a> returns -1.0 to 1.0, and 0 at rest. The device corrects for its hardware (rest position, travel, direction) and applies its dead zone and sensitivity.</li>
+<li>A motion input is a movement (a trackball, a mouse). <a class="el" href="#adba19f90efcb61d427d4cc5ac537caab" title="The movement of a motion input since it was last cleared.">motion()</a> returns the counts moved since the movement was last cleared.</li>
+<li>A button is down or up. Clicks, double clicks and holds are detected from how long it stays in each state. The code that uses a value needs only the identifier, so the device behind it can be exchanged without other changes.</li>
+</ul>
+<p>An action of a button or of an axis can also send an event through the <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a>: see mapEvent and mapAxisEvent. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ab1364735ff1120a5f7f6b6f2dd46c0c1" name="ab1364735ff1120a5f7f6b6f2dd46c0c1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab1364735ff1120a5f7f6b6f2dd46c0c1">&#9670;&#160;</a></span>Input()</h2>
@@ -127,27 +222,275 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a41a03a26e16fd1d1a857337d9468ee23" name="a41a03a26e16fd1d1a857337d9468ee23"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a41a03a26e16fd1d1a857337d9468ee23">&#9670;&#160;</a></span>map()</h2>
+<a id="a05434ce734dbdaaa6dd829efa7af2b7f" name="a05434ce734dbdaaa6dd829efa7af2b7f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05434ce734dbdaaa6dd829efa7af2b7f">&#9670;&#160;</a></span>~Input()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab1364735ff1120a5f7f6b6f2dd46c0c1">Input</a> * craft::Input::map </td>
+          <td class="memname">craft::Input::~Input </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>pin</em></span>, </td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Destructor. It does not delete the devices </p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ab3230bfaa75057710ac16ad8afff7d25" name="ab3230bfaa75057710ac16ad8afff7d25"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3230bfaa75057710ac16ad8afff7d25">&#9670;&#160;</a></span>active()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Input::active </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>state</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Set the active state of the <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a> object. If false will not fire input events, but will still read the devices when <a class="el" href="#ad8f03022bd2d6d9fb7c47920914fb23f">update()</a> is called. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">state</td><td>true if active, false if not active </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a6a3d28bc32153c032242a89a6ff06d40" name="a6a3d28bc32153c032242a89a6ff06d40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a3d28bc32153c032242a89a6ff06d40">&#9670;&#160;</a></span>addDevice()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> * craft::Input::addDevice </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#a8911c82b156b1ad3eaedd2cf6d1e4cfa">PinType</a></td>          <td class="paramname"><span class="paramname"><em>pinType</em></span>, </td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>mapStandardEvents</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Add a device. Its begin() is called, and from then on its <a class="el" href="#ad8f03022bd2d6d9fb7c47920914fb23f">update()</a> on every update. </p>
+<p>Unless mapStandardEvents is false, the device also maps its outputs to the built-in input events in the usual way for its kind of control (<a class="el" href="classcraft_1_1_input_device.html#a1994f2b9c34a1c52758d226407803f31" title="Map the outputs of this device to the built-in input events, in the usual way for its kind of control...">InputDevice::mapStandardEvents</a>). For example, a direction pad then sends Event::input_up, input_down, input_left and input_right, and a sketch only has to listen for them. The device takes unused identifiers from the highest number down for this, so the sketch can still map the same outputs to identifiers of its own.</p>
+<p>Pass false if the sketch does not use the built-in events: the device then uses no identifiers, and a direction pad's directions stay normal buttons.</p>
+<p><a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a> does not delete the device.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">device</td><td>The device </td></tr>
+    <tr><td class="paramname">mapStandardEvents</td><td>true to map the device to the built-in input events </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The same device, for the calls that map its outputs </dd></dl>
+
+</div>
+</div>
+<a id="adb8546af24e694efeb01b993647a6fc9" name="adb8546af24e694efeb01b993647a6fc9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adb8546af24e694efeb01b993647a6fc9">&#9670;&#160;</a></span>axis()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> craft::Input::axis </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The position of an axis. </p>
+<p>The device has already applied its calibration: rest position, travel, dead zone, sensitivity and direction.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td>The axis identifier </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> -1.0 to 1.0, and 0 at rest </dd></dl>
+
+</div>
+</div>
+<a id="aa2adc96c3d36ca1725a24889d46dd852" name="aa2adc96c3d36ca1725a24889d46dd852"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa2adc96c3d36ca1725a24889d46dd852">&#9670;&#160;</a></span>axisEventRepeat()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Input::axisEventRepeat </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>axisId</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29">ClickType</a></td>          <td class="paramname"><span class="paramname"><em>clickType</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>repeatPeriod</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>firstRepeatPeriod</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Repeat the events of an axis while it stays past their threshold. </p>
+<p>For example, a stick that is held up sends Event::input_up when it passes the threshold, again after half a second, and then five times per second: axisEventRepeat(moveY, 0.2f, 0.5f); The repeat ends when the axis returns to four fifths of the threshold. <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3a123fead50246387983ee340507115ef4" title="The axis returns to inside the threshold.">MoveType::release</a> events are not repeated.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">axisId</td><td>The axis identifier </td></tr>
+    <tr><td class="paramname">repeatPeriod</td><td>Seconds between repeats. 0 turns the repeat off </td></tr>
+    <tr><td class="paramname">firstRepeatPeriod</td><td>Seconds from the event to its first repeat. 0 is the same as repeatPeriod </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a4d4a21be9b7531acb088f25c1499d40c" name="a4d4a21be9b7531acb088f25c1499d40c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d4a21be9b7531acb088f25c1499d40c">&#9670;&#160;</a></span>axisRaw()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int16_t craft::Input::axisRaw </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The position of an axis as its device gives it, as an integer. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td>The axis identifier </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>int16_t 0 at rest, -32767 at one end and 32767 at the other </dd></dl>
+
+</div>
+</div>
+<a id="a241238fc1c6a8e0b1405d210cc186ef5" name="a241238fc1c6a8e0b1405d210cc186ef5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a241238fc1c6a8e0b1405d210cc186ef5">&#9670;&#160;</a></span>button()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool craft::Input::button </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether a button is down, after debouncing. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td>The button identifier </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="adf8813314ec6c0e775d1e11e2367a5a4" name="adf8813314ec6c0e775d1e11e2367a5a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf8813314ec6c0e775d1e11e2367a5a4">&#9670;&#160;</a></span>clearMotion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Input::clearMotion </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set the movement of a motion input back to zero. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td>The motion identifier </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a5e14807022fe5ec96ce3bc17d9e46cea" name="a5e14807022fe5ec96ce3bc17d9e46cea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e14807022fe5ec96ce3bc17d9e46cea">&#9670;&#160;</a></span>mapAxis()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool craft::Input::mapAxis </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>output</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Connect an axis output of a device to an axis identifier. </p>
+<p>More than one output can be mapped to one identifier (for example a stick and a D-pad): the one that is furthest from its rest position is used. Each device calibrates its own axes, so they need not agree.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td>The identifier, 0 to 254 </td></tr>
+    <tr><td class="paramname">device</td><td>A device that was added with addDevice </td></tr>
+    <tr><td class="paramname">output</td><td>The number of the axis output of the device </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>false if the identifier is 255, which is not a valid identifier </dd></dl>
+
+</div>
+</div>
+<a id="a207503bf34d6ab5b7733b51522de8653" name="a207503bf34d6ab5b7733b51522de8653"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a207503bf34d6ab5b7733b51522de8653">&#9670;&#160;</a></span>mapAxisEvent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool craft::Input::mapAxisEvent </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>axisId</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a></td>          <td class="paramname"><span class="paramname"><em>moveType</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -157,229 +500,321 @@ Protected Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>threshhold</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>threshold</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.5f</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>repeatPeriod</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>firstRepeatPeriod</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><a class="el" href="classcraft_1_1_map.html" title="A tiled map that is drawn from a tilesheet and a set of prefabs.">Map</a> a specific pin to an input event. Multiple events can be mapped to the same pin, as long as a different clickType is used for each. Examples: map( 12, digital, click, input_select ); // <a class="el" href="classcraft_1_1_map.html" title="A tiled map that is drawn from a tilesheet and a set of prefabs.">Map</a> a click on pin 12 to the 'select' event map( 7, analog_mid, move, input_vaxis, 0.2 ); // <a class="el" href="classcraft_1_1_map.html" title="A tiled map that is drawn from a tilesheet and a set of prefabs.">Map</a> analogue movement on pin 7 to the 'vertical axis' event after moving 20% from neutral map( 16, digital, click, input_next ); // <a class="el" href="classcraft_1_1_map.html" title="A tiled map that is drawn from a tilesheet and a set of prefabs.">Map</a> a click on pin 16 to 'next', AND map( 16, digital, dbl_click, input_previous ); // <a class="el" href="classcraft_1_1_map.html" title="A tiled map that is drawn from a tilesheet and a set of prefabs.">Map</a> a dbl-click on the same pin to 'previous' </p><dl class="params"><dt>Parameters</dt><dd>
+
+<p>Send an event when an axis passes a threshold. </p>
+<p>This makes an axis usable as buttons, for example to step through a menu: mapAxisEvent(moveY, MoveType::move_negative, Event::input_up); mapAxisEvent(moveY, MoveType::move_positive, Event::input_down); The event is sent once each time the axis passes the threshold. The axis must return to four fifths of the threshold before it is sent again, unless the axis has a repeat.</p>
+<p>The two repeat parameters are a short way to call axisEventRepeat. The repeat belongs to the axis and not to one mapping: if more than one call for an axis gives a repeat period, the last one is used for all events of the axis. mapAxisEvent(moveY, <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3a9ea6b0f155619621a1c4f9dd8b27c94d" title="The axis moves past the threshold in the negative direction.">MoveType::move_negative</a>, Event::input_up, 0.5f, 0.2f, 0.5f);</p>
+<dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">pin</td><td>The pin to map </td></tr>
-    <tr><td class="paramname">pinType</td><td>Digital or analogue pin type </td></tr>
-    <tr><td class="paramname">clickType</td><td>The type of click </td></tr>
-    <tr><td class="paramname">event</td><td>The event to fire </td></tr>
-    <tr><td class="paramname">threshhold</td><td>If the pin is analogue, the associated threshhold </td></tr>
+    <tr><td class="paramname">axisId</td><td>The axis identifier </td></tr>
+    <tr><td class="paramname">moveType</td><td><a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3a3734a903022249b3010be1897042568e" title="The axis moves further from its centre than the threshold, in either direction.">MoveType::move</a>, move_positive, move_negative or release </td></tr>
+    <tr><td class="paramname">event</td><td>The event to send through the <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a> </td></tr>
+    <tr><td class="paramname">threshold</td><td>The distance from the centre, 0.0 to 1.0, as <a class="el" href="#adb8546af24e694efeb01b993647a6fc9" title="The position of an axis.">axis()</a> returns it </td></tr>
+    <tr><td class="paramname">repeatPeriod</td><td>Seconds between repeats (see axisEventRepeat). 0 leaves the repeat of the axis as it is </td></tr>
+    <tr><td class="paramname">firstRepeatPeriod</td><td>Seconds to the first repeat. 0 is the same as repeatPeriod </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The input for chaining </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>false if the identifier is 255, which is not a valid identifier </dd></dl>
 
 </div>
 </div>
-<a id="a16ab6e7265eba49303f589ffec584290" name="a16ab6e7265eba49303f589ffec584290"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a16ab6e7265eba49303f589ffec584290">&#9670;&#160;</a></span>setActive()</h2>
+<a id="a3501c4ab1a699b8d9e6cf2bf42d7fc73" name="a3501c4ab1a699b8d9e6cf2bf42d7fc73"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3501c4ab1a699b8d9e6cf2bf42d7fc73">&#9670;&#160;</a></span>mapButton()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void craft::Input::setActive </td>
+          <td class="memname">bool craft::Input::mapButton </td>
           <td>(</td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>state</em></span></td><td>)</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"><a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>output</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Set the active state of the <a class="el" href="classcraft_1_1_input.html" title="Reads input pins and sends an event when a mapped button action occurs.">Input</a> object. If false will not fire input events, but will still process pins when <a class="el" href="#ad8f03022bd2d6d9fb7c47920914fb23f">update()</a> is called. </p><dl class="params"><dt>Parameters</dt><dd>
+
+<p>Connect a button output of a device to a button identifier. </p>
+<p>If more than one output is mapped to one identifier, the button is down while any of them is down.</p>
+<p>If every output of the identifier is a key (for example a <a class="el" href="classcraft_1_1_pin_key.html" title="A key on a digital pin: a button whose click is sent when it goes down. It has one button output (0).">PinKey</a>), the identifier is a key: it has only the actions down, click and up, and the click is sent when it goes down. See <a class="el" href="classcraft_1_1_pin_key.html" title="A key on a digital pin: a button whose click is sent when it goes down. It has one button output (0).">PinKey</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">state</td><td>true if active, false if not active </td></tr>
+    <tr><td class="paramname">id</td><td>The identifier, 0 to 254 </td></tr>
+    <tr><td class="paramname">device</td><td>A device that was added with addDevice </td></tr>
+    <tr><td class="paramname">output</td><td>The number of the button output of the device </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section return"><dt>Returns</dt><dd>false if the identifier is 255, which is not a valid identifier </dd></dl>
 
 </div>
 </div>
-<a id="a1db33bcb0af07e50429f4c4ab1b00ead" name="a1db33bcb0af07e50429f4c4ab1b00ead"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1db33bcb0af07e50429f4c4ab1b00ead">&#9670;&#160;</a></span>setDPadPins()</h2>
+<a id="a9bfa8a4ac32e270e430f5bd57da0a765" name="a9bfa8a4ac32e270e430f5bd57da0a765"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9bfa8a4ac32e270e430f5bd57da0a765">&#9670;&#160;</a></span>mapEvent()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void craft::Input::setDPadPins </td>
+          <td class="memname">bool craft::Input::mapEvent </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>up</em></span>, </td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>buttonId</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>down</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29">ClickType</a></td>          <td class="paramname"><span class="paramname"><em>clickType</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>left</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>right</em></span>&#160;)</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>event</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Sets D-Pad pins. These are mapped automatically to the events for input_up, input_down, input_left and input_right. </p><dl class="params"><dt>Parameters</dt><dd>
+
+<p>Send an event when a button does something. </p>
+<p>More than one event can be mapped to a button, with a different click type for each: mapEvent(fire, ClickType::click, Event::input_action); mapEvent(fire, ClickType::hold, Event::input_back);</p>
+<dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">up</td><td>Pin to use for up </td></tr>
-    <tr><td class="paramname">down</td><td>Pin to use for down </td></tr>
-    <tr><td class="paramname">left</td><td>Pin to use for left </td></tr>
-    <tr><td class="paramname">right</td><td>Pin to use for right </td></tr>
+    <tr><td class="paramname">buttonId</td><td>The button identifier </td></tr>
+    <tr><td class="paramname">clickType</td><td>The action of the button </td></tr>
+    <tr><td class="paramname">event</td><td>The event to send through the <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a> </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section return"><dt>Returns</dt><dd>false if the identifier is 255, which is not a valid identifier </dd></dl>
 
 </div>
 </div>
-<a id="ac2f1619c189ec9586d347d119bc17fb9" name="ac2f1619c189ec9586d347d119bc17fb9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac2f1619c189ec9586d347d119bc17fb9">&#9670;&#160;</a></span>setJoyPins()</h2>
+<a id="a7d92614b62ac41fa4e63c04b2bbc0a9d" name="a7d92614b62ac41fa4e63c04b2bbc0a9d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d92614b62ac41fa4e63c04b2bbc0a9d">&#9670;&#160;</a></span>mapMotion()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void craft::Input::setJoyPins </td>
+          <td class="memname">bool craft::Input::mapMotion </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>up</em></span>, </td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>down</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>left</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>right</em></span>&#160;)</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>output</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Sets analogue joystick pins. These are mapped automatically to the events for input_up, input_down, input_left and input_right with a thresshold of 50%. </p><dl class="params"><dt>Parameters</dt><dd>
+
+<p>Connect a motion output of a device to a motion identifier. </p>
+<p>If more than one output is mapped to one identifier, their movements are added. One output can be mapped to more than one identifier: each of them receives the movement, and each is cleared separately.</p>
+<dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">up</td><td>Pin to use for up </td></tr>
-    <tr><td class="paramname">down</td><td>Pin to use for down </td></tr>
-    <tr><td class="paramname">left</td><td>Pin to use for left </td></tr>
-    <tr><td class="paramname">right</td><td>Pin to use for right </td></tr>
+    <tr><td class="paramname">id</td><td>The identifier, 0 to 254 </td></tr>
+    <tr><td class="paramname">device</td><td>A device that was added with addDevice </td></tr>
+    <tr><td class="paramname">output</td><td>The number of the motion output of the device </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section return"><dt>Returns</dt><dd>false if the identifier is 255, which is not a valid identifier </dd></dl>
 
 </div>
 </div>
-<a id="a6ec5eb6584305fcc6e7085dcd024df56" name="a6ec5eb6584305fcc6e7085dcd024df56"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6ec5eb6584305fcc6e7085dcd024df56">&#9670;&#160;</a></span>setMode()</h2>
+<a id="adba19f90efcb61d427d4cc5ac537caab" name="adba19f90efcb61d427d4cc5ac537caab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adba19f90efcb61d427d4cc5ac537caab">&#9670;&#160;</a></span>motion()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void craft::Input::setMode </td>
+          <td class="memname">bool craft::Input::motion </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#a4821b3de6b365774de9fa946c560a546">InputType</a></td>          <td class="paramname"><span class="paramname"><em>mode</em></span>, </td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>p1</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+          <td class="paramtype">int32_t &amp;</td>          <td class="paramname"><span class="paramname"><em>dx</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>p2</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+          <td class="paramtype">int32_t &amp;</td>          <td class="paramname"><span class="paramname"><em>dy</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>p3</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>p4</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>p5</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>p6</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>clear</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Sets the input mode to one of the preset modes. Additional mappings can be added as well, or instead of, setting the mode. See the definition for <a class="el" href="namespacecraft.html#a4821b3de6b365774de9fa946c560a546" title="The preset input modes that can be passed to Input::setMode.">InputType</a> for the pins that should be specified when calling this method. </p><dl class="params"><dt>Parameters</dt><dd>
+
+<p>The movement of a motion input since it was last cleared. </p>
+<p>The movement is added up until it is cleared, so code that runs at any rate receives all of it.</p>
+<dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">mode</td><td>The input mode </td></tr>
-    <tr><td class="paramname">p1</td><td>First pin of the mode (see <a class="el" href="namespacecraft.html#a4821b3de6b365774de9fa946c560a546" title="The preset input modes that can be passed to Input::setMode.">InputType</a>) </td></tr>
-    <tr><td class="paramname">p2</td><td>Second pin of the mode, if the mode has one </td></tr>
-    <tr><td class="paramname">p3</td><td>Third pin of the mode, if the mode has one </td></tr>
-    <tr><td class="paramname">p4</td><td>Fourth pin of the mode, if the mode has one </td></tr>
-    <tr><td class="paramname">p5</td><td>Fifth pin of the mode, if the mode has one </td></tr>
-    <tr><td class="paramname">p6</td><td>Sixth pin of the mode, if the mode has one </td></tr>
+    <tr><td class="paramname">id</td><td>The motion identifier </td></tr>
+    <tr><td class="paramname">dx</td><td>(out) Counts moved in x. Right is positive </td></tr>
+    <tr><td class="paramname">dy</td><td>(out) Counts moved in y. Down is positive </td></tr>
+    <tr><td class="paramname">clear</td><td>true to set the movement back to zero after it is read </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section return"><dt>Returns</dt><dd>true if there was any movement </dd></dl>
 
 </div>
 </div>
-<a id="a3b3c883b29d272fb4973f8694864e0b7" name="a3b3c883b29d272fb4973f8694864e0b7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3b3c883b29d272fb4973f8694864e0b7">&#9670;&#160;</a></span>unmap()</h2>
+<a id="a5362186230d05dd716055163a09bce87" name="a5362186230d05dd716055163a09bce87"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5362186230d05dd716055163a09bce87">&#9670;&#160;</a></span>removeDevice()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab1364735ff1120a5f7f6b6f2dd46c0c1">Input</a> * craft::Input::unmap </td>
+          <td class="memname">void craft::Input::removeDevice </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#afef18af0922965bf953fb92de1f898e0">pin</a></td>          <td class="paramname"><span class="paramname"><em>pin</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramtype"><a class="el" href="classcraft_1_1_input_device.html">InputDevice</a> *</td>          <td class="paramname"><span class="paramname"><em>device</em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29">ClickType</a></td>          <td class="paramname"><span class="paramname"><em>clickType</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8">craft::ClickType::none</a></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Remove a pin mapping from a pin. </p><dl class="params"><dt>Parameters</dt><dd>
+
+<p>Remove a device and every mapping of its outputs. </p>
+<dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">pin</td><td>The pin to unmap </td></tr>
-    <tr><td class="paramname">clickType</td><td>The click type to unmap. If <a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8" title="No action. In Input::unmap this means all click types.">ClickType::none</a> will unmap all clickTypes for pin </td></tr>
+    <tr><td class="paramname">device</td><td>The device. It is not deleted </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The input for chaining </dd></dl>
 
 </div>
 </div>
-<a id="a0e3e5a66d59c3e5599cb99091e1205f8" name="a0e3e5a66d59c3e5599cb99091e1205f8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0e3e5a66d59c3e5599cb99091e1205f8">&#9670;&#160;</a></span>unmapAll()</h2>
+<a id="a6e00cf8dec53c392e7fae2906ee890e1" name="a6e00cf8dec53c392e7fae2906ee890e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e00cf8dec53c392e7fae2906ee890e1">&#9670;&#160;</a></span>unmapAxisEvent()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab1364735ff1120a5f7f6b6f2dd46c0c1">Input</a> * craft::Input::unmapAll </td>
+          <td class="memname">void craft::Input::unmapAxisEvent </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>axisId</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a></td>          <td class="paramname"><span class="paramname"><em>moveType</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8">MoveType::none</a></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Remove event mappings of an axis. The repeat of the axis stays. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">axisId</td><td>The axis identifier </td></tr>
+    <tr><td class="paramname">moveType</td><td>The action to remove. <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8" title="No action. In Input::unmapAxisEvent this means all move types.">MoveType::none</a> removes all of them </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a7900cb119db80c260c5b8e9d167617c0" name="a7900cb119db80c260c5b8e9d167617c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7900cb119db80c260c5b8e9d167617c0">&#9670;&#160;</a></span>unmapEvent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Input::unmapEvent </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>buttonId</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29">ClickType</a></td>          <td class="paramname"><span class="paramname"><em>clickType</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8">ClickType::none</a></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Remove event mappings of a button. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">buttonId</td><td>The button identifier </td></tr>
+    <tr><td class="paramname">clickType</td><td>The action to remove. <a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8" title="No action. In Input::unmapEvent this means all click types.">ClickType::none</a> removes all of them </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a51824003d84489b0a0da206af8f44693" name="a51824003d84489b0a0da206af8f44693"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a51824003d84489b0a0da206af8f44693">&#9670;&#160;</a></span>unusedAxis()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t craft::Input::unusedAxis </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Remove all pin mappings </p><dl class="section return"><dt>Returns</dt><dd>The input for chaining </dd></dl>
+
+<p>An axis identifier that has no device outputs and no event mappings. </p>
+<dl class="section return"><dt>Returns</dt><dd>The highest free identifier, or 255 if all are in use </dd></dl>
+
+</div>
+</div>
+<a id="abd8dcb25da89ba63bb881365e2df6442" name="abd8dcb25da89ba63bb881365e2df6442"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd8dcb25da89ba63bb881365e2df6442">&#9670;&#160;</a></span>unusedButton()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t craft::Input::unusedButton </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A button identifier that has no device outputs and no event mappings. </p>
+<p>The highest free number is returned, so that it does not meet the identifiers of a sketch that numbers its own from 0. <a class="el" href="classcraft_1_1_input_device.html#a1994f2b9c34a1c52758d226407803f31" title="Map the outputs of this device to the built-in input events, in the usual way for its kind of control...">InputDevice::mapStandardEvents</a> uses it.</p>
+<dl class="section return"><dt>Returns</dt><dd>The identifier, or 255 if all are in use </dd></dl>
 
 </div>
 </div>
@@ -397,7 +832,7 @@ Protected Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Update inputs: read each mapped pin and send the events of the actions that are detected </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Update inputs: read the devices and send the events of the actions that are detected </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">dt</td><td>Seconds since the previous call </td></tr>
   </table>
@@ -430,6 +865,52 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a18748eb05a6a4b5c445e3f41feed82c9" name="a18748eb05a6a4b5c445e3f41feed82c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18748eb05a6a4b5c445e3f41feed82c9">&#9670;&#160;</a></span>_axes</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classcraft_1_1_input_axis.html">InputAxis</a>* craft::Input::_axes = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The axes, motion inputs and buttons that have been mapped, as linked lists </p>
+
+</div>
+</div>
+<a id="a3a247c8ec6fa84909615b41c0c804a13" name="a3a247c8ec6fa84909615b41c0c804a13"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a247c8ec6fa84909615b41c0c804a13">&#9670;&#160;</a></span>_devices</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structcraft_1_1_input_1_1_device_node.html">DeviceNode</a>* craft::Input::_devices = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The devices, in the order of their update </p>
+
+</div>
+</div>
 <a id="a41e438ded6d829d7441254285917b8f7" name="a41e438ded6d829d7441254285917b8f7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a41e438ded6d829d7441254285917b8f7">&#9670;&#160;</a></span>_messenger</h2>
 
@@ -450,52 +931,6 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>This listener for firing input events </p>
-
-</div>
-</div>
-<a id="ac51d2c218eccfa1aebac69e9a4183c9c" name="ac51d2c218eccfa1aebac69e9a4183c9c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac51d2c218eccfa1aebac69e9a4183c9c">&#9670;&#160;</a></span>_mode</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespacecraft.html#a4821b3de6b365774de9fa946c560a546">InputType</a> craft::Input::_mode</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<p>The current input mode </p>
-
-</div>
-</div>
-<a id="ab7674fb096066e95ffee48588bb7a647" name="ab7674fb096066e95ffee48588bb7a647"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab7674fb096066e95ffee48588bb7a647">&#9670;&#160;</a></span>_pins</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespacecraft.html#a075ee31deb02614dc3a86cd8d5b4d028">InputPin</a>* craft::Input::_pins = 0</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<p>Listening pins </p>
 
 </div>
 </div>
@@ -541,7 +976,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Seconds to wait after a pin changes before the pin is read again to confirm the change </p>
+<p>Seconds to wait after a button changes before it is read again to confirm the change </p>
 
 </div>
 </div>

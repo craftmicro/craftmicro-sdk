@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 </div><!--header-->
 <div class="contents">
 
-<p>A prefab is a collection of layered tiles that are used to create a map.  
+<p>The prefabs, tile stacks and effects that are made from one tilesheet.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="_prefab_8h_source.html">Prefab.h</a>&gt;</code></p>
@@ -76,16 +76,50 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 Public Attributes</h2></td></tr>
 <tr class="memitem:a1f89dc2d1004d5234c6740f6da72e848" id="r_a1f89dc2d1004d5234c6740f6da72e848"><td class="memItemLeft">uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a1f89dc2d1004d5234c6740f6da72e848">header</a></td></tr>
 <tr class="memitem:aafa1a5f926a691f3684daad204482b48" id="r_aafa1a5f926a691f3684daad204482b48"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#aafa1a5f926a691f3684daad204482b48">prefabCount</a></td></tr>
-<tr class="memitem:a865e26c6c6e86fe7f2b417c8ff6e6b13" id="r_a865e26c6c6e86fe7f2b417c8ff6e6b13"><td class="memItemLeft">uint16_t *&#160;</td><td class="memItemRight"><a class="el" href="#a865e26c6c6e86fe7f2b417c8ff6e6b13">prefabOffsets</a></td></tr>
-<tr class="memitem:a5a4d08d038c44730979c1d34752c1677" id="r_a5a4d08d038c44730979c1d34752c1677"><td class="memItemLeft">uint8_t *&#160;</td><td class="memItemRight"><a class="el" href="#a5a4d08d038c44730979c1d34752c1677">prefabData</a></td></tr>
+<tr class="memitem:a88c6d7abcfb0f394fefa468b944e6f19" id="r_a88c6d7abcfb0f394fefa468b944e6f19"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a88c6d7abcfb0f394fefa468b944e6f19">stackCount</a></td></tr>
+<tr class="memitem:a3233e3b2018b5a8f04fa32074ba03c75" id="r_a3233e3b2018b5a8f04fa32074ba03c75"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a3233e3b2018b5a8f04fa32074ba03c75">itemCount</a></td></tr>
+<tr class="memitem:a84c58980d85077799a7ff8fde0aedd47" id="r_a84c58980d85077799a7ff8fde0aedd47"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a84c58980d85077799a7ff8fde0aedd47">effectCount</a></td></tr>
+<tr class="memitem:a2e3d681e48b22ba77e73b9cdca3c7543" id="r_a2e3d681e48b22ba77e73b9cdca3c7543"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a2e3d681e48b22ba77e73b9cdca3c7543">maxAbove</a></td></tr>
+<tr class="memitem:ac7734df2d444cc225d997c839e17630c" id="r_ac7734df2d444cc225d997c839e17630c"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#ac7734df2d444cc225d997c839e17630c">maxBelow</a></td></tr>
+<tr class="memitem:a80eecedcc126b89478fde3d08a357899" id="r_a80eecedcc126b89478fde3d08a357899"><td class="memItemLeft">const <a class="el" href="structcraft_1_1_prefab_data.html">PrefabData</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a80eecedcc126b89478fde3d08a357899">prefabs</a></td></tr>
+<tr class="memitem:a446f820b171c34a7ebf62d10533ae7f3" id="r_a446f820b171c34a7ebf62d10533ae7f3"><td class="memItemLeft">const <a class="el" href="structcraft_1_1_tile_stack_data.html">TileStackData</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a446f820b171c34a7ebf62d10533ae7f3">stacks</a></td></tr>
+<tr class="memitem:a602661eeccce6f5682da951528a8cd2b" id="r_a602661eeccce6f5682da951528a8cd2b"><td class="memItemLeft">const <a class="el" href="structcraft_1_1_tile_item_data.html">TileItemData</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a602661eeccce6f5682da951528a8cd2b">items</a></td></tr>
+<tr class="memitem:a2ea23ca5cab7e8a4caf6e4d11429a247" id="r_a2ea23ca5cab7e8a4caf6e4d11429a247"><td class="memItemLeft">const <a class="el" href="structcraft_1_1_tile_effect_data.html">TileEffectData</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a2ea23ca5cab7e8a4caf6e4d11429a247">effects</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>A prefab is a collection of layered tiles that are used to create a map. </p>
-<p>When rendering a map, take the index of the prefab that needs to be drawn and:</p><ul>
-<li>If the index is less than tilemap.tileCount, directly draw the tilemap tile at that index</li>
-<li>If the index is greater than or equal to tilemap.tileCount, draw the prefab at prefabs[index - tilemap.tileCount] </li>
-</ul>
+<div class="textblock"><p>The prefabs, tile stacks and effects that are made from one tilesheet. </p>
+<p>The data is made by extras/scripts/maps/tilemap_to_h.py. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a84c58980d85077799a7ff8fde0aedd47" name="a84c58980d85077799a7ff8fde0aedd47"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84c58980d85077799a7ff8fde0aedd47">&#9670;&#160;</a></span>effectCount</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t craft::PrefabMapData::effectCount</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The number of effects </p>
+
+</div>
+</div>
+<a id="a2ea23ca5cab7e8a4caf6e4d11429a247" name="a2ea23ca5cab7e8a4caf6e4d11429a247"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ea23ca5cab7e8a4caf6e4d11429a247">&#9670;&#160;</a></span>effects</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structcraft_1_1_tile_effect_data.html">TileEffectData</a>* craft::PrefabMapData::effects</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The effects </p>
+
+</div>
+</div>
 <a id="a1f89dc2d1004d5234c6740f6da72e848" name="a1f89dc2d1004d5234c6740f6da72e848"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1f89dc2d1004d5234c6740f6da72e848">&#9670;&#160;</a></span>header</h2>
 
@@ -98,9 +132,69 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Header:</p><ul>
-<li>First 3 bytes are µpf (craft micro prefab: 0xB57066)</li>
-<li>The 4th byte is the version (current 0x01) </li>
+<li>The upper 3 bytes are µpf (craft micro prefab: 0xB57066)</li>
+<li>The lowest byte is the version (current 0x02) </li>
 </ul>
+
+</div>
+</div>
+<a id="a3233e3b2018b5a8f04fa32074ba03c75" name="a3233e3b2018b5a8f04fa32074ba03c75"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3233e3b2018b5a8f04fa32074ba03c75">&#9670;&#160;</a></span>itemCount</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t craft::PrefabMapData::itemCount</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The number of items </p>
+
+</div>
+</div>
+<a id="a602661eeccce6f5682da951528a8cd2b" name="a602661eeccce6f5682da951528a8cd2b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a602661eeccce6f5682da951528a8cd2b">&#9670;&#160;</a></span>items</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structcraft_1_1_tile_item_data.html">TileItemData</a>* craft::PrefabMapData::items</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The items of all prefabs and tile stacks </p>
+
+</div>
+</div>
+<a id="a2e3d681e48b22ba77e73b9cdca3c7543" name="a2e3d681e48b22ba77e73b9cdca3c7543"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e3d681e48b22ba77e73b9cdca3c7543">&#9670;&#160;</a></span>maxAbove</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t craft::PrefabMapData::maxAbove</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The largest number of lines that any prefab has above its origin </p>
+
+</div>
+</div>
+<a id="ac7734df2d444cc225d997c839e17630c" name="ac7734df2d444cc225d997c839e17630c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7734df2d444cc225d997c839e17630c">&#9670;&#160;</a></span>maxBelow</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t craft::PrefabMapData::maxBelow</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The largest number of lines that any prefab has at and below its origin </p>
 
 </div>
 </div>
@@ -119,14 +213,14 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a5a4d08d038c44730979c1d34752c1677" name="a5a4d08d038c44730979c1d34752c1677"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5a4d08d038c44730979c1d34752c1677">&#9670;&#160;</a></span>prefabData</h2>
+<a id="a80eecedcc126b89478fde3d08a357899" name="a80eecedcc126b89478fde3d08a357899"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80eecedcc126b89478fde3d08a357899">&#9670;&#160;</a></span>prefabs</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint8_t* craft::PrefabMapData::prefabData</td>
+          <td class="memname">const <a class="el" href="structcraft_1_1_prefab_data.html">PrefabData</a>* craft::PrefabMapData::prefabs</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -134,18 +228,33 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a865e26c6c6e86fe7f2b417c8ff6e6b13" name="a865e26c6c6e86fe7f2b417c8ff6e6b13"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a865e26c6c6e86fe7f2b417c8ff6e6b13">&#9670;&#160;</a></span>prefabOffsets</h2>
+<a id="a88c6d7abcfb0f394fefa468b944e6f19" name="a88c6d7abcfb0f394fefa468b944e6f19"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88c6d7abcfb0f394fefa468b944e6f19">&#9670;&#160;</a></span>stackCount</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint16_t* craft::PrefabMapData::prefabOffsets</td>
+          <td class="memname">uint16_t craft::PrefabMapData::stackCount</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Offset to each prefab </p>
+<p>The number of tile stacks </p>
+
+</div>
+</div>
+<a id="a446f820b171c34a7ebf62d10533ae7f3" name="a446f820b171c34a7ebf62d10533ae7f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a446f820b171c34a7ebf62d10533ae7f3">&#9670;&#160;</a></span>stacks</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structcraft_1_1_tile_stack_data.html">TileStackData</a>* craft::PrefabMapData::stacks</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The tile stacks </p>
 
 </div>
 </div>
