@@ -91,6 +91,14 @@ namespace craft {
         return 255;
     }
 
+    uint8_t Input::unusedMotion() {
+        for (uint8_t id = 254; id != 255; id--) {
+            InputMotion* m = _findMotion(id, false);
+            if (!m || (!m->sources && !m->events)) return id;
+        }
+        return 255;
+    }
+
     void Input::unmapAxis(uint8_t id) {
         InputAxis* a = _findAxis(id, false);
         if (a) _removeSources(a->sources, 0);
@@ -138,6 +146,40 @@ namespace craft {
         a->firstRepeatPeriod = (firstRepeatPeriod > 0) ? firstRepeatPeriod : a->repeatPeriod;
     }
 
+    bool Input::mapMotionEvent(uint8_t motionId, MoveType moveType, uint32_t event, int32_t counts) {
+        if (motionId == 255) return false;
+        if ((moveType != MoveType::move) && (moveType != MoveType::move_positive) && (moveType != MoveType::move_negative)) return false;
+        InputMotion* m = _findMotion(motionId, true);
+        InputMotionEventMap* im = new InputMotionEventMap();
+        im->moveType = moveType;
+        im->event = event;
+        im->counts = (counts < 1) ? 1 : counts;
+        im->moved = 0;
+        im->next = 0;
+        // Add at the end, so that the events of one update are sent in the order in which they were mapped
+        InputMotionEventMap** link = &m->events;
+        while (*link) link = &(*link)->next;
+        *link = im;
+        return true;
+    }
+
+    void Input::unmapMotionEvent(uint8_t motionId, MoveType moveType) {
+        InputMotion* m = _findMotion(motionId, false);
+        if (m) _removeMotionEvents(m->events, moveType);
+    }
+
+    void Input::_removeMotionEvents(InputMotionEventMap*& list, MoveType moveType) {
+        InputMotionEventMap** link = &list;
+        while (*link) {
+            InputMotionEventMap* im = *link;
+            if ((moveType == MoveType::none) || (im->moveType == moveType)) {
+                *link = im->next;
+                delete im;
+            }
+            else link = &im->next;
+        }
+    }
+
     void Input::unmapAll() {
         // Delete every axis, motion input and button with its mappings
         while (_axes) {
@@ -151,6 +193,7 @@ namespace craft {
             InputMotion* m = _motions;
             _motions = m->next();
             _removeSources(m->sources, 0);
+            _removeMotionEvents(m->events, MoveType::none);
             delete m;
         }
         while (_buttons) {
@@ -208,27 +251,17 @@ namespace craft {
         return a ? a->raw : 0;
     }
 
-    bool Input::motion(uint8_t id, int32_t& dx, int32_t& dy, bool clear) {
+    int32_t Input::motion(uint8_t id, bool clear) {
         InputMotion* m = _findMotion(id, false);
-        if (!m) {
-            dx = 0;
-            dy = 0;
-            return false;
-        }
-        dx = m->dx;
-        dy = m->dy;
-        if (clear) {
-            m->dx = 0;
-            m->dy = 0;
-        }
-        return (dx != 0) || (dy != 0);
+        if (!m) return 0;
+        int32_t counts = m->counts;
+        if (clear) m->counts = 0;
+        return counts;
     }
 
     void Input::clearMotion(uint8_t id) {
         InputMotion* m = _findMotion(id, false);
-        if (!m) return;
-        m->dx = 0;
-        m->dy = 0;
+        if (m) m->counts = 0;
     }
 
     bool Input::button(uint8_t id) {
@@ -326,12 +359,37 @@ namespace craft {
 
         // Motion: add what the devices counted since the previous update
         for (InputMotion* m = _motions; m; m = m->next()) {
-            for (InputSource* s = m->sources; s; s = s->next) {
-                int32_t dx = 0;
-                int32_t dy = 0;
-                s->device->motion(s->output, dx, dy);
-                m->dx += dx;
-                m->dy += dy;
+            int32_t moved = 0;
+            for (InputSource* s = m->sources; s; s = s->next) moved += s->device->motion(s->output);
+            m->counts += moved;
+
+            // Events: one for every 'counts' moved in the direction of the mapping
+            for (InputMotionEventMap* im = m->events; im; im = im->next) {
+                if (!_active) {
+                    // Movement while not active is not kept, so that no events are sent for it later
+                    im->moved = 0;
+                    continue;
+                }
+                if (im->moveType == MoveType::move) {
+                    // Either direction: 'moved' is positive or negative
+                    im->moved += moved;
+                    while (im->moved >= im->counts) {
+                        im->moved -= im->counts;
+                        _messenger->sendMessage(im->event);
+                    }
+                    while (im->moved <= -im->counts) {
+                        im->moved += im->counts;
+                        _messenger->sendMessage(im->event);
+                    }
+                    continue;
+                }
+                // One direction: movement the other way takes away what was kept, down to zero
+                im->moved += (im->moveType == MoveType::move_positive) ? moved : -moved;
+                if (im->moved < 0) im->moved = 0;
+                while (im->moved >= im->counts) {
+                    im->moved -= im->counts;
+                    _messenger->sendMessage(im->event);
+                }
             }
         }
     }

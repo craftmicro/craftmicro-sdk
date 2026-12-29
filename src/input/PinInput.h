@@ -677,4 +677,141 @@ namespace craft {
         bool _keys = false; ///< Whether the buttons are keys
     };
 
+    /**
+     * @brief A rotary encoder on two digital pins, with an optional push switch.
+     * It has one motion output (0) and one button output (0)
+     *
+     * This is for an incremental encoder with two signals (named A and B, or
+     * CLK and DT on many modules) that turns without end. The motion output
+     * counts the detents (the positions that the knob clicks into): +1 for one
+     * detent clockwise and -1 for one counter-clockwise, whatever number of
+     * signal changes the encoder has per detent (stepsPerDetent). If the count
+     * has the wrong sign, exchange the two pins or call invert(true).
+     *
+     * The signals change faster than a sketch calls Input::update while it
+     * renders a frame, so the device reads them in an interrupt on both pins.
+     * At most MAX_INTERRUPT_ENCODERS encoders can do so. A further one, one on
+     * a pin without an interrupt, or one for which polled(true) was called, is
+     * read only in update and loses counts when the knob turns fast.
+     *
+     * The contacts need no debouncing: a change that is taken back counts
+     * forward and back again, and a detent is counted only when the signals
+     * reach the state of a detent.
+     *
+     * The push switch is a normal button (clicks, double clicks and holds).
+     *
+     * Wiring: the common pin of the encoder and one side of the switch to
+     * ground, and A, B and the switch to three pins. A module with resistors
+     * (a "+" pin) needs its "+" on the processor's supply voltage.
+     */
+    class PinEncoder : public InputDevice {
+    public:
+        /**
+         * The number of encoders that can be read in interrupts at the same time
+         */
+        static const uint8_t MAX_INTERRUPT_ENCODERS = 4;
+
+        /**
+         * @brief Construct a new PinEncoder object
+         *
+         * @param pinA          The pin of the first signal (A, or CLK)
+         * @param pinB          The pin of the second signal (B, or DT)
+         * @param switchPin     The pin of the push switch, which connects it to ground
+         *                      while pushed. 255 if the encoder has no switch
+         * @param internalPull  true: switch on the processor's pull-up resistors on
+         *                      all pins. false: the circuit has its own resistors
+         */
+        PinEncoder(uint8_t pinA, uint8_t pinB, uint8_t switchPin = 255, bool internalPull = true);
+
+        ~PinEncoder();
+
+        /**
+         * @brief Set the number of signal changes between two detents. Without this call it is 4
+         *
+         * Most encoders with detents have 4: both signals go through a full
+         * cycle from one detent to the next. Some have 2 (a detent at every
+         * half cycle). 1 counts every signal change, for an encoder without
+         * detents.
+         *
+         * @param steps 4, 2 or 1. Other values are taken as 4
+         */
+        void stepsPerDetent(uint8_t steps);
+
+        /**
+         * @brief The number of signal changes between two detents
+         */
+        uint8_t stepsPerDetent();
+
+        /**
+         * @brief Reverse the direction of the count, or not
+         */
+        void invert(bool invert);
+
+        /**
+         * @brief Whether the direction of the count is reversed
+         */
+        bool invert();
+
+        /**
+         * @brief Read the pins in update only, without interrupts, or not
+         *
+         * Call it before Input::addDevice. Without interrupts the encoder loses
+         * counts if the knob passes more than one signal change between two
+         * updates.
+         */
+        void polled(bool polled);
+
+        /**
+         * @brief Whether the pins are read in update only. Also true after begin() found no interrupt to use
+         */
+        bool polled();
+
+        bool begin() override;
+        void update(float_t dt) override;
+        int32_t motion(uint8_t output) override;
+        bool button(uint8_t output) override;
+
+        /**
+         * @brief Map the encoder to the events that a knob with a push switch usually sends
+         *
+         * Each detent clockwise sends Event::input_next and each detent
+         * counter-clockwise Event::input_previous. A click of the switch sends
+         * Event::input_action and a hold Event::input_back.
+         */
+        bool mapStandardEvents(Input* input) override;
+
+    protected:
+        /**
+         * @brief Read the two signals and count. Called from the interrupt, or from update if polled
+         */
+        void _read();
+
+        /**
+         * @brief The interrupt functions, one per encoder that is read in interrupts
+         *
+         * The framework's attachInterrupt takes a function without parameters,
+         * so each of these calls _read of the encoder in one entry of _slots.
+         */
+        static void _interrupt0();
+        static void _interrupt1(); ///< See _interrupt0
+        static void _interrupt2(); ///< See _interrupt0
+        static void _interrupt3(); ///< See _interrupt0
+
+        static PinEncoder* _slots[MAX_INTERRUPT_ENCODERS]; ///< The encoders that are read in interrupts. Null: free
+
+        uint8_t _pinA; ///< The pin of the first signal
+        uint8_t _pinB; ///< The pin of the second signal
+        uint8_t _switchPin; ///< The pin of the push switch. 255: none
+        bool _internalPull; ///< true: the processor's pull-up resistors are on
+        bool _polled = false; ///< true: the pins are read in update, not in interrupts
+        bool _invert = false; ///< true: the direction of the count is reversed
+        uint8_t _steps = 4; ///< Signal changes between two detents: 4, 2 or 1
+        uint8_t _slot = 255; ///< The entry of _slots that this encoder has. 255: none
+        uint8_t _rest = 3; ///< The state of the signals at a detent (bit 0: A is high, bit 1: B is high), read in begin
+        volatile uint8_t _state = 3; ///< The state of the signals at the last reading
+        volatile int8_t _changes = 0; ///< Signal changes since the last detent. Clockwise is positive
+        volatile int32_t _count = 0; ///< Detents counted since the last update
+        int32_t _moved = 0; ///< Detents counted between the last two updates, which motion() returns
+    };
+
 } // namespace craft

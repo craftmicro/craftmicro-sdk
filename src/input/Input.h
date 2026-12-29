@@ -26,7 +26,10 @@ namespace craft {
     };
 
     /**
-     * @brief The actions of an axis that can be mapped to an event
+     * @brief The actions of an axis or a motion input that can be mapped to an event
+     *
+     * For an axis the action is passing a threshold. For a motion input it is
+     * moving a number of counts (Input::mapMotionEvent), and there is no release.
      */
     enum class MoveType {
         none = 0, ///< No action. In Input::unmapAxisEvent this means all move types
@@ -76,6 +79,17 @@ namespace craft {
     };
 
     /**
+     * @brief A mapping from movement of a motion input to an event
+     */
+    struct InputMotionEventMap {
+        MoveType moveType; ///< The direction that sends the event: move, move_positive or move_negative
+        uint32_t event; ///< The event that is sent through the Messenger
+        int32_t counts; ///< The counts of movement for one event, 1 or more
+        int32_t moved; ///< Counts moved in the direction of the mapping that have not sent an event yet
+        InputMotionEventMap* next; ///< The next mapping of the same motion input, or null
+    };
+
+    /**
      * @brief One output of a device that supplies a button, an axis or a motion input
      */
     struct InputSource {
@@ -116,14 +130,14 @@ namespace craft {
     };
 
     /**
-     * @brief A motion input of Input, with its sources and the movement not yet cleared
+     * @brief A motion input of Input, with its sources, its event mappings and the movement not yet cleared
      */
     class InputMotion : public LinkedList<InputMotion> {
     public:
         uint8_t id = 0; ///< The identifier that the sketch gave to the motion input
         InputSource* sources = 0; ///< The device outputs that supply this motion input
-        int32_t dx = 0; ///< Counts moved in x since the last clear
-        int32_t dy = 0; ///< Counts moved in y since the last clear
+        InputMotionEventMap* events = 0; ///< The first event mapping, or null
+        int32_t counts = 0; ///< Counts moved since the last clear
     };
 
     /**
@@ -148,15 +162,16 @@ namespace craft {
      *   - An axis is a position. axis() returns -1.0 to 1.0, and 0 at rest. The
      *     device corrects for its hardware (rest position, travel, direction)
      *     and applies its dead zone and sensitivity.
-     *   - A motion input is a movement (a trackball, a mouse). motion() returns
-     *     the counts moved since the movement was last cleared.
+     *   - A motion input is a movement along one line (a rotary encoder, one
+     *     direction of a trackball or a mouse). motion() returns the counts
+     *     moved since the movement was last cleared.
      *   - A button is down or up. Clicks, double clicks and holds are detected
      *     from how long it stays in each state.
      * The code that uses a value needs only the identifier, so the device behind
      * it can be exchanged without other changes.
      *
-     * An action of a button or of an axis can also send an event through the
-     * Messenger: see mapEvent and mapAxisEvent.
+     * An action of a button, of an axis or of a motion input can also send an
+     * event through the Messenger: see mapEvent, mapAxisEvent and mapMotionEvent.
      */
     class Input {
 
@@ -240,6 +255,11 @@ namespace craft {
         /**
          * @brief Connect a motion output of a device to a motion identifier
          *
+         * A motion output is a movement along one line. A trackball or a mouse
+         * has two outputs, which the sketch maps to two identifiers:
+         *      mapMotion(ballX, ball, 0);
+         *      mapMotion(ballY, ball, 1);
+         *
          * If more than one output is mapped to one identifier, their movements
          * are added.
          * One output can be mapped to more than one identifier: each of them
@@ -287,12 +307,18 @@ namespace craft {
         uint8_t unusedAxis();
 
         /**
+         * @brief A motion identifier that has no device outputs and no event mappings
+         * @return The highest free identifier, or 255 if all are in use
+         */
+        uint8_t unusedMotion();
+
+        /**
          * @brief Remove the device outputs of an axis identifier. Its event mappings stay
          */
         void unmapAxis(uint8_t id);
 
         /**
-         * @brief Remove the device outputs of a motion identifier
+         * @brief Remove the device outputs of a motion identifier. Its event mappings stay
          */
         void unmapMotion(uint8_t id);
 
@@ -373,6 +399,42 @@ namespace craft {
         void axisEventRepeat(uint8_t axisId, float_t repeatPeriod, float_t firstRepeatPeriod = 0);
 
         /**
+         * @brief Send an event each time a motion input has moved a number of counts
+         *
+         * For example, a rotary encoder that steps through a menu, one item per detent:
+         *      mapMotionEvent(dial, MoveType::move_positive, Event::input_next);
+         *      mapMotionEvent(dial, MoveType::move_negative, Event::input_previous);
+         * A trackball gives many counts for a small movement, so it needs a
+         * larger number of counts per event:
+         *      mapMotionEvent(ballY, MoveType::move_positive, Event::input_down, 40);
+         *
+         * The event is sent once for every `counts` moved, so more than once in
+         * one update if the control moved that far. Movement of less than
+         * `counts` is kept for the next update. With move_positive or
+         * move_negative, movement in the other direction first takes away what
+         * was kept, and is otherwise ignored. The events do not depend on
+         * motion() and clearMotion(): reading or clearing the movement does not
+         * change them.
+         *
+         * While the Input object is not active, movement sends no events and
+         * is not kept for them.
+         *
+         * @param motionId  The motion identifier
+         * @param moveType  MoveType::move (either direction), move_positive or move_negative
+         * @param event     The event to send through the Messenger
+         * @param counts    The counts of movement for one event. Less than 1 is taken as 1
+         * @return false if the identifier is 255, or the move type is none or release
+         */
+        bool mapMotionEvent(uint8_t motionId, MoveType moveType, uint32_t event, int32_t counts = 1);
+
+        /**
+         * @brief Remove event mappings of a motion input
+         * @param motionId  The motion identifier
+         * @param moveType  The direction to remove. MoveType::none removes all of them
+         */
+        void unmapMotionEvent(uint8_t motionId, MoveType moveType = MoveType::none);
+
+        /**
          * @brief Remove every mapping of device outputs and of events. The devices stay
          */
         void unmapAll();
@@ -402,12 +464,10 @@ namespace craft {
          * rate receives all of it.
          *
          * @param id    The motion identifier
-         * @param dx    (out) Counts moved in x. Right is positive
-         * @param dy    (out) Counts moved in y. Down is positive
          * @param clear true to set the movement back to zero after it is read
-         * @return true if there was any movement
+         * @return int32_t Counts moved, positive or negative. 0 if there was no movement
          */
-        bool motion(uint8_t id, int32_t& dx, int32_t& dy, bool clear = true);
+        int32_t motion(uint8_t id, bool clear = true);
 
         /**
          * @brief Set the movement of a motion input back to zero
@@ -547,6 +607,13 @@ namespace craft {
          * @param moveType  The move type, or MoveType::none to remove all mappings
          */
         void _removeAxisEvents(InputAxisEventMap*& list, MoveType moveType);
+
+        /**
+         * @brief Remove and delete the event mappings of one move type from the list of a motion input
+         * @param list      The first event mapping of the motion input. Changed if the first mapping is removed
+         * @param moveType  The move type, or MoveType::none to remove all mappings
+         */
+        void _removeMotionEvents(InputMotionEventMap*& list, MoveType moveType);
 
         /**
          * @brief Add an event mapping at the start of the list of an axis
