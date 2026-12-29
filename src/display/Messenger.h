@@ -146,6 +146,12 @@ namespace craft {
          * The data that is passed to the listen method
          */
         void* messageData;
+
+        /**
+         * True if the entry was removed while listeners were being called. Such an entry
+         * is not called any more, and Messenger deletes it when the calls have finished
+         */
+        bool removed = false;
     };
 
     /**
@@ -179,10 +185,20 @@ namespace craft {
      *
      * The listen method is called on the Listener
      * when an event it is interested in is fired.
+     *
+     * A listener can call any method of the Messenger from its listen method:
+     * it can add and remove listeners and timers, itself included, and send
+     * messages. A listener or timer that is added during a message is first
+     * called for the next message or update. One that is removed is not called
+     * again, also not for the message that is being sent.
+     *
+     * The Messenger does not delete the Listener objects.
      */
     class Messenger {
 
     public:
+        ~Messenger();
+
         /**
          * Add an event listener
          */
@@ -238,6 +254,21 @@ namespace craft {
          * List of timers
          */
         TimerItem* _timers = 0;
+
+        /**
+         * The number of sendMessage and update calls that are calling listeners now (a listener can send a message)
+         */
+        uint8_t _busy = 0;
+
+        /**
+         * Whether an entry was marked as removed while listeners were being called
+         */
+        bool _marked = false;
+
+        /**
+         * End a sendMessage or update call: after the outermost one, delete the entries that were marked
+         */
+        void _endCalls();
 
     };
 

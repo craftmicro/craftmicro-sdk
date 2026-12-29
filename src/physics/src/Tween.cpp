@@ -38,24 +38,35 @@ namespace craft {
         _tweens = item;
     }
 
+    Tween::~Tween() {
+        while (_tweens) {
+            TweenItem* item = _tweens;
+            _tweens = item->remove();
+            delete item;
+        }
+    }
+
     /*
      * Remove all tweens for a property
      */
     void Tween::removeTween(float_t* property) {
         TweenItem* item = _tweens;
-        TweenItem* removedItem;
         while (item) {
-            // Remove item if property matches
-            if (item->property == property) {
-                removedItem = item;
-                item = removedItem->remove();
-                if (removedItem == _tweens) _tweens = item;
-                delete removedItem;
-            }
-            // Move to next
-            else {
+            if (item->property != property) {
                 item = item->next();
+                continue;
             }
+            if (_updating) {
+                // Called from the callback of a tween. The update loop may be about to move
+                // to this item, so only mark it. The update deletes it
+                item->removed = true;
+                item = item->next();
+                continue;
+            }
+            TweenItem* removedItem = item;
+            item = removedItem->remove();
+            if (removedItem == _tweens) _tweens = item;
+            delete removedItem;
         }
     }
 
@@ -63,26 +74,36 @@ namespace craft {
      * Update all tweens
      */
     void Tween::update(float_t dt) {
-        TweenItem* item = _tweens;
-        TweenItem* removedItem;
-        while (item) {
+        // A callback can add and remove tweens, and could call this function. Only the outermost call deletes items
+        bool outermost = !_updating;
+        _updating = true;
+        for (TweenItem* item = _tweens; item; item = item->next()) {
+            if (item->removed) continue;
             // Progress the tween
             item->current += dt;
             if (item->current > item->seconds) item->current = item->seconds;
             // Calculate value
             *(item->property) = item->from + item->change * item->ease(item->current * item->seconds_inv);
-            // If tween is done, remove it then trigger callback
+            // If the tween is done, it is removed and then its callback is called
             if (item->current == item->seconds) {
-                removedItem = item;
-                item = removedItem->remove();
-                if (removedItem == _tweens) _tweens = item;
-                if (removedItem->callback) removedItem->callback(removedItem->callbackData);
-                delete removedItem;
+                item->removed = true;
+                if (item->callback) item->callback(item->callbackData);
             }
-            // Move to next
-            else {
+        }
+        if (!outermost) return;
+        _updating = false;
+
+        // Delete the tweens that are done and those that a callback removed
+        TweenItem* item = _tweens;
+        while (item) {
+            if (!item->removed) {
                 item = item->next();
+                continue;
             }
+            TweenItem* removedItem = item;
+            item = removedItem->remove();
+            if (removedItem == _tweens) _tweens = item;
+            delete removedItem;
         }
     }
 
