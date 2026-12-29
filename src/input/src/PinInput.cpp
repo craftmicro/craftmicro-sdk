@@ -11,16 +11,21 @@ namespace craft {
         _internalPull = internalPull;
     }
 
-    bool PinButton::begin() {
-        if (!_internalPull) pinMode(_pin, INPUT);
-        else if (_downIsLow) pinMode(_pin, INPUT_PULLUP);
+    // Set the mode of a pin that a switch is connected to
+    static void switchPinMode(uint8_t pin, bool downIsLow, bool internalPull) {
+        if (!internalPull) pinMode(pin, INPUT);
+        else if (downIsLow) pinMode(pin, INPUT_PULLUP);
         else {
 #if CRAFTMICRO_HAS_INPUT_PULLDOWN
-            pinMode(_pin, INPUT_PULLDOWN);
+            pinMode(pin, INPUT_PULLDOWN);
 #else
-            pinMode(_pin, INPUT);
+            pinMode(pin, INPUT);
 #endif
         }
+    }
+
+    bool PinButton::begin() {
+        switchPinMode(_pin, _downIsLow, _internalPull);
         return true;
     }
 
@@ -35,36 +40,39 @@ namespace craft {
         _firstRepeatPeriod = (firstRepeatPeriod > 0) ? firstRepeatPeriod : _repeatPeriod;
     }
 
-    void PinKey::update(float_t dt) {
-        if (_lockout > 0) _lockout -= dt;
-        bool down = PinButton::button(0);
-        if ((down != _held) && (_lockout <= 0)) {
+    void KeyState::update(bool down, float_t dt, float_t repeatPeriod, float_t firstRepeatPeriod) {
+        if (lockout > 0) lockout -= dt;
+        if ((down != held) && (lockout <= 0)) {
             // The first reading of a change is used at once, so that the key answers
-            // without delay. The contacts may bounce after it: ignore the pin for a while
-            _held = down;
-            _state = down;
-            _lockout = TIME_DEBOUNCE;
-            _repeatTime = _firstRepeatPeriod;
+            // without delay. The contacts may bounce after it: ignore the switch for a while
+            held = down;
+            state = down;
+            lockout = TIME_DEBOUNCE;
+            repeatTime = firstRepeatPeriod;
             return;
         }
-        if (!_held) return;
-        if (!_state) {
+        if (!held) return;
+        if (!state) {
             // The key was reported up for one update for a repeat: report it down again
-            _state = true;
+            state = true;
             return;
         }
-        if (_repeatPeriod <= 0) return;
-        _repeatTime -= dt;
-        if (_repeatTime <= 0) {
+        if (repeatPeriod <= 0) return;
+        repeatTime -= dt;
+        if (repeatTime <= 0) {
             // After an update longer than the period, do not make up the repeats that were missed
-            _repeatTime += _repeatPeriod;
-            if (_repeatTime <= 0) _repeatTime = _repeatPeriod;
-            _state = false;
+            repeatTime += repeatPeriod;
+            if (repeatTime <= 0) repeatTime = repeatPeriod;
+            state = false;
         }
     }
 
+    void PinKey::update(float_t dt) {
+        _key.update(PinButton::button(0), dt, _repeatPeriod, _firstRepeatPeriod);
+    }
+
     bool PinKey::button(uint8_t output) {
-        return _state;
+        return _key.state;
     }
 
     PinAxis::PinAxis(uint8_t pin, bool invert, float_t interval) {
@@ -209,6 +217,82 @@ namespace craft {
 
     bool PinJoystick::button(uint8_t output) {
         return _hasButton && _button.button(0);
+    }
+
+    PinDPad::PinDPad(uint8_t upPin, uint8_t downPin, uint8_t leftPin, uint8_t rightPin, uint8_t centrePin, bool downIsLow, bool internalPull) {
+        _pins[centre] = centrePin;
+        _pins[up] = upPin;
+        _pins[down] = downPin;
+        _pins[left] = leftPin;
+        _pins[right] = rightPin;
+        _downIsLow = downIsLow;
+        _internalPull = internalPull;
+    }
+
+    void PinDPad::invert(bool x, bool y) {
+        _invertX = x;
+        _invertY = y;
+    }
+
+    void PinDPad::scaleDiagonals(bool scale) {
+        _scaleDiagonals = scale;
+    }
+
+    void PinDPad::keys(bool isKey) {
+        if (_keys == isKey) return;
+        _keys = isKey;
+        // Start again from released keys
+        for (uint8_t i = 0; i < 4; i++) _key[i] = KeyState();
+    }
+
+    void PinDPad::repeat(float_t repeatPeriod, float_t firstRepeatPeriod) {
+        _repeatPeriod = (repeatPeriod > 0) ? repeatPeriod : 0;
+        _firstRepeatPeriod = (firstRepeatPeriod > 0) ? firstRepeatPeriod : _repeatPeriod;
+    }
+
+    bool PinDPad::begin() {
+        for (uint8_t i = 0; i < 5; i++) {
+            if (_pins[i] != 255) switchPinMode(_pins[i], _downIsLow, _internalPull);
+        }
+        return true;
+    }
+
+    void PinDPad::update(float_t dt) {
+        bool read[5];
+        for (uint8_t i = 0; i < 5; i++) {
+            read[i] = (_pins[i] != 255) && ((digitalRead(_pins[i]) == LOW) == _downIsLow);
+        }
+        _down[centre] = read[centre];
+        _down[up] = read[_invertY ? down : up];
+        _down[down] = read[_invertY ? up : down];
+        _down[left] = read[_invertX ? right : left];
+        _down[right] = read[_invertX ? left : right];
+
+        // Two opposite switches together give 0
+        int8_t x = (_down[right] ? 1 : 0) - (_down[left] ? 1 : 0);
+        int8_t y = (_down[down] ? 1 : 0) - (_down[up] ? 1 : 0);
+        // 23170 is 32767 divided by the square root of 2
+        int16_t end = (_scaleDiagonals && x && y) ? 23170 : 32767;
+        _axis[0] = x * end;
+        _axis[1] = y * end;
+
+        if (_keys) {
+            for (uint8_t i = 0; i < 4; i++) _key[i].update(_down[i + 1], dt, _repeatPeriod, _firstRepeatPeriod);
+        }
+    }
+
+    int16_t PinDPad::axisRaw(uint8_t output) {
+        return (output < 2) ? _axis[output] : 0;
+    }
+
+    bool PinDPad::button(uint8_t output) {
+        if (output >= 5) return false;
+        if (_keys && (output != centre)) return _key[output - 1].state;
+        return _down[output];
+    }
+
+    bool PinDPad::buttonIsKey(uint8_t output) {
+        return _keys && (output >= 1) && (output < 5);
     }
 
 } // namespace craft

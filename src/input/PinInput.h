@@ -36,6 +36,32 @@ namespace craft {
     };
 
     /**
+     * @brief The state of one key: its debouncing and its repeat while it is held
+     *
+     * The devices that have keys (PinKey, PinDPad) keep one of these per key.
+     */
+    struct KeyState {
+        /**
+         * Seconds after a change of the key in which further changes of the switch are ignored
+         */
+        static constexpr float_t TIME_DEBOUNCE = 0.03f;
+
+        float_t repeatTime = 0; ///< Seconds until the next repeat
+        float_t lockout = 0; ///< Seconds for which changes of the switch are still ignored
+        bool held = false; ///< Whether the key is held down, after debouncing
+        bool state = false; ///< What the device reports: held, except that it is false for one update at each repeat
+
+        /**
+         * @brief Advance the key by one update
+         * @param down              Whether the switch is closed now
+         * @param dt                Seconds since the previous call
+         * @param repeatPeriod      Seconds between repeats. 0 for no repeat
+         * @param firstRepeatPeriod Seconds from the key going down to its first repeat
+         */
+        void update(bool down, float_t dt, float_t repeatPeriod, float_t firstRepeatPeriod);
+    };
+
+    /**
      * @brief A key on a digital pin: a button whose click is sent when it goes down. It has one button output (0)
      *
      * A key is wired as a PinButton and mapped in the same way (Input::mapButton
@@ -60,11 +86,6 @@ namespace craft {
      */
     class PinKey : public PinButton {
     public:
-        /**
-         * Seconds after a change of the key in which further changes of the pin are ignored
-         */
-        static constexpr float_t TIME_DEBOUNCE = 0.03f;
-
         /**
          * @brief Construct a new PinKey object. The parameters are those of PinButton
          * @param pin           The pin
@@ -101,10 +122,7 @@ namespace craft {
     protected:
         float_t _repeatPeriod = 0.2f;
         float_t _firstRepeatPeriod = 0.5f;
-        float_t _repeatTime = 0; // Seconds until the next repeat
-        float_t _lockout = 0; // Seconds for which changes of the pin are still ignored
-        bool _held = false; // Whether the key is held down, after debouncing
-        bool _state = false; // What button() returns: _held, except that it is false for one update at each repeat
+        KeyState _key;
     };
 
     /**
@@ -293,6 +311,152 @@ namespace craft {
         PinAxis _y;
         PinButton _button;
         bool _hasButton;
+    };
+
+    /**
+     * @brief A joystick or direction pad made of switches, on digital pins
+     *
+     * This is for a control with one switch per direction: a D-pad, a digital
+     * (arcade) joystick or a five-way navigation switch. It gives the same
+     * outputs as a PinJoystick, so either can be behind the same identifiers:
+     *   - axis 0 is x: -32767 while left is down, 32767 while right is down, 0 otherwise
+     *   - axis 1 is y: -32767 while up is down, 32767 while down is down, 0 otherwise
+     *   - button 0 is the centre switch, if there is one
+     * The four directions are also buttons, for code that wants them as such
+     * (the names are in PinDPad::Button):
+     *   - button 1 up, button 2 down, button 3 left, button 4 right
+     *
+     *      PinDPad* pad = new PinDPad(41, 40, 39, 38, 37);
+     *      app->input->addDevice(pad);
+     *      app->input->mapAxis(moveX, pad, 0);
+     *      app->input->mapAxis(moveY, pad, 1);
+     *      app->input->mapButton(fire, pad, PinDPad::centre);
+     *
+     * An axis is either at rest or at its end, so Input::mapAxisEvent sends
+     * its events as soon as a direction is pushed, at any threshold.
+     *
+     * The four direction buttons can be keys (see PinKey): call keys(true).
+     * Their click is then sent when a direction is pushed, and is repeated
+     * while it is held. This suits a menu or movement in steps:
+     *      pad->keys(true);
+     *      app->input->mapButton(upKey, pad, PinDPad::up);
+     *      app->input->mapEvent(upKey, ClickType::click, Event::input_up);
+     * The centre switch stays a normal button, and the axes do not change.
+     *
+     * The usual wiring is a common pin of all switches to ground, and each
+     * switch to its own pin.
+     */
+    class PinDPad : public InputDevice {
+    public:
+        /**
+         * @brief The numbers of the button outputs
+         */
+        enum Button : uint8_t {
+            centre = 0, ///< The centre switch
+            up = 1,
+            down = 2,
+            left = 3,
+            right = 4
+        };
+
+        /**
+         * @brief Construct a new PinDPad object
+         *
+         * @param upPin         Digital pin of the switch for up
+         * @param downPin       Digital pin of the switch for down
+         * @param leftPin       Digital pin of the switch for left
+         * @param rightPin      Digital pin of the switch for right
+         * @param centrePin     Digital pin of the centre switch. 255 if there is none
+         * @param downIsLow     true: a pin reads low while its switch is closed
+         * @param internalPull  true: switch on the processor's resistors that hold
+         *                      the pins at the level of an open switch (see PinButton)
+         */
+        PinDPad(uint8_t upPin, uint8_t downPin, uint8_t leftPin, uint8_t rightPin, uint8_t centrePin = 255, bool downIsLow = true, bool internalPull = true);
+
+        /**
+         * @brief Reverse the direction of one or both axes, to suit how the control is mounted
+         *
+         * It also exchanges the two direction buttons of that axis.
+         *
+         * @param x true to exchange left and right
+         * @param y true to exchange up and down
+         */
+        void invert(bool x, bool y);
+
+        /**
+         * @brief Set whether the axes are reduced while two directions are pushed together
+         *
+         * Without it, a diagonal gives the full value on both axes, and an
+         * object that is moved by the axes is 1.41 times as fast diagonally as
+         * it is straight. With it, both axes give 0.707 on a diagonal, and the
+         * speed is the same in all eight directions. It is on by default.
+         *
+         * @param scale true to reduce the axes on a diagonal
+         */
+        void scaleDiagonals(bool scale);
+
+        /**
+         * @brief Whether the axes are reduced while two directions are pushed together
+         */
+        bool scaleDiagonals() { return _scaleDiagonals; }
+
+        /**
+         * @brief Set whether the four direction buttons are keys
+         *
+         * A key has only the actions down, click and up. The click is sent
+         * when the direction is pushed, not when it is released, and the key
+         * repeats while it is held (see repeat). The device then debounces the
+         * directions itself. Off by default: the directions are normal buttons,
+         * with double click and hold and without a repeat.
+         *
+         * @param isKey true to make the direction buttons keys
+         */
+        void keys(bool isKey);
+
+        /**
+         * @brief Whether the four direction buttons are keys
+         */
+        bool keys() { return _keys; }
+
+        /**
+         * @brief Set how the direction keys repeat while they are held. It has an effect only after keys(true)
+         *
+         * The default is a first repeat after 0.5 seconds and then one every 0.2 seconds.
+         *
+         * @param repeatPeriod      Seconds between repeats. 0 turns the repeat off
+         * @param firstRepeatPeriod Seconds from a key going down to its first repeat. 0 is the same as repeatPeriod
+         */
+        void repeat(float_t repeatPeriod, float_t firstRepeatPeriod = 0);
+
+        /**
+         * @brief Seconds between repeats of the direction keys. 0 if they do not repeat
+         */
+        float_t repeatPeriod() { return _repeatPeriod; }
+
+        /**
+         * @brief Seconds from a direction key going down to its first repeat
+         */
+        float_t firstRepeatPeriod() { return _firstRepeatPeriod; }
+
+        bool begin() override;
+        void update(float_t dt) override;
+        int16_t axisRaw(uint8_t output) override;
+        bool button(uint8_t output) override;
+        bool buttonIsKey(uint8_t output) override;
+
+    protected:
+        uint8_t _pins[5]; // In the order of Button
+        bool _down[5] = { false, false, false, false, false }; // The switches at the last update, in the order of Button, after invert
+        KeyState _key[4]; // The four directions as keys: up, down, left, right
+        float_t _repeatPeriod = 0.2f;
+        float_t _firstRepeatPeriod = 0.5f;
+        bool _keys = false;
+        int16_t _axis[2] = { 0, 0 };
+        bool _downIsLow;
+        bool _internalPull;
+        bool _invertX = false;
+        bool _invertY = false;
+        bool _scaleDiagonals = true;
     };
 
 } // namespace craft
