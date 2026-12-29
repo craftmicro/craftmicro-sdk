@@ -1,4 +1,5 @@
 #include "../PinInput.h"
+#include "../Input.h"
 
 namespace craft {
 
@@ -293,6 +294,70 @@ namespace craft {
 
     bool PinDPad::buttonIsKey(uint8_t output) {
         return _keys && (output >= 1) && (output < 5);
+    }
+
+    // Map one button output of a device to an unused identifier, and one of its actions to an event
+    static bool mapStandardButton(Input* input, InputDevice* device, uint8_t output, ClickType clickType, uint32_t event) {
+        uint8_t id = input->unusedButton();
+        if (id == 255) return false;
+        input->mapButton(id, device, output);
+        input->mapEvent(id, clickType, event);
+        return true;
+    }
+
+    bool PinButton::mapStandardEvents(Input* input) {
+        uint8_t id = input->unusedButton();
+        if (id == 255) return false;
+        input->mapButton(id, this, 0);
+        input->mapEvent(id, ClickType::click, Event::input_next);
+        input->mapEvent(id, ClickType::dbl_click, Event::input_action);
+        input->mapEvent(id, ClickType::hold, Event::input_previous);
+        return true;
+    }
+
+    bool PinKey::mapStandardEvents(Input* input) {
+        return mapStandardButton(input, this, 0, ClickType::click, Event::input_action);
+    }
+
+    void PinJoystick::repeat(float_t repeatPeriod, float_t firstRepeatPeriod) {
+        _repeatPeriod = (repeatPeriod > 0) ? repeatPeriod : 0;
+        _firstRepeatPeriod = (firstRepeatPeriod > 0) ? firstRepeatPeriod : _repeatPeriod;
+        // If the standard events are mapped already, change their repeat
+        if (!_standardInput) return;
+        for (uint8_t i = 0; i < 2; i++) {
+            if (_standardAxis[i] != 255) _standardInput->axisEventRepeat(_standardAxis[i], _repeatPeriod, _firstRepeatPeriod);
+        }
+    }
+
+    bool PinJoystick::mapStandardEvents(Input* input) {
+        uint8_t x = input->unusedAxis();
+        if (x == 255) return false;
+        input->mapAxis(x, this, 0);
+        input->mapAxisEvent(x, MoveType::move_negative, Event::input_left);
+        input->mapAxisEvent(x, MoveType::move_positive, Event::input_right);
+        _standardInput = input;
+        _standardAxis[0] = x;
+        uint8_t y = input->unusedAxis();
+        if (y != 255) {
+            input->mapAxis(y, this, 1);
+            input->mapAxisEvent(y, MoveType::move_negative, Event::input_up);
+            input->mapAxisEvent(y, MoveType::move_positive, Event::input_down);
+            _standardAxis[1] = y;
+        }
+        repeat(_repeatPeriod, _firstRepeatPeriod);
+        if (y == 255) return false;
+        if (!_hasButton) return true;
+        return mapStandardButton(input, this, 0, ClickType::click, Event::input_action);
+    }
+
+    bool PinDPad::mapStandardEvents(Input* input) {
+        keys(true);
+        if (!mapStandardButton(input, this, up, ClickType::click, Event::input_up)) return false;
+        if (!mapStandardButton(input, this, down, ClickType::click, Event::input_down)) return false;
+        if (!mapStandardButton(input, this, left, ClickType::click, Event::input_left)) return false;
+        if (!mapStandardButton(input, this, right, ClickType::click, Event::input_right)) return false;
+        if (_pins[centre] == 255) return true;
+        return mapStandardButton(input, this, centre, ClickType::click, Event::input_action);
     }
 
 } // namespace craft

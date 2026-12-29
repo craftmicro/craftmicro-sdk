@@ -29,6 +29,14 @@ namespace craft {
         bool begin() override;
         bool button(uint8_t output) override;
 
+        /**
+         * @brief Map the button to the events that a control with one button usually sends
+         *
+         * A click sends Event::input_next, a double click Event::input_action
+         * and a hold Event::input_previous.
+         */
+        bool mapStandardEvents(Input* input) override;
+
     protected:
         uint8_t _pin;
         bool _downIsLow;
@@ -118,6 +126,11 @@ namespace craft {
         void update(float_t dt) override;
         bool button(uint8_t output) override;
         bool buttonIsKey(uint8_t output) override { return true; }
+
+        /**
+         * @brief Map the click of the key to Event::input_action
+         */
+        bool mapStandardEvents(Input* input) override;
 
     protected:
         float_t _repeatPeriod = 0.2f;
@@ -306,11 +319,48 @@ namespace craft {
         int16_t axisRaw(uint8_t output) override;
         bool button(uint8_t output) override;
 
+        /**
+         * @brief Set how the events of mapStandardEvents repeat while the stick is held in a direction
+         *
+         * The default is a first repeat after 0.5 seconds and then one every
+         * 0.2 seconds. It can be called before or after mapStandardEvents. It
+         * has no effect on axis events that the sketch maps itself: set their
+         * repeat with Input::axisEventRepeat.
+         *
+         * @param repeatPeriod      Seconds between repeats. 0 turns the repeat off
+         * @param firstRepeatPeriod Seconds from an event to its first repeat. 0 is the same as repeatPeriod
+         */
+        void repeat(float_t repeatPeriod, float_t firstRepeatPeriod = 0);
+
+        /**
+         * @brief Seconds between repeats of the events of mapStandardEvents. 0 if they do not repeat
+         */
+        float_t repeatPeriod() { return _repeatPeriod; }
+
+        /**
+         * @brief Seconds from an event of mapStandardEvents to its first repeat
+         */
+        float_t firstRepeatPeriod() { return _firstRepeatPeriod; }
+
+        /**
+         * @brief Map the stick and its switch to the events that a joystick usually sends
+         *
+         * An axis that is pushed past half of its travel sends
+         * Event::input_left, input_right, input_up or input_down, and repeats it
+         * while the stick is held there (see repeat). A click of the switch
+         * sends Event::input_action.
+         */
+        bool mapStandardEvents(Input* input) override;
+
     protected:
         PinAxis _x;
         PinAxis _y;
         PinButton _button;
         bool _hasButton;
+        float_t _repeatPeriod = 0.2f;
+        float_t _firstRepeatPeriod = 0.5f;
+        Input* _standardInput = 0; // The Input that mapStandardEvents mapped the axes on, or null
+        uint8_t _standardAxis[2] = { 255, 255 }; // The axis identifiers that mapStandardEvents took
     };
 
     /**
@@ -443,6 +493,16 @@ namespace craft {
         int16_t axisRaw(uint8_t output) override;
         bool button(uint8_t output) override;
         bool buttonIsKey(uint8_t output) override;
+
+        /**
+         * @brief Map the directions and the centre switch to the events that a direction pad usually sends
+         *
+         * The four directions become keys (see keys), and their clicks send
+         * Event::input_up, input_down, input_left and input_right, when a
+         * direction is pushed and for each repeat (see repeat). A click of the
+         * centre switch sends Event::input_action.
+         */
+        bool mapStandardEvents(Input* input) override;
 
     protected:
         uint8_t _pins[5]; // In the order of Button

@@ -81,7 +81,9 @@ void setup() {
     app->stage->addChild(text);
 
     // Add the button as an input device, and give it the name 'mainButton'
-    InputDevice* button = app->input->addDevice(new PinButton(BUTTON_PIN, BUTTON_DOWN_IS_LOW, BUTTON_INTERNAL_PULL));
+    // The 'false' means that the button is not also mapped to the built-in events of a
+    // button (see the example 023-button-events), because this sketch defines its own
+    InputDevice* button = app->input->addDevice(new PinButton(BUTTON_PIN, BUTTON_DOWN_IS_LOW, BUTTON_INTERNAL_PULL), false);
     app->input->mapButton(mainButton, button);
 
     // Define which actions we want events fired for

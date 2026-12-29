@@ -154,7 +154,9 @@ void setup() {
     // Add the key as an input device, and give it the name 'jumpKey'. A key is
     // mapped in the same way as a button
     PinKey* key = new PinKey(KEY_PIN, KEY_DOWN_IS_LOW, KEY_INTERNAL_PULL);
-    app->input->addDevice(key);
+    // The 'false' means that the device is not also mapped to the built-in input events,
+    // because this sketch maps the outputs itself
+    app->input->addDevice(key, false);
     app->input->mapButton(jumpKey, key);
 
     // While the key is held: the first repeat after 0.5 seconds, then one every

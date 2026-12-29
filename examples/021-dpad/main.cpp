@@ -167,7 +167,9 @@ void setup() {
     // (PinDPad::up, down, left and right), which this sketch does not use
     PinDPad* pad = new PinDPad(DPAD_UP_PIN, DPAD_DOWN_PIN, DPAD_LEFT_PIN, DPAD_RIGHT_PIN, DPAD_CENTRE_PIN);
     pad->invert(DPAD_INVERT_X, DPAD_INVERT_Y);
-    app->input->addDevice(pad);
+    // The 'false' means that the device is not also mapped to the built-in input events,
+    // because this sketch maps the outputs itself
+    app->input->addDevice(pad, false);
 
     // Give the outputs the sketch's names
     app->input->mapAxis(moveX, pad, 0);

@@ -11,20 +11,24 @@
 using namespace craft;
 
 /**
- * An analogue joystick (thumb stick) moves a box around the display in steps,
- * and the switch under the stick changes the box and the text as the button
- * does in the example 004-button.
+ * An analogue joystick (thumb stick) moves a box around the display in steps.
  *
- * This is the example 018-joystick with one difference. There, the sketch reads
- * the position of the stick every frame. Here, Input sends an event when the
- * stick is pushed past half of its travel in a direction (Event::input_left,
- * input_right, input_up, input_down), and the box moves one step per event.
- * While the stick is held there, the event is repeated: first after a quarter
- * of a second, then ten times per second. A click of the switch turns the
- * different first repeat off and on: when it is off, the first repeat comes
- * after the same time as the later ones. This is how a menu or a grid is usually
- * controlled, and the same events can come from buttons, so the code that
- * handles them does not depend on the kind of control.
+ * In the example 018-joystick the sketch reads the position of the stick every
+ * frame. Here the sketch only listens for built-in events of the SDK:
+ * Event::input_left, input_right, input_up and input_down for the stick, and
+ * Event::input_action for the switch under it. It defines no events of its own.
+ *
+ * Input::addDevice maps the joystick to these events (the device's standard
+ * events), so the sketch needs no mapping calls of its own. An event is sent when the stick is
+ * pushed past half of its travel in a direction, and the box moves one step
+ * per event. While the stick is held there, the event is repeated: first after
+ * a quarter of a second, then ten times per second. This is how a menu or a
+ * grid is usually controlled. The direction pad of the example 022-dpad-keys
+ * sends the same events, so the listener is the same in both.
+ *
+ * A click of the switch turns the different first repeat off and on: when it
+ * is off, the first repeat comes after the same time as the later ones. The
+ * text shows which is used.
  *
  * Wiring of a joystick module (two potentiometers and a switch):
  *      GND         ground
@@ -56,10 +60,7 @@ using namespace craft;
 #define JOY_INVERT_Y false
 #endif
 
-// How far the stick must be pushed to send an event: 0.0 to 1.0, where 1.0 is all the way
-const float_t THRESHOLD = 0.5f;
-
-// While the stick is held past the threshold the event is repeated: the first
+// While the stick is held in a direction the event is repeated: the first
 // time after FIRST_REPEAT seconds, and then every REPEAT seconds
 const float_t REPEAT = 0.1f;
 const float_t FIRST_REPEAT = 0.25f;
@@ -69,89 +70,40 @@ const float_t STEP = 10.0f;
 
 App* app;
 Box* box;
-Text* text;
 Text* repeatText;
-
-// The position of the box, with its fraction of a pixel
-float_t boxX = 10;
-float_t boxY = 10;
-
-// The sketch's own names for its controls. Input only sees the numbers. Axes
-// and buttons are numbered separately, each from 0
-enum Axes : uint8_t {
-    moveX,
-    moveY
-};
-enum Buttons : uint8_t {
-    stickButton
-};
+PinJoystick* joystick;
 
 // Whether the first repeat takes a different time (FIRST_REPEAT) from the later ones (REPEAT)
 bool firstRepeatDiffers = true;
 
-// Set the repeat of both axes, and show which setting is used
+// Set the repeat of the joystick's events, and show which setting is used
 void applyRepeat() {
     // A first repeat period of 0 means the same as the repeat period
-    float_t first = firstRepeatDiffers ? FIRST_REPEAT : 0;
-    app->input->axisEventRepeat(moveX, REPEAT, first);
-    app->input->axisEventRepeat(moveY, REPEAT, first);
+    joystick->repeat(REPEAT, firstRepeatDiffers ? FIRST_REPEAT : 0);
     repeatText->text(firstRepeatDiffers ? S("First repeat: longer") : S("First repeat: same"));
 }
 
-// Define custom events we want to capture. These events can be any number > 255 (0-255 are reserved)
-typedef enum {
-    button_down = 1000,
-    button_up = 1001,
-    button_click = 1002,
-    button_dblclick = 1003,
-    button_hold = 1004,
-    button_clickhold = 1005,
-} CustomEvent;
-
-bool buttonEvent(uint32_t event, void* data) {
-    // Perform different action based on the event that we received
-    switch (event) {
-        case button_down:
-            box->color = Color8888::Crimson;
-            box->dirty(); // Force the box to redraw after a change
-            break;
-        case button_up:
-            box->color = Color8888::PaleGreen;
-            box->dirty(); // Force the box to redraw after a change
-            break;
-        case button_click:
-            text->text(S("Click"));
-            firstRepeatDiffers = !firstRepeatDiffers;
-            applyRepeat();
-            break;
-        case button_dblclick:
-            text->text(S("Double-click"));
-            break;
-        case button_hold:
-            text->text(S("Hold"));
-            break;
-        case button_clickhold:
-            text->text(S("Click then hold"));
-            break;
-    }
-    return true;
-}
-
-// Called for each move event: when the stick passes the threshold, and for each repeat
-bool moveEvent(uint32_t event, void* data) {
+// Called for each of the built-in input events that this sketch listens for
+bool onInput(uint32_t event, void* data) {
+    float_t x = box->x();
+    float_t y = box->y();
     switch (event) {
         case Event::input_left:
-            boxX -= STEP;
+            x -= STEP;
             break;
         case Event::input_right:
-            boxX += STEP;
+            x += STEP;
             break;
         case Event::input_up:
-            boxY -= STEP;
+            y -= STEP;
             break;
         case Event::input_down:
-            boxY += STEP;
+            y += STEP;
             break;
+        case Event::input_action:
+            firstRepeatDiffers = !firstRepeatDiffers;
+            applyRepeat();
+            return true;
     }
 #if defined(JOY_PRINT)
     // For testing: print the number of the event and the time
@@ -164,12 +116,12 @@ bool moveEvent(uint32_t event, void* data) {
     // Keep all of the box on the display
     float_t maxX = app->stage->width() - box->width();
     float_t maxY = app->stage->height() - box->height();
-    if (boxX < 0) boxX = 0;
-    if (boxX > maxX) boxX = maxX;
-    if (boxY < 0) boxY = 0;
-    if (boxY > maxY) boxY = maxY;
-    box->x(boxX);
-    box->y(boxY);
+    if (x < 0) x = 0;
+    if (x > maxX) x = maxX;
+    if (y < 0) y = 0;
+    if (y > maxY) y = maxY;
+    box->x(x);
+    box->y(y);
     return true;
 }
 
@@ -188,30 +140,24 @@ void setup() {
     // Set background color
     app->stage->backgroundColor(Color8888::SaddleBrown);
 
-    // Create a text area to show click types
-    text = Text::Create(&PixelSix);
-    text->text(S("Move the stick, press it"));
-    text->width(app->stage->width() - 20);
-    text->x(10);
-    text->y(40);
-    text->color(Color8888::White);
-    app->stage->addChild(text);
-
-    // A second line of text shows how the first repeat is set
+    // A line of text shows how the first repeat is set
     repeatText = Text::Create(&PixelSix);
     repeatText->width(app->stage->width() - 20);
     repeatText->x(10);
-    repeatText->y(55);
+    repeatText->y(40);
     repeatText->color(Color8888::White);
     app->stage->addChild(repeatText);
 
-    // Create a box to show the state of the button. It is added after the text, so it is drawn over it
-    box = Box::Create(boxX, boxY, 20, 20);
+    // Create the box. It is added after the text, so it is drawn over it
+    box = Box::Create(10, 10, 20, 20);
     box->color = Color8888::PaleGreen;
     app->stage->addChild(box);
 
-    // Add the joystick as an input device. Its outputs are axis 0 (x), axis 1 (y) and button 0 (the switch)
-    PinJoystick* joystick = new PinJoystick(JOY_X_PIN, JOY_Y_PIN, JOY_BUTTON_PIN);
+    // Add the joystick as an input device. This also maps it to the events that
+    // such a control usually sends: Event::input_left, input_right, input_up
+    // and input_down for the stick, and Event::input_action for a click of the
+    // switch. The sketch needs no mapAxis, mapAxisEvent, mapButton or mapEvent calls
+    joystick = new PinJoystick(JOY_X_PIN, JOY_Y_PIN, JOY_BUTTON_PIN);
     joystick->invert(JOY_INVERT_X, JOY_INVERT_Y);
     app->input->addDevice(joystick);
 
@@ -219,44 +165,16 @@ void setup() {
     // rests at exactly the middle of its range
     joystick->calibrateCentre();
 
-    // Give the outputs the sketch's names
-    app->input->mapAxis(moveX, joystick, 0);
-    app->input->mapAxis(moveY, joystick, 1);
-    app->input->mapButton(stickButton, joystick, 0);
-
-    // Send an event when an axis passes the threshold in a direction. Left and
-    // up are the negative directions
-    app->input->mapAxisEvent(moveX, MoveType::move_negative, Event::input_left, THRESHOLD);
-    app->input->mapAxisEvent(moveX, MoveType::move_positive, Event::input_right, THRESHOLD);
-    app->input->mapAxisEvent(moveY, MoveType::move_negative, Event::input_up, THRESHOLD);
-    app->input->mapAxisEvent(moveY, MoveType::move_positive, Event::input_down, THRESHOLD);
-
-    // Repeat the events while the stick is held. The repeat belongs to the axis
-    // and is used for both of its directions. mapAxisEvent can also set it,
-    // with two more parameters after the threshold
+    // Set how the events repeat while the stick is held
     applyRepeat();
 
-    // Define which actions of the switch we want events fired for
-    app->input->mapEvent(stickButton, ClickType::down, CustomEvent::button_down);
-    app->input->mapEvent(stickButton, ClickType::up, CustomEvent::button_up);
-    app->input->mapEvent(stickButton, ClickType::click, CustomEvent::button_click);           // A quick click of the button
-    app->input->mapEvent(stickButton, ClickType::dbl_click, CustomEvent::button_dblclick);    // A quick double-click of the button
-    app->input->mapEvent(stickButton, ClickType::hold, CustomEvent::button_hold);             // Hold the button down
-    app->input->mapEvent(stickButton, ClickType::click_hold, CustomEvent::button_clickhold);  // A quick click followed by holding the button down
-
-    // Listen for the events we are interested in
-    app->messenger->addListener(CustomEvent::button_down, new CallbackListener(buttonEvent));
-    app->messenger->addListener(CustomEvent::button_up, new CallbackListener(buttonEvent));
-    app->messenger->addListener(CustomEvent::button_click, new CallbackListener(buttonEvent));
-    app->messenger->addListener(CustomEvent::button_dblclick, new CallbackListener(buttonEvent));
-    app->messenger->addListener(CustomEvent::button_hold, new CallbackListener(buttonEvent));
-    app->messenger->addListener(CustomEvent::button_clickhold, new CallbackListener(buttonEvent));
-
-    // Move the box when a move event arrives
-    app->messenger->addListener(Event::input_left, new CallbackListener(moveEvent));
-    app->messenger->addListener(Event::input_right, new CallbackListener(moveEvent));
-    app->messenger->addListener(Event::input_up, new CallbackListener(moveEvent));
-    app->messenger->addListener(Event::input_down, new CallbackListener(moveEvent));
+    // Listen for the built-in events
+    CallbackListener* listener = new CallbackListener(onInput);
+    app->messenger->addListener(Event::input_up, listener);
+    app->messenger->addListener(Event::input_down, listener);
+    app->messenger->addListener(Event::input_left, listener);
+    app->messenger->addListener(Event::input_right, listener);
+    app->messenger->addListener(Event::input_action, listener);
 }
 
 void loop() {
