@@ -26,6 +26,7 @@ namespace craft {
             b->time = 0;
             b->downTime = 0;
             b->down = false;
+            b->key = false;
         }
     }
 
@@ -58,7 +59,10 @@ namespace craft {
         if (!device) return;
         for (uint8_t i = 0; i < CRAFTMICRO_INPUT_AXES; i++) _removeSources(_axes[i].sources, device);
         for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) _removeSources(_motions[i].sources, device);
-        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_BUTTONS; i++) _removeSources(_buttons[i].sources, device);
+        for (uint8_t i = 0; i < CRAFTMICRO_INPUT_BUTTONS; i++) {
+            _removeSources(_buttons[i].sources, device);
+            _updateIsKey(&_buttons[i]);
+        }
         DeviceNode** link = &_devices;
         while (*link) {
             DeviceNode* node = *link;
@@ -89,6 +93,7 @@ namespace craft {
     bool Input::mapButton(uint8_t id, InputDevice* device, uint8_t output) {
         if ((id >= CRAFTMICRO_INPUT_BUTTONS) || !device) return false;
         _addSource(_buttons[id].sources, device, output);
+        _updateIsKey(&_buttons[id]);
         return true;
     }
 
@@ -101,7 +106,9 @@ namespace craft {
     }
 
     void Input::unmapButton(uint8_t id) {
-        if (id < CRAFTMICRO_INPUT_BUTTONS) _removeSources(_buttons[id].sources, 0);
+        if (id >= CRAFTMICRO_INPUT_BUTTONS) return;
+        _removeSources(_buttons[id].sources, 0);
+        _updateIsKey(&_buttons[id]);
     }
 
     bool Input::mapEvent(uint8_t buttonId, ClickType clickType, uint32_t event) {
@@ -144,6 +151,7 @@ namespace craft {
         }
         for (uint8_t i = 0; i < CRAFTMICRO_INPUT_BUTTONS; i++) {
             _removeSources(_buttons[i].sources, 0);
+            _updateIsKey(&_buttons[i]);
             _removeEvents(_buttons[i].events, ClickType::none);
         }
     }
@@ -208,6 +216,23 @@ namespace craft {
                     break;
                 }
             }
+            if (b->key) {
+                // A key: the device has debounced it. Send 'down' and then 'click' when
+                // it goes down, and 'up' when it comes up
+                if (down == b->down) continue;
+                b->down = down;
+                if (!_active) continue;
+                if (down) {
+                    for (InputEventMap* im = b->events; im; im = im->next) {
+                        if (im->clickType == ClickType::down) _messenger->sendMessage(im->event);
+                    }
+                }
+                ClickType second = down ? ClickType::click : ClickType::up;
+                for (InputEventMap* im = b->events; im; im = im->next) {
+                    if (im->clickType == second) _messenger->sendMessage(im->event);
+                }
+                continue;
+            }
             ClickType type = _updateButton(b, down, dt);
             if (type == ClickType::none) continue;
 
@@ -269,6 +294,22 @@ namespace craft {
                 m->dy += dy;
             }
         }
+    }
+
+    void Input::_updateIsKey(InputButton* b) {
+        bool wasKey = b->key;
+        b->key = (b->sources != 0);
+        for (InputSource* s = b->sources; s; s = s->next) {
+            if (!s->device->buttonIsKey(s->output)) {
+                b->key = false;
+                break;
+            }
+        }
+        if (b->key == wasKey) return;
+        // Start again from a released button
+        b->state = ButtonState::psRest;
+        b->time = 0;
+        b->down = false;
     }
 
     void Input::_addSource(InputSource*& list, InputDevice* device, uint8_t output) {
