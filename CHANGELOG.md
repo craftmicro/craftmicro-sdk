@@ -149,6 +149,7 @@
 - `examples/013-benchmark-music` runs on a Teensy 4.0 or 4.1 with MQS audio (display chip select on pin 9). `MUSIC_SAMPLE_RATE` sets its sample rate there
 - The SDK now runs on a Teensy 4.1 (tested with `ILI9341_t3_display.h`; times in `MEASUREMENTS.md`)
 - Added the input adapter `extras/adapters/input/PS2_trackball_input.h` (`PS2Trackball`): reads the movement of a trackball or mouse with a PS/2 interface, with no library. Not tested on a board yet
+- Removed `PixelStack` (`display/Pixel.h`), which the renderer has not used since it draws runs of pixels
 
 ## v0.3.0
 

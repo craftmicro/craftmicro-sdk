@@ -99,12 +99,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:abd8dcb25da89ba63bb881365e2df6442"><td class="mdescLeft">&#160;</td><td class="mdescRight">A button identifier that has no device outputs and no event mappings.  <br /></td></tr>
 <tr class="memitem:a51824003d84489b0a0da206af8f44693" id="r_a51824003d84489b0a0da206af8f44693"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a51824003d84489b0a0da206af8f44693">unusedAxis</a> ()</td></tr>
 <tr class="memdesc:a51824003d84489b0a0da206af8f44693"><td class="mdescLeft">&#160;</td><td class="mdescRight">An axis identifier that has no device outputs and no event mappings.  <br /></td></tr>
+<tr class="memitem:a0eb2b18e2e964b31029b8e355667dcf3" id="r_a0eb2b18e2e964b31029b8e355667dcf3"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a0eb2b18e2e964b31029b8e355667dcf3">unusedMotion</a> ()</td></tr>
+<tr class="memdesc:a0eb2b18e2e964b31029b8e355667dcf3"><td class="mdescLeft">&#160;</td><td class="mdescRight">A motion identifier that has no device outputs and no event mappings.  <br /></td></tr>
 <tr class="memitem:ac46b82337f5ec452e5bae733eb8c68b9" id="r_ac46b82337f5ec452e5bae733eb8c68b9"><td class="memItemLeft"><a id="ac46b82337f5ec452e5bae733eb8c68b9" name="ac46b82337f5ec452e5bae733eb8c68b9"></a>
 void&#160;</td><td class="memItemRight"><b>unmapAxis</b> (uint8_t id)</td></tr>
 <tr class="memdesc:ac46b82337f5ec452e5bae733eb8c68b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove the device outputs of an axis identifier. Its event mappings stay. <br /></td></tr>
 <tr class="memitem:a3748d05ffd0c1b2ac1676e1849595be7" id="r_a3748d05ffd0c1b2ac1676e1849595be7"><td class="memItemLeft"><a id="a3748d05ffd0c1b2ac1676e1849595be7" name="a3748d05ffd0c1b2ac1676e1849595be7"></a>
 void&#160;</td><td class="memItemRight"><b>unmapMotion</b> (uint8_t id)</td></tr>
-<tr class="memdesc:a3748d05ffd0c1b2ac1676e1849595be7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove the device outputs of a motion identifier. <br /></td></tr>
+<tr class="memdesc:a3748d05ffd0c1b2ac1676e1849595be7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove the device outputs of a motion identifier. Its event mappings stay. <br /></td></tr>
 <tr class="memitem:a9769825b352d11cb8fae4c158ef0b9dc" id="r_a9769825b352d11cb8fae4c158ef0b9dc"><td class="memItemLeft"><a id="a9769825b352d11cb8fae4c158ef0b9dc" name="a9769825b352d11cb8fae4c158ef0b9dc"></a>
 void&#160;</td><td class="memItemRight"><b>unmapButton</b> (uint8_t id)</td></tr>
 <tr class="memdesc:a9769825b352d11cb8fae4c158ef0b9dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove the device outputs of a button identifier. Its event mappings stay. <br /></td></tr>
@@ -118,6 +120,10 @@ void&#160;</td><td class="memItemRight"><b>unmapButton</b> (uint8_t id)</td></tr
 <tr class="memdesc:a6e00cf8dec53c392e7fae2906ee890e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove event mappings of an axis. The repeat of the axis stays.  <br /></td></tr>
 <tr class="memitem:aa2adc96c3d36ca1725a24889d46dd852" id="r_aa2adc96c3d36ca1725a24889d46dd852"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa2adc96c3d36ca1725a24889d46dd852">axisEventRepeat</a> (uint8_t axisId, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> repeatPeriod, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> firstRepeatPeriod=0)</td></tr>
 <tr class="memdesc:aa2adc96c3d36ca1725a24889d46dd852"><td class="mdescLeft">&#160;</td><td class="mdescRight">Repeat the events of an axis while it stays past their threshold.  <br /></td></tr>
+<tr class="memitem:ac184ccdd5bf3d51d0e413c534cc221a3" id="r_ac184ccdd5bf3d51d0e413c534cc221a3"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac184ccdd5bf3d51d0e413c534cc221a3">mapMotionEvent</a> (uint8_t motionId, <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a> moveType, uint32_t event, int32_t counts=1)</td></tr>
+<tr class="memdesc:ac184ccdd5bf3d51d0e413c534cc221a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Send an event each time a motion input has moved a number of counts.  <br /></td></tr>
+<tr class="memitem:afdd75c2effefd8c994fcd6acf5b5a635" id="r_afdd75c2effefd8c994fcd6acf5b5a635"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afdd75c2effefd8c994fcd6acf5b5a635">unmapMotionEvent</a> (uint8_t motionId, <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a> moveType=<a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8">MoveType::none</a>)</td></tr>
+<tr class="memdesc:afdd75c2effefd8c994fcd6acf5b5a635"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove event mappings of a motion input.  <br /></td></tr>
 <tr class="memitem:a93bce4072c228aeafc2f3200386941a1" id="r_a93bce4072c228aeafc2f3200386941a1"><td class="memItemLeft"><a id="a93bce4072c228aeafc2f3200386941a1" name="a93bce4072c228aeafc2f3200386941a1"></a>
 void&#160;</td><td class="memItemRight"><b>unmapAll</b> ()</td></tr>
 <tr class="memdesc:a93bce4072c228aeafc2f3200386941a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove every mapping of device outputs and of events. The devices stay. <br /></td></tr>
@@ -125,8 +131,8 @@ void&#160;</td><td class="memItemRight"><b>unmapAll</b> ()</td></tr>
 <tr class="memdesc:adb8546af24e694efeb01b993647a6fc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The position of an axis.  <br /></td></tr>
 <tr class="memitem:a4d4a21be9b7531acb088f25c1499d40c" id="r_a4d4a21be9b7531acb088f25c1499d40c"><td class="memItemLeft">int16_t&#160;</td><td class="memItemRight"><a class="el" href="#a4d4a21be9b7531acb088f25c1499d40c">axisRaw</a> (uint8_t id)</td></tr>
 <tr class="memdesc:a4d4a21be9b7531acb088f25c1499d40c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The position of an axis as its device gives it, as an integer.  <br /></td></tr>
-<tr class="memitem:adba19f90efcb61d427d4cc5ac537caab" id="r_adba19f90efcb61d427d4cc5ac537caab"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#adba19f90efcb61d427d4cc5ac537caab">motion</a> (uint8_t id, int32_t &amp;dx, int32_t &amp;dy, bool clear=true)</td></tr>
-<tr class="memdesc:adba19f90efcb61d427d4cc5ac537caab"><td class="mdescLeft">&#160;</td><td class="mdescRight">The movement of a motion input since it was last cleared.  <br /></td></tr>
+<tr class="memitem:a6f2e79da8752370b74069d1ecac2aeb6" id="r_a6f2e79da8752370b74069d1ecac2aeb6"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a6f2e79da8752370b74069d1ecac2aeb6">motion</a> (uint8_t id, bool clear=true)</td></tr>
+<tr class="memdesc:a6f2e79da8752370b74069d1ecac2aeb6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The movement of a motion input since it was last cleared.  <br /></td></tr>
 <tr class="memitem:adf8813314ec6c0e775d1e11e2367a5a4" id="r_adf8813314ec6c0e775d1e11e2367a5a4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adf8813314ec6c0e775d1e11e2367a5a4">clearMotion</a> (uint8_t id)</td></tr>
 <tr class="memdesc:adf8813314ec6c0e775d1e11e2367a5a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the movement of a motion input back to zero.  <br /></td></tr>
 <tr class="memitem:a241238fc1c6a8e0b1405d210cc186ef5" id="r_a241238fc1c6a8e0b1405d210cc186ef5"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a241238fc1c6a8e0b1405d210cc186ef5">button</a> (uint8_t id)</td></tr>
@@ -162,6 +168,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:ab669fc09949a8438c65f6d50749bbc2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add an event mapping at the start of the list of a button.  <br /></td></tr>
 <tr class="memitem:a04b1f0eaecd45723ed3a5b9119772279" id="r_a04b1f0eaecd45723ed3a5b9119772279"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a04b1f0eaecd45723ed3a5b9119772279">_removeAxisEvents</a> (<a class="el" href="structcraft_1_1_input_axis_event_map.html">InputAxisEventMap</a> *&amp;list, <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a> moveType)</td></tr>
 <tr class="memdesc:a04b1f0eaecd45723ed3a5b9119772279"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove and delete the event mappings of one move type from the list of an axis.  <br /></td></tr>
+<tr class="memitem:a36a678f4662e5c2084eb6f95492e486f" id="r_a36a678f4662e5c2084eb6f95492e486f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a36a678f4662e5c2084eb6f95492e486f">_removeMotionEvents</a> (<a class="el" href="structcraft_1_1_input_motion_event_map.html">InputMotionEventMap</a> *&amp;list, <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a> moveType)</td></tr>
+<tr class="memdesc:a36a678f4662e5c2084eb6f95492e486f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove and delete the event mappings of one move type from the list of a motion input.  <br /></td></tr>
 <tr class="memitem:afd63917c51d799ff2fdd565a562dd845" id="r_afd63917c51d799ff2fdd565a562dd845"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afd63917c51d799ff2fdd565a562dd845">_addAxisEvent</a> (<a class="el" href="structcraft_1_1_input_axis_event_map.html">InputAxisEventMap</a> *&amp;list, <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a> moveType, uint32_t event, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> threshold)</td></tr>
 <tr class="memdesc:afd63917c51d799ff2fdd565a562dd845"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add an event mapping at the start of the list of an axis.  <br /></td></tr>
 <tr class="memitem:af3e2b511d0c798fa2429d4f833fb0816" id="r_af3e2b511d0c798fa2429d4f833fb0816"><td class="memItemLeft">int16_t&#160;</td><td class="memItemRight"><a class="el" href="#af3e2b511d0c798fa2429d4f833fb0816">_readAxis</a> (<a class="el" href="classcraft_1_1_input_axis.html">InputAxis</a> *a)</td></tr>
@@ -193,10 +201,10 @@ Protected Attributes</h2></td></tr>
  app-&gt;input-&gt;mapButton(fire, stick, 0);
 </pre><p>There are three kinds of identifier, each numbered separately. An identifier is any number from 0 to 254, and there is no limit on how many are used:</p><ul>
 <li>An axis is a position. <a class="el" href="#adb8546af24e694efeb01b993647a6fc9" title="The position of an axis.">axis()</a> returns -1.0 to 1.0, and 0 at rest. The device corrects for its hardware (rest position, travel, direction) and applies its dead zone and sensitivity.</li>
-<li>A motion input is a movement (a trackball, a mouse). <a class="el" href="#adba19f90efcb61d427d4cc5ac537caab" title="The movement of a motion input since it was last cleared.">motion()</a> returns the counts moved since the movement was last cleared.</li>
+<li>A motion input is a movement along one line (a rotary encoder, one direction of a trackball or a mouse). <a class="el" href="#a6f2e79da8752370b74069d1ecac2aeb6" title="The movement of a motion input since it was last cleared.">motion()</a> returns the counts moved since the movement was last cleared.</li>
 <li>A button is down or up. Clicks, double clicks and holds are detected from how long it stays in each state. The code that uses a value needs only the identifier, so the device behind it can be exchanged without other changes.</li>
 </ul>
-<p>An action of a button or of an axis can also send an event through the <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a>: see mapEvent and mapAxisEvent. </p>
+<p>An action of a button, of an axis or of a motion input can also send an event through the <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a>: see mapEvent, mapAxisEvent and mapMotionEvent. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ab1364735ff1120a5f7f6b6f2dd46c0c1" name="ab1364735ff1120a5f7f6b6f2dd46c0c1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab1364735ff1120a5f7f6b6f2dd46c0c1">&#9670;&#160;</a></span>Input()</h2>
@@ -636,6 +644,44 @@ Protected Attributes</h2></td></tr>
   <table class="params">
     <tr><td class="paramname">list</td><td>The first event mapping of the button. Changed if the first mapping is removed </td></tr>
     <tr><td class="paramname">clickType</td><td>The click type, or <a class="el" href="namespacecraft.html#a0723014539fd0098443314556d356e29a334c4a4c42fdb79d7ebc3e73b517e6f8" title="No action. In Input::unmapEvent this means all click types.">ClickType::none</a> to remove all mappings </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a36a678f4662e5c2084eb6f95492e486f" name="a36a678f4662e5c2084eb6f95492e486f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a36a678f4662e5c2084eb6f95492e486f">&#9670;&#160;</a></span>_removeMotionEvents()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Input::_removeMotionEvents </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structcraft_1_1_input_motion_event_map.html">InputMotionEventMap</a> *&amp;</td>          <td class="paramname"><span class="paramname"><em>list</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a></td>          <td class="paramname"><span class="paramname"><em>moveType</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Remove and delete the event mappings of one move type from the list of a motion input. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">list</td><td>The first event mapping of the motion input. Changed if the first mapping is removed </td></tr>
+    <tr><td class="paramname">moveType</td><td>The move type, or <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8" title="No action. In Input::unmapAxisEvent this means all move types.">MoveType::none</a> to remove all mappings </td></tr>
   </table>
   </dd>
 </dl>
@@ -1154,6 +1200,7 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Connect a motion output of a device to a motion identifier. </p>
+<p>A motion output is a movement along one line. A trackball or a mouse has two outputs, which the sketch maps to two identifiers: mapMotion(ballX, ball, 0); mapMotion(ballY, ball, 1);</p>
 <p>If more than one output is mapped to one identifier, their movements are added. One output can be mapped to more than one identifier: each of them receives the movement, and each is cleared separately.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -1167,26 +1214,62 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="adba19f90efcb61d427d4cc5ac537caab" name="adba19f90efcb61d427d4cc5ac537caab"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adba19f90efcb61d427d4cc5ac537caab">&#9670;&#160;</a></span>motion()</h2>
+<a id="ac184ccdd5bf3d51d0e413c534cc221a3" name="ac184ccdd5bf3d51d0e413c534cc221a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac184ccdd5bf3d51d0e413c534cc221a3">&#9670;&#160;</a></span>mapMotionEvent()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">bool craft::Input::motion </td>
+          <td class="memname">bool craft::Input::mapMotionEvent </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>motionId</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a></td>          <td class="paramname"><span class="paramname"><em>moveType</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>event</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>counts</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Send an event each time a motion input has moved a number of counts. </p>
+<p>For example, a rotary encoder that steps through a menu, one item per detent: mapMotionEvent(dial, MoveType::move_positive, Event::input_next); mapMotionEvent(dial, MoveType::move_negative, Event::input_previous); A trackball gives many counts for a small movement, so it needs a larger number of counts per event: mapMotionEvent(ballY, MoveType::move_positive, Event::input_down, 40);</p>
+<p>The event is sent once for every <span class="tt">counts</span> moved, so more than once in one update if the control moved that far. Movement of less than <span class="tt">counts</span> is kept for the next update. With move_positive or move_negative, movement in the other direction first takes away what was kept, and is otherwise ignored. The events do not depend on <a class="el" href="#a6f2e79da8752370b74069d1ecac2aeb6" title="The movement of a motion input since it was last cleared.">motion()</a> and <a class="el" href="#adf8813314ec6c0e775d1e11e2367a5a4" title="Set the movement of a motion input back to zero.">clearMotion()</a>: reading or clearing the movement does not change them.</p>
+<p>While the <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a> object is not active, movement sends no events and is not kept for them.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">motionId</td><td>The motion identifier </td></tr>
+    <tr><td class="paramname">moveType</td><td><a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3a3734a903022249b3010be1897042568e" title="The axis moves further from its centre than the threshold, in either direction.">MoveType::move</a> (either direction), move_positive or move_negative </td></tr>
+    <tr><td class="paramname">event</td><td>The event to send through the <a class="el" href="classcraft_1_1_messenger.html" title="Sends events to the listeners that are registered for them, and runs timers.">Messenger</a> </td></tr>
+    <tr><td class="paramname">counts</td><td>The counts of movement for one event. Less than 1 is taken as 1 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>false if the identifier is 255, or the move type is none or release </dd></dl>
+
+</div>
+</div>
+<a id="a6f2e79da8752370b74069d1ecac2aeb6" name="a6f2e79da8752370b74069d1ecac2aeb6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f2e79da8752370b74069d1ecac2aeb6">&#9670;&#160;</a></span>motion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Input::motion </td>
           <td>(</td>
           <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int32_t &amp;</td>          <td class="paramname"><span class="paramname"><em>dx</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int32_t &amp;</td>          <td class="paramname"><span class="paramname"><em>dy</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1201,13 +1284,11 @@ Protected Attributes</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">id</td><td>The motion identifier </td></tr>
-    <tr><td class="paramname">dx</td><td>(out) Counts moved in x. Right is positive </td></tr>
-    <tr><td class="paramname">dy</td><td>(out) Counts moved in y. Down is positive </td></tr>
     <tr><td class="paramname">clear</td><td>true to set the movement back to zero after it is read </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true if there was any movement </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>int32_t Counts moved, positive or negative. 0 if there was no movement </dd></dl>
 
 </div>
 </div>
@@ -1296,6 +1377,36 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="afdd75c2effefd8c994fcd6acf5b5a635" name="afdd75c2effefd8c994fcd6acf5b5a635"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afdd75c2effefd8c994fcd6acf5b5a635">&#9670;&#160;</a></span>unmapMotionEvent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Input::unmapMotionEvent </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>motionId</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3">MoveType</a></td>          <td class="paramname"><span class="paramname"><em>moveType</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8">MoveType::none</a></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Remove event mappings of a motion input. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">motionId</td><td>The motion identifier </td></tr>
+    <tr><td class="paramname">moveType</td><td>The direction to remove. <a class="el" href="namespacecraft.html#a5436883b61fa1209dc996f84521702f3a334c4a4c42fdb79d7ebc3e73b517e6f8" title="No action. In Input::unmapAxisEvent this means all move types.">MoveType::none</a> removes all of them </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a51824003d84489b0a0da206af8f44693" name="a51824003d84489b0a0da206af8f44693"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a51824003d84489b0a0da206af8f44693">&#9670;&#160;</a></span>unusedAxis()</h2>
 
@@ -1334,6 +1445,26 @@ Protected Attributes</h2></td></tr>
 <p>A button identifier that has no device outputs and no event mappings. </p>
 <p>The highest free number is returned, so that it does not meet the identifiers of a sketch that numbers its own from 0. <a class="el" href="classcraft_1_1_input_device.html#a1994f2b9c34a1c52758d226407803f31" title="Map the outputs of this device to the built-in input events, in the usual way for its kind of control...">InputDevice::mapStandardEvents</a> uses it.</p>
 <dl class="section return"><dt>Returns</dt><dd>The identifier, or 255 if all are in use </dd></dl>
+
+</div>
+</div>
+<a id="a0eb2b18e2e964b31029b8e355667dcf3" name="a0eb2b18e2e964b31029b8e355667dcf3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0eb2b18e2e964b31029b8e355667dcf3">&#9670;&#160;</a></span>unusedMotion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t craft::Input::unusedMotion </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A motion identifier that has no device outputs and no event mappings. </p>
+<dl class="section return"><dt>Returns</dt><dd>The highest free identifier, or 255 if all are in use </dd></dl>
 
 </div>
 </div>

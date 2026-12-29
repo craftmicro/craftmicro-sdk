@@ -80,8 +80,9 @@ Inheritance diagram for craft::InputDevice:</div>
 <area href="classcraft_1_1_pin_axis.html" title="A potentiometer or other voltage on an analogue pin. It has one axis output (0)." alt="craft::PinAxis" shape="rect" coords="0,56,111,80"/>
 <area href="classcraft_1_1_pin_button.html" title="A button or switch on a digital pin. It has one button output (0)." alt="craft::PinButton" shape="rect" coords="121,56,232,80"/>
 <area href="classcraft_1_1_pin_d_pad.html" title="A joystick or direction pad made of switches, on digital pins." alt="craft::PinDPad" shape="rect" coords="242,56,353,80"/>
-<area href="classcraft_1_1_pin_joystick.html" title="An analogue thumb stick: two axes and, optionally, the switch under the stick." alt="craft::PinJoystick" shape="rect" coords="363,56,474,80"/>
-<area href="classcraft_1_1_pin_matrix.html" title="A device for a matrix of switches on digital pins of the processor (a keypad or a block of buttons)." alt="craft::PinMatrix" shape="rect" coords="484,56,595,80"/>
+<area href="classcraft_1_1_pin_encoder.html" title="A rotary encoder on two digital pins, with an optional push switch. It has one motion output (0) and ..." alt="craft::PinEncoder" shape="rect" coords="363,56,474,80"/>
+<area href="classcraft_1_1_pin_joystick.html" title="An analogue thumb stick: two axes and, optionally, the switch under the stick." alt="craft::PinJoystick" shape="rect" coords="484,56,595,80"/>
+<area href="classcraft_1_1_pin_matrix.html" title="A device for a matrix of switches on digital pins of the processor (a keypad or a block of buttons)." alt="craft::PinMatrix" shape="rect" coords="605,56,716,80"/>
 <area href="classcraft_1_1_pin_key.html" title="A key on a digital pin: a button whose click is sent when it goes down. It has one button output (0)." alt="craft::PinKey" shape="rect" coords="121,112,232,136"/>
   </map>
 </div></div>
@@ -94,8 +95,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a0a8fad490c0fc69029bfab47f55cc65f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the hardware. <a class="el" href="classcraft_1_1_input.html#ad8f03022bd2d6d9fb7c47920914fb23f">Input::update</a> calls it on every update.  <br /></td></tr>
 <tr class="memitem:aab6036c071d6a1b29eafd393e5d59e75" id="r_aab6036c071d6a1b29eafd393e5d59e75"><td class="memItemLeft">virtual int16_t&#160;</td><td class="memItemRight"><a class="el" href="#aab6036c071d6a1b29eafd393e5d59e75">axisRaw</a> (uint8_t output)</td></tr>
 <tr class="memdesc:aab6036c071d6a1b29eafd393e5d59e75"><td class="mdescLeft">&#160;</td><td class="mdescRight">The position of an axis.  <br /></td></tr>
-<tr class="memitem:ad749f3116e7208f679db60a34e51b06c" id="r_ad749f3116e7208f679db60a34e51b06c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ad749f3116e7208f679db60a34e51b06c">motion</a> (uint8_t output, int32_t &amp;dx, int32_t &amp;dy)</td></tr>
-<tr class="memdesc:ad749f3116e7208f679db60a34e51b06c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The movement of a motion output between the last two calls of <a class="el" href="#a0a8fad490c0fc69029bfab47f55cc65f" title="Read the hardware. Input::update calls it on every update.">update()</a>.  <br /></td></tr>
+<tr class="memitem:ae1f9ab6df77fe4efc76f82850158c460" id="r_ae1f9ab6df77fe4efc76f82850158c460"><td class="memItemLeft">virtual int32_t&#160;</td><td class="memItemRight"><a class="el" href="#ae1f9ab6df77fe4efc76f82850158c460">motion</a> (uint8_t output)</td></tr>
+<tr class="memdesc:ae1f9ab6df77fe4efc76f82850158c460"><td class="mdescLeft">&#160;</td><td class="mdescRight">The movement of a motion output between the last two calls of <a class="el" href="#a0a8fad490c0fc69029bfab47f55cc65f" title="Read the hardware. Input::update calls it on every update.">update()</a>.  <br /></td></tr>
 <tr class="memitem:aedcca235da6f6c392302983976f73997" id="r_aedcca235da6f6c392302983976f73997"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#aedcca235da6f6c392302983976f73997">button</a> (uint8_t output)</td></tr>
 <tr class="memdesc:aedcca235da6f6c392302983976f73997"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a button is down. The device does not need to debounce it.  <br /></td></tr>
 <tr class="memitem:aba0233c5c724f325d662fe624f321106" id="r_aba0233c5c724f325d662fe624f321106"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#aba0233c5c724f325d662fe624f321106">buttonIsKey</a> (uint8_t output)</td></tr>
@@ -107,7 +108,7 @@ Public Member Functions</h2></td></tr>
 <div class="textblock"><p>Base class of a source of input: something that <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a> reads values from. </p>
 <p>A device has outputs of three kinds, each numbered from 0:</p><ul>
 <li>an axis is a position (a joystick direction, a slider, a trigger),</li>
-<li>a motion is a movement in x and y (a trackball, a mouse, a wheel),</li>
+<li>a motion is a movement along one line, counted in steps (a rotary encoder, a wheel, one direction of a trackball or mouse),</li>
 <li>a button is down or up. A device does not know what the sketch uses its outputs for. The sketch adds the device with <a class="el" href="classcraft_1_1_input.html#a6a3d28bc32153c032242a89a6ff06d40" title="Add a device. Its begin() is called, and from then on its update() on every update.">Input::addDevice</a> and connects each output it wants to one of its own identifiers with <a class="el" href="classcraft_1_1_input.html#a5e14807022fe5ec96ce3bc17d9e46cea" title="Connect an axis output of a device to an axis identifier.">Input::mapAxis</a>, mapMotion or mapButton.</li>
 </ul>
 <p>The devices that read the processor's pins are in <a class="el" href="_pin_input_8h_source.html">input/PinInput.h</a>. Devices for a specific product or bus are adapters in extras/adapters/input. </p>
@@ -175,7 +176,7 @@ Public Member Functions</h2></td></tr>
 <p>Prepare the hardware. <a class="el" href="classcraft_1_1_input.html#a6a3d28bc32153c032242a89a6ff06d40" title="Add a device. Its begin() is called, and from then on its update() on every update.">Input::addDevice</a> calls it once. </p>
 <dl class="section return"><dt>Returns</dt><dd>false if the hardware did not answer </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_pin_axis.html#a418ef7470496dd43c35a22dc83871615">craft::PinAxis</a>, <a class="el" href="classcraft_1_1_pin_button.html#a551f89c203c87d55836337e68d8d0601">craft::PinButton</a>, <a class="el" href="classcraft_1_1_pin_d_pad.html#a6ff598829d93245c61b93a4379f36384">craft::PinDPad</a>, <a class="el" href="classcraft_1_1_pin_joystick.html#adfae78a2e2cf5fdda122d1fc8c805bb6">craft::PinJoystick</a>, and <a class="el" href="classcraft_1_1_pin_matrix.html#a6564eb6286e8950957305ebd2ce97b24">craft::PinMatrix</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_pin_axis.html#a418ef7470496dd43c35a22dc83871615">craft::PinAxis</a>, <a class="el" href="classcraft_1_1_pin_button.html#a551f89c203c87d55836337e68d8d0601">craft::PinButton</a>, <a class="el" href="classcraft_1_1_pin_d_pad.html#a6ff598829d93245c61b93a4379f36384">craft::PinDPad</a>, <a class="el" href="classcraft_1_1_pin_encoder.html#ae45865674f09eb5466f9e40e5b5f1378">craft::PinEncoder</a>, <a class="el" href="classcraft_1_1_pin_joystick.html#adfae78a2e2cf5fdda122d1fc8c805bb6">craft::PinJoystick</a>, and <a class="el" href="classcraft_1_1_pin_matrix.html#a6564eb6286e8950957305ebd2ce97b24">craft::PinMatrix</a>.</p>
 
 </div>
 </div>
@@ -210,7 +211,7 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_pin_button.html#a222a905c5ab5e65970cdd8f411a3db3c">craft::PinButton</a>, <a class="el" href="classcraft_1_1_pin_d_pad.html#a27700c6c870ddf4798ce12f415cba96f">craft::PinDPad</a>, <a class="el" href="classcraft_1_1_pin_joystick.html#ac303e8c8621bcf0772e7bf940baf47b8">craft::PinJoystick</a>, <a class="el" href="classcraft_1_1_pin_key.html#a77f50d59133d08312bb1df72261e0fbc">craft::PinKey</a>, and <a class="el" href="classcraft_1_1_pin_matrix.html#a65d1132644410a7b2fcba5ca6fff650d">craft::PinMatrix</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_pin_button.html#a222a905c5ab5e65970cdd8f411a3db3c">craft::PinButton</a>, <a class="el" href="classcraft_1_1_pin_d_pad.html#a27700c6c870ddf4798ce12f415cba96f">craft::PinDPad</a>, <a class="el" href="classcraft_1_1_pin_encoder.html#a10c6f2ab0aca2c59cd3193f9753d0459">craft::PinEncoder</a>, <a class="el" href="classcraft_1_1_pin_joystick.html#ac303e8c8621bcf0772e7bf940baf47b8">craft::PinJoystick</a>, <a class="el" href="classcraft_1_1_pin_key.html#a77f50d59133d08312bb1df72261e0fbc">craft::PinKey</a>, and <a class="el" href="classcraft_1_1_pin_matrix.html#a65d1132644410a7b2fcba5ca6fff650d">craft::PinMatrix</a>.</p>
 
 </div>
 </div>
@@ -285,12 +286,12 @@ Public Member Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>false if the device has no standard mapping, or if there were not enough unused identifiers (some outputs may then be mapped already) </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_pin_button.html#a647eeae4ad893087742c654e4746eac2">craft::PinButton</a>, <a class="el" href="classcraft_1_1_pin_d_pad.html#af2e168c13194d33c7c441bcf1f53cec4">craft::PinDPad</a>, <a class="el" href="classcraft_1_1_pin_joystick.html#aa62fe40754dc638ff94d9212df0324af">craft::PinJoystick</a>, and <a class="el" href="classcraft_1_1_pin_key.html#a3018725860f6beb165201d3de698c682">craft::PinKey</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_pin_button.html#a647eeae4ad893087742c654e4746eac2">craft::PinButton</a>, <a class="el" href="classcraft_1_1_pin_d_pad.html#af2e168c13194d33c7c441bcf1f53cec4">craft::PinDPad</a>, <a class="el" href="classcraft_1_1_pin_encoder.html#a440bc73972b034418992a7bad8077537">craft::PinEncoder</a>, <a class="el" href="classcraft_1_1_pin_joystick.html#aa62fe40754dc638ff94d9212df0324af">craft::PinJoystick</a>, and <a class="el" href="classcraft_1_1_pin_key.html#a3018725860f6beb165201d3de698c682">craft::PinKey</a>.</p>
 
 </div>
 </div>
-<a id="ad749f3116e7208f679db60a34e51b06c" name="ad749f3116e7208f679db60a34e51b06c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad749f3116e7208f679db60a34e51b06c">&#9670;&#160;</a></span>motion()</h2>
+<a id="ae1f9ab6df77fe4efc76f82850158c460" name="ae1f9ab6df77fe4efc76f82850158c460"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1f9ab6df77fe4efc76f82850158c460">&#9670;&#160;</a></span>motion()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -299,19 +300,10 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">virtual void craft::InputDevice::motion </td>
+          <td class="memname">virtual int32_t craft::InputDevice::motion </td>
           <td>(</td>
-          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>output</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>output</em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype">int32_t &amp;</td>          <td class="paramname"><span class="paramname"><em>dx</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int32_t &amp;</td>          <td class="paramname"><span class="paramname"><em>dy</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -323,15 +315,17 @@ Public Member Functions</h2></td></tr>
 
 <p>The movement of a motion output between the last two calls of <a class="el" href="#a0a8fad490c0fc69029bfab47f55cc65f" title="Read the hardware. Input::update calls it on every update.">update()</a>. </p>
 <p>This method does not change anything in the device: every call between two updates returns the same counts, as <a class="el" href="#aab6036c071d6a1b29eafd393e5d59e75" title="The position of an axis.">axisRaw()</a> and <a class="el" href="#aedcca235da6f6c392302983976f73997" title="Whether a button is down. The device does not need to debounce it.">button()</a> return the same state. <a class="el" href="classcraft_1_1_input.html" title="Reads input devices and gives their values to the sketch.">Input</a> calls it once for each identifier that the output is mapped to, so all of them receive the movement.</p>
-<p>A device that counts in an interrupt moves its count to a second pair of variables in <a class="el" href="#a0a8fad490c0fc69029bfab47f55cc65f" title="Read the hardware. Input::update calls it on every update.">update()</a>, with interrupts off for that moment, sets the count back to zero there, and returns the second pair here.</p>
+<p>A device that counts in an interrupt moves its count to a second variable in <a class="el" href="#a0a8fad490c0fc69029bfab47f55cc65f" title="Read the hardware. Input::update calls it on every update.">update()</a>, with interrupts off for that moment, sets the count back to zero there, and returns the second variable here.</p>
+<p>A motion output has one direction. A control that moves in two (a trackball, a mouse) has two outputs: by convention x first, where right is positive, then y, where down is positive. A rotary encoder has one, where clockwise is positive, and counts one per detent whatever number of electrical steps a detent has.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">output</td><td>The number of the motion output, from 0 </td></tr>
-    <tr><td class="paramname">dx</td><td>(out) Counts moved in x. Right is positive </td></tr>
-    <tr><td class="paramname">dy</td><td>(out) Counts moved in y. Down is positive </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section return"><dt>Returns</dt><dd>int32_t Counts moved, positive or negative </dd></dl>
+
+<p>Reimplemented in <a class="el" href="classcraft_1_1_pin_encoder.html#ad5abf700c49189f42f52d0d49e6a5d51">craft::PinEncoder</a>.</p>
 
 </div>
 </div>
@@ -359,7 +353,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Read the hardware. <a class="el" href="classcraft_1_1_input.html#ad8f03022bd2d6d9fb7c47920914fb23f">Input::update</a> calls it on every update. </p>
-<p>A device with a motion output takes the counts that it collected since the previous call here, and keeps them for <a class="el" href="#ad749f3116e7208f679db60a34e51b06c" title="The movement of a motion output between the last two calls of update().">motion()</a> to return.</p>
+<p>A device with a motion output takes the counts that it collected since the previous call here, and keeps them for <a class="el" href="#ae1f9ab6df77fe4efc76f82850158c460" title="The movement of a motion output between the last two calls of update().">motion()</a> to return.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">dt</td><td>Seconds since the previous call </td></tr>
@@ -367,7 +361,7 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_pin_axis.html#afb9d534f3975c037c7f06d394611aa58">craft::PinAxis</a>, <a class="el" href="classcraft_1_1_pin_d_pad.html#a227152c5fef91bc730f4f5914e70344a">craft::PinDPad</a>, <a class="el" href="classcraft_1_1_pin_joystick.html#a927902cd0c15a2f5b998683d7b464e38">craft::PinJoystick</a>, <a class="el" href="classcraft_1_1_pin_key.html#ad2d805aec206882a4a9734e67ed4771e">craft::PinKey</a>, and <a class="el" href="classcraft_1_1_pin_matrix.html#ad50a2da98c113ca939d14920858f1541">craft::PinMatrix</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_pin_axis.html#afb9d534f3975c037c7f06d394611aa58">craft::PinAxis</a>, <a class="el" href="classcraft_1_1_pin_d_pad.html#a227152c5fef91bc730f4f5914e70344a">craft::PinDPad</a>, <a class="el" href="classcraft_1_1_pin_encoder.html#ad3ae62d3debadab7e35e4c7268a8bb02">craft::PinEncoder</a>, <a class="el" href="classcraft_1_1_pin_joystick.html#a927902cd0c15a2f5b998683d7b464e38">craft::PinJoystick</a>, <a class="el" href="classcraft_1_1_pin_key.html#ad2d805aec206882a4a9734e67ed4771e">craft::PinKey</a>, and <a class="el" href="classcraft_1_1_pin_matrix.html#ad50a2da98c113ca939d14920858f1541">craft::PinMatrix</a>.</p>
 
 </div>
 </div>
