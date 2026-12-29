@@ -442,58 +442,163 @@ namespace craft {
     protected:
 
         /**
-         * An entry of the list of devices
+         * @brief An entry of the list of devices
          */
         struct DeviceNode {
-            InputDevice* device;
-            DeviceNode* next;
+            InputDevice* device; ///< The device
+            DeviceNode* next; ///< The next entry, or null
         };
 
         /**
-         * Active flag
+         * Whether events are sent. While false, update() still reads the devices and keeps the
+         * values of axes, motion inputs and buttons current, but sends no events
          */
         bool _active = true;
 
         /**
-         * This listener for firing input events
+         * The messenger that the mapped events are sent through
          */
         Messenger* _messenger = 0;
 
         /**
-         * The devices, in the order of their update
+         * The devices, in the order in which they were added. They are updated in this order
          */
         DeviceNode* _devices = 0;
 
         /**
-         * The axes, motion inputs and buttons that have been mapped, as linked lists
+         * The axes that have been mapped, as a linked list. The entry made last is first
          */
         InputAxis* _axes = 0;
+
+        /**
+         * The motion inputs that have been mapped, as a linked list. The entry made last is first
+         */
         InputMotion* _motions = 0;
+
+        /**
+         * The buttons that have been mapped, as a linked list. The entry made last is first
+         */
         InputButton* _buttons = 0;
 
-        // Find the entry of an identifier. If there is none, make one (create is true) or return null
+        /**
+         * @brief Find the entry of an axis identifier
+         * @param id        The identifier
+         * @param create    true: if there is no entry, make one and put it first in the list
+         * @return The entry, or null if there is none and create is false
+         */
         InputAxis* _findAxis(uint8_t id, bool create);
+
+        /**
+         * @brief Find the entry of a motion identifier
+         * @param id        The identifier
+         * @param create    true: if there is no entry, make one and put it first in the list
+         * @return The entry, or null if there is none and create is false
+         */
         InputMotion* _findMotion(uint8_t id, bool create);
+
+        /**
+         * @brief Find the entry of a button identifier
+         * @param id        The identifier
+         * @param create    true: if there is no entry, make one and put it first in the list
+         * @return The entry, or null if there is none and create is false
+         */
         InputButton* _findButton(uint8_t id, bool create);
 
-        // Add a device output to a list of sources
+        /**
+         * @brief Add a device output to the end of a list of sources
+         *
+         * Nothing is added if the list already has this output of this device.
+         *
+         * @param list      The first source of an axis, a motion input or a button. Changed if the list was empty
+         * @param device    The device
+         * @param output    The number of the output on the device
+         */
         void _addSource(InputSource*& list, InputDevice* device, uint8_t output);
-        // Remove the sources of one device from a list, or all of them if device is null
+
+        /**
+         * @brief Remove and delete the sources of one device from a list
+         * @param list      The first source of an axis, a motion input or a button. Changed if the first source is removed
+         * @param device    The device, or null to remove all sources
+         */
         void _removeSources(InputSource*& list, InputDevice* device);
-        // Remove event mappings of one click type from a list, or all if clickType is none
+
+        /**
+         * @brief Remove and delete the event mappings of one click type from the list of a button
+         * @param list      The first event mapping of the button. Changed if the first mapping is removed
+         * @param clickType The click type, or ClickType::none to remove all mappings
+         */
         void _removeEvents(InputEventMap*& list, ClickType clickType);
-        // Add an event mapping to a list, in place of one with the same click type
+
+        /**
+         * @brief Add an event mapping at the start of the list of a button
+         *
+         * A mapping that the list already has for this click type is removed
+         * first, so a click type sends one event.
+         *
+         * @param list      The first event mapping of the button. Changed to the new mapping
+         * @param clickType The action of the button that sends the event
+         * @param event     The event to send
+         */
         void _addEvent(InputEventMap*& list, ClickType clickType, uint32_t event);
-        // The same two for the event mappings of an axis
+
+        /**
+         * @brief Remove and delete the event mappings of one move type from the list of an axis
+         * @param list      The first event mapping of the axis. Changed if the first mapping is removed
+         * @param moveType  The move type, or MoveType::none to remove all mappings
+         */
         void _removeAxisEvents(InputAxisEventMap*& list, MoveType moveType);
+
+        /**
+         * @brief Add an event mapping at the start of the list of an axis
+         *
+         * A mapping that the list already has for this move type is removed
+         * first, so a move type sends one event. The new mapping starts as
+         * not past its threshold.
+         *
+         * @param list      The first event mapping of the axis. Changed to the new mapping
+         * @param moveType  The movement of the axis that sends the event
+         * @param event     The event to send
+         * @param threshold How far from rest the axis must be, 0.0 to 1.0
+         */
         void _addAxisEvent(InputAxisEventMap*& list, MoveType moveType, uint32_t event, float_t threshold);
-        // Read the sources of an axis and return the value furthest from rest
+
+        /**
+         * @brief Read all sources of an axis
+         * @param a The axis
+         * @return The value of the source that is furthest from rest (the first one, if several are equally far).
+         *         The value that the axis had before, if it has no sources
+         */
         int16_t _readAxis(InputAxis* a);
-        // The value of an axis from its last raw value, as -1.0 to 1.0
+
+        /**
+         * @brief Convert the raw value that an axis had at the last update
+         * @param a The axis
+         * @return -1.0 to 1.0, with 0 at rest
+         */
         float_t _axisValue(InputAxis* a);
-        // Set InputButton::key from the sources of the button
+
+        /**
+         * @brief Set InputButton::key from the sources of a button
+         *
+         * The button is a key if it has at least one source and all of its
+         * sources are keys (InputDevice::buttonIsKey). It is called after
+         * every change to the sources. If the button changes between key and
+         * normal button, its click detection starts again from a released button.
+         *
+         * @param b The button
+         */
         void _updateIsKey(InputButton* b);
-        // Advance the click detection of a button. Returns the action detected, or none
+
+        /**
+         * @brief Advance the debouncing and click detection of a button by one update
+         *
+         * It is not used for a button that is a key.
+         *
+         * @param b     The button
+         * @param down  Whether any source of the button reads as down now
+         * @param dt    Seconds since the previous update
+         * @return The action that was detected in this update, or ClickType::none
+         */
         ClickType _updateButton(InputButton* b, bool down, float_t dt);
 
     };

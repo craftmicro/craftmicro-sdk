@@ -38,9 +38,9 @@ namespace craft {
         bool mapStandardEvents(Input* input) override;
 
     protected:
-        uint8_t _pin;
-        bool _downIsLow;
-        bool _internalPull;
+        uint8_t _pin; ///< The digital pin of the switch
+        bool _downIsLow; ///< true: the pin reads low while the button is down
+        bool _internalPull; ///< true: the processor's resistor holds the pin at the level of a released button
     };
 
     /**
@@ -133,9 +133,9 @@ namespace craft {
         bool mapStandardEvents(Input* input) override;
 
     protected:
-        float_t _repeatPeriod = 0.2f;
-        float_t _firstRepeatPeriod = 0.5f;
-        KeyState _key;
+        float_t _repeatPeriod = 0.2f; ///< Seconds between repeats. 0 for no repeat
+        float_t _firstRepeatPeriod = 0.5f; ///< Seconds from the key going down to its first repeat
+        KeyState _key; ///< The debounce and repeat of the key
     };
 
     /**
@@ -224,15 +224,16 @@ namespace craft {
         int16_t axisRaw(uint8_t output) override;
 
     protected:
-        uint8_t _pin;
-        AxisCalibration _calibration;
-        float_t _interval;
-        float_t _time = 0;
-        int16_t _reading = 0;
-        // The calibrated value of the last reading
-        int16_t _value = 0;
+        uint8_t _pin; ///< The analogue pin
+        AxisCalibration _calibration; ///< Rest position, travel, dead zone, sensitivity and direction
+        float_t _interval; ///< Seconds between two readings of the pin
+        float_t _time = 0; ///< Seconds since the pin was last read
+        int16_t _reading = 0; ///< The last reading of the pin, spread over the range of int16_t, before calibration
+        int16_t _value = 0; ///< The last reading after calibration, which axisRaw returns
 
-        // Read the pin and spread its range over that of int16_t
+        /**
+         * @brief Read the pin into _reading, spread over the range of int16_t, and set _value from it
+         */
         void _read();
     };
 
@@ -353,14 +354,14 @@ namespace craft {
         bool mapStandardEvents(Input* input) override;
 
     protected:
-        PinAxis _x;
-        PinAxis _y;
-        PinButton _button;
-        bool _hasButton;
-        float_t _repeatPeriod = 0.2f;
-        float_t _firstRepeatPeriod = 0.5f;
-        Input* _standardInput = 0; // The Input that mapStandardEvents mapped the axes on, or null
-        uint8_t _standardAxis[2] = { 255, 255 }; // The axis identifiers that mapStandardEvents took
+        PinAxis _x; ///< The x axis, output 0
+        PinAxis _y; ///< The y axis, output 1
+        PinButton _button; ///< The switch of the stick. Not used if _hasButton is false
+        bool _hasButton; ///< Whether the joystick has a switch
+        float_t _repeatPeriod = 0.2f; ///< Seconds between repeats of the standard events while the stick is held. 0 for no repeat
+        float_t _firstRepeatPeriod = 0.5f; ///< Seconds from a standard event to its first repeat
+        Input* _standardInput = 0; ///< The Input that mapStandardEvents mapped the axes on, or null
+        uint8_t _standardAxis[2] = { 255, 255 }; ///< The axis identifiers that mapStandardEvents took, x then y. 255: none
     };
 
     /**
@@ -505,18 +506,18 @@ namespace craft {
         bool mapStandardEvents(Input* input) override;
 
     protected:
-        uint8_t _pins[5]; // In the order of Button
-        bool _down[5] = { false, false, false, false, false }; // The switches at the last update, in the order of Button, after invert
-        KeyState _key[4]; // The four directions as keys: up, down, left, right
-        float_t _repeatPeriod = 0.2f;
-        float_t _firstRepeatPeriod = 0.5f;
-        bool _keys = false;
-        int16_t _axis[2] = { 0, 0 };
-        bool _downIsLow;
-        bool _internalPull;
-        bool _invertX = false;
-        bool _invertY = false;
-        bool _scaleDiagonals = true;
+        uint8_t _pins[5]; ///< The digital pins of the switches, in the order of Button. 255: no switch
+        bool _down[5] = { false, false, false, false, false }; ///< Whether each switch was closed at the last update, in the order of Button, after invert
+        KeyState _key[4]; ///< The debounce and repeat of the four directions as keys: up, down, left, right
+        float_t _repeatPeriod = 0.2f; ///< Seconds between repeats of the direction keys. 0 for no repeat
+        float_t _firstRepeatPeriod = 0.5f; ///< Seconds from a direction key going down to its first repeat
+        bool _keys = false; ///< Whether the four direction buttons are keys
+        int16_t _axis[2] = { 0, 0 }; ///< The values of the x and y axes at the last update
+        bool _downIsLow; ///< true: a pin reads low while its switch is closed
+        bool _internalPull; ///< true: the processor's resistors hold the pins at the level of an open switch
+        bool _invertX = false; ///< Whether left and right are exchanged
+        bool _invertY = false; ///< Whether up and down are exchanged
+        bool _scaleDiagonals = true; ///< Whether both axes are reduced to 0.707 while two directions are pushed together
     };
 
     /**
@@ -651,22 +652,29 @@ namespace craft {
          */
         static const uint8_t SETTLE_MICROS = 2;
 
-        // Read all switches into _read, and from there into _down
+        /**
+         * @brief Read all switches
+         *
+         * It drives each row low in turn and reads the columns into _read,
+         * marks the rectangles whose four corners all read as closed (unless
+         * the matrix has diodes), and copies the switches that are not marked
+         * into _down.
+         */
         void _scan();
 
-        uint8_t* _rowPins = 0;
-        uint8_t* _columnPins = 0;
-        uint8_t* _read = 0; // One per switch, for a scan. Bit 0: reads as closed. Bit 1: part of a rectangle that all reads as closed
-        bool* _down = 0; // One per switch: closed at the last scan
-        KeyState* _key = 0; // One per switch while the buttons are keys
-        uint8_t _rows;
-        uint8_t _columns;
-        float_t _scanTime = SCAN_INTERVAL; // Seconds since the last scan
-        float_t _repeatPeriod = 0.2f;
-        float_t _firstRepeatPeriod = 0.5f;
-        bool _internalPull;
-        bool _diodes = false;
-        bool _keys = false;
+        uint8_t* _rowPins = 0; ///< The digital pins of the row lines
+        uint8_t* _columnPins = 0; ///< The digital pins of the column lines
+        uint8_t* _read = 0; ///< One per switch, for a scan. Bit 0: reads as closed. Bit 1: a corner of a rectangle that all reads as closed
+        bool* _down = 0; ///< One per switch: whether it was closed at the last scan
+        KeyState* _key = 0; ///< The debounce and repeat of each switch while the buttons are keys. Null otherwise
+        uint8_t _rows; ///< The number of row lines
+        uint8_t _columns; ///< The number of column lines
+        float_t _scanTime = SCAN_INTERVAL; ///< Seconds since the last scan
+        float_t _repeatPeriod = 0.2f; ///< Seconds between repeats of the keys. 0 for no repeat
+        float_t _firstRepeatPeriod = 0.5f; ///< Seconds from a key going down to its first repeat
+        bool _internalPull; ///< true: the processor's resistors hold the column pins high
+        bool _diodes = false; ///< Whether each switch has a diode, so that rectangles need no check
+        bool _keys = false; ///< Whether the buttons are keys
     };
 
 } // namespace craft

@@ -91,6 +91,7 @@ Inheritance diagram for craft::World:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:Character" id="r_Character"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_world_1_1_character.html">Character</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A character of the world.  <a href="structcraft_1_1_world_1_1_character.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -232,16 +233,16 @@ Static Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:a8226fc035513ae13d43758ed16edd057" id="r_a8226fc035513ae13d43758ed16edd057"><td class="memItemLeft"><a id="a8226fc035513ae13d43758ed16edd057" name="a8226fc035513ae13d43758ed16edd057"></a>
-void&#160;</td><td class="memItemRight"><b>_set</b> (<a class="el" href="classcraft_1_1_tile_map.html">TileMap</a> *tileMap, int16_t w, int16_t h, uint8_t characterLayer)</td></tr>
-<tr class="memitem:afd69ccc9b7f54c169b7795cedca4d715" id="r_afd69ccc9b7f54c169b7795cedca4d715"><td class="memItemLeft"><a id="afd69ccc9b7f54c169b7795cedca4d715" name="afd69ccc9b7f54c169b7795cedca4d715"></a>
-<a class="el" href="classcraft_1_1_tile_map_layer.html">TileMapLayer</a> *&#160;</td><td class="memItemRight"><b>_createLayer</b> (uint8_t layer)</td></tr>
-<tr class="memitem:a0b776d0387f773fc63568f75a0ed7ffd" id="r_a0b776d0387f773fc63568f75a0ed7ffd"><td class="memItemLeft"><a id="a0b776d0387f773fc63568f75a0ed7ffd" name="a0b776d0387f773fc63568f75a0ed7ffd"></a>
-void&#160;</td><td class="memItemRight"><b>_arrange</b> ()</td></tr>
-<tr class="memitem:af2abfe717a8cd97175452327e009cb6f" id="r_af2abfe717a8cd97175452327e009cb6f"><td class="memItemLeft"><a id="af2abfe717a8cd97175452327e009cb6f" name="af2abfe717a8cd97175452327e009cb6f"></a>
-void&#160;</td><td class="memItemRight"><b>_sort</b> (bool place=false)</td></tr>
-<tr class="memitem:a4b945d9e03dcfc2c067600ed38d0a3e1" id="r_a4b945d9e03dcfc2c067600ed38d0a3e1"><td class="memItemLeft"><a id="a4b945d9e03dcfc2c067600ed38d0a3e1" name="a4b945d9e03dcfc2c067600ed38d0a3e1"></a>
-void&#160;</td><td class="memItemRight"><b>_dirtyPlacement</b> (const <a class="el" href="structcraft_1_1_placement_data.html">PlacementData</a> &amp;placement)</td></tr>
+<tr class="memitem:a8226fc035513ae13d43758ed16edd057" id="r_a8226fc035513ae13d43758ed16edd057"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8226fc035513ae13d43758ed16edd057">_set</a> (<a class="el" href="classcraft_1_1_tile_map.html">TileMap</a> *tileMap, int16_t w, int16_t h, uint8_t characterLayer)</td></tr>
+<tr class="memdesc:a8226fc035513ae13d43758ed16edd057"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set up the world. Called once, when the world is created.  <br /></td></tr>
+<tr class="memitem:afd69ccc9b7f54c169b7795cedca4d715" id="r_afd69ccc9b7f54c169b7795cedca4d715"><td class="memItemLeft"><a class="el" href="classcraft_1_1_tile_map_layer.html">TileMapLayer</a> *&#160;</td><td class="memItemRight"><a class="el" href="#afd69ccc9b7f54c169b7795cedca4d715">_createLayer</a> (uint8_t layer)</td></tr>
+<tr class="memdesc:afd69ccc9b7f54c169b7795cedca4d715"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a layer object at the position of the view.  <br /></td></tr>
+<tr class="memitem:a0b776d0387f773fc63568f75a0ed7ffd" id="r_a0b776d0387f773fc63568f75a0ed7ffd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0b776d0387f773fc63568f75a0ed7ffd">_arrange</a> ()</td></tr>
+<tr class="memdesc:a0b776d0387f773fc63568f75a0ed7ffd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create the first object of the character layer, and add the layers to _content in the order in which they are drawn.  <br /></td></tr>
+<tr class="memitem:af2abfe717a8cd97175452327e009cb6f" id="r_af2abfe717a8cd97175452327e009cb6f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af2abfe717a8cd97175452327e009cb6f">_sort</a> (bool place=false)</td></tr>
+<tr class="memdesc:af2abfe717a8cd97175452327e009cb6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sort the characters by depth and give each slice its range of depth.  <br /></td></tr>
+<tr class="memitem:a4b945d9e03dcfc2c067600ed38d0a3e1" id="r_a4b945d9e03dcfc2c067600ed38d0a3e1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4b945d9e03dcfc2c067600ed38d0a3e1">_dirtyPlacement</a> (const <a class="el" href="structcraft_1_1_placement_data.html">PlacementData</a> &amp;placement)</td></tr>
+<tr class="memdesc:a4b945d9e03dcfc2c067600ed38d0a3e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Redraw the area of a placement of any layer, where it is inside the view.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classcraft_1_1_display_object"><td colspan="2">Protected Member Functions inherited from <a class="el" href="classcraft_1_1_display_object.html">craft::DisplayObject</a></td></tr>
 <tr class="memitem:ae67c6dec5f641051e84065f037e702ed pro_methods_classcraft_1_1_display_object" id="r_ae67c6dec5f641051e84065f037e702ed"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ae67c6dec5f641051e84065f037e702ed">_add</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *sibling)</td></tr>
 <tr class="memitem:a58573901cca94e41716f381d543b4f2f pro_methods_classcraft_1_1_display_object" id="r_a58573901cca94e41716f381d543b4f2f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a58573901cca94e41716f381d543b4f2f">_added</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child)</td></tr>
@@ -260,30 +261,35 @@ void&#160;</td><td class="memItemRight"><b>_dirtyPlacement</b> (const <a class="
 Protected Attributes</h2></td></tr>
 <tr class="memitem:ac207d04b6621c7e53c52ba2eebd59a0c" id="r_ac207d04b6621c7e53c52ba2eebd59a0c"><td class="memItemLeft"><a id="ac207d04b6621c7e53c52ba2eebd59a0c" name="ac207d04b6621c7e53c52ba2eebd59a0c"></a>
 <a class="el" href="classcraft_1_1_tile_map.html">TileMap</a> *&#160;</td><td class="memItemRight"><b>_tileMap</b> = nullptr</td></tr>
+<tr class="memdesc:ac207d04b6621c7e53c52ba2eebd59a0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The tile map whose layers are drawn. <br /></td></tr>
 <tr class="memitem:ac0d2df40533189763b2b13a31809ea1e" id="r_ac0d2df40533189763b2b13a31809ea1e"><td class="memItemLeft"><a id="ac0d2df40533189763b2b13a31809ea1e" name="ac0d2df40533189763b2b13a31809ea1e"></a>
 uint8_t&#160;</td><td class="memItemRight"><b>_characterLayer</b> = 0</td></tr>
+<tr class="memdesc:ac0d2df40533189763b2b13a31809ea1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of the layer that the characters are drawn in. <br /></td></tr>
 <tr class="memitem:a4e88509fbf72206b0950e0a341bed2b7" id="r_a4e88509fbf72206b0950e0a341bed2b7"><td class="memItemLeft"><a id="a4e88509fbf72206b0950e0a341bed2b7" name="a4e88509fbf72206b0950e0a341bed2b7"></a>
 int16_t&#160;</td><td class="memItemRight"><b>_viewWidth</b> = 0</td></tr>
+<tr class="memdesc:a4e88509fbf72206b0950e0a341bed2b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The width of the view in pixels. <br /></td></tr>
 <tr class="memitem:adc79c2a8c24f8eb890f4fb1d0fc2c816" id="r_adc79c2a8c24f8eb890f4fb1d0fc2c816"><td class="memItemLeft"><a id="adc79c2a8c24f8eb890f4fb1d0fc2c816" name="adc79c2a8c24f8eb890f4fb1d0fc2c816"></a>
 int16_t&#160;</td><td class="memItemRight"><b>_viewHeight</b> = 0</td></tr>
+<tr class="memdesc:adc79c2a8c24f8eb890f4fb1d0fc2c816"><td class="mdescLeft">&#160;</td><td class="mdescRight">The height of the view in pixels. <br /></td></tr>
 <tr class="memitem:a7bf7902cabb808a07ebede1d39628d49" id="r_a7bf7902cabb808a07ebede1d39628d49"><td class="memItemLeft"><a id="a7bf7902cabb808a07ebede1d39628d49" name="a7bf7902cabb808a07ebede1d39628d49"></a>
 int32_t&#160;</td><td class="memItemRight"><b>_viewX</b> = 0</td></tr>
+<tr class="memdesc:a7bf7902cabb808a07ebede1d39628d49"><td class="mdescLeft">&#160;</td><td class="mdescRight">The x position in the tile map, in pixels, of the left edge of the view. <br /></td></tr>
 <tr class="memitem:a4637f1fe6c198469e0ab80ab1a5ef392" id="r_a4637f1fe6c198469e0ab80ab1a5ef392"><td class="memItemLeft"><a id="a4637f1fe6c198469e0ab80ab1a5ef392" name="a4637f1fe6c198469e0ab80ab1a5ef392"></a>
 int32_t&#160;</td><td class="memItemRight"><b>_viewY</b> = 0</td></tr>
-<tr class="memitem:a8d5b4b5438bda54883aeede4bfd30508" id="r_a8d5b4b5438bda54883aeede4bfd30508"><td class="memItemLeft"><a id="a8d5b4b5438bda54883aeede4bfd30508" name="a8d5b4b5438bda54883aeede4bfd30508"></a>
-<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><b>_content</b> = nullptr</td></tr>
-<tr class="memitem:af19af5e25637a316d5d6af27e50fcc94" id="r_af19af5e25637a316d5d6af27e50fcc94"><td class="memItemLeft"><a id="af19af5e25637a316d5d6af27e50fcc94" name="af19af5e25637a316d5d6af27e50fcc94"></a>
-<a class="el" href="classcraft_1_1_tile_map_layer.html">TileMapLayer</a> **&#160;</td><td class="memItemRight"><b>_layers</b> = nullptr</td></tr>
-<tr class="memitem:addfadcd440060a8bfe6356dff75c8934" id="r_addfadcd440060a8bfe6356dff75c8934"><td class="memItemLeft"><a id="addfadcd440060a8bfe6356dff75c8934" name="addfadcd440060a8bfe6356dff75c8934"></a>
-<a class="el" href="classcraft_1_1_tile_map_layer.html">TileMapLayer</a> **&#160;</td><td class="memItemRight"><b>_slices</b> = nullptr</td></tr>
+<tr class="memdesc:a4637f1fe6c198469e0ab80ab1a5ef392"><td class="mdescLeft">&#160;</td><td class="mdescRight">The y position in the tile map, in pixels, of the top edge of the view. <br /></td></tr>
+<tr class="memitem:a8d5b4b5438bda54883aeede4bfd30508" id="r_a8d5b4b5438bda54883aeede4bfd30508"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a8d5b4b5438bda54883aeede4bfd30508">_content</a> = nullptr</td></tr>
+<tr class="memitem:af19af5e25637a316d5d6af27e50fcc94" id="r_af19af5e25637a316d5d6af27e50fcc94"><td class="memItemLeft"><a class="el" href="classcraft_1_1_tile_map_layer.html">TileMapLayer</a> **&#160;</td><td class="memItemRight"><a class="el" href="#af19af5e25637a316d5d6af27e50fcc94">_layers</a> = nullptr</td></tr>
+<tr class="memitem:addfadcd440060a8bfe6356dff75c8934" id="r_addfadcd440060a8bfe6356dff75c8934"><td class="memItemLeft"><a class="el" href="classcraft_1_1_tile_map_layer.html">TileMapLayer</a> **&#160;</td><td class="memItemRight"><a class="el" href="#addfadcd440060a8bfe6356dff75c8934">_slices</a> = nullptr</td></tr>
 <tr class="memitem:aa982c944c14337653039c5fb7410cf16" id="r_aa982c944c14337653039c5fb7410cf16"><td class="memItemLeft"><a id="aa982c944c14337653039c5fb7410cf16" name="aa982c944c14337653039c5fb7410cf16"></a>
 uint16_t&#160;</td><td class="memItemRight"><b>_sliceCount</b> = 0</td></tr>
-<tr class="memitem:a2d778bb55324f2ada6a34ed9fbc85841" id="r_a2d778bb55324f2ada6a34ed9fbc85841"><td class="memItemLeft"><a id="a2d778bb55324f2ada6a34ed9fbc85841" name="a2d778bb55324f2ada6a34ed9fbc85841"></a>
-<a class="el" href="structcraft_1_1_world_1_1_character.html">Character</a> *&#160;</td><td class="memItemRight"><b>_characters</b> = nullptr</td></tr>
+<tr class="memdesc:aa982c944c14337653039c5fb7410cf16"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of objects in _slices. <br /></td></tr>
+<tr class="memitem:a2d778bb55324f2ada6a34ed9fbc85841" id="r_a2d778bb55324f2ada6a34ed9fbc85841"><td class="memItemLeft"><a class="el" href="structcraft_1_1_world_1_1_character.html">Character</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a2d778bb55324f2ada6a34ed9fbc85841">_characters</a> = nullptr</td></tr>
 <tr class="memitem:abfac95fa6429bc63e4ea46d21d35ce03" id="r_abfac95fa6429bc63e4ea46d21d35ce03"><td class="memItemLeft"><a id="abfac95fa6429bc63e4ea46d21d35ce03" name="abfac95fa6429bc63e4ea46d21d35ce03"></a>
 uint16_t&#160;</td><td class="memItemRight"><b>_characterCount</b> = 0</td></tr>
+<tr class="memdesc:abfac95fa6429bc63e4ea46d21d35ce03"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of characters in _characters. <br /></td></tr>
 <tr class="memitem:a72c1e7db23e9ff1e463041d0607a1a23" id="r_a72c1e7db23e9ff1e463041d0607a1a23"><td class="memItemLeft"><a id="a72c1e7db23e9ff1e463041d0607a1a23" name="a72c1e7db23e9ff1e463041d0607a1a23"></a>
 uint16_t&#160;</td><td class="memItemRight"><b>_characterCapacity</b> = 0</td></tr>
+<tr class="memdesc:a72c1e7db23e9ff1e463041d0607a1a23"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of characters that the memory of _characters has room for. <br /></td></tr>
 <tr class="inherit_header pro_attribs_classcraft_1_1_display_object"><td colspan="2">Protected Attributes inherited from <a class="el" href="classcraft_1_1_display_object.html">craft::DisplayObject</a></td></tr>
 <tr class="memitem:a4ec6821c3578c50da5f814ff1a7d05d6 pro_attribs_classcraft_1_1_display_object" id="r_a4ec6821c3578c50da5f814ff1a7d05d6"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a4ec6821c3578c50da5f814ff1a7d05d6">_dirty</a> = true</td></tr>
 <tr class="memitem:a47d193b9c398d8a81a79524d020dfd8f pro_attribs_classcraft_1_1_display_object" id="r_a47d193b9c398d8a81a79524d020dfd8f"><td class="memItemLeft"><a class="el" href="structcraft_1_1_display_object_1_1_partial_dirty.html">PartialDirty</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a47d193b9c398d8a81a79524d020dfd8f">_partialDirty</a> = nullptr</td></tr>
@@ -351,6 +357,185 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 <p>The <a class="el" href="classcraft_1_1_world.html" title="A display object that draws a TileMap (a tiled level) together with characters.">World</a> does this with <a class="el" href="classcraft_1_1_tile_map_layer.html" title="A display object that draws one layer of a TileMap (a tiled level).">TileMapLayer</a> objects, which it creates: one for each other layer, and for the character layer one more than the number of characters. The characters are sorted by depth line, and each of those objects draws the placements that are between two neighbouring characters.</p>
 <p>The width and height of the <a class="el" href="classcraft_1_1_world.html" title="A display object that draws a TileMap (a tiled level) together with characters.">World</a> itself are 0. The size of the view is given to Create. Characters are not clipped to the view. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a0b776d0387f773fc63568f75a0ed7ffd" name="a0b776d0387f773fc63568f75a0ed7ffd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b776d0387f773fc63568f75a0ed7ffd">&#9670;&#160;</a></span>_arrange()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::World::_arrange </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Create the first object of the character layer, and add the layers to _content in the order in which they are drawn. </p>
+<p>The order is: the layers under the character layer, the object of the character layer, the layers over it. There are no characters yet. </p>
+
+</div>
+</div>
+<a id="afd69ccc9b7f54c169b7795cedca4d715" name="afd69ccc9b7f54c169b7795cedca4d715"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afd69ccc9b7f54c169b7795cedca4d715">&#9670;&#160;</a></span>_createLayer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classcraft_1_1_tile_map_layer.html">TileMapLayer</a> * craft::World::_createLayer </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>layer</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Create a layer object at the position of the view. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">layer</td><td>The number of the layer in the tile map </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The new object. It is not yet a child of _content </dd></dl>
+
+</div>
+</div>
+<a id="a4b945d9e03dcfc2c067600ed38d0a3e1" name="a4b945d9e03dcfc2c067600ed38d0a3e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4b945d9e03dcfc2c067600ed38d0a3e1">&#9670;&#160;</a></span>_dirtyPlacement()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::World::_dirtyPlacement </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structcraft_1_1_placement_data.html">PlacementData</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>placement</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Redraw the area of a placement of any layer, where it is inside the view. </p>
+<p>Every layer and character is redrawn in that area.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">placement</td><td>The placement </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a8226fc035513ae13d43758ed16edd057" name="a8226fc035513ae13d43758ed16edd057"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8226fc035513ae13d43758ed16edd057">&#9670;&#160;</a></span>_set()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::World::_set </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classcraft_1_1_tile_map.html">TileMap</a> *</td>          <td class="paramname"><span class="paramname"><em>tileMap</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int16_t</td>          <td class="paramname"><span class="paramname"><em>w</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int16_t</td>          <td class="paramname"><span class="paramname"><em>h</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>characterLayer</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set up the world. Called once, when the world is created. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">tileMap</td><td>The tile map </td></tr>
+    <tr><td class="paramname">w</td><td>The width of the view in pixels </td></tr>
+    <tr><td class="paramname">h</td><td>The height of the view in pixels </td></tr>
+    <tr><td class="paramname">characterLayer</td><td>The number of the layer for the characters. A number past the last layer means the last layer </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="af2abfe717a8cd97175452327e009cb6f" name="af2abfe717a8cd97175452327e009cb6f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2abfe717a8cd97175452327e009cb6f">&#9670;&#160;</a></span>_sort()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::World::_sort </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>place</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sort the characters by depth and give each slice its range of depth. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">place</td><td>true to put the characters between the slices even if their order did not change </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="ad1f83201cabe6c1df3c756385c5f7216" name="ad1f83201cabe6c1df3c756385c5f7216"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad1f83201cabe6c1df3c756385c5f7216">&#9670;&#160;</a></span>addCharacter()</h2>
 
@@ -715,6 +900,99 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
       </table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>int32_t The y position of the view, in pixels of the tile map </dd></dl>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a2d778bb55324f2ada6a34ed9fbc85841" name="a2d778bb55324f2ada6a34ed9fbc85841"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d778bb55324f2ada6a34ed9fbc85841">&#9670;&#160;</a></span>_characters</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structcraft_1_1_world_1_1_character.html">Character</a>* craft::World::_characters = nullptr</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The characters, sorted by depth </p>
+
+</div>
+</div>
+<a id="a8d5b4b5438bda54883aeede4bfd30508" name="a8d5b4b5438bda54883aeede4bfd30508"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d5b4b5438bda54883aeede4bfd30508">&#9670;&#160;</a></span>_content</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a>* craft::World::_content = nullptr</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The parent of the layers and the characters. It is moved against the view, so that the positions of its children are in pixels of the tile map </p>
+
+</div>
+</div>
+<a id="af19af5e25637a316d5d6af27e50fcc94" name="af19af5e25637a316d5d6af27e50fcc94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af19af5e25637a316d5d6af27e50fcc94">&#9670;&#160;</a></span>_layers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classcraft_1_1_tile_map_layer.html">TileMapLayer</a>** craft::World::_layers = nullptr</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>One object for each layer of the tile map. The entry of the character layer is null </p>
+
+</div>
+</div>
+<a id="addfadcd440060a8bfe6356dff75c8934" name="addfadcd440060a8bfe6356dff75c8934"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#addfadcd440060a8bfe6356dff75c8934">&#9670;&#160;</a></span>_slices</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classcraft_1_1_tile_map_layer.html">TileMapLayer</a>** craft::World::_slices = nullptr</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The objects that draw the character layer. Each draws the placements between two neighbouring characters, so there is one more than the number of characters </p>
 
 </div>
 </div>

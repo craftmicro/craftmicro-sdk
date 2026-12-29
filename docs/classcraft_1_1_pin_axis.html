@@ -129,21 +129,28 @@ bool&#160;</td><td class="memItemRight"><b>invert</b> ()</td></tr>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a2e7e3e3947b783bc700ed949373f5ca2" id="r_a2e7e3e3947b783bc700ed949373f5ca2"><td class="memItemLeft"><a id="a2e7e3e3947b783bc700ed949373f5ca2" name="a2e7e3e3947b783bc700ed949373f5ca2"></a>
 void&#160;</td><td class="memItemRight"><b>_read</b> ()</td></tr>
+<tr class="memdesc:a2e7e3e3947b783bc700ed949373f5ca2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the pin into _reading, spread over the range of int16_t, and set _value from it. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:adbe8777d7a6caf394ce4ce428057f27a" id="r_adbe8777d7a6caf394ce4ce428057f27a"><td class="memItemLeft"><a id="adbe8777d7a6caf394ce4ce428057f27a" name="adbe8777d7a6caf394ce4ce428057f27a"></a>
 uint8_t&#160;</td><td class="memItemRight"><b>_pin</b></td></tr>
+<tr class="memdesc:adbe8777d7a6caf394ce4ce428057f27a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The analogue pin. <br /></td></tr>
 <tr class="memitem:a4c95394acdb54a7847df421e939ca760" id="r_a4c95394acdb54a7847df421e939ca760"><td class="memItemLeft"><a id="a4c95394acdb54a7847df421e939ca760" name="a4c95394acdb54a7847df421e939ca760"></a>
 <a class="el" href="structcraft_1_1_axis_calibration.html">AxisCalibration</a>&#160;</td><td class="memItemRight"><b>_calibration</b></td></tr>
+<tr class="memdesc:a4c95394acdb54a7847df421e939ca760"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rest position, travel, dead zone, sensitivity and direction. <br /></td></tr>
 <tr class="memitem:a561ba29fc977e1fde49c3077b65d1d7c" id="r_a561ba29fc977e1fde49c3077b65d1d7c"><td class="memItemLeft"><a id="a561ba29fc977e1fde49c3077b65d1d7c" name="a561ba29fc977e1fde49c3077b65d1d7c"></a>
 <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><b>_interval</b></td></tr>
+<tr class="memdesc:a561ba29fc977e1fde49c3077b65d1d7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds between two readings of the pin. <br /></td></tr>
 <tr class="memitem:a7e47977f8c98a4a005b94a811c92d27f" id="r_a7e47977f8c98a4a005b94a811c92d27f"><td class="memItemLeft"><a id="a7e47977f8c98a4a005b94a811c92d27f" name="a7e47977f8c98a4a005b94a811c92d27f"></a>
 <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><b>_time</b> = 0</td></tr>
+<tr class="memdesc:a7e47977f8c98a4a005b94a811c92d27f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds since the pin was last read. <br /></td></tr>
 <tr class="memitem:aa2dd15a60b05ad828b634273d47a5b99" id="r_aa2dd15a60b05ad828b634273d47a5b99"><td class="memItemLeft"><a id="aa2dd15a60b05ad828b634273d47a5b99" name="aa2dd15a60b05ad828b634273d47a5b99"></a>
 int16_t&#160;</td><td class="memItemRight"><b>_reading</b> = 0</td></tr>
+<tr class="memdesc:aa2dd15a60b05ad828b634273d47a5b99"><td class="mdescLeft">&#160;</td><td class="mdescRight">The last reading of the pin, spread over the range of int16_t, before calibration. <br /></td></tr>
 <tr class="memitem:aa3b3a55958c33b828f3f7b94cb78435c" id="r_aa3b3a55958c33b828f3f7b94cb78435c"><td class="memItemLeft"><a id="aa3b3a55958c33b828f3f7b94cb78435c" name="aa3b3a55958c33b828f3f7b94cb78435c"></a>
 int16_t&#160;</td><td class="memItemRight"><b>_value</b> = 0</td></tr>
+<tr class="memdesc:aa3b3a55958c33b828f3f7b94cb78435c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The last reading after calibration, which axisRaw returns. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A potentiometer or other voltage on an analogue pin. It has one axis output (0). </p>

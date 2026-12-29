@@ -132,37 +132,50 @@ bool&#160;</td><td class="memItemRight"><b>keys</b> ()</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:ac484eea9a5ab9cfb040d9f710bf1aaae" id="r_ac484eea9a5ab9cfb040d9f710bf1aaae"><td class="memItemLeft"><a id="ac484eea9a5ab9cfb040d9f710bf1aaae" name="ac484eea9a5ab9cfb040d9f710bf1aaae"></a>
-void&#160;</td><td class="memItemRight"><b>_scan</b> ()</td></tr>
+<tr class="memitem:ac484eea9a5ab9cfb040d9f710bf1aaae" id="r_ac484eea9a5ab9cfb040d9f710bf1aaae"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac484eea9a5ab9cfb040d9f710bf1aaae">_scan</a> ()</td></tr>
+<tr class="memdesc:ac484eea9a5ab9cfb040d9f710bf1aaae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read all switches.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:a1d228a1c27f3491e2d6217fecee2386c" id="r_a1d228a1c27f3491e2d6217fecee2386c"><td class="memItemLeft"><a id="a1d228a1c27f3491e2d6217fecee2386c" name="a1d228a1c27f3491e2d6217fecee2386c"></a>
 uint8_t *&#160;</td><td class="memItemRight"><b>_rowPins</b> = 0</td></tr>
+<tr class="memdesc:a1d228a1c27f3491e2d6217fecee2386c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The digital pins of the row lines. <br /></td></tr>
 <tr class="memitem:a757fa8f0eabf4b0253331a84d0877ffa" id="r_a757fa8f0eabf4b0253331a84d0877ffa"><td class="memItemLeft"><a id="a757fa8f0eabf4b0253331a84d0877ffa" name="a757fa8f0eabf4b0253331a84d0877ffa"></a>
 uint8_t *&#160;</td><td class="memItemRight"><b>_columnPins</b> = 0</td></tr>
+<tr class="memdesc:a757fa8f0eabf4b0253331a84d0877ffa"><td class="mdescLeft">&#160;</td><td class="mdescRight">The digital pins of the column lines. <br /></td></tr>
 <tr class="memitem:a12bd391b3381a224be1bec3fd0605968" id="r_a12bd391b3381a224be1bec3fd0605968"><td class="memItemLeft"><a id="a12bd391b3381a224be1bec3fd0605968" name="a12bd391b3381a224be1bec3fd0605968"></a>
 uint8_t *&#160;</td><td class="memItemRight"><b>_read</b> = 0</td></tr>
+<tr class="memdesc:a12bd391b3381a224be1bec3fd0605968"><td class="mdescLeft">&#160;</td><td class="mdescRight">One per switch, for a scan. Bit 0: reads as closed. Bit 1: a corner of a rectangle that all reads as closed. <br /></td></tr>
 <tr class="memitem:a6754c161e7a86ac24b0abf1b18dc9d53" id="r_a6754c161e7a86ac24b0abf1b18dc9d53"><td class="memItemLeft"><a id="a6754c161e7a86ac24b0abf1b18dc9d53" name="a6754c161e7a86ac24b0abf1b18dc9d53"></a>
 bool *&#160;</td><td class="memItemRight"><b>_down</b> = 0</td></tr>
+<tr class="memdesc:a6754c161e7a86ac24b0abf1b18dc9d53"><td class="mdescLeft">&#160;</td><td class="mdescRight">One per switch: whether it was closed at the last scan. <br /></td></tr>
 <tr class="memitem:ad6d77a71549fbfd5d6e3779ffce8dcc7" id="r_ad6d77a71549fbfd5d6e3779ffce8dcc7"><td class="memItemLeft"><a id="ad6d77a71549fbfd5d6e3779ffce8dcc7" name="ad6d77a71549fbfd5d6e3779ffce8dcc7"></a>
 <a class="el" href="structcraft_1_1_key_state.html">KeyState</a> *&#160;</td><td class="memItemRight"><b>_key</b> = 0</td></tr>
+<tr class="memdesc:ad6d77a71549fbfd5d6e3779ffce8dcc7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The debounce and repeat of each switch while the buttons are keys. Null otherwise. <br /></td></tr>
 <tr class="memitem:a11c34f5cc6c6f26864cf6b3d1ddedc35" id="r_a11c34f5cc6c6f26864cf6b3d1ddedc35"><td class="memItemLeft"><a id="a11c34f5cc6c6f26864cf6b3d1ddedc35" name="a11c34f5cc6c6f26864cf6b3d1ddedc35"></a>
 uint8_t&#160;</td><td class="memItemRight"><b>_rows</b></td></tr>
+<tr class="memdesc:a11c34f5cc6c6f26864cf6b3d1ddedc35"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of row lines. <br /></td></tr>
 <tr class="memitem:a358f068ca03a0375d8e95e922c614739" id="r_a358f068ca03a0375d8e95e922c614739"><td class="memItemLeft"><a id="a358f068ca03a0375d8e95e922c614739" name="a358f068ca03a0375d8e95e922c614739"></a>
 uint8_t&#160;</td><td class="memItemRight"><b>_columns</b></td></tr>
+<tr class="memdesc:a358f068ca03a0375d8e95e922c614739"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of column lines. <br /></td></tr>
 <tr class="memitem:a9c560a03a548ae8cba0b21c85a8693d2" id="r_a9c560a03a548ae8cba0b21c85a8693d2"><td class="memItemLeft"><a id="a9c560a03a548ae8cba0b21c85a8693d2" name="a9c560a03a548ae8cba0b21c85a8693d2"></a>
 <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><b>_scanTime</b> = <a class="el" href="#ad4a1b3d72655c44b826ae2a7eb7a5955">SCAN_INTERVAL</a></td></tr>
+<tr class="memdesc:a9c560a03a548ae8cba0b21c85a8693d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds since the last scan. <br /></td></tr>
 <tr class="memitem:acf5e325b6e839f57c83a636d036d6a94" id="r_acf5e325b6e839f57c83a636d036d6a94"><td class="memItemLeft"><a id="acf5e325b6e839f57c83a636d036d6a94" name="acf5e325b6e839f57c83a636d036d6a94"></a>
 <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><b>_repeatPeriod</b> = 0.2f</td></tr>
+<tr class="memdesc:acf5e325b6e839f57c83a636d036d6a94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds between repeats of the keys. 0 for no repeat. <br /></td></tr>
 <tr class="memitem:a73c656e81d72ad0c056ddc03e8caf5dc" id="r_a73c656e81d72ad0c056ddc03e8caf5dc"><td class="memItemLeft"><a id="a73c656e81d72ad0c056ddc03e8caf5dc" name="a73c656e81d72ad0c056ddc03e8caf5dc"></a>
 <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><b>_firstRepeatPeriod</b> = 0.5f</td></tr>
+<tr class="memdesc:a73c656e81d72ad0c056ddc03e8caf5dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds from a key going down to its first repeat. <br /></td></tr>
 <tr class="memitem:ae259b453be053c0f26061d30ade83c4a" id="r_ae259b453be053c0f26061d30ade83c4a"><td class="memItemLeft"><a id="ae259b453be053c0f26061d30ade83c4a" name="ae259b453be053c0f26061d30ade83c4a"></a>
 bool&#160;</td><td class="memItemRight"><b>_internalPull</b></td></tr>
+<tr class="memdesc:ae259b453be053c0f26061d30ade83c4a"><td class="mdescLeft">&#160;</td><td class="mdescRight">true: the processor's resistors hold the column pins high <br /></td></tr>
 <tr class="memitem:a6d71632951415ce5f30dfbce6e3540a1" id="r_a6d71632951415ce5f30dfbce6e3540a1"><td class="memItemLeft"><a id="a6d71632951415ce5f30dfbce6e3540a1" name="a6d71632951415ce5f30dfbce6e3540a1"></a>
 bool&#160;</td><td class="memItemRight"><b>_diodes</b> = false</td></tr>
+<tr class="memdesc:a6d71632951415ce5f30dfbce6e3540a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether each switch has a diode, so that rectangles need no check. <br /></td></tr>
 <tr class="memitem:a3cff3150c42bc5952f8ef81daa776c70" id="r_a3cff3150c42bc5952f8ef81daa776c70"><td class="memItemLeft"><a id="a3cff3150c42bc5952f8ef81daa776c70" name="a3cff3150c42bc5952f8ef81daa776c70"></a>
 bool&#160;</td><td class="memItemRight"><b>_keys</b> = false</td></tr>
+<tr class="memdesc:a3cff3150c42bc5952f8ef81daa776c70"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the buttons are keys. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-static-attribs" class="groupheader"><a id="pro-static-attribs" name="pro-static-attribs"></a>
 Static Protected Attributes</h2></td></tr>
@@ -226,6 +239,34 @@ Static Protected Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ac484eea9a5ab9cfb040d9f710bf1aaae" name="ac484eea9a5ab9cfb040d9f710bf1aaae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac484eea9a5ab9cfb040d9f710bf1aaae">&#9670;&#160;</a></span>_scan()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::PinMatrix::_scan </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Read all switches. </p>
+<p>It drives each row low in turn and reads the columns into _read, marks the rectangles whose four corners all read as closed (unless the matrix has diodes), and copies the switches that are not marked into _down. </p>
+
+</div>
+</div>
 <a id="a6564eb6286e8950957305ebd2ce97b24" name="a6564eb6286e8950957305ebd2ce97b24"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6564eb6286e8950957305ebd2ce97b24">&#9670;&#160;</a></span>begin()</h2>
 
