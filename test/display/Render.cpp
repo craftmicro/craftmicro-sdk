@@ -1,6 +1,6 @@
 #include "catch.hpp"
 #include <vector>
-#include "display/App.h"
+#include "core/App.h"
 #include "display/Box.h"
 #include "display/Pixel.h"
 #include "display/filters/BumpFilter.h"

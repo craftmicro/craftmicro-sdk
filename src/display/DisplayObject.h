@@ -6,8 +6,8 @@
 #include "geom/Rect.h"
 #include "display/filters/Filter.h"
 #include "display/IDrawable.h"
-#include "display/Messenger.h"
-#include "physics/Tween.h"
+#include "core/Messenger.h"
+#include "core/Tween.h"
 #include "graphics/Color8888.h"
 
 namespace craft {

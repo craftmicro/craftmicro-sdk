@@ -44,7 +44,7 @@ python3 extras/scripts/build_resources.py
 
 ## Architecture
 
-Headers are in `src/<module>/` and their implementations are in `src/<module>/src/`. Includes are relative to `src/`. Applications include `CraftMicro.h`. Everything is in the `craft` namespace. Compile-time options are the `#define`s at the top of `Common.h`; set `CRAFTMICRO_BENCHMARK` to 1 to print render times to serial.
+Headers are in `src/<module>/` and their implementations are in `src/<module>/src/`. Includes are relative to `src/`. Applications include `CraftMicro.h`. Everything is in the `craft` namespace. `src/core` holds the classes that are not specific to one module and that the others build on: `App` (the main loop), `Messenger` (events and timers, which `Input` also uses without an `App`), `Tween` and `Easing`. Compile-time options are the `#define`s at the top of `Common.h`; set `CRAFTMICRO_BENCHMARK` to 1 to print render times to serial.
 
 **Main loop.** The sketch creates an `App` with a `Display`, and calls `app->update()` from `loop()`. Each call updates input, messenger and stage. Tweens, a second stage update (`isRenderUpdate = true`) and `Stage::render` run only at the render rate (30 fps by default). `App` sends `Event::update_all` and `Event::update_render` through `Messenger` so that sketches can run their own code at each rate.
 

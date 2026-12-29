@@ -121,6 +121,7 @@
 - Fixed: Crash when creating an `App` without a display
 - Fixed: Pixmap did not compile for Teensy
 - Unit tests cover rendering, pixmaps and the memory pool
+- **Changed (breaks sketches that include these files by path):** `App.h` and `Messenger.h` moved from `display` and `Tween.h` and `Easing.h` from `physics` to the new folder `core`, and the folder `physics` is removed. A sketch that includes `CraftMicro.h` needs no change
 - **Changed:** the SDK's source tests the platform in one place, `Common.h`, which defines `CRAFTMICRO_PLATFORM_ESP32`, `CRAFTMICRO_PLATFORM_TEENSY`, `CRAFTMICRO_PLATFORM_OTHER` and what the platform has (`CRAFTMICRO_ANALOG_READ_BITS`, `CRAFTMICRO_HAS_DMA_HEAP`, `CRAFTMICRO_HAS_INPUT_PULLDOWN`, `CRAFTMICRO_HAS_INPUT_DISABLE`). A build flag can override each of the last four
 - **Changed (breaks existing sketches):** getters and setters have one name without a `get` or `set` prefix
   - `App::setRenderFPS` is now `renderFPS(fps)`, and `renderFPS()` reads it

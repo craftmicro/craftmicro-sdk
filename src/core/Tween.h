@@ -2,7 +2,7 @@
 
 #include "Common.h"
 #include "utils/LinkedList.h"
-#include "physics/Easing.h"
+#include "core/Easing.h"
 
 namespace craft {
 

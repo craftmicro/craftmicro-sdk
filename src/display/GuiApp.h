@@ -1,6 +1,6 @@
 #pragma once
 
-#include "display/App.h"
+#include "core/App.h"
 #include "display/PackedBDF.h"
 #include "display/gui/Style.h"
 #include "display/gui/Window.h"
