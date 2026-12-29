@@ -9,8 +9,20 @@ uint32_t micros() {
 }
 uint32_t millis() { return micros() / 1000; }
 void delay(uint32_t) {}
-void pinMode(int, int) {}
+int testPinMode[64] = {};
+int testPinWrite[64] = {};
+int (*testDigitalReadHook)(int pin) = 0;
+void pinMode(int pin, int mode) {
+    if ((pin >= 0) && (pin < 64)) testPinMode[pin] = mode;
+}
+void digitalWrite(int pin, int level) {
+    if ((pin >= 0) && (pin < 64)) testPinWrite[pin] = level;
+}
+void delayMicroseconds(uint32_t) {}
 int testPinState[64] = {};
-int digitalRead(int pin) { return ((pin >= 0) && (pin < 64)) ? testPinState[pin] : LOW; }
+int digitalRead(int pin) {
+    if (testDigitalReadHook) return testDigitalReadHook(pin);
+    return ((pin >= 0) && (pin < 64)) ? testPinState[pin] : LOW;
+}
 int testAnalogState[64] = {};
 int analogRead(int pin) { return ((pin >= 0) && (pin < 64)) ? testAnalogState[pin] : 0; }

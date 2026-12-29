@@ -772,3 +772,152 @@ TEST_CASE("Motion is added up until it is cleared") {
     input.update(0.005f);
     REQUIRE(!input.motion(200, dx, dy));
 }
+
+namespace {
+    // A matrix of switches without diodes: rows on pins 30 to 32, columns on pins 40 to 42
+    const uint8_t MATRIX_ROWS[3] = { 30, 31, 32 };
+    const uint8_t MATRIX_COLUMNS[3] = { 40, 41, 42 };
+    bool matrixClosed[3][3];
+
+    // A column pin reads low if closed switches connect it to a row pin that is driven low.
+    // The connection can pass through several switches, as it does in a matrix without diodes
+    int matrixRead(int pin) {
+        bool rowLow[3], columnLow[3] = { false, false, false };
+        for (int r = 0; r < 3; r++) rowLow[r] = (testPinMode[MATRIX_ROWS[r]] == OUTPUT) && (testPinWrite[MATRIX_ROWS[r]] == LOW);
+        for (int pass = 0; pass < 6; pass++) {
+            for (int r = 0; r < 3; r++) {
+                for (int c = 0; c < 3; c++) {
+                    if (!matrixClosed[r][c]) continue;
+                    if (rowLow[r]) columnLow[c] = true;
+                    if (columnLow[c]) rowLow[r] = true;
+                }
+            }
+        }
+        for (int c = 0; c < 3; c++) {
+            if (pin == MATRIX_COLUMNS[c]) return columnLow[c] ? LOW : HIGH;
+        }
+        return HIGH;
+    }
+
+    struct MatrixFixture {
+        Messenger messenger;
+        Input input;
+        PinMatrix matrix;
+        MatrixFixture() : input(&messenger), matrix(MATRIX_ROWS, 3, MATRIX_COLUMNS, 3) {
+            for (auto& row : matrixClosed) for (bool& closed : row) closed = false;
+            testDigitalReadHook = matrixRead;
+            input.addDevice(&matrix);
+            for (uint8_t i = 0; i < 9; i++) input.mapButton(i, &matrix, i);
+        }
+        ~MatrixFixture() { testDigitalReadHook = 0; }
+        // Update for 100 ms
+        void run() {
+            for (int i = 0; i < 20; i++) input.update(0.005f);
+        }
+        // The buttons that are down, as a bit per output
+        uint16_t down() {
+            uint16_t bits = 0;
+            for (uint8_t i = 0; i < 9; i++) bits |= input.button(i) ? (1 << i) : 0;
+            return bits;
+        }
+    };
+}
+
+TEST_CASE("A matrix of switches gives one button per switch") {
+    MatrixFixture f;
+    REQUIRE(f.matrix.rows() == 3);
+    REQUIRE(f.matrix.columns() == 3);
+    REQUIRE(f.matrix.output(1, 2) == 5);
+    // The matrix has no standard events, so it took no identifiers
+    REQUIRE(f.input.unusedButton() == 254);
+    // The rows are not driven between scans
+    for (uint8_t pin : MATRIX_ROWS) REQUIRE(testPinMode[pin] == INPUT);
+    for (uint8_t pin : MATRIX_COLUMNS) REQUIRE(testPinMode[pin] == INPUT_PULLUP);
+
+    f.run();
+    REQUIRE(f.down() == 0);
+
+    // Each switch alone
+    for (uint8_t r = 0; r < 3; r++) {
+        for (uint8_t c = 0; c < 3; c++) {
+            matrixClosed[r][c] = true;
+            f.run();
+            REQUIRE(f.down() == (1 << f.matrix.output(r, c)));
+            matrixClosed[r][c] = false;
+            f.run();
+            REQUIRE(f.down() == 0);
+        }
+    }
+    for (uint8_t pin : MATRIX_ROWS) REQUIRE(testPinMode[pin] == INPUT);
+
+    // Two switches at once, in one row, in one column and in neither
+    matrixClosed[0][0] = true;
+    matrixClosed[0][2] = true;
+    f.run();
+    REQUIRE(f.down() == ((1 << 0) | (1 << 2)));
+    matrixClosed[0][2] = false;
+    matrixClosed[2][0] = true;
+    f.run();
+    REQUIRE(f.down() == ((1 << 0) | (1 << 6)));
+    matrixClosed[2][0] = false;
+    matrixClosed[1][1] = true;
+    f.run();
+    REQUIRE(f.down() == ((1 << 0) | (1 << 4)));
+
+    // An output that does not exist
+    REQUIRE(!f.matrix.button(9));
+}
+
+TEST_CASE("Three switches at the corners of a rectangle of a matrix") {
+    MatrixFixture f;
+    // Two corners, then the third: all four read as closed, so the device keeps what it had
+    matrixClosed[0][0] = true;
+    matrixClosed[0][1] = true;
+    f.run();
+    REQUIRE(f.down() == ((1 << 0) | (1 << 1)));
+    matrixClosed[1][0] = true;
+    f.run();
+    REQUIRE(f.down() == ((1 << 0) | (1 << 1)));
+    // A switch outside the rectangle is still read
+    matrixClosed[2][2] = true;
+    f.run();
+    REQUIRE(f.down() == ((1 << 0) | (1 << 1) | (1 << 8)));
+    matrixClosed[2][2] = false;
+    // One of the first two opens: the three that are left are no rectangle, and the third is read
+    matrixClosed[0][1] = false;
+    f.run();
+    REQUIRE(f.down() == ((1 << 0) | (1 << 3)));
+
+    // With diodes(true) the device does not look for rectangles. (The simulated
+    // matrix has no diodes, so it reads the fourth corner as closed.)
+    f.matrix.diodes(true);
+    matrixClosed[0][1] = true;
+    f.run();
+    REQUIRE(f.down() == ((1 << 0) | (1 << 1) | (1 << 3) | (1 << 4)));
+}
+
+TEST_CASE("The buttons of a matrix as keys") {
+    MatrixFixture f;
+    events.clear();
+    f.matrix.keys(true);
+    f.matrix.repeat(0.2f, 0.5f);
+    // keys() changes what the outputs are, so map again
+    f.input.unmapAll();
+    f.input.mapButton(0, &f.matrix, f.matrix.output(1, 2));
+    f.input.mapEvent(0, ClickType::down, EV_DOWN);
+    f.input.mapEvent(0, ClickType::click, EV_CLICK);
+    f.input.mapEvent(0, ClickType::up, EV_UP);
+    for (uint32_t e = EV_DOWN; e <= EV_CLICK; e++) f.messenger.addListener(e, new CallbackListener(record));
+
+    // Down and click when the switch closes
+    matrixClosed[1][2] = true;
+    f.input.update(0.005f);
+    REQUIRE(events == std::vector<uint32_t>{ EV_DOWN, EV_CLICK });
+    // Held for one second: the first repeat after 0.5 s, then one every 0.2 s
+    for (int i = 0; i < 200; i++) f.input.update(0.005f);
+    REQUIRE(events == std::vector<uint32_t>{ EV_DOWN, EV_CLICK, EV_UP, EV_DOWN, EV_CLICK, EV_UP, EV_DOWN, EV_CLICK, EV_UP, EV_DOWN, EV_CLICK });
+    events.clear();
+    matrixClosed[1][2] = false;
+    f.run();
+    REQUIRE(events == std::vector<uint32_t>{ EV_UP });
+}

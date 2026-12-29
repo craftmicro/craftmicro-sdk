@@ -519,4 +519,154 @@ namespace craft {
         bool _scaleDiagonals = true;
     };
 
+    /**
+     * @brief A device for a matrix of switches on digital pins of the processor (a keypad or a block of buttons)
+     *
+     * In a matrix each switch connects one row line to one column line, so
+     * that a block of rows x columns switches needs only rows + columns pins
+     * and no ground connection: a 2 x 2 block has 4 pins, and a 4 x 4 keypad
+     * has 8. Modules often label the lines R1, R2, ... and C1, C2, ... or
+     * L1, L2, ...
+     *
+     * The device finds the closed switches by scanning: it holds the column
+     * pins high with the processor's resistors, drives one row pin low at a
+     * time, and reads the columns. A column that reads low has a closed switch
+     * in that row. The rows that are not being read are not driven, so two
+     * closed switches never connect two outputs. It scans at most every 2 ms.
+     *
+     * Each switch is one button output. The switch in row r and column c
+     * (both counted from 0) is output r * columns + c, which output() returns.
+     * The outputs are normal buttons, with click, double click and hold, or
+     * keys after keys(true). The device has no standard events, because a
+     * block of buttons has no usual meaning: the sketch maps each output.
+     *
+     * In a matrix without diodes, three closed switches at the corners of a
+     * rectangle of rows and columns make the switch at the fourth corner read
+     * as closed too. The device cannot know which of the four are closed, so
+     * it leaves all four as they were before. Any two switches at once are
+     * always read correctly. If each switch of the matrix has a diode, call
+     * diodes(true) to turn this off.
+     */
+    class PinMatrix : public InputDevice {
+    public:
+        /**
+         * @brief Construct a new PinMatrix object
+         *
+         * The pin numbers are copied, so the arrays can be temporary.
+         *
+         * @param rowPins       The digital pins of the row lines
+         * @param rows          The number of row lines
+         * @param columnPins    The digital pins of the column lines
+         * @param columns       The number of column lines
+         * @param internalPull  true: switch on the processor's resistors that hold
+         *                      the column pins high. false if the circuit has its own
+         */
+        PinMatrix(const uint8_t* rowPins, uint8_t rows, const uint8_t* columnPins, uint8_t columns, bool internalPull = true);
+
+        ~PinMatrix();
+
+        /**
+         * @brief The number of row lines
+         */
+        uint8_t rows() { return _rows; }
+
+        /**
+         * @brief The number of column lines
+         */
+        uint8_t columns() { return _columns; }
+
+        /**
+         * @brief The number of the button output of a switch
+         * @param row       The row of the switch, from 0
+         * @param column    The column of the switch, from 0
+         */
+        uint8_t output(uint8_t row, uint8_t column) { return row * _columns + column; }
+
+        /**
+         * @brief Set whether each switch of the matrix has a diode
+         *
+         * With diodes, every combination of switches reads correctly, and the
+         * device does not look for rectangles of closed switches.
+         *
+         * @param hasDiodes true if each switch has a diode
+         */
+        void diodes(bool hasDiodes) { _diodes = hasDiodes; }
+
+        /**
+         * @brief Whether each switch of the matrix has a diode
+         */
+        bool diodes() { return _diodes; }
+
+        /**
+         * @brief Set whether the buttons are keys
+         *
+         * A key has only the actions down, click and up. The click is sent
+         * when the switch closes, not when it opens, and the key repeats
+         * while it is held (see repeat). The device then debounces the
+         * switches itself. Off by default: the outputs are normal buttons,
+         * with double click and hold and without a repeat.
+         *
+         * @param isKey true to make all buttons keys
+         */
+        void keys(bool isKey);
+
+        /**
+         * @brief Whether the buttons are keys
+         */
+        bool keys() { return _keys; }
+
+        /**
+         * @brief Set how the keys repeat while they are held. It has an effect only after keys(true)
+         *
+         * The default is a first repeat after 0.5 seconds and then one every 0.2 seconds.
+         *
+         * @param repeatPeriod      Seconds between repeats. 0 turns the repeat off
+         * @param firstRepeatPeriod Seconds from a key going down to its first repeat. 0 is the same as repeatPeriod
+         */
+        void repeat(float_t repeatPeriod, float_t firstRepeatPeriod = 0);
+
+        /**
+         * @brief Seconds between repeats of the keys. 0 if they do not repeat
+         */
+        float_t repeatPeriod() { return _repeatPeriod; }
+
+        /**
+         * @brief Seconds from a key going down to its first repeat
+         */
+        float_t firstRepeatPeriod() { return _firstRepeatPeriod; }
+
+        bool begin() override;
+        void update(float_t dt) override;
+        bool button(uint8_t output) override;
+        bool buttonIsKey(uint8_t output) override;
+
+    protected:
+        /**
+         * Seconds between two scans of the matrix
+         */
+        static constexpr float_t SCAN_INTERVAL = 0.002f;
+
+        /**
+         * Microseconds from driving a row low to reading the columns
+         */
+        static const uint8_t SETTLE_MICROS = 2;
+
+        // Read all switches into _read, and from there into _down
+        void _scan();
+
+        uint8_t* _rowPins = 0;
+        uint8_t* _columnPins = 0;
+        uint8_t* _read = 0; // One per switch, for a scan. Bit 0: reads as closed. Bit 1: part of a rectangle that all reads as closed
+        bool* _down = 0; // One per switch: closed at the last scan
+        KeyState* _key = 0; // One per switch while the buttons are keys
+        uint8_t _rows;
+        uint8_t _columns;
+        float_t _scanTime = SCAN_INTERVAL; // Seconds since the last scan
+        float_t _repeatPeriod = 0.2f;
+        float_t _firstRepeatPeriod = 0.5f;
+        bool _internalPull;
+        bool _diodes = false;
+        bool _keys = false;
+    };
+
 } // namespace craft

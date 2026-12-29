@@ -360,4 +360,119 @@ namespace craft {
         return mapStandardButton(input, this, centre, ClickType::click, Event::input_action);
     }
 
+    PinMatrix::PinMatrix(const uint8_t* rowPins, uint8_t rows, const uint8_t* columnPins, uint8_t columns, bool internalPull) {
+        // An output is numbered with a uint8_t, and 255 is not a valid number
+        if (columns == 0) rows = 0;
+        while (rows && ((uint16_t)rows * columns > 255)) rows--;
+        _rows = rows;
+        _columns = columns;
+        _internalPull = internalPull;
+        uint8_t count = rows * columns;
+        _rowPins = new uint8_t[rows + 1];
+        _columnPins = new uint8_t[columns + 1];
+        _read = new uint8_t[count + 1];
+        _down = new bool[count + 1];
+        for (uint8_t i = 0; i < rows; i++) _rowPins[i] = rowPins[i];
+        for (uint8_t i = 0; i < columns; i++) _columnPins[i] = columnPins[i];
+        for (uint8_t i = 0; i < count; i++) {
+            _read[i] = 0;
+            _down[i] = false;
+        }
+    }
+
+    PinMatrix::~PinMatrix() {
+        delete[] _rowPins;
+        delete[] _columnPins;
+        delete[] _read;
+        delete[] _down;
+        delete[] _key;
+    }
+
+    void PinMatrix::keys(bool isKey) {
+        if (isKey == _keys) return;
+        _keys = isKey;
+        delete[] _key;
+        _key = 0;
+        // Start from the released state, so that a switch that is closed now sends its down and click
+        if (isKey) _key = new KeyState[_rows * _columns + 1];
+    }
+
+    void PinMatrix::repeat(float_t repeatPeriod, float_t firstRepeatPeriod) {
+        _repeatPeriod = (repeatPeriod > 0) ? repeatPeriod : 0;
+        _firstRepeatPeriod = (firstRepeatPeriod > 0) ? firstRepeatPeriod : _repeatPeriod;
+    }
+
+    bool PinMatrix::begin() {
+        for (uint8_t c = 0; c < _columns; c++) switchPinMode(_columnPins[c], true, _internalPull);
+        // A row is driven only while it is read
+        for (uint8_t r = 0; r < _rows; r++) pinMode(_rowPins[r], INPUT);
+        return true;
+    }
+
+    void PinMatrix::_scan() {
+        uint8_t closed = 0;
+        for (uint8_t r = 0; r < _rows; r++) {
+            uint8_t* read = _read + r * _columns;
+            pinMode(_rowPins[r], OUTPUT);
+            digitalWrite(_rowPins[r], LOW);
+            delayMicroseconds(SETTLE_MICROS);
+            for (uint8_t c = 0; c < _columns; c++) {
+                read[c] = (digitalRead(_columnPins[c]) == LOW) ? 1 : 0;
+                closed += read[c];
+            }
+            // Drive the row high for a moment before it is released. This brings the columns
+            // that it pulled low back to high at once, without waiting for the resistors
+            digitalWrite(_rowPins[r], HIGH);
+            pinMode(_rowPins[r], INPUT);
+        }
+
+        // Without diodes, three closed switches at the corners of a rectangle make the
+        // fourth corner read as closed. Mark every rectangle whose four corners read as closed
+        if (!_diodes && (closed >= 4)) {
+            for (uint8_t r1 = 0; r1 + 1 < _rows; r1++) {
+                uint8_t* a = _read + r1 * _columns;
+                for (uint8_t r2 = r1 + 1; r2 < _rows; r2++) {
+                    uint8_t* b = _read + r2 * _columns;
+                    for (uint8_t c1 = 0; c1 + 1 < _columns; c1++) {
+                        if (!(a[c1] & b[c1] & 1)) continue;
+                        for (uint8_t c2 = c1 + 1; c2 < _columns; c2++) {
+                            if (!(a[c2] & b[c2] & 1)) continue;
+                            a[c1] |= 2;
+                            a[c2] |= 2;
+                            b[c1] |= 2;
+                            b[c2] |= 2;
+                        }
+                    }
+                }
+            }
+        }
+
+        // A switch in a marked rectangle stays as it was
+        uint8_t count = _rows * _columns;
+        for (uint8_t i = 0; i < count; i++) {
+            if (!(_read[i] & 2)) _down[i] = (_read[i] != 0);
+        }
+    }
+
+    void PinMatrix::update(float_t dt) {
+        _scanTime += dt;
+        if (_scanTime >= SCAN_INTERVAL) {
+            _scanTime = 0;
+            _scan();
+        }
+        if (_key) {
+            uint8_t count = _rows * _columns;
+            for (uint8_t i = 0; i < count; i++) _key[i].update(_down[i], dt, _repeatPeriod, _firstRepeatPeriod);
+        }
+    }
+
+    bool PinMatrix::button(uint8_t output) {
+        if (output >= _rows * _columns) return false;
+        return _key ? _key[output].state : _down[output];
+    }
+
+    bool PinMatrix::buttonIsKey(uint8_t output) {
+        return _keys && (output < _rows * _columns);
+    }
+
 } // namespace craft
