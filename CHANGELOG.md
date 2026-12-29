@@ -16,6 +16,9 @@
   - `skipPixel` is no longer called by the renderer
 - Added `RadialGradient` and `ConicalGradient` (issue 94). Both read colors from a lookup table of 256 entries (1 KB of memory per gradient)
   - `examples/006-gradient` switches between the linear, radial and conical gradients every 5 seconds
+- Fixed: `Messenger::removeListener`, `removeListenersForEvent`, `removeTimer` and `removeTimersForEvent` deleted every entry they passed, continued with the deleted entry, and did not update the start of the list. A listener or timer that returned false was deleted in the same faulty way. A sketch that used any of these looped forever or used freed memory
+- Changed: a listener can call any method of `Messenger` while it is being called (add and remove listeners and timers, itself included, and send messages). An entry that is removed during a message is not called again and is deleted when the message has been sent. `Messenger` and `Tween` have destructors that delete their entries
+- Fixed: the callback of a finished tween could remove the tween that `Tween::update` went to next, which then used freed memory. `removeTween` during an update now marks the tween, and the update deletes it
 - Fixed: `LinearGradient::Create` did not release the two default stops, so each call lost memory
 - Fixed: `get888as5565` and `get888as8565` copied green into blue
 - Fixed: `get565asARGB` gave 252 for full green, not 255

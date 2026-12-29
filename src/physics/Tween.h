@@ -47,6 +47,7 @@ namespace craft {
         EasingFunction ease; ///< The easing function
         TweenCallback callback; ///< Function to call when the tween finishes, or null
         void* callbackData; ///< Pointer passed to the callback
+        bool removed = false; ///< True if the tween is done, or was removed from a callback during an update. Tween::update deletes it
     };
 
     /**
@@ -57,6 +58,8 @@ namespace craft {
      */
     class Tween {
     public:
+        ~Tween();
+
         /**
          * Add a tween. The property is set to the start value immediately.
          * @param property The value that the tween changes. It must exist until the tween finishes or is removed
@@ -77,12 +80,14 @@ namespace craft {
 
         /**
          * Update all tweens. A tween that reaches its end is removed and then its callback is called.
+         * The callback can add tweens (which start at the next update) and remove tweens.
          * @param dt Seconds since the previous call
          */
         void update(float_t dt);
 
     private:
         TweenItem* _tweens = nullptr;
+        bool _updating = false; // True while update() is going through the tweens
 
     };
 

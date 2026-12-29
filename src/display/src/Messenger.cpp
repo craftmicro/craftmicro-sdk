@@ -19,6 +19,48 @@ namespace craft {
         this->currentTime = 0;
     }
 
+    // Take an item out of its list and delete it. head is the pointer to the first item of the list
+    template <class T> static void deleteItem(T*& head, T* item) {
+        if (item == head) head = (T*)item->next();
+        item->remove();
+        delete item;
+    }
+
+    // Remove the items of a list that match. Without a listener, all items for the event match.
+    // While listeners are being called, an item is only marked, because the loop that
+    // calls the listeners may be at that item or about to move to it
+    template <class T> static bool removeItems(T*& head, uint32_t event, Listener* listener, bool anyListener, bool busy) {
+        bool marked = false;
+        T* item = head;
+        while (item) {
+            T* next = (T*)item->next();
+            if ((item->event == event) && (anyListener || (item->listener == listener)) && !item->removed) {
+                if (busy) {
+                    item->removed = true;
+                    marked = true;
+                }
+                else deleteItem(head, item);
+            }
+            item = next;
+        }
+        return marked;
+    }
+
+    // Delete the items of a list that were marked while listeners were being called
+    template <class T> static void deleteMarked(T*& head) {
+        T* item = head;
+        while (item) {
+            T* next = (T*)item->next();
+            if (item->removed) deleteItem(head, item);
+            item = next;
+        }
+    }
+
+    Messenger::~Messenger() {
+        while (_listeners) deleteItem(_listeners, _listeners);
+        while (_timers) deleteItem(_timers, _timers);
+    }
+
     /**
      * Add an event listener
      */
@@ -32,44 +74,14 @@ namespace craft {
      * Remove an event listener
      */
     void Messenger::removeListener(uint32_t event, Listener* listener) {
-        ListenerItem* item = _listeners;
-        ListenerItem* tempItem;
-        while (item) {
-            // Remove item if event matches
-            if ((item->event == event) && (item->listener == listener)) {
-                tempItem = item;
-                item = (ListenerItem*)item->remove();
-                delete tempItem;
-            }
-            // Move to next
-            else {
-                tempItem = item;
-                item = (ListenerItem*)item->next();
-                delete tempItem;
-            }
-        }
+        if (removeItems(_listeners, event, listener, false, _busy > 0)) _marked = true;
     }
 
     /**
      * Remove all listeners for a specific event
      */
     void Messenger::removeListenersForEvent(uint32_t event) {
-        ListenerItem* item = _listeners;
-        ListenerItem* tempItem;
-        while (item) {
-            // Remove item if event matches
-            if (item->event == event) {
-                tempItem = item;
-                item = (ListenerItem*)item->remove();
-                delete tempItem;
-            }
-            // Move to next
-            else {
-                tempItem = item;
-                item = (ListenerItem*)item->next();
-                delete tempItem;
-            }
-        }
+        if (removeItems(_listeners, event, (Listener*)0, true, _busy > 0)) _marked = true;
     }
 
     /**
@@ -85,107 +97,59 @@ namespace craft {
      * Remove a timer
      */
     void Messenger::removeTimer(uint32_t event, Listener* listener) {
-        TimerItem* item = _timers;
-        TimerItem* tempItem;
-        while (item) {
-            // Remove item if event matches
-            if ((item->event == event) && (item->listener == listener)) {
-                tempItem = item;
-                item = (TimerItem*)item->remove();
-                delete tempItem;
-            }
-            // Move to next
-            else {
-                tempItem = item;
-                item = (TimerItem*)item->next();
-                delete tempItem;
-            }
-        }
+        if (removeItems(_timers, event, listener, false, _busy > 0)) _marked = true;
     }
 
     /**
      * Remove all timers for a specific event
      */
     void Messenger::removeTimersForEvent(uint32_t event) {
-        TimerItem* item = _timers;
-        TimerItem* tempItem;
-        while (item) {
-            // Remove item if event matches
-            if (item->event == event) {
-                tempItem = item;
-                item = (TimerItem*)item->remove();
-                delete tempItem;
-            }
-            // Move to next
-            else {
-                tempItem = item;
-                item = (TimerItem*)item->next();
-                delete tempItem;
-            }
-        }
+        if (removeItems(_timers, event, (Listener*)0, true, _busy > 0)) _marked = true;
+    }
+
+    void Messenger::_endCalls() {
+        _busy--;
+        if (_busy || !_marked) return;
+        _marked = false;
+        deleteMarked(_listeners);
+        deleteMarked(_timers);
     }
 
     /**
      * Trigger an event
      */
     void Messenger::sendMessage(uint32_t event) {
-        ListenerItem* item = _listeners;
-        ListenerItem* tempItem;
-        bool res;
-        while (item) {
-            // Fire the event
-            if (item->event == event) {
-                // Make listener listen
-                res = item->listener->listen(event, item->messageData);
-                // Remove this listener
-                if (!res) {
-                    tempItem = item;
-                    item = (ListenerItem*)item->remove();
-                    delete tempItem;
-                }
-                // Or move to the next one
-                else {
-                    item = (ListenerItem*)item->next();
-                }
-            }
-            // Move to next
-            else {
-                item = (ListenerItem*)item->next();
+        // A listener can add and remove listeners and timers, and send messages. Until the
+        // outermost call has finished, removed items stay in the lists and are only marked
+        _busy++;
+        for (ListenerItem* item = _listeners; item; item = item->next()) {
+            if ((item->event != event) || item->removed) continue;
+            // A listener that returns false is removed
+            if (!item->listener->listen(event, item->messageData)) {
+                item->removed = true;
+                _marked = true;
             }
         }
+        _endCalls();
     }
 
     /**
      * Update timers
      */
     void Messenger::update(float_t dt) {
-        TimerItem* item = _timers;
-        TimerItem* tempItem;
-        bool res;
-        while (item) {
-            // Update the timer
+        _busy++;
+        for (TimerItem* item = _timers; item; item = (TimerItem*)item->next()) {
+            if (item->removed) continue;
             item->currentTime += dt;
-            // Fire the event
-            if (item->currentTime >= item->triggerTime) {
-                // Make listener listen
-                res = item->listener->listen(item->event, item->messageData);
-                // Remove this listener
-                if (!res) {
-                    tempItem = item;
-                    item = (TimerItem*)item->remove();
-                    delete tempItem;
-                }
-                // Or update time and move to the next one
-                else {
-                    item->currentTime -= item->triggerTime;
-                    item = (TimerItem*)item->next();
-                }
+            if (item->currentTime < item->triggerTime) continue;
+            // A listener that returns false is removed
+            if (!item->listener->listen(item->event, item->messageData)) {
+                item->removed = true;
+                _marked = true;
             }
-            // Move to next
-            else {
-                item = (TimerItem*)item->next();
-            }
+            else item->currentTime -= item->triggerTime;
         }
+        _endCalls();
     }
 
 } // namespace craft
