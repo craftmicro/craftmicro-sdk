@@ -41,7 +41,7 @@ namespace craft {
 	/**
 	 * The number of axes, motion inputs and buttons that Input holds. A sketch
 	 * gives each of them an identifier from 0 to one less than these numbers.
-	 * An axis uses 12 bytes, a motion input 16 and a button 24.
+	 * An axis uses 20 bytes, a motion input 16 and a button 24.
 	 */
 	#define CRAFTMICRO_INPUT_AXES 8
 	#define CRAFTMICRO_INPUT_MOTIONS 4

@@ -215,10 +215,10 @@ TEST_CASE("Events of an axis") {
     events.clear();
     input.addDevice(&device);
     input.mapAxis(AXIS_X, &device);
-    input.mapAxisEvent(AXIS_X, ClickType::move_negative, EV_LEFT);
-    input.mapAxisEvent(AXIS_X, ClickType::move_positive, EV_RIGHT);
-    input.mapAxisEvent(AXIS_X, ClickType::move, EV_MOVE);
-    input.mapAxisEvent(AXIS_X, ClickType::release, EV_RELEASE);
+    input.mapAxisEvent(AXIS_X, MoveType::move_negative, EV_LEFT);
+    input.mapAxisEvent(AXIS_X, MoveType::move_positive, EV_RIGHT);
+    input.mapAxisEvent(AXIS_X, MoveType::move, EV_MOVE);
+    input.mapAxisEvent(AXIS_X, MoveType::release, EV_RELEASE);
     for (uint32_t e = EV_LEFT; e <= EV_RELEASE; e++) messenger.addListener(e, new CallbackListener(record));
 
     auto set = [&](int16_t value) {
@@ -237,6 +237,50 @@ TEST_CASE("Events of an axis") {
     REQUIRE(set(0) == std::vector<uint32_t>{ EV_RELEASE });
     REQUIRE(set(-30000) == std::vector<uint32_t>{ EV_LEFT, EV_MOVE });
     REQUIRE(set(30000) == std::vector<uint32_t>{ EV_RIGHT });           // straight across: no release
+}
+
+TEST_CASE("Repeat of the events of an axis") {
+    Messenger messenger;
+    Input input(&messenger);
+    TestDevice device;
+    events.clear();
+    input.addDevice(&device);
+    input.mapAxis(AXIS_X, &device);
+    // Each call gives a repeat: the last one is used for every event of the axis
+    input.mapAxisEvent(AXIS_X, MoveType::move_negative, EV_LEFT, 0.5f, 1.0f);
+    input.mapAxisEvent(AXIS_X, MoveType::move_positive, EV_RIGHT, 0.5f, 0.2f, 0.5f);
+    input.mapAxisEvent(AXIS_X, MoveType::release, EV_RELEASE);
+    for (uint32_t e = EV_LEFT; e <= EV_RELEASE; e++) messenger.addListener(e, new CallbackListener(record));
+
+    // Hold the axis at a value for a time, in updates of 10 ms, and return the events sent
+    auto hold = [&](int16_t value, float_t seconds) {
+        device.axisValue = value;
+        int steps = (int)(seconds * 100 + 0.5f);
+        for (int i = 0; i < steps; i++) input.update(0.01f);
+        std::vector<uint32_t> sent = events;
+        events.clear();
+        return sent;
+    };
+    REQUIRE(hold(0, 0.1f).empty());
+    REQUIRE(hold(30000, 0.45f) == std::vector<uint32_t>{ EV_RIGHT });           // the event, no repeat yet
+    REQUIRE(hold(30000, 0.1f) == std::vector<uint32_t>{ EV_RIGHT });            // first repeat at 0.5 s
+    REQUIRE(hold(30000, 0.4f) == std::vector<uint32_t>{ EV_RIGHT, EV_RIGHT });  // then every 0.2 s: at 0.7 and 0.9
+    REQUIRE(hold(0, 1.0f) == std::vector<uint32_t>{ EV_RELEASE });              // the release is not repeated
+    REQUIRE(hold(-30000, 0.55f) == std::vector<uint32_t>{ EV_LEFT, EV_LEFT });  // the same repeat for the other event
+    hold(0, 0.1f);
+
+    // A first period that is not given is the same as the period
+    input.axisEventRepeat(AXIS_X, 0.3f);
+    REQUIRE(hold(30000, 0.65f) == std::vector<uint32_t>{ EV_RIGHT, EV_RIGHT, EV_RIGHT });
+    hold(0, 0.1f);
+
+    // No events while Input is not active, and no repeat when it is turned off
+    input.active(false);
+    REQUIRE(hold(30000, 1.0f).empty());
+    input.active(true);
+    hold(0, 0.1f);
+    input.axisEventRepeat(AXIS_X, 0);
+    REQUIRE(hold(30000, 2.0f) == std::vector<uint32_t>{ EV_RIGHT });
 }
 
 TEST_CASE("Two devices mapped to one axis") {

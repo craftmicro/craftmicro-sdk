@@ -8,6 +8,8 @@ namespace craft {
             InputAxis* a = &_axes[i];
             a->sources = 0;
             a->events = 0;
+            a->repeatPeriod = 0;
+            a->firstRepeatPeriod = 0;
             a->raw = 0;
         }
         for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) {
@@ -104,7 +106,7 @@ namespace craft {
 
     bool Input::mapEvent(uint8_t buttonId, ClickType clickType, uint32_t event) {
         if (buttonId >= CRAFTMICRO_INPUT_BUTTONS) return false;
-        _addEvent(_buttons[buttonId].events, clickType, event, 0);
+        _addEvent(_buttons[buttonId].events, clickType, event);
         return true;
     }
 
@@ -112,20 +114,30 @@ namespace craft {
         if (buttonId < CRAFTMICRO_INPUT_BUTTONS) _removeEvents(_buttons[buttonId].events, clickType);
     }
 
-    bool Input::mapAxisEvent(uint8_t axisId, ClickType clickType, uint32_t event, float_t threshold) {
+    bool Input::mapAxisEvent(uint8_t axisId, MoveType moveType, uint32_t event, float_t threshold, float_t repeatPeriod, float_t firstRepeatPeriod) {
         if (axisId >= CRAFTMICRO_INPUT_AXES) return false;
-        _addEvent(_axes[axisId].events, clickType, event, threshold);
+        _addAxisEvent(_axes[axisId].events, moveType, event, threshold);
+        if (repeatPeriod > 0) axisEventRepeat(axisId, repeatPeriod, firstRepeatPeriod);
         return true;
     }
 
-    void Input::unmapAxisEvent(uint8_t axisId, ClickType clickType) {
-        if (axisId < CRAFTMICRO_INPUT_AXES) _removeEvents(_axes[axisId].events, clickType);
+    void Input::unmapAxisEvent(uint8_t axisId, MoveType moveType) {
+        if (axisId < CRAFTMICRO_INPUT_AXES) _removeAxisEvents(_axes[axisId].events, moveType);
+    }
+
+    void Input::axisEventRepeat(uint8_t axisId, float_t repeatPeriod, float_t firstRepeatPeriod) {
+        if (axisId >= CRAFTMICRO_INPUT_AXES) return;
+        InputAxis* a = &_axes[axisId];
+        a->repeatPeriod = (repeatPeriod > 0) ? repeatPeriod : 0;
+        a->firstRepeatPeriod = (firstRepeatPeriod > 0) ? firstRepeatPeriod : a->repeatPeriod;
     }
 
     void Input::unmapAll() {
         for (uint8_t i = 0; i < CRAFTMICRO_INPUT_AXES; i++) {
             _removeSources(_axes[i].sources, 0);
-            _removeEvents(_axes[i].events, ClickType::none);
+            _removeAxisEvents(_axes[i].events, MoveType::none);
+            _axes[i].repeatPeriod = 0;
+            _axes[i].firstRepeatPeriod = 0;
         }
         for (uint8_t i = 0; i < CRAFTMICRO_INPUT_MOTIONS; i++) {
             _removeSources(_motions[i].sources, 0);
@@ -218,18 +230,31 @@ namespace craft {
             a->raw = _readAxis(a);
             if (!a->events) continue;
             float_t v = _axisValue(a);
-            for (InputEventMap* im = a->events; im; im = im->next) {
+            for (InputAxisEventMap* im = a->events; im; im = im->next) {
                 // The distance past the centre in the direction of this mapping
                 float_t d;
-                if (im->clickType == ClickType::move_positive) d = v;
-                else if (im->clickType == ClickType::move_negative) d = -v;
+                if (im->moveType == MoveType::move_positive) d = v;
+                else if (im->moveType == MoveType::move_negative) d = -v;
                 else d = (v < 0) ? -v : v;
                 bool wasPast = im->past;
                 if (!wasPast && (d >= im->threshold)) im->past = true;
                 else if (wasPast && (d < im->threshold * 0.8f)) im->past = false;
-                if ((im->past == wasPast) || !_active) continue;
-                // 'release' is sent on the return, the others when the threshold is passed
-                if ((im->clickType == ClickType::release) != im->past) _messenger->sendMessage(im->event);
+                bool isRelease = (im->moveType == MoveType::release);
+                if (im->past != wasPast) {
+                    // 'release' is sent on the return, the others when the threshold is passed
+                    im->repeatTime = a->firstRepeatPeriod;
+                    if (_active && (isRelease != im->past)) _messenger->sendMessage(im->event);
+                }
+                else if (im->past && !isRelease && (a->repeatPeriod > 0)) {
+                    // The axis is held past the threshold: repeat the event
+                    im->repeatTime -= dt;
+                    if (im->repeatTime <= 0) {
+                        // After an update longer than the period, do not send the repeats that were missed
+                        im->repeatTime += a->repeatPeriod;
+                        if (im->repeatTime <= 0) im->repeatTime = a->repeatPeriod;
+                        if (_active) _messenger->sendMessage(im->event);
+                    }
+                }
             }
         }
 
@@ -288,12 +313,36 @@ namespace craft {
         }
     }
 
-    void Input::_addEvent(InputEventMap*& list, ClickType clickType, uint32_t event, float_t threshold) {
+    void Input::_addEvent(InputEventMap*& list, ClickType clickType, uint32_t event) {
         _removeEvents(list, clickType);
         InputEventMap* im = new InputEventMap();
         im->clickType = clickType;
         im->event = event;
+        im->next = list;
+        list = im;
+    }
+
+    void Input::_removeAxisEvents(InputAxisEventMap*& list, MoveType moveType) {
+        InputAxisEventMap** link = &list;
+        while (*link) {
+            InputAxisEventMap* im = *link;
+            if ((moveType == MoveType::none) || (im->moveType == moveType)) {
+                *link = im->next;
+                delete im;
+            }
+            else {
+                link = &im->next;
+            }
+        }
+    }
+
+    void Input::_addAxisEvent(InputAxisEventMap*& list, MoveType moveType, uint32_t event, float_t threshold) {
+        _removeAxisEvents(list, moveType);
+        InputAxisEventMap* im = new InputAxisEventMap();
+        im->moveType = moveType;
+        im->event = event;
         im->threshold = threshold;
+        im->repeatTime = 0;
         im->past = false;
         im->next = list;
         list = im;
