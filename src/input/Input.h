@@ -93,6 +93,7 @@ namespace craft {
         float_t time; ///< Seconds counted in the current state
         float_t downTime; ///< How long the button was down when a release was first read
         bool down; ///< Whether the button is down, after debouncing
+        bool key; ///< Whether all sources are keys (InputDevice::buttonIsKey): only down, click and up are sent
     };
 
     /**
@@ -230,6 +231,10 @@ namespace craft {
          *
          * If more than one output is mapped to one identifier, the button is
          * down while any of them is down.
+         *
+         * If every output of the identifier is a key (for example a PinKey),
+         * the identifier is a key: it has only the actions down, click and up,
+         * and the click is sent when it goes down. See PinKey.
          *
          * @param id        The identifier, 0 to CRAFTMICRO_INPUT_BUTTONS - 1
          * @param device    A device that was added with addDevice
@@ -435,6 +440,8 @@ namespace craft {
         int16_t _readAxis(InputAxis* a);
         // The value of an axis from its last raw value, as -1.0 to 1.0
         float_t _axisValue(InputAxis* a);
+        // Set InputButton::key from the sources of the button
+        void _updateIsKey(InputButton* b);
         // Advance the click detection of a button. Returns the action detected, or none
         ClickType _updateButton(InputButton* b, bool down, float_t dt);
 

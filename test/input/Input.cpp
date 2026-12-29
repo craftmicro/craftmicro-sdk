@@ -118,6 +118,91 @@ TEST_CASE("A button that is down while its pin is low") {
     REQUIRE(input.button(0));
 }
 
+TEST_CASE("A key sends its click when it goes down, and repeats while held") {
+    Messenger messenger;
+    Input input(&messenger);
+    PinKey key(PIN);
+    key.repeat(0.2f, 0.5f);
+    testPinState[PIN] = HIGH;
+    events.clear();
+    input.addDevice(&key);
+    input.mapButton(0, &key);
+    // Mapped in another order than they are sent in
+    input.mapEvent(0, ClickType::click, EV_CLICK);
+    input.mapEvent(0, ClickType::up, EV_UP);
+    input.mapEvent(0, ClickType::down, EV_DOWN);
+    // A key has none of these actions
+    input.mapEvent(0, ClickType::dbl_click, EV_DBL);
+    input.mapEvent(0, ClickType::hold, EV_HOLD);
+    for (uint32_t e = EV_DOWN; e <= EV_HOLD; e++) messenger.addListener(e, new CallbackListener(record));
+
+    // Hold the pin at a level for a time, in updates of 5 ms, and return the events sent
+    auto hold = [&](int level, float_t seconds) {
+        testPinState[PIN] = level;
+        int steps = (int)(seconds * 200 + 0.5f);
+        for (int i = 0; i < steps; i++) input.update(0.005f);
+        std::vector<uint32_t> sent = events;
+        events.clear();
+        return sent;
+    };
+    std::vector<uint32_t> press = { EV_DOWN, EV_CLICK };
+    std::vector<uint32_t> repeat = { EV_UP, EV_DOWN, EV_CLICK };
+    std::vector<uint32_t> release = { EV_UP };
+
+    REQUIRE(hold(HIGH, 0.1f).empty());
+    // A short push: the click comes with the first update, not at the release
+    REQUIRE(hold(LOW, 0.005f) == press);
+    REQUIRE(input.button(0));
+    REQUIRE(hold(LOW, 0.1f).empty());
+    REQUIRE(hold(HIGH, 0.1f) == release);
+    REQUIRE(!input.button(0));
+
+    // Two quick pushes are two clicks, not a double click
+    REQUIRE(hold(LOW, 0.05f) == press);
+    REQUIRE(hold(HIGH, 0.05f) == release);
+    REQUIRE(hold(LOW, 0.05f) == press);
+    REQUIRE(hold(HIGH, 0.05f) == release);
+
+    // Held: the first repeat after 0.5 s, then every 0.2 s
+    REQUIRE(hold(LOW, 0.45f) == press);
+    REQUIRE(hold(LOW, 0.1f) == repeat);
+    REQUIRE(hold(LOW, 0.2f) == repeat);
+    REQUIRE(hold(LOW, 0.2f) == repeat);
+    REQUIRE(hold(HIGH, 0.1f) == release);
+
+    // Bouncing contacts in the 30 ms after a change send nothing more
+    REQUIRE(hold(LOW, 0.005f) == press);
+    REQUIRE(hold(HIGH, 0.005f).empty());
+    REQUIRE(hold(LOW, 0.005f).empty());
+    REQUIRE(hold(HIGH, 0.1f) == release);
+
+    // No repeat
+    key.repeat(0);
+    REQUIRE(hold(LOW, 2.0f) == press);
+    REQUIRE(hold(HIGH, 0.1f) == release);
+}
+
+TEST_CASE("A key and a button on one identifier are a button") {
+    Messenger messenger;
+    Input input(&messenger);
+    PinKey key(PIN);
+    TestDevice other;
+    testPinState[PIN] = HIGH;
+    events.clear();
+    input.addDevice(&key);
+    input.addDevice(&other);
+    input.mapButton(0, &key);
+    input.mapButton(0, &other);
+    input.mapEvent(0, ClickType::click, EV_CLICK);
+    messenger.addListener(EV_CLICK, new CallbackListener(record));
+    other.down = true;
+    for (int i = 0; i < 20; i++) input.update(0.005f);
+    REQUIRE(events.empty());                // a button sends its click at the release
+    other.down = false;
+    for (int i = 0; i < 60; i++) input.update(0.005f);
+    REQUIRE(events == std::vector<uint32_t>{ EV_CLICK });
+}
+
 TEST_CASE("Two devices mapped to one button") {
     Messenger messenger;
     Input input(&messenger);

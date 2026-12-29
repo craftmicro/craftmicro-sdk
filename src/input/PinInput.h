@@ -36,6 +36,78 @@ namespace craft {
     };
 
     /**
+     * @brief A key on a digital pin: a button whose click is sent when it goes down. It has one button output (0)
+     *
+     * A key is wired as a PinButton and mapped in the same way (Input::mapButton
+     * and Input::mapEvent), but it has only three actions:
+     *   - ClickType::down and then ClickType::click when the key goes down
+     *   - ClickType::up when it comes up
+     * A PinButton sends its click when the button comes up, because it must
+     * first find out whether the push is a click, a double click or a hold. A
+     * key does not detect those, so it answers without that delay.
+     *
+     * While the key is held it repeats, as the key of a keyboard does: it comes
+     * up and goes down again, so the actions are
+     *      down, click, (up, down, click) for each repeat, up
+     * Code that reads Input::button() of a key sees it up for one update at each repeat.
+     *
+     *      InputDevice* next = app->input->addDevice(new PinKey(5));
+     *      app->input->mapButton(nextKey, next);
+     *      app->input->mapEvent(nextKey, ClickType::click, Event::input_next);
+     *
+     * Map a key and a PinButton to different button identifiers: an identifier
+     * is treated as a key only if all of its device outputs are keys.
+     */
+    class PinKey : public PinButton {
+    public:
+        /**
+         * Seconds after a change of the key in which further changes of the pin are ignored
+         */
+        static constexpr float_t TIME_DEBOUNCE = 0.03f;
+
+        /**
+         * @brief Construct a new PinKey object. The parameters are those of PinButton
+         * @param pin           The pin
+         * @param downIsLow     true: the pin reads low while the key is down
+         * @param internalPull  true: switch on the processor's resistor that holds
+         *                      the pin at the level of a released key
+         */
+        PinKey(uint8_t pin, bool downIsLow = true, bool internalPull = true);
+
+        /**
+         * @brief Set how the key repeats while it is held
+         *
+         * The default is a first repeat after 0.5 seconds and then one every 0.2 seconds.
+         *
+         * @param repeatPeriod      Seconds between repeats. 0 turns the repeat off
+         * @param firstRepeatPeriod Seconds from the key going down to its first repeat. 0 is the same as repeatPeriod
+         */
+        void repeat(float_t repeatPeriod, float_t firstRepeatPeriod = 0);
+
+        /**
+         * @brief Seconds between repeats. 0 if the key does not repeat
+         */
+        float_t repeatPeriod() { return _repeatPeriod; }
+
+        /**
+         * @brief Seconds from the key going down to its first repeat
+         */
+        float_t firstRepeatPeriod() { return _firstRepeatPeriod; }
+
+        void update(float_t dt) override;
+        bool button(uint8_t output) override;
+        bool buttonIsKey(uint8_t output) override { return true; }
+
+    protected:
+        float_t _repeatPeriod = 0.2f;
+        float_t _firstRepeatPeriod = 0.5f;
+        float_t _repeatTime = 0; // Seconds until the next repeat
+        float_t _lockout = 0; // Seconds for which changes of the pin are still ignored
+        bool _held = false; // Whether the key is held down, after debouncing
+        bool _state = false; // What button() returns: _held, except that it is false for one update at each repeat
+    };
+
+    /**
      * @brief A potentiometer or other voltage on an analogue pin. It has one axis output (0)
      */
     class PinAxis : public InputDevice {

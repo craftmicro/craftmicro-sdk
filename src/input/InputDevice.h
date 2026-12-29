@@ -141,6 +141,20 @@ namespace craft {
          * @param output The number of the button, from 0
          */
         virtual bool button(uint8_t output) { return false; }
+
+        /**
+         * @brief Whether a button output is a key
+         *
+         * A key is a button with fewer actions. Input sends only
+         * ClickType::down, ClickType::click and ClickType::up for it, and it
+         * sends the click when the key goes down, not when it comes up. Input
+         * does not debounce a key and does not detect double clicks or holds,
+         * so the device must debounce it. A device repeats a key that is held
+         * by returning false from button() for one update (see PinKey).
+         *
+         * @param output The number of the button, from 0
+         */
+        virtual bool buttonIsKey(uint8_t output) { return false; }
     };
 
 } // namespace craft

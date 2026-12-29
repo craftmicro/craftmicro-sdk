@@ -28,6 +28,45 @@ namespace craft {
         return (digitalRead(_pin) == LOW) == _downIsLow;
     }
 
+    PinKey::PinKey(uint8_t pin, bool downIsLow, bool internalPull) : PinButton(pin, downIsLow, internalPull) {}
+
+    void PinKey::repeat(float_t repeatPeriod, float_t firstRepeatPeriod) {
+        _repeatPeriod = (repeatPeriod > 0) ? repeatPeriod : 0;
+        _firstRepeatPeriod = (firstRepeatPeriod > 0) ? firstRepeatPeriod : _repeatPeriod;
+    }
+
+    void PinKey::update(float_t dt) {
+        if (_lockout > 0) _lockout -= dt;
+        bool down = PinButton::button(0);
+        if ((down != _held) && (_lockout <= 0)) {
+            // The first reading of a change is used at once, so that the key answers
+            // without delay. The contacts may bounce after it: ignore the pin for a while
+            _held = down;
+            _state = down;
+            _lockout = TIME_DEBOUNCE;
+            _repeatTime = _firstRepeatPeriod;
+            return;
+        }
+        if (!_held) return;
+        if (!_state) {
+            // The key was reported up for one update for a repeat: report it down again
+            _state = true;
+            return;
+        }
+        if (_repeatPeriod <= 0) return;
+        _repeatTime -= dt;
+        if (_repeatTime <= 0) {
+            // After an update longer than the period, do not make up the repeats that were missed
+            _repeatTime += _repeatPeriod;
+            if (_repeatTime <= 0) _repeatTime = _repeatPeriod;
+            _state = false;
+        }
+    }
+
+    bool PinKey::button(uint8_t output) {
+        return _state;
+    }
+
     PinAxis::PinAxis(uint8_t pin, bool invert, float_t interval) {
         _pin = pin;
         _calibration.invert = invert;
