@@ -171,3 +171,43 @@ TEST_CASE("32-bit ARGB to RGB565 with the bytes exchanged") {
     CHECK(to565Swapped(0xffff0000) == 0x00f8);
     CHECK(to565Swapped(0xff0000ff) == 0x1f00);
 }
+
+TEST_CASE("A run of 32-bit ARGB to RGB565 gives the values of to565 and to565Swapped") {
+    // Every color, in runs of 4096 pixels, with four values of the alpha byte
+    const int RUN = 4096;
+    std::vector<color8888> src(RUN);
+    std::vector<uint16_t> plain(RUN), swapped(RUN);
+    uint32_t wrongPlain = 0, wrongSwapped = 0;
+    const uint32_t alphas[4] = { 0x00000000, 0xff000000, 0xa5000000, 0x5a000000 };
+    for (uint32_t first = 0; first < 0x1000000; first += RUN) {
+        uint32_t alpha = alphas[(first / RUN) & 3];
+        for (int i = 0; i < RUN; i++) src[i] = (first + i) | alpha;
+        convertSpan565(plain.data(), src.data(), RUN);
+        convertSpan565Swapped(swapped.data(), src.data(), RUN);
+        for (int i = 0; i < RUN; i++) {
+            if (plain[i] != to565(src[i])) wrongPlain++;
+            if (swapped[i] != to565Swapped(src[i])) wrongSwapped++;
+        }
+    }
+    CHECK(wrongPlain == 0);
+    CHECK(wrongSwapped == 0);
+
+    // Every count from 0 to 9: the pixels of the run are written and no other
+    for (int count = 0; count <= 9; count++) {
+        CAPTURE(count);
+        color8888 in[9];
+        for (int i = 0; i < 9; i++) in[i] = 0xff000000 | (0x123457u * (i + 3));
+        uint16_t outPlain[11], outSwapped[11];
+        for (int i = 0; i < 11; i++) outPlain[i] = outSwapped[i] = 0xaaaa;
+        convertSpan565(outPlain + 1, in, count);
+        convertSpan565Swapped(outSwapped + 1, in, count);
+        bool same = true;
+        for (int i = 0; i < count; i++) {
+            same = same && (outPlain[i + 1] == to565(in[i])) && (outSwapped[i + 1] == to565Swapped(in[i]));
+        }
+        CHECK(same);
+        bool untouched = (outPlain[0] == 0xaaaa) && (outSwapped[0] == 0xaaaa);
+        for (int i = count + 1; i < 11; i++) untouched = untouched && (outPlain[i] == 0xaaaa) && (outSwapped[i] == 0xaaaa);
+        CHECK(untouched);
+    }
+}

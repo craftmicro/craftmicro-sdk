@@ -242,6 +242,30 @@ namespace craft {
     }
 
     /**
+     * @brief Convert a run of 32-bit ARGB pixels to RGB565
+     *
+     * Gives the same values as to565 for each pixel, in less time (MEASUREMENTS.md,
+     * "Conversion to RGB565"). It is not an inline function, because the compiler
+     * makes a slower loop for an ESP32 when it puts the code into the caller.
+     * @param	dst			The RGB565 pixels to write
+     * @param	src			The ARGB 32-bit pixels. The alpha is not used
+     * @param	count		The number of pixels
+     **/
+    void convertSpan565(color565* dst, const color8888* src, int32_t count);
+
+    /**
+     * @brief Convert a run of 32-bit ARGB pixels to RGB565 with the two bytes exchanged
+     *
+     * Gives the same values as to565Swapped for each pixel, in less time
+     * (MEASUREMENTS.md, "Conversion to RGB565"). Not an inline function, for the
+     * reason given for convertSpan565.
+     * @param	dst			The pixels to write, each with red in the low byte
+     * @param	src			The ARGB 32-bit pixels. The alpha is not used
+     * @param	count		The number of pixels
+     **/
+    void convertSpan565Swapped(uint16_t* dst, const color8888* src, int32_t count);
+
+    /**
      * Convert 32-bit ARGB to 16-bit RGB565 format and 8-bit alpha
      * @param	c			The ARGB 32-bit colour
      * @param	alpha 		(out) The 8-bit alpha (0-255)
