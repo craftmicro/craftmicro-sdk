@@ -1,6 +1,6 @@
 # Vector rasteriser: design and plan
 
-Status on 30 December 2026: steps 1 to 8 of the plan are done (step 7: "The logo"; step 8: the strokes, and the bands with which the stage skips the empty parts of a shape's bounding box, "Bands"; the other items of step 8 are now issues on the project board). Step 9, the investigation of quality settings, is done ("Quality settings": `Shape::antialias` chooses antialiasing always, never, or only at rest, and drawing without it saves 22% to 35% of the composing time; curves are now drawn within 1/8 pixel instead of 1/32). Step 10 is not started. The importer converts solid fills,
+Status on 30 December 2026: steps 1 to 8 of the plan are done (step 7: "The logo"; step 8: the strokes, and the bands with which the stage skips the empty parts of a shape's bounding box, "Bands"; the other items of step 8 are now issues on the project board). Step 9, the investigation of quality settings, is done ("Quality settings": `Shape::antialias` chooses antialiasing always, never, or only at rest, and drawing without it saves 22% to 35% of the composing time; curves are now drawn within 1/8 pixel instead of 1/32). Step 10, a faster conversion to RGB565, is done (`convertSpan565` and `convertSpan565Swapped`; `MEASUREMENTS.md`, "Conversion to RGB565"). The importer converts solid fills,
 linear and radial gradients, and strokes, which it turns into filled areas (see "Importer", "Results of the importer" and "Strokes").
 `data/ShapeData.h` and `graphics/Rasteriser.h` draw lines, quadratic curves,
 solid fills, gradients and layers (see "The rasteriser as written" and
@@ -1425,6 +1425,18 @@ The importer and the rasteriser are built side by side, one SVG file at a time.
 10. Investigate a faster conversion to RGB565. `to565` takes 11 instructions
     and 16.7 cycles per pixel on the ESP32-S3, and 10 instructions and 7.1
     cycles on the Teensy 4.1 (`MEASUREMENTS.md`, "Loops").
+    Done on 30 December 2026 (`MEASUREMENTS.md`, "Conversion to RGB565").
+    `Display::_drawLine` now converts a line with `convertSpan565` or
+    `convertSpan565Swapped` (`graphics/src/Color565.cpp`): red and blue with
+    one multiply instruction, two pixels per pass of the loop. Cycles per
+    pixel of the loop alone, before and after: 9.1 and 5.8 on the Teensy
+    4.1, 16.6 and 13.8 on the ESP32-S3 (11 and 9 instructions); for a
+    display that takes the high byte first, 9.1 and 7.6 on the Teensy 4.1,
+    24.2 and 15.3 on the ESP32-S3 (16 and 10 instructions). A render of the
+    whole display takes 1.5% to 5.3% less time with `-O2`, and 9% to 13%
+    less with `-Os` on the ESP32-S3. A render of a moving shape sends few
+    pixels and takes 0.2% to 0.9% less time. Not tried: the vector
+    instructions of the ESP32-S3.
 
 ## Open questions
 

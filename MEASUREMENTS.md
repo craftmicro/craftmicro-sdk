@@ -986,3 +986,146 @@ T-Display S3's means differed by at most 0.3% between captures):
 With `atRest` the first render at rest draws the whole logo again with
 antialiasing, where the two other settings draw nothing. On the T-Display S3
 it is the longest render of that setting.
+
+## Conversion to RGB565 (30 December 2026)
+
+Plan step 10 of `RASTERISER.md`. `Display::_drawLine` converts every pixel
+that is sent from 32 bits to RGB565, until this day with `to565` or
+`to565Swapped` in a loop of its own. It now calls `convertSpan565` or
+`convertSpan565Swapped` (`graphics/src/Color565.cpp`), which give the same
+values. All builds use `-O2` unless a table says otherwise.
+
+### The loop alone
+
+A sketch (not kept) with each conversion as a function that is not inline,
+called for a run of 320 pixels in internal RAM, 200 times, and measured with
+the cycle counter. The sketch ran everything twice; the two passes differed
+by at most 0.1% on the Teensy 4.1 (the table gives their mean) and 0.8% on
+the T-Display S3 (the table gives the second pass, because a part of the
+first was lost on the serial port). A percentage is of the time of the
+conversion as it was. Every conversion gave the same pixels as the one as it
+was, on both boards.
+
+| Byte order | Conversion | Teensy 4.1: cycles per pixel | ESP32-S3: cycles per pixel |
+|---|---|---|---|
+| Low byte first | As before: one pixel per pass, three shifts and masks | 9.08 (100%) | 16.62 (100%) |
+| Low byte first | As before, with the loop unrolled by the compiler (`unroll-loops`) | 5.84 (64%) | 18.87 (114%) |
+| Low byte first | As before, two pixels per pass | 7.12 (78%) | 15.24 (92%) |
+| Low byte first | As before, four pixels per pass | 7.39 (81%) | 21.11 (127%) |
+| Low byte first | As before, two pixels per pass stored as one 32-bit word | 6.63 (73%) | 16.82 (101%) |
+| Low byte first | Each channel taken out as a number, then put together | 9.08 (100%) | 16.66 (100%) |
+| Low byte first | Red and blue with one multiplication by the constant 33 (the compiler makes a shift and an addition of it) | 7.06 (78%) | 16.67 (100%) |
+| Low byte first | The same, two pixels per pass | 6.11 (67%) | 15.19 (91%) |
+| Low byte first | Red and blue with a multiply instruction | 7.04 (78%) | 15.15 (91%) |
+| Low byte first | **Red and blue with a multiply instruction, two pixels per pass (`convertSpan565`)** | 5.75 (63%) | 13.80 (83%) |
+| Low byte first | The same, four pixels per pass | 5.86 (65%) | 14.50 (87%) |
+| High byte first | As before: one pixel per pass, four shifts and masks | 9.08 (100%) | 24.17 (100%) |
+| High byte first | As before, with the loop unrolled by the compiler | 7.35 (81%) | 31.22 (129%) |
+| High byte first | As before, two pixels per pass | 7.58 (83%) | 22.64 (94%) |
+| High byte first | Converted as for the low byte first, then the two bytes exchanged | 11.04 (122%) | 21.13 (87%) |
+| High byte first | Red and blue with one multiplication by a constant, green with a shift, an OR and a shift | 8.07 (89%) | 21.11 (87%) |
+| High byte first | The same, two pixels per pass | 7.08 (78%) | 19.81 (82%) |
+| High byte first | Red and blue with a multiply instruction, green with a second one | 8.05 (89%) | 16.60 (69%) |
+| High byte first | **Two multiply instructions, two pixels per pass (`convertSpan565Swapped`)** | 7.59 (84%) | 15.27 (63%) |
+| High byte first | The same, four pixels per pass | 7.63 (84%) | 17.88 (74%) |
+
+On the ESP32-S3 the time is 1.51 to 1.53 cycles for each instruction of the
+loop, for every row: the loop as it was has 11 instructions per pixel (low
+byte first) and 16 (high byte first), and the two chosen loops have 18 and 20
+instructions for two pixels. A loop is faster there if it has fewer
+instructions, and for no other reason. With four pixels per pass, and with
+the loop unrolled by the compiler, the compiler runs out of registers on the
+ESP32-S3 (16 in all), keeps values on the stack and does not use the
+processor's loop instruction. On the Teensy 4.1 the loop unrolled by the
+compiler is about as fast as the chosen one (5.84 against 5.75 cycles per
+pixel with the low byte first, 7.35 against 7.59 with the high byte first),
+but it cannot be used, because it is slower on the ESP32-S3.
+
+The compiler replaces a multiplication by a constant with a shift and an
+addition, which is one instruction more on the ESP32-S3. The functions read
+their multipliers from volatile variables, so that the compiler uses the
+multiply instruction.
+
+One multiplication can convert red and blue together. A search of every
+multiplier with up to 4 set bits, every shift, and products of 32 and 64 bits
+found none that converts green together with red or blue, or all three, for
+either byte order.
+
+Short runs, where the part of the function outside the loop counts for more:
+
+| Function | Pixels in the run | Teensy 4.1 | ESP32-S3 |
+|---|---|---|---|
+| `convertSpan565` | 320 | 5.75 cycles per pixel, before 9.08 (63%) | 13.80 cycles per pixel, before 16.62 (83%) |
+| `convertSpan565` | 24 | 6.83 cycles per pixel, before 10.00 (68%) | 16.20 cycles per pixel, before 18.28 (89%) |
+| `convertSpan565` | 7 | 9.72 cycles per pixel, before 12.43 (78%) | 23.35 cycles per pixel, before 22.04 (106%) |
+| `convertSpan565Swapped` | 320 | 7.59 cycles per pixel, before 9.08 (84%) | 15.27 cycles per pixel, before 24.17 (63%) |
+| `convertSpan565Swapped` | 24 | 8.75 cycles per pixel, before 10.08 (87%) | 18.72 cycles per pixel, before 25.85 (72%) |
+| `convertSpan565Swapped` | 7 | 11.72 cycles per pixel, before 12.72 (92%) | 27.96 cycles per pixel, before 29.50 (95%) |
+
+### Whole renders
+
+One firmware with a copy of the SDK that has a switch between the conversion
+as it was (the loop in `_drawLine`) and the new functions. `Null_display.h`,
+320x170, so no time to send. Mean of 20 renders (120 for the turning logo),
+two passes in opposite order, which differed by at most 0.2%.
+
+Teensy 4.1:
+
+| Scene | Pixels sent | Byte order | Before | Now | Change |
+|---|---|---|---|---|---|
+| Empty stage, whole display | 54,400 | Low byte first | 1,021 µs (979.4 fps) | 728 µs (1,373.6 fps) | -28.7% |
+| Empty stage, whole display | 54,400 | High byte first | 1,022 µs (978.5 fps) | 896 µs (1,116.1 fps) | -12.3% |
+| `examples/012-benchmark`, whole display | 54,400 | Low byte first | 5,394 µs (185.4 fps) | 5,106 µs (195.8 fps) | -5.3% |
+| `examples/012-benchmark`, whole display | 54,400 | High byte first | 5,401 µs (185.2 fps) | 5,277 µs (189.5 fps) | -2.3% |
+| Logo over the gradient background, turning by 3 degrees per render | 4,291 | Low byte first | 2,524 µs (396.2 fps) | 2,505 µs (399.2 fps) | -0.8% |
+| Logo over the gradient background, turning by 3 degrees per render | 4,291 | High byte first | 2,527 µs (395.7 fps) | 2,521 µs (396.7 fps) | -0.2% |
+| Logo over the gradient background, whole display | 54,400 | Low byte first | 8,375 µs (119.4 fps) | 8,084 µs (123.7 fps) | -3.5% |
+| Logo over the gradient background, whole display | 54,400 | High byte first | 8,381 µs (119.3 fps) | 8,256 µs (121.1 fps) | -1.5% |
+
+T-Display S3:
+
+| Scene | Pixels sent | Byte order | Before | Now | Change |
+|---|---|---|---|---|---|
+| Empty stage, whole display | 54,400 | Low byte first | 4,900 µs (204.1 fps) | 4,286 µs (233.3 fps) | -12.5% |
+| Empty stage, whole display | 54,400 | High byte first | 6,592 µs (151.7 fps) | 4,649 µs (215.1 fps) | -29.5% |
+| `examples/012-benchmark`, whole display | 54,400 | Low byte first | 38,636 µs (25.9 fps) | 38,040 µs (26.3 fps) | -1.5% |
+| `examples/012-benchmark`, whole display | 54,400 | High byte first | 40,336 µs (24.8 fps) | 38,396 µs (26.0 fps) | -4.8% |
+| Logo over the gradient background, turning by 3 degrees per render | 4,291 | Low byte first | 12,368 µs (80.9 fps) | 12,341 µs (81.0 fps) | -0.2% |
+| Logo over the gradient background, turning by 3 degrees per render | 4,291 | High byte first | 12,521 µs (79.9 fps) | 12,406 µs (80.6 fps) | -0.9% |
+| Logo over the gradient background, whole display | 54,400 | Low byte first | 38,993 µs (25.6 fps) | 38,346 µs (26.1 fps) | -1.7% |
+| Logo over the gradient background, whole display | 54,400 | High byte first | 40,682 µs (24.6 fps) | 38,728 µs (25.8 fps) | -4.8% |
+
+T-Display S3 with `-Os`, the default of the ESP32 platform. Before, the
+compiler did not put `to565` into the loop and called it once for every
+pixel ("Optimisation level on the T-Display S3" above); the new functions
+have no call per pixel:
+
+| Scene | Pixels sent | Byte order | Before | Now | Change |
+|---|---|---|---|---|---|
+| Empty stage, whole display | 54,400 | Low byte first | 13,398 µs (74.6 fps) | 8,134 µs (122.9 fps) | -39.3% |
+| Empty stage, whole display | 54,400 | High byte first | 15,424 µs (64.8 fps) | 8,824 µs (113.3 fps) | -42.8% |
+| `examples/012-benchmark`, whole display | 54,400 | Low byte first | 55,770 µs (17.9 fps) | 50,550 µs (19.8 fps) | -9.4% |
+| `examples/012-benchmark`, whole display | 54,400 | High byte first | 57,843 µs (17.3 fps) | 51,232 µs (19.5 fps) | -11.4% |
+| Logo over the gradient background, turning by 3 degrees per render | 4,291 | Low byte first | 13,962 µs (71.6 fps) | 13,555 µs (73.8 fps) | -2.9% |
+| Logo over the gradient background, turning by 3 degrees per render | 4,291 | High byte first | 14,118 µs (70.8 fps) | 13,617 µs (73.4 fps) | -3.6% |
+| Logo over the gradient background, whole display | 54,400 | Low byte first | 49,358 µs (20.3 fps) | 44,106 µs (22.7 fps) | -10.6% |
+| Logo over the gradient background, whole display | 54,400 | High byte first | 51,383 µs (19.5 fps) | 44,772 µs (22.3 fps) | -12.9% |
+
+With the functions written as inline functions in the header, the compiler
+put them into `_drawLine` and did not use the loop instruction of the
+ESP32-S3 there: the empty stage with the low byte first then took 5,077 µs
+(197.0 fps), 4% longer than before, where the separate function takes 4,287
+µs (233.3 fps). That is why they are in a source file.
+
+With the displays (`../sdk-testing/041-logo`, the `-quality` environments,
+`Antialias::always`, a build of its own): 8,037 µs (124.4 fps) on the Teensy
+4.1, where the build before the change took 8,077 µs (123.8 fps), and 15,859
+µs (63.1 fps) on the T-Display S3, where it took 15,849 µs (63.1 fps). The
+scene sends about 13,000 pixels per render, so the conversion is a small
+part of its time, and two builds for the ESP32 differ by more than the
+change. Both displays take the low byte first; the function for the high
+byte first ran on the boards in the two sketches above only.
+
+Not done: a display with `pixelScale` above 1 still converts with `to565` and
+`to565Swapped`, one pixel per pass. The vector instructions of the ESP32-S3
+were not tried.

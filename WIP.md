@@ -100,7 +100,13 @@ Not done:
 - The setters of `DisplayObject` (`rotation`, `scale` and others) mark the
   object dirty also if the value does not change, so a sketch that sets the
   same value in every frame has the object redrawn in every frame.
-- Step 10 (a faster conversion to RGB565) is not started.
+- Step 10 (a faster conversion to RGB565) is done: `convertSpan565` and
+  `convertSpan565Swapped` in `graphics/src/Color565.cpp`, used by
+  `Display::_drawLine` (`MEASUREMENTS.md`, "Conversion to RGB565"). Not done:
+  a display with `pixelScale` above 1 still converts one pixel per pass with
+  `to565` or `to565Swapped`; the function for the high byte first has not
+  run with a display that needs it (it is tested on the host for every
+  color); the vector instructions of the ESP32-S3 were not tried.
 
 ## 25 December 2026
 

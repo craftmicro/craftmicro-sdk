@@ -70,7 +70,7 @@ namespace craft {
                 : (uint16_t*)_buffer + (_bandCount * scale * _w);
             uint16_t* p = row;
             if (swapBytes && (scale == 1)) {
-                while (count--) *p++ = to565Swapped(*line++);
+                convertSpan565Swapped(p, line, count);
             }
             else if (swapBytes) {
                 while (count--) {
@@ -79,7 +79,7 @@ namespace craft {
                 }
             }
             else if (scale == 1) {
-                while (count--) *p++ = to565(*line++);
+                convertSpan565(p, line, count);
             }
             else {
                 while (count--) {
