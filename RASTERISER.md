@@ -1207,10 +1207,14 @@ Options are parts of the file name (`logo.s-0.5.o-centre.svg`) or follow the
 paths on the command line: scale (`s-`), tolerance (`t-`, default 0.05 pixel),
 simplification tolerance (`j-`, default 0, which joins no curves), corner angle
 (`c-`, default 15 degrees), minimum edge length (`m-`, default 0.125 pixel),
-the origin (`o-topleft` or `o-centre`: the point that the shape rotates about),
-and elements to leave out (`x-`). The files have no `id` attributes, so
-elements are named by their number in paint order, and `x-background` leaves
-out a first element that is a rectangle of the size of the `viewBox`.
+the origin (`o-topleft`, `o-centre` or a point such as `o-120,45.5`: the point
+that the shape rotates about), and elements to leave out (`x-`). The files have
+no `id` attributes, so elements are named by their number in paint order, and
+`x-background` leaves out a first element that is a rectangle of the size of
+the `viewBox`. One name is read: an element named `_origin` marks the origin
+with the centre of its box and is not drawn (added 30 December 2026, for
+sprites made of several shapes that each turn about a joint; Affinity writes
+the name of an object as the `id` of a group around it).
 `extras/scripts/vector/README.md` describes them for users.
 
 ### Gradients (second file)
