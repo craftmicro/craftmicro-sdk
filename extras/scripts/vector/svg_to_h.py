@@ -24,7 +24,10 @@ from PIL import Image, ImageChops, ImageColor
 #
 #     s-___   Scale. s-2 makes a shape of twice the size. Default 1
 #     o-___   Origin, the point that the shape is placed by and rotates about:
-#             o-topleft (default) or o-centre (the centre of the viewBox)
+#             o-topleft, o-centre (the centre of the viewBox) or a point in the
+#             coordinates of the drawing (o-120,45.5). Without the option, the
+#             origin is the centre of the element named "_origin" if the drawing
+#             has one (it is not drawn), or else the top left
 #     x-___   Elements to leave out, separated by commas. A number is the
 #             number of an element in paint order (the script prints the
 #             list). x-background leaves out the first element if it is a
@@ -71,6 +74,8 @@ SAMPLES = 16         # rows per pixel, for the check and the preview
 NO_CONTROL = 0xFFFF  # control point of an edge that is a line
 SVG_NS = '{http://www.w3.org/2000/svg}'
 IDENTITY = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+# The name of the element of a drawing that marks the origin of the shape
+ORIGIN_MARKER = '_origin'
 NUMBER = r'[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?'
 ERROR_COLOR = (255, 0, 255, 255)   # drawn in the preview where the edges disagree
 ROUNDS = 40          # the most rounds of cutting at crossings
@@ -218,6 +223,29 @@ def points_to_polyline(points, poly):
 		best = min(point_segment_distance(p, poly[i], poly[i + 1]) for i in range(len(poly) - 1))
 		worst = max(worst, best)
 	return worst
+
+
+# The smallest and largest value that one coordinate of a segment reaches.
+# axis is 0 for x and 1 for y. A curve can reach further than its end points
+# and less far than its control points
+def seg_range(seg, axis):
+	v = [p[axis] for p in seg[1:]]
+	values = [v[0], v[-1]]
+	if seg[0] == 'Q':
+		d = v[0] - 2 * v[1] + v[2]
+		if d != 0:
+			t = (v[0] - v[1]) / d
+			if 0 < t < 1:
+				values.append(quad_point((v[0], 0), (v[1], 0), (v[2], 0), t)[0])
+	elif seg[0] == 'C':
+		# Where the derivative of the curve is 0
+		a = -v[0] + 3 * v[1] - 3 * v[2] + v[3]
+		b = 2 * (v[0] - 2 * v[1] + v[2])
+		c = v[1] - v[0]
+		for t in solve_quadratic(a, b, c):
+			if 0 < t < 1:
+				values.append(cubic_point((v[0], 0), (v[1], 0), (v[2], 0), (v[3], 0), t)[0])
+	return min(values), max(values)
 
 
 ###
@@ -808,6 +836,7 @@ class Reader:
 		self.count = 0
 		self.notes = []
 		self.gradients = {}   # id -> <linearGradient> or <radialGradient> element
+		self.markers = []     # the centre of each element named ORIGIN_MARKER, in grid units
 
 	def note(self, text):
 		if text not in self.notes:
@@ -918,10 +947,112 @@ class Reader:
 			return None, last_color
 		return GradientFill('radial' if radial else 'linear', inverse, stops), None
 
+	# True if the element is the marker of the origin. A drawing program can
+	# change the id of an element (two elements with one name, or a character
+	# that an id cannot have) and then writes the name in an attribute of its
+	# own, such as serif:id, affinity:id or inkscape:label
+	def is_marker(self, el):
+		for name, value in el.attrib.items():
+			if name.rsplit('}', 1)[-1] in ('id', 'label') and value.strip() == ORIGIN_MARKER:
+				return True
+		return False
+
+	# Reads the marker of the origin: the centre of the box around the element,
+	# or around all shapes in it if it is a group. The marker is not drawn, so
+	# its fill, stroke and visibility are not read
+	def read_marker(self, el, matrix):
+		box = [math.inf, math.inf, -math.inf, -math.inf]
+
+		def add(el, matrix):
+			if not el.tag.startswith(SVG_NS):
+				return
+			tag = el.tag[len(SVG_NS):]
+			matrix = mat_mul(matrix, parse_transform(el.get('transform')))
+			if tag in GROUPS:
+				for child in el:
+					add(child, matrix)
+			elif tag in SHAPES:
+				o = self.outline(el, tag, matrix)
+				for contour in (o.transformed(matrix) if o else []):
+					for seg in contour:
+						for axis in (0, 1):
+							low, high = seg_range(seg, axis)
+							box[axis] = min(box[axis], low)
+							box[axis + 2] = max(box[axis + 2], high)
+
+		add(el, matrix)
+		if box[0] > box[2]:
+			fail('The element "%s", which marks the origin, has no shape in it' % ORIGIN_MARKER)
+		self.markers.append(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2))
+
+	# The outline of a shape element (one of SHAPES) in its own coordinates, or
+	# None if the element has no size. matrix is used only for the size of the
+	# steps of an arc
+	def outline(self, el, tag, matrix):
+		def num(name, default=0.0):
+			return parse_length(el.get(name), name) if el.get(name) is not None else default
+
+		scale = math.sqrt(max(matrix[0] ** 2 + matrix[1] ** 2, matrix[2] ** 2 + matrix[3] ** 2))
+		o = Outline(scale, self.tolerance)
+		if tag == 'path':
+			parse_path(el.get('d', ''), o)
+		elif tag == 'rect':
+			x, y, w, h = num('x'), num('y'), num('width'), num('height')
+			rx = num('rx', None)
+			ry = num('ry', None)
+			rx, ry = (ry if rx is None else rx), (rx if ry is None else ry)
+			rx = min(abs(rx or 0.0), w / 2)
+			ry = min(abs(ry or 0.0), h / 2)
+			if w <= 0 or h <= 0:
+				return None
+			if rx == 0 or ry == 0:
+				o.move_to((x, y))
+				o.line_to((x + w, y))
+				o.line_to((x + w, y + h))
+				o.line_to((x, y + h))
+			else:
+				o.move_to((x + rx, y))
+				o.line_to((x + w - rx, y))
+				o.arc_to(rx, ry, 0, False, True, (x + w, y + ry))
+				o.line_to((x + w, y + h - ry))
+				o.arc_to(rx, ry, 0, False, True, (x + w - rx, y + h))
+				o.line_to((x + rx, y + h))
+				o.arc_to(rx, ry, 0, False, True, (x, y + h - ry))
+				o.line_to((x, y + ry))
+				o.arc_to(rx, ry, 0, False, True, (x + rx, y))
+			o.close(True)
+		elif tag in ('circle', 'ellipse'):
+			cx, cy = num('cx'), num('cy')
+			rx = num('r') if tag == 'circle' else num('rx')
+			ry = rx if tag == 'circle' else num('ry')
+			if rx <= 0 or ry <= 0:
+				return None
+			o.move_to((cx + rx, cy))
+			o.arc_to(rx, ry, 0, False, True, (cx - rx, cy))
+			o.arc_to(rx, ry, 0, False, True, (cx + rx, cy))
+			o.close(True)
+		elif tag == 'line':
+			o.move_to((num('x1'), num('y1')))
+			o.line_to((num('x2'), num('y2')))
+		else:
+			v = [float(x) for x in re.findall(NUMBER, el.get('points', ''))]
+			for i in range(0, len(v) - 1, 2):
+				if i == 0:
+					o.move_to((v[0], v[1]))
+				else:
+					o.line_to((v[i], v[i + 1]))
+			if tag == 'polygon':
+				o.close(True)
+		return o
+
 	def walk(self, el, matrix, inherited, opacity):
 		if not el.tag.startswith(SVG_NS):
 			return   # an element of another program, not part of the drawing
 		tag = el.tag[len(SVG_NS):]
+
+		if self.is_marker(el):
+			self.read_marker(el, matrix)
+			return
 
 		own = {}
 		for name in INHERITED + NOT_INHERITED:
@@ -993,60 +1124,9 @@ class Reader:
 		if not has_fill and stroke_width <= 0:
 			return
 
-		def num(name, default=0.0):
-			return parse_length(el.get(name), name) if el.get(name) is not None else default
-
-		scale = math.sqrt(max(matrix[0] ** 2 + matrix[1] ** 2, matrix[2] ** 2 + matrix[3] ** 2))
-		o = Outline(scale, self.tolerance)
-		if tag == 'path':
-			parse_path(el.get('d', ''), o)
-		elif tag == 'rect':
-			x, y, w, h = num('x'), num('y'), num('width'), num('height')
-			rx = num('rx', None)
-			ry = num('ry', None)
-			rx, ry = (ry if rx is None else rx), (rx if ry is None else ry)
-			rx = min(abs(rx or 0.0), w / 2)
-			ry = min(abs(ry or 0.0), h / 2)
-			if w <= 0 or h <= 0:
-				return
-			if rx == 0 or ry == 0:
-				o.move_to((x, y))
-				o.line_to((x + w, y))
-				o.line_to((x + w, y + h))
-				o.line_to((x, y + h))
-			else:
-				o.move_to((x + rx, y))
-				o.line_to((x + w - rx, y))
-				o.arc_to(rx, ry, 0, False, True, (x + w, y + ry))
-				o.line_to((x + w, y + h - ry))
-				o.arc_to(rx, ry, 0, False, True, (x + w - rx, y + h))
-				o.line_to((x + rx, y + h))
-				o.arc_to(rx, ry, 0, False, True, (x, y + h - ry))
-				o.line_to((x, y + ry))
-				o.arc_to(rx, ry, 0, False, True, (x + rx, y))
-			o.close(True)
-		elif tag in ('circle', 'ellipse'):
-			cx, cy = num('cx'), num('cy')
-			rx = num('r') if tag == 'circle' else num('rx')
-			ry = rx if tag == 'circle' else num('ry')
-			if rx <= 0 or ry <= 0:
-				return
-			o.move_to((cx + rx, cy))
-			o.arc_to(rx, ry, 0, False, True, (cx - rx, cy))
-			o.arc_to(rx, ry, 0, False, True, (cx + rx, cy))
-			o.close(True)
-		elif tag == 'line':
-			o.move_to((num('x1'), num('y1')))
-			o.line_to((num('x2'), num('y2')))
-		else:
-			v = [float(x) for x in re.findall(NUMBER, el.get('points', ''))]
-			for i in range(0, len(v) - 1, 2):
-				if i == 0:
-					o.move_to((v[0], v[1]))
-				else:
-					o.line_to((v[i], v[i + 1]))
-			if tag == 'polygon':
-				o.close(True)
+		o = self.outline(el, tag, matrix)
+		if o is None:
+			return
 
 		# The areas to fill, in paint order: (what, kind, paint, opacity, outline, rule)
 		layers = []
@@ -1099,8 +1179,10 @@ class Reader:
 				self.elements.append(Element(number, kind, contours, rgb[:3], alpha, rule, problem, gradient))
 
 
-# Returns the filled elements in paint order, in grid units, and the size of
-# the drawing in pixels (both after the scale option)
+# Returns the filled elements in paint order, in grid units, the size of the
+# drawing in pixels (both after the scale option), the notes, the matrix from
+# the coordinates of the drawing to grid units, and the centre of the element
+# that marks the origin, in grid units, or None if the drawing has none
 def read_svg(svg_path, scale, tolerance):
 	try:
 		root = ET.parse(svg_path).getroot()
@@ -1135,7 +1217,10 @@ def read_svg(svg_path, scale, tolerance):
 	root.tag = SVG_NS + 'g'
 	root.attrib.pop('transform', None)
 	reader.walk(root, matrix, {}, 1.0)
-	return reader.elements, width * scale, height * scale, reader.notes
+	if len(reader.markers) > 1:
+		fail('The drawing has %d elements named "%s". Only one can mark the origin' % (len(reader.markers), ORIGIN_MARKER))
+	marker = reader.markers[0] if reader.markers else None
+	return reader.elements, width * scale, height * scale, reader.notes, matrix, marker
 
 
 # True if the element is a rectangle that covers the drawing exactly
@@ -2461,7 +2546,7 @@ def write_header(name, source_name, pieces, fills, origin, width, height, origin
 ### All steps
 ###
 
-DEFAULTS = {'s': 1.0, 't': 0.05, 'j': 0.0, 'c': 15.0, 'm': 0.125, 'o': 'topleft', 'x': ''}
+DEFAULTS = {'s': 1.0, 't': 0.05, 'j': 0.0, 'c': 15.0, 'm': 0.125, 'o': 'auto', 'x': ''}
 
 
 def read_options(parts):
@@ -2484,10 +2569,16 @@ def read_options(parts):
 			fail('Option %s-%s: the value is not a number' % (key, options[key]))
 	if options['s'] <= 0 or options['t'] <= 0 or options['j'] < 0 or options['m'] < 0:
 		fail('Options s and t must be more than 0, and j and m cannot be negative')
+	# The origin: 'auto' (the element named ORIGIN_MARKER if the drawing has one,
+	# or else the top left), 'topleft', 'centre', ORIGIN_MARKER (the drawing must
+	# have the element) or a point (x, y) in the coordinates of the drawing
 	if options['o'] == 'center':
 		options['o'] = 'centre'
-	if options['o'] not in ('topleft', 'centre'):
-		fail('Option o-%s: use o-topleft or o-centre' % options['o'])
+	if options['o'] not in ('auto', 'topleft', 'centre', ORIGIN_MARKER):
+		m = re.fullmatch(r'(%s),(%s)' % (NUMBER, NUMBER), options['o'])
+		if not m:
+			fail('Option o-%s: use o-topleft, o-centre, o-%s or a point such as o-120,45.5' % (options['o'], ORIGIN_MARKER))
+		options['o'] = (float(m.group(1)), float(m.group(2)))
 	leave_out = set()
 	for item in options['x'].split(','):
 		if item == 'background' or item.isdigit():
@@ -2504,7 +2595,7 @@ class Conversion:
 	def __init__(self, svg_path, options):
 		self.report = []
 		scale = options['s']
-		elements, width, height, notes = read_svg(svg_path, scale, options['t'] * GRID)
+		elements, width, height, notes, drawing_matrix, marker = read_svg(svg_path, scale, options['t'] * GRID)
 		self.report.append('%d fills and strokes in paint order:' % len(elements))
 		kept = []
 		for position, e in enumerate(elements):
@@ -2595,10 +2686,31 @@ class Conversion:
 		if xs and (min(xs) < 0 or min(ys) < 0 or max(xs) > width * GRID + 0.5 or max(ys) > height * GRID + 0.5):
 			self.report.append('NOTE: the drawing is larger than its viewBox. The shape has all of it; the preview shows the viewBox')
 
-		self.origin = (0, 0)
-		if options['o'] == 'centre':
+		# The origin, in grid units from the top left of the drawing
+		choice = options['o']
+		if choice == ORIGIN_MARKER and marker is None:
+			fail('Option o-%s: the drawing has no element named "%s"' % (ORIGIN_MARKER, ORIGIN_MARKER))
+		if choice in ('auto', ORIGIN_MARKER) and marker is not None:
+			self.origin = rpt(marker)
+			self.origin_name = 'the element "%s", at (%g, %g) pixels' % (
+				ORIGIN_MARKER, self.origin[0] / GRID, self.origin[1] / GRID)
+		elif choice == 'centre':
 			self.origin = (rnd(width * GRID / 2), rnd(height * GRID / 2))
-		self.origin_name = 'the centre' if options['o'] == 'centre' else 'top left'
+			self.origin_name = 'the centre'
+		elif isinstance(choice, tuple):
+			self.origin = rpt(mat_point(drawing_matrix, choice))
+			self.origin_name = '(%g, %g) pixels' % (self.origin[0] / GRID, self.origin[1] / GRID)
+		else:
+			self.origin = (0, 0)
+			self.origin_name = 'top left'
+		if marker is not None:
+			if choice in ('auto', ORIGIN_MARKER):
+				self.report.append('Origin: ' + self.origin_name)
+			else:
+				self.report.append('NOTE: the drawing has an element named "%s", but option o gives the origin: %s' % (
+					ORIGIN_MARKER, self.origin_name))
+		elif choice != 'auto':
+			self.report.append('Origin: ' + self.origin_name)
 
 	def header(self, name, source_name):
 		return write_header(name, source_name, self.pieces, self.fills, self.origin, self.width, self.height, self.origin_name)

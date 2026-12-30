@@ -75,7 +75,7 @@ Options are parts of the file name, as for images
 | Option | Meaning | Default |
 | --- | --- | --- |
 | `s-2` | Scale. The shape is made at this multiple of the size in the drawing | 1 |
-| `o-centre` | Origin, the point that the shape is placed by and rotates about: `topleft` or `centre` (the centre of the `viewBox`) | `topleft` |
+| `o-centre` | Origin, the point that the shape is placed by and rotates about: `topleft`, `centre` (the centre of the `viewBox`), a point such as `o-120,45.5`, or `_origin` (see "The origin") | The element `_origin` if the drawing has one, or else `topleft` |
 | `x-background,4` | Elements to leave out, separated by commas. A number is the number of an element in paint order (the script prints the list). `background` is the first element if it is a rectangle of the size of the `viewBox` | none |
 | `t-0.05` | Tolerance in pixels for replacing cubic curves and arcs by quadratic curves | 0.05 |
 | `j-0.1` | Tolerance in pixels for joining curves into fewer curves. 0 joins no curves | 0 |
@@ -88,6 +88,35 @@ draw it very little. For the Craft Micro logo, `j-0.1` gave 39% less flash and
 small details start to change, and at `j-0.5` small circles lose their shape.
 The tolerance is in pixels of the converted size. `RASTERISER.md` ("The
 logo") has the measurements.
+
+## The origin
+
+The origin is the point of the drawing that becomes the position (0, 0) of the
+shape. A `Shape` is placed by that point, and it turns and scales about it. A
+part that turns about a joint, such as an arm about the shoulder, needs its
+origin on the joint. There are two ways to give a point of your own:
+
+- **An element named `_origin` in the drawing.** Draw a small shape, for
+  example a circle, with its centre on the point, and name it `_origin` (in
+  Affinity: the name of the object or of its layer). The origin is the centre
+  of the box around that element, or around all shapes in it if it is a group.
+  The element is not drawn and has no number in the list of elements, so its
+  fill and stroke do not matter. No option is needed. The origin stays in
+  place when the drawing is changed and exported again. A drawing can have
+  one such element only.
+- **A point in the option:** `o-120,45.5` is the point (120, 45.5) in the
+  coordinates of the drawing (those of the `viewBox`, before the scale
+  option).
+
+An option `o-` in the file name or on the command line is used in place of the
+element, and the script then prints a note. `o-_origin` asks for the element
+and stops with an error if the drawing has none, which finds a part whose
+marker was forgotten. The origin is rounded to 1/16 pixel. The script prints
+where it is, in pixels from the top left of the converted drawing, and the
+header has the same text in a comment.
+
+The origin can also be changed when the program runs, with `Shape::originX`,
+`originY` and `origin`.
 
 Points are stored in units of 1/16 pixel after the scale is applied. A shape
 that will be shown enlarged should be converted at a larger scale, so that the
