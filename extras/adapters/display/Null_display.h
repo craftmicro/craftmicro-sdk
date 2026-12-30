@@ -25,7 +25,7 @@ namespace craft {
     /**
      * @brief A display that discards its pixels
      */
-    class DiscardDisplay : public Display {
+    class NullDisplay : public Display {
     public:
         /**
          * The number of pixels received since the sketch last set this to 0
@@ -38,14 +38,14 @@ namespace craft {
         uint32_t areas = 0;
 
         /**
-         * @brief Construct a new DiscardDisplay object
+         * @brief Construct a new NullDisplay object
          *
          * @param width         The width of the display to stand in for, in pixels of that display
          * @param height        The height of that display
          * @param pixelScale    The amount to scale pixels by (1 = no scaling, 2 = double size, etc.)
          * @param format        The pixel format of that display: PixelFormat::RGB565 or PixelFormat::RGB888
          */
-        DiscardDisplay(int width, int height, int pixelScale = 1, PixelFormat format = PixelFormat::RGB565) {
+        NullDisplay(int width, int height, int pixelScale = 1, PixelFormat format = PixelFormat::RGB565) {
             this->pixelScale = pixelScale;
             pixelFormat = format;
             this->width = width;

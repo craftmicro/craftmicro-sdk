@@ -36,6 +36,17 @@ namespace craft {
         return _rasteriser.isValid();
     }
 
+    void Shape::antialias(Antialias mode) {
+        if (mode == _antialias) return;
+        _antialias = mode;
+        // With atRest the next render decides, from whether the drawing moved (see transform)
+        if (mode == Antialias::atRest) return;
+        bool on = (mode == Antialias::always);
+        if (on == _rasteriser.antialias()) return;
+        _rasteriser.antialias(on);
+        dirty();
+    }
+
     void Shape::origin(OriginType position, bool roundToInt) {
         const ShapeData* data = _rasteriser.shape();
         float_t left = 0, top = 0, right = 0, bottom = 0;
@@ -113,10 +124,25 @@ namespace craft {
         m.tx = (float_t)(unitsX & (CRAFTMICRO_SHAPE_UNITS - 1)) / CRAFTMICRO_SHAPE_UNITS;
         m.ty = (float_t)(unitsY & (CRAFTMICRO_SHAPE_UNITS - 1)) / CRAFTMICRO_SHAPE_UNITS;
 
+        bool moved = (pixelX != _pixelX || pixelY != _pixelY);
+        _pixelX = pixelX;
+        _pixelY = pixelY;
         if (!_hasMatrix || m.a != _matrix.a || m.b != _matrix.b || m.c != _matrix.c || m.d != _matrix.d || m.tx != _matrix.tx || m.ty != _matrix.ty) {
             _matrix.copy(&m);
             _hasMatrix = true;
             _rasteriser.transform(&m);
+            moved = true;
+        }
+        if (_antialias == Antialias::atRest) {
+            if (moved) {
+                _rasteriser.antialias(false);
+            }
+            else if (!_rasteriser.antialias()) {
+                // At rest since the last render: draw it once more, with antialiasing.
+                // The stage reads the dirty flag after this call
+                _rasteriser.antialias(true);
+                dirty();
+            }
         }
         if (!_rasteriser.isValid() || _rasteriser.x2() < _rasteriser.x() || _rasteriser.y2() < _rasteriser.y()) return;
 
@@ -127,6 +153,58 @@ namespace craft {
         // A local coordinate is from the corner of the global bounds
         _dx = _rasteriser.x();
         _dy = _rasteriser.y();
+    }
+
+    uint8_t Shape::drawnAreas(ClipRect* areas, uint8_t capacity, bool clean) {
+        if (!clean) {
+            // Make the bands for where the drawing is now. They replace the bands of the
+            // last render, which the stage has already asked for
+            _bandCount = 0;
+            if (filters || globalBounds->isEmpty() || !_rasteriser.isValid()) return 0;
+            uint8_t most = capacity < MAX_BANDS ? capacity : MAX_BANDS;
+            if (most < 2) return 0;
+            // To make the bands takes time for every edge, and the bands save time for
+            // every pixel that they leave out. For a small drawing, and for a drawing with
+            // many edges for its size, the bounds are faster. Measured on an ESP32-S3: 1.2
+            // microseconds for each edge, and 1.4 microseconds for each pixel that is left
+            // out, which is 13% to 35% of the pixels of the bounds. The stage also merges
+            // the bands of a small drawing into one area again
+            int32_t pixels = (int32_t)globalBounds->width * globalBounds->height;
+            if (pixels < BAND_MIN_PIXELS || pixels < (int32_t)BAND_PIXELS_PER_EDGE * _rasteriser.shape()->edgeCount) return 0;
+            int16_t y = globalBounds->y, y2 = globalBounds->y2;
+            // Bands of 8 lines, or of the next power of two that gives few enough bands
+            uint8_t shift = 3;
+            while (((y2 >> shift) - (y >> shift) + 1) > most) shift++;
+            if (shift > 10) return 0;
+            uint8_t count = (uint8_t)((y2 >> shift) - (y >> shift) + 1);
+            int16_t top = (int16_t)((y >> shift) << shift);
+            // The rasteriser has its own coordinates: see transform
+            int16_t pixelX = globalBounds->x - _dx, pixelY = globalBounds->y - _dy;
+            _rasteriser.bands(top - pixelY, shift, count, _bandLeft, _bandRight);
+            for (uint8_t i = 0; i < count; i++) {
+                if (_bandRight[i] < _bandLeft[i]) continue;
+                _bandLeft[i] += pixelX;
+                _bandRight[i] += pixelX;
+            }
+            _bandCount = count;
+            _bandShift = shift;
+            _bandTop = top;
+            _bandY = y;
+            _bandY2 = y2;
+        }
+        if (_bandCount > capacity) return 0;
+        uint8_t n = 0;
+        for (uint8_t i = 0; i < _bandCount; i++) {
+            if (_bandRight[i] < _bandLeft[i]) continue;
+            int32_t top = _bandTop + ((int32_t)i << _bandShift);
+            int32_t bottom = top + (1 << _bandShift) - 1;
+            if (top < _bandY) top = _bandY;
+            if (bottom > _bandY2) bottom = _bandY2;
+            if (bottom < top) continue;
+            areas[n++].set(_bandLeft[i], (int16_t)top, _bandRight[i], (int16_t)bottom);
+        }
+        // With no areas the stage takes the whole bounds
+        return n;
     }
 
     void Shape::beginLine(int16_t ry) {

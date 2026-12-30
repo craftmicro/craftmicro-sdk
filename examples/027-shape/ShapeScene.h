@@ -2,20 +2,27 @@
 
 #include <CraftMicro.h>
 #include "display/Shape.h"
+#include "resources/craftmicro_background.h"
 #include "resources/craftmicro_icon_flat.h"
 
 /**
  * The picture of example 027-shape: the Craft Micro icon as a vector drawing,
  * which turns and changes size in the middle of the stage, and a small
- * mirrored copy that stays in a corner.
+ * mirrored copy that stays in a corner, over a background with a gradient.
  *
- * The drawing is a list of points and edges (resources/craftmicro_icon_flat.h),
+ * A drawing is a list of points and edges (resources/craftmicro_icon_flat.h),
  * not pixels. A Shape applies its position, scale and rotation to the points
  * and draws the edges from them, so the edges are sharp at every size and
  * angle.
+ *
+ * The background is a second drawing (resources/craftmicro_background.h): one
+ * rectangle whose fill is a radial gradient. It does not change, so the stage
+ * draws it again only where the icon was and where the icon is now.
  */
 class ShapeScene {
 public:
+    /// The rectangle with the gradient, behind the icons
+    craft::Shape* background;
     /// The icon in the middle of the stage
     craft::Shape* icon;
     /// The small copy in the corner
@@ -26,11 +33,23 @@ public:
      */
     ShapeScene(craft::App* app) {
         using namespace craft;
-        // The color behind the icon in the SVG file. The header was made without
-        // that rectangle (the importer's option x-background)
+        // The color at the centre of the gradient. The background covers the stage,
+        // so this color is not seen
         app->stage->backgroundColor(0x81776c);
         const float_t stageWidth = app->stage->width();
         const float_t stageHeight = app->stage->height();
+
+        // The rectangle is 320 x 240 pixels with its origin at its centre, where the
+        // gradient has its centre too. It is enlarged if the stage is larger, and on
+        // a smaller stage its outer parts are outside the stage. The gradient is
+        // scaled with the shape
+        const float_t coverX = stageWidth / 320;
+        const float_t coverY = stageHeight / 240;
+        const float_t cover = (coverX > coverY) ? coverX : coverY;
+        background = Shape::Create(&craftmicro_background);
+        background->position(stageWidth / 2, stageHeight / 2);
+        background->scale((cover > 1) ? cover : 1);
+        app->stage->addChild(background);
 
         // The drawing has its origin at its centre (the importer's option o-centre),
         // so the position of the Shape is the centre of the icon, and the icon turns

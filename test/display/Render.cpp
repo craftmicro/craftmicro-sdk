@@ -392,6 +392,144 @@ TEST_CASE("Radial gradient") {
     REQUIRE(at(20) == 255);
 }
 
+TEST_CASE("Elliptical gradient") {
+    // Center at 20, 10. The outer edge is 20 pixels wide and 10 pixels high from the
+    // center. Black at the center, white at the edge
+    const int W = 41, H = 21;
+    TestDisplay display(W, H, 1, true);
+    App app(&display);
+    Box* box = Box::Create(0, 0, W, H);
+    EllipticalGradient* gradient = EllipticalGradient::Create(2);
+    gradient->stop(0, 0x000000, 1.0, 0.0)->stop(1, 0xffffff, 1.0, 1.0);
+    gradient->ellipse(20, 10, 20, 10);
+    box->gradient = gradient;
+    app.stage->addChild(box);
+    app.update();
+    auto at = [&](int x, int y) { return (int)display.pixels[(y * W + x) * 3]; };
+    // The level of gray that a distance from the center gives (1.0 is the outer edge)
+    auto level = [](double distance) { return distance >= 1 ? 255 : (int)(distance * 255 + 0.5); };
+    auto near = [](int value, int expected) { return (value >= expected - 1) && (value <= expected + 1); };
+    REQUIRE(at(20, 10) == 0);
+    // Half of each radius is the same ring
+    REQUIRE(near(at(30, 10), 128));
+    REQUIRE(at(20, 15) == at(30, 10));
+    REQUIRE(at(10, 10) == at(30, 10));
+    REQUIRE(at(20, 5) == at(30, 10));
+    // Every pixel has the gray of its distance, measured in parts of the two radii
+    for (int y = 0; y < H; y++) {
+        for (int x = 0; x < W; x++) {
+            CAPTURE(x, y);
+            double dx = (x - 20) / 20.0, dy = (y - 10) / 10.0;
+            REQUIRE(near(at(x, y), level(sqrt(dx * dx + dy * dy))));
+        }
+    }
+    // On the outer edge and beyond it the last color continues
+    REQUIRE(at(40, 10) == 255);
+    REQUIRE(at(20, 20) == 255);
+    REQUIRE(at(0, 0) == 255);
+
+    SECTION("position and ratio set the same ellipse") {
+        std::vector<uint8_t> before = display.pixels;
+        gradient->ellipse(3, 4, 5, 6, 7);
+        gradient->position(20, 10, 40, 10);
+        gradient->ratio(0.5);
+        REQUIRE(gradient->ratio() == Approx(0.5));
+        box->dirty();
+        app.update();
+        REQUIRE(display.pixels == before);
+    }
+
+    SECTION("Turned by a quarter") {
+        // The radius of 20 is now down the display, and the radius of 10 is across it
+        gradient->ellipse(20, 10, 20, 10, 90);
+        box->dirty();
+        app.update();
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                CAPTURE(x, y);
+                double dx = (x - 20) / 10.0, dy = (y - 10) / 20.0;
+                REQUIRE(near(at(x, y), level(sqrt(dx * dx + dy * dy))));
+            }
+        }
+    }
+
+    SECTION("Turned by any angle") {
+        gradient->ellipse(18.5, 9.25, 16, 6, 30);
+        box->dirty();
+        app.update();
+        double c = cos(30 * 3.14159265358979 / 180), s = sin(30 * 3.14159265358979 / 180);
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                CAPTURE(x, y);
+                // The position along each radius: the first points 30 degrees clockwise from the x axis
+                double px = x - 18.5, py = y - 9.25;
+                double dx = (px * c + py * s) / 16, dy = (-px * s + py * c) / 6;
+                REQUIRE(near(at(x, y), level(sqrt(dx * dx + dy * dy))));
+            }
+        }
+    }
+
+    SECTION("A ratio of 1 gives the circles of a radial gradient") {
+        gradient->position(20, 10, 32, 10);
+        gradient->ratio(1);
+        box->dirty();
+        app.update();
+        std::vector<uint8_t> elliptical = display.pixels;
+        RadialGradient* radial = RadialGradient::Create(2);
+        radial->stop(0, 0x000000, 1.0, 0.0)->stop(1, 0xffffff, 1.0, 1.0);
+        radial->position(20, 10, 32, 10);
+        box->gradient = radial;
+        box->dirty();
+        app.update();
+        for (size_t i = 0; i < elliptical.size(); i++) {
+            CAPTURE(i);
+            REQUIRE(near(elliptical[i], display.pixels[i]));
+        }
+        // The box deletes the gradient that it has
+        gradient->recycle();
+    }
+
+    SECTION("A radius of 0 does not crash") {
+        gradient->ellipse(20, 10, 0, 10);
+        box->dirty();
+        app.update();
+        REQUIRE(at(20, 10) == 0);
+        REQUIRE(at(25, 10) == 255);
+        gradient->ellipse(20, 10, 20, 0);
+        box->dirty();
+        app.update();
+        // Only the line of the first radius is inside the ellipse
+        REQUIRE(at(20, 10) == 0);
+        REQUIRE(near(at(30, 10), 128));
+        REQUIRE(at(30, 11) == 255);
+    }
+
+    SECTION("A change to a stop after rendering appears in the next frame") {
+        gradient->stop(0, 0xffffff, 1.0, 0.0);
+        box->dirty();
+        app.update();
+        REQUIRE(at(20, 10) == 255);
+    }
+
+    SECTION("Any part of a line gives the same pixels") {
+        gradient->ellipse(18.5, 9.25, 16, 6, 30);
+        box->dirty();
+        app.update();
+        gradient->beginRender(nullptr);
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x += 3) {
+                color8888 part[5];
+                int count = (x + 5 <= W) ? 5 : W - x;
+                gradient->renderSpan((int16_t)x, (int16_t)y, (int16_t)count, part);
+                for (int i = 0; i < count; i++) {
+                    CAPTURE(x, y, i);
+                    REQUIRE((int)(part[i] & 0xff) == at(x + i, y));
+                }
+            }
+        }
+    }
+}
+
 TEST_CASE("Conical gradient") {
     // Center in the middle of the box. Black at the start direction, changing to
     // white over one clockwise turn

@@ -1,12 +1,14 @@
 # Vector rasteriser: design and plan
 
-Status on 30 December 2026: steps 1 to 5 of the plan are done. The importer converts solid fills (see "Importer" and
-"Results of the importer"). `data/ShapeData.h` and `graphics/Rasteriser.h` draw
-lines, quadratic curves, solid fills and layers (see "The rasteriser as
-written"). `display/Shape.h` is the display object (see "The display object as
-written"). `examples/027-shape` runs on a Teensy 4.1 and a T-Display S3 (times in
-`MEASUREMENTS.md`, host benchmark in "Example and measurements"). Gradients are design only. The design is still being
-refined; open questions are at the end.
+Status on 30 December 2026: steps 1 to 8 of the plan are done (step 7: "The logo"; step 8: the strokes, and the bands with which the stage skips the empty parts of a shape's bounding box, "Bands"; the other items of step 8 are now issues on the project board). Step 9, the investigation of quality settings, is done ("Quality settings": `Shape::antialias` chooses antialiasing always, never, or only at rest, and drawing without it saves 22% to 35% of the composing time; curves are now drawn within 1/8 pixel instead of 1/32). Step 10 is not started. The importer converts solid fills,
+linear and radial gradients, and strokes, which it turns into filled areas (see "Importer", "Results of the importer" and "Strokes").
+`data/ShapeData.h` and `graphics/Rasteriser.h` draw lines, quadratic curves,
+solid fills, gradients and layers (see "The rasteriser as written" and
+"Gradients as written"). `display/Shape.h` is the display object (see "The
+display object as written"). `examples/027-shape` runs on a Teensy 4.1 and a
+T-Display S3 (times in `MEASUREMENTS.md`, host benchmark in "Example and
+measurements"). The design is still being refined; open questions are at the
+end.
 
 ## Goal
 
@@ -97,10 +99,15 @@ Each decision has its reason, so that it can be reviewed later.
 struct ShapePointData { int16_t x, y; };              // 1/16 pixel
 struct ShapeEdgeData  { uint16_t p0, p1, control;     // indexes of points; control = 0xFFFF for a line
                         uint8_t fillLeft, fillRight; };  // sides as seen from p0 toward p1; 0 = nothing
-struct ShapeFillData  { uint8_t type;                 // solid, later linear and radial gradient
+struct ShapeFillData  { uint8_t type;                 // 0 solid, 1 linear gradient, 2 radial gradient
                         uint8_t opaque;               // 1 if every pixel of the fill has alpha 255
-                        uint16_t gradient;            // index of a gradient (not in the first version)
-                        color8888 color; };
+                        uint16_t gradient;            // index of the gradient of a gradient fill
+                        color8888 color; };           // of a solid fill
+struct ShapeGradientStopData { uint16_t position;     // 0 is the start of the gradient, 65535 the end
+                        color8888 color; };           // ARGB, not multiplied by its alpha
+struct ShapeGradientData { float_t matrix[6];         // from a position in the shape (pixels) to one in the gradient
+                        const ShapeGradientStopData* stops;
+                        uint16_t stopCount; };
 struct ShapeLayerData { uint16_t firstEdge, edgeCount; };  // later: a winding rule
 struct ShapeData {
     int16_t x, y, x2, y2;              // bounds of all points, 1/16 pixel
@@ -111,6 +118,8 @@ struct ShapeData {
     const ShapeEdgeData* edges;        // grouped by layer
     const ShapeLayerData* layers;      // in paint order, the lowest first
     const ShapeFillData* fills;        // entry 0 is not used
+    uint16_t gradientCount;
+    const ShapeGradientData* gradients;
 };
 ```
 
@@ -212,15 +221,18 @@ Use: `shape(data)`, optionally `transform(matrix)`, then for each line
   active (it is not stored). Sorted by the top end with a Shell sort.
 - **Curves.** A piece of a curve is walked as 1, 2, 4, ... 64 chords of equal
   steps of the curve's parameter. The number is the smallest that keeps every
-  chord within 1/32 pixel of the curve: for n chords the largest distance is
+  chord within 1/8 pixel of the curve: for n chords the largest distance is
   `|A| / (4 n^2)`, where A is `top - 2 x control + bottom`, so it depends on
   the size of the curve after the matrix. The end of each next chord is made
   by forward differencing (two additions per coordinate, with the steps kept
   multiplied by n so that rounding does not add up). The last chord ends at
-  the end of the piece exactly. 1/32 pixel was chosen from a comparison with
-  the importer's pictures of the flat icon: 1/8 pixel gave a largest difference
-  of 31 to 34 of 255, 1/32 pixel 13 to 16, and 1/64 and 1/128 pixel 11 to 13
-  with 11% and 24% more segments.
+  the end of the piece exactly. The distance was 1/32 pixel until 30 December
+  2026, chosen from a comparison with the importer's pictures of the flat
+  icon: 1/8 pixel gave a largest difference of 31 to 34 of 255, 1/32 pixel 13
+  to 16, and 1/64 and 1/128 pixel 11 to 13 with 11% and 24% more segments. It
+  is now 1/8 pixel (`CHORD_DISTANCE` in `Rasteriser.cpp`), because a render of
+  the logo is 3% to 6% shorter with it and the two pictures could not be told
+  apart on a display ("Quality settings", "Curves").
 - **Active edges.** The position that the walk has reached (x as 16.16, y as
   24.8), the end of the current chord, and for a curve the steps to the next
   chord: 52 bytes. A chord that crosses more than one line calculates its
@@ -332,8 +344,10 @@ bounding box in one color and which nothing used.
   `renderSpan` for the lines and columns of each dirty area, and the
   rasteriser starts at any line and any column.
 - **Not done.** `isOpaque` is always false, so the stage blends every shape.
-  The stage asks for every pixel of the bounding box (plan step 8). A change
-  of rotation or scale redraws the old and the new bounding box.
+  Inside an area that is redrawn, the stage asks the shape for every pixel
+  of its bounding box and blends it, also where the shape is empty or opaque.
+  A shape that changes is redrawn in bands that follow its outline, and no
+  longer in its whole bounding box: see "Bands".
 
 Checked on the host (`test/display/Shape.cpp`, 5 test cases): the four
 pictures of the importer through the stage (largest difference 13 of 255); 11
@@ -343,6 +357,78 @@ whole pixels moves every pixel exactly; position, origin, alpha, scale, a
 child, visibility, no drawing and recycling; positions far outside the
 display, a parent that is far away, and a scale that is too large.
 
+## Gradients as written (30 December 2026)
+
+Plan step 6. "Gradients (second file)" below has the design.
+
+- **Data.** A fill of type linear or radial names a `ShapeGradientData`: its
+  stops and a matrix from a position in the shape, in pixels, to a position in
+  the gradient. In the gradient's own positions a linear gradient goes from
+  x = 0 to x = 1, and a radial gradient is the circle of radius 1 around
+  (0, 0). `shape()` returns false for a fill of an unknown type, a fill that
+  names a gradient that does not exist, and a gradient without stops.
+- **Table.** `shape()` calculates a table of 256 colors for each gradient from
+  its stops (entry i is at position i / 255; of two stops at one position the
+  later one gives the color from there on). 1024 bytes per gradient, and 32
+  bytes for its place on the display.
+- **Place.** `transform()` multiplies the matrix of the gradient by the
+  inverse of the matrix of the shape, which gives the matrix from a pixel of
+  the display to a position in the gradient. `beginLine` calculates the
+  position of the centre of pixel 0 of the line. The color of a pixel is the
+  color at its centre.
+- **Runs.** `graphics/GradientTable.h` has the functions that write a run of
+  a gradient from a table: `gradientSpanLinear` and `gradientSpanRadial`. Each
+  calculates the position of pixel n from the position of pixel 0 and the
+  step per pixel alone, so a pixel has the same color in a run that starts at
+  any pixel. The linear run uses fixed point (one addition per pixel). The
+  radial run uses floating point and one square root per pixel inside the
+  circle; outside it, no root. `EllipticalGradient` and `RadialGradient` of
+  the display module use `gradientSpanRadial` too.
+- **The square root** is `gradientRoot`, an approximation (the bits of the
+  value give an estimate of 1 / root, which one step of Newton's method
+  improves) with an error of at most 0.44 entries of the table. `sqrtf` took
+  128 cycles on the T-Display S3 and the approximation 41; on the Teensy 4.1
+  they take the same time (34 and 32).
+- **Where a gradient is drawn.** A run between edges that one fill covers is
+  written by `_fillSpan`. A pixel with an edge in it, and a run where fills
+  of several layers mix, take the color of the gradient at that pixel
+  (`_fillColor`) and mix it as a solid color is mixed. A gradient fill that is
+  not opaque gives pixels with the alpha of its table.
+- **A sweep from any line.** Found with the tests of this step, and not
+  specific to gradients: a sweep that started below the top of an edge
+  calculated the x of the edge in one step, and a sweep from the top of the
+  shape calculates it line by line, which rounds differently. About one
+  pixel of an edge differed by 1 of 255 for each redraw of a part of a shape
+  (97 pixels in 191 sweeps of the flat icon, with the code before this step).
+  `_activate` now calculates the x as the line-by-line sweep does, and the
+  pixels are identical.
+
+Tests (`test/graphics/Rasteriser.cpp`, `test/display/Shape.cpp`): a linear
+gradient across and at an angle, with the gray of every pixel checked against
+its position; three stops, two stops at one position, one stop, and a
+gradient much shorter than a pixel; a radial gradient with rings that are
+ellipses; a gradient under a matrix that turns, scales, mirrors or flattens
+the shape; a gradient with alpha, and an edge between a gradient and a color;
+gradients in layers (under a translucent layer, with alpha over a color, and
+opaque over hidden edges); runs of several lengths and starts give identical
+pixels; data that is not valid is refused; and the icon with its gradient
+against four pictures that the importer draws (`gradient_references` in
+`ShapeReferences.h`). In those four, the largest difference of a channel is
+within the limits of the flat icon (20, and 100 pixels above 8), and every
+pixel that is inside the gradient and away from an edge differs by 1 of 255
+at most.
+
+Measured on 30 December 2026 (`MEASUREMENTS.md`, "Gradients"): at 320x170
+with the pixels discarded, the icon with its gradient background takes 7.5 ms
+(133.8 fps) on the Teensy 4.1 and 34.1 ms (29.3 fps) on the T-Display S3,
+where the same shape with one color in place of the gradient takes 4.0 ms
+(248.0 fps) and 21.5 ms (46.5 fps).
+
+`examples/027-shape` draws its icons over a rectangle with this gradient
+(`examples/resources/craftmicro_background.h`); "With the gradient
+background" below has its times. Not done: a gradient is not animated and its
+stops cannot be changed after `shape()`.
+
 ## Example and measurements (30 December 2026)
 
 `examples/027-shape` shows the flat icon (without its background, origin at
@@ -351,6 +437,10 @@ in the middle of the stage. It turns once in 18 seconds and its scale goes
 between 0.3 and 1.0 of the size that fits the stage in a cycle of 8 seconds,
 so the points are calculated again in every frame. A small mirrored copy in a
 corner does not change.
+
+The numbers of this section, up to "With the gradient background", were taken
+when the scene had one color behind the icons (the stage color). The scene
+now has a second `Shape` behind them, a rectangle with a radial gradient.
 
 Host benchmark (`test/benchmark`, 320x240, RGB565, the best of 5 runs of 200
 frames; processor time on the Mac, which says how the scenes compare and not
@@ -375,7 +465,7 @@ alone.
 
 On boards (`MEASUREMENTS.md` has the tables): the example holds 30 frames per
 second on both. Each board also ran the scene with an adapter that discards
-the pixels (`extras/adapters/display/Discard_display.h`), which gives the time
+the pixels (`extras/adapters/display/Null_display.h`), which gives the time
 to compose a frame (the rasteriser and the stage together) without the time
 to send it:
 
@@ -387,7 +477,8 @@ to send it:
 On the Teensy most of a frame is sending the pixels of the bounding box, at
 its old and its new place, so the largest gain there is in sending fewer
 pixels (plan step 8: the stage skips the empty parts of a shape's bounding
-box). On the T-Display S3 composing is the larger part.
+box, done later that day: "Bands"). On the T-Display S3 composing is the
+larger part.
 
 The two rows of the table are not the same work, because the icon has twice
 the area on the 320x240 display. With the same scene at the same size on both
@@ -406,6 +497,469 @@ stage (blending onto the line and conversion to RGB565) is 37%. On the Teensy
 4.1 (2.2 ms) the shares are 59%, 13% and 28%. The T-Display S3 is slower for
 every kind of instruction, so no single part of the code is the cause, and a
 change that needs fewer instructions per pixel makes both boards faster.
+
+### With the gradient background (30 December 2026)
+
+The scene now draws the icons over `examples/resources/craftmicro_background.h`:
+a `Shape` of one rectangle (4 points, 4 edges, 176 bytes of flash, about 2 KB
+of RAM) whose fill is the radial gradient of the icon's drawing. It covers the
+stage and does not change, so the stage draws it again only inside the areas
+that the turning icon makes dirty. A partial redraw gives the same pixels as a
+full redraw (the rows `shape` and `shapefull` of the host benchmark end with
+the same picture).
+
+Host benchmark, as above:
+
+| Row | Before | With the gradient background |
+|---|---|---|
+| `shape` | 94.5 µs | 126.0 µs |
+| `shapestill` | 158.3 µs | 220.4 µs |
+| `shapefull` | 229.9 µs | 360.6 µs |
+
+On boards (`MEASUREMENTS.md`, "With a gradient background"), means of 24
+seconds of the example:
+
+| Board | Render with the display | Composing only | Composing before |
+|---|---|---|---|
+| Teensy 4.1, ILI9341 320x240 | 12.5 ms (80.1 fps), longest 26.7 ms (37.4 fps) | 3.9 ms (255.3 fps), longest 7.5 ms (133.4 fps) | 2.1 ms (476.4 fps) |
+| T-Display S3, ST7789 320x170 | 17.4 ms (57.3 fps), longest 34.4 ms (29.1 fps) | 11.5 ms (87.1 fps), longest 21.3 ms (47.0 fps) | 7.2 ms (138.5 fps) |
+
+The gradient adds 1.8 ms to the mean composing time on the Teensy 4.1 and 4.3
+ms on the T-Display S3: every pixel inside a dirty area now takes one color
+from the gradient (one square root) and one more blend onto the line. On the
+T-Display S3, 22 of 717 renders were longer than a frame period of 33.3 ms,
+by 1.0 ms at most, while the icon is near its largest size, so the example no
+longer holds 30 frames per second there at every moment (with the bands,
+added later that day, the longest render is 29.6 ms: "Bands"). The colors of the
+gradient differ by few steps of RGB565, so the rings show as bands in the
+host's pictures; the SDK does not dither.
+
+## Bands: the stage skips the empty parts of the bounds (30 December 2026)
+
+Before this, the stage redrew a changed shape in its bounding box, at its old
+and its new place. Every pixel of those boxes was composed (all objects under
+and over the shape too) and sent, also in the corners that the shape does not
+reach. A drawing that is turned by 45 degrees fills about half of its box.
+
+Now a display object can give the stage smaller areas:
+`DisplayObject::drawnAreas(areas, capacity, clean)`. The default gives none,
+and the stage then uses the bounds as before. For an object that is dirty the
+stage asks first for the areas of the last render (`clean` true), then for
+the areas of the current place (`clean` false), and adds all of them to its
+dirty areas. The object keeps one list: the call for the current place
+replaces it.
+
+`Shape` gives horizontal bands:
+
+- The lines of the bounds are divided into at most 8 bands of 8 lines, or of
+  the next power of two that needs no more than 8 bands. A band starts on a
+  line of the stage that is a multiple of its height, not on the first line
+  of the shape. The bands of the last render and of the current place then
+  cover the same lines, so the stage merges each pair into one area. With
+  bands counted from the top of the shape, a band of one render would overlap
+  two bands of the other, the stage would merge all of them, and the result
+  would be the whole box again.
+- The columns of a band are from `Rasteriser::bands`: for each edge, the part
+  of the line between its two ends that is inside the band, and for a curve
+  the part of the triangle of its two ends and its control point. A curve is
+  inside that triangle. The band is taken 1/16 pixel higher at its top and
+  bottom and 3/16 pixel wider, because the rasteriser rounds the point where
+  it cuts a curve.
+- The stage merges two areas if that adds 128 pixels or fewer
+  (`CRAFTMICRO_DIRTY_MERGE_PIXELS`), so the bands of an upright rectangle
+  become one area again, and those of a small shape too.
+- A shape with a filter gives no bands, because a filter can change a pixel
+  that the drawing leaves empty. A shape that is hidden or removed is redrawn
+  in its whole box.
+- A shape gives no bands if its box has fewer than 2,048 pixels, or fewer
+  than 8 pixels for each edge of the drawing (`Shape::BAND_MIN_PIXELS`,
+  `BAND_PIXELS_PER_EDGE`). To make the bands takes time for every edge, and
+  the bands save time for every pixel that they leave out, so for a small
+  drawing the box is faster: see the table below. The two limits are between
+  the sizes that were measured and were not tuned further. The limit per edge
+  is the larger of the two only for a drawing of more than 256 edges.
+- The fill outside the outermost edges of a line must be nothing, which is so
+  in every drawing from the importer.
+- A shape uses up to 8 of the stage's dirty areas (`CRAFTMICRO_DIRTY_AREAS`,
+  8 by default). When there are more areas than that, the stage merges the
+  two that add the fewest pixels, as before.
+
+Two more changes were needed, because each band is a separate area:
+
+- The rasteriser continues from the line before only if an area starts on
+  the line directly after the last line that it drew. Any other area starts
+  again from the first piece of the drawing. The stage now renders its dirty
+  areas in order from the top of the display down (by y, then x), so the
+  bands of one shape follow each other. The stage's merging leaves the areas
+  in another order. The gain of the order alone was not measured.
+- When the rasteriser starts below the top of the shape, it calculated the
+  points of every piece above the first line before it found that the piece
+  ends above that line. It now leaves those pieces out by the lowest of the
+  points of their edge.
+
+Cost: the columns of the bands are calculated once per render of a changed
+shape. An edge whose points are all inside one band costs comparisons only;
+any other edge is cut at the edges of each band that it reaches, with one
+division per cut (a curve as the three sides of its triangle). Each area also
+has the fixed cost of an area on the display (a window command, and
+`drawBegin` and `drawEnd` of the adapter). The time that the rasteriser needs
+for the edges of each line does not change, because the bands hold the same
+lines as the box.
+
+Bands against the box inside one firmware, without a display: the drawing
+turns once in 120 renders over the gradient background on a `NullDisplay` of
+320x170 pixels, at a fixed scale (1.0 is the size that fits the display) or
+with the scale of the example (0.3 to 1.0). A temporary switch in
+`Shape::drawnAreas` chose the box, the bands, or the bands calculated and
+then not used. Mean time of a render:
+
+| Board | Drawing and scale | Box | Bands | Pixels, box | Pixels, bands | To calculate the bands |
+|---|---|---|---|---|---|---|
+| T-Display S3 | Logo, 1.0 | 22,274 µs (44.9 fps) | 19,581 µs (51.1 fps) | 12,926 | 8,418 | 436 µs |
+| T-Display S3 | Logo, 0.3 to 1.0 | 14,244 µs (70.2 fps) | 13,224 µs (75.6 fps) | 6,354 | 4,340 | 348 µs |
+| T-Display S3 | Icon, 1.0 | 15,789 µs (63.3 fps) | 14,489 µs (69.0 fps) | 12,523 | 10,325 | 207 µs |
+| T-Display S3 | Icon, 0.3 | 3,580 µs (279.3 fps) | 3,809 µs (262.5 fps) | 1,171 | 1,171 | 213 µs |
+| Teensy 4.1 | Logo, 1.0 | 4,699 µs (212.8 fps) | 4,182 µs (239.1 fps) | 12,926 | 8,418 | 56 µs |
+| Teensy 4.1 | Logo, 0.3 to 1.0 | 2,955 µs (338.4 fps) | 2,750 µs (363.6 fps) | 6,354 | 4,340 | 48 µs |
+| Teensy 4.1 | Icon, 1.0 | 3,397 µs (294.4 fps) | 3,140 µs (318.5 fps) | 12,523 | 10,325 | 20 µs |
+| Teensy 4.1 | Icon, 0.3 | 783 µs (1,277.1 fps) | 803 µs (1,245.3 fps) | 1,171 | 1,171 | 18 µs |
+
+At scale 0.3 the icon's box has about 1,200 pixels, the stage merges the
+bands into one area again, and the render is 229 µs (6%) slower on the
+T-Display S3 with nothing gained. The limit of 2,048 pixels was added after
+this table, so a shape of that size now gives no bands. The logo at scale 0.3
+(254 edges, about 1,200 pixels) was 276 µs (4%) slower with bands before the
+limit of 8 pixels per edge, and has the time of the box with it. In its first
+form `Rasteriser::bands` cut every edge at every band; for the logo it then
+took 661 µs on the T-Display S3 and 132 µs on the Teensy 4.1, against 305 µs
+and 57 µs now (called alone, at one scale).
+
+Host benchmark (`test/benchmark`, 320x240, the same pictures as before by
+their hash):
+
+| Row | Pixels per frame, box | Pixels per frame, bands | Areas per frame | Processor time, box | Processor time, bands |
+|---|---|---|---|---|---|
+| `shape` (two icons turn over the gradient) | 17,918 | 14,529 (-19%) | 4.1 | 126 µs | 114 µs (-10%) |
+| `shapestill` (the same icons redrawn in place) | 36,616 | 27,648 (-24%) | 6.0 | 220 µs | 182 µs (-17%) |
+| `logo` (the logo turns over the gradient) | 21,005 | 13,287 (-37%) | 5.9 | 201 µs | 182 µs (-10%) |
+
+The processor time falls less than the pixels, because the host has no
+display: the time to send, which is in proportion to the pixels, is not in
+it. The times of the examples on the two boards, with a display, are in
+`MEASUREMENTS.md` ("With bands"). Mean of the renders with the display, box
+against bands: the logo 10.8 to 8.1 ms (92.8 to 122.8 fps) on the Teensy 4.1
+and 18.9 to 16.5 ms (53.0 to 60.7 fps) on the T-Display S3; the icons of
+`examples/027-shape` 12.5 to 10.9 ms (80.1 to 92.1 fps) and 17.4 to 15.9 ms
+(57.3 to 62.9 fps).
+
+Checked on the host: for the flat icon, the icon with a stroke and the logo
+at 40 angles, scales and positions (some mirrored), no pixel that the
+rasteriser draws is outside the bands of 8, 16, 32 or 64 lines; a square on
+its corner has bands at most one pixel wider than its sides; and a shape that
+turns, moves, changes size and leaves the display over 72 renders shows, after
+every render, exactly the pixels of a redraw of everything, while it sends
+less than 85% of the pixels of the boxes; a shape with a filter and a shape
+of fewer than 2,048 pixels are redrawn in their box; and the areas of a
+render reach the display in order from the top down
+(`test/graphics/Rasteriser.cpp`, `test/display/Shape.cpp`).
+
+Not done: inside a band the stage still asks the shape for every pixel and
+blends it, also where the shape is empty or opaque.
+
+## The logo (30 December 2026)
+
+Plan step 7. `resources/craftmicro-logo-320x240.svg` is the first drawing with
+many curves: the word "Craft" in a script typeface, "micro", and a small icon.
+It was converted at five simplification tolerances (`j-`, "Joining curves"
+below), each with its gradient background and without it (`x-background`).
+A timing sketch (not in the repository) ran all ten on a Teensy 4.1 and a
+T-Display S3, on a `NullDisplay` of 320x240 pixels, both built with `-O2`.
+
+Size and error, for the logo with its background. The RAM is what the
+rasteriser had allocated on the Teensy 4.1 after the logo was drawn at 24
+angles (the difference of the used heap). "Pixels changed" is the number of
+pixels of the importer's check whose coverage differs by more than 16 of 255
+from the drawing, taken from the conversion without the background, where an
+edge between black and nothing gives the largest difference.
+
+| Tolerance | Edges | Points | Flash | RAM (measured) | Largest distance | Pixels changed |
+|---|---|---|---|---|---|---|
+| `j-0` (off) | 424 | 783 | 6,676 bytes | 12,328 bytes | 0.095 pixel | 12 |
+| `j-0.05` | 311 | 563 | 4,892 bytes | 10,568 bytes | 0.095 pixel | 17 |
+| `j-0.1` | 258 | 460 | 4,056 bytes | 9,744 bytes | 0.110 pixel | 83 |
+| `j-0.2` | 216 | 379 | 3,396 bytes | 9,096 bytes | 0.203 pixel | 403 |
+| `j-0.5` | 176 | 299 | 2,756 bytes | 8,168 bytes | 0.493 pixel | 1,095 |
+
+Time, Teensy 4.1 / T-Display S3. "Transform" is `Rasteriser::transform` (the
+points and the pieces), which a shape does once per frame while it turns or
+changes size. "Still" is a render of the whole display with the logo and its
+gradient. "Turning" is the logo without its background at 0.8 of its size,
+turned by 3 degrees per render over a stage color (about 20,800 pixels per
+render).
+
+| Tolerance | Transform | Still, whole display | Turning |
+|---|---|---|---|
+| `j-0` (off) | 261 µs / 1,226 µs | 12,978 µs (77.1 fps) / 59,436 µs (16.8 fps) | 4,243 µs (235.7 fps) / 21,370 µs (46.8 fps) |
+| `j-0.05` | 193 µs / 910 µs | 12,918 µs (77.4 fps) / 58,565 µs (17.1 fps) | 4,136 µs (241.8 fps) / 20,546 µs (48.7 fps) |
+| `j-0.1` | 163 µs / 771 µs | 12,919 µs (77.4 fps) / 58,329 µs (17.1 fps) | 4,094 µs (244.3 fps) / 20,212 µs (49.5 fps) |
+| `j-0.2` | 137 µs / 657 µs | 12,893 µs (77.6 fps) / 58,106 µs (17.2 fps) | 4,067 µs (245.9 fps) / 19,960 µs (50.1 fps) |
+| `j-0.5` | 110 µs / 518 µs | 12,863 µs (77.7 fps) / 57,769 µs (17.3 fps) | 4,039 µs (247.6 fps) / 19,790 µs (50.5 fps) |
+
+What the numbers say:
+
+- The tolerance changes the time of a render very little: 0.5% to 2% for the
+  still logo and 3.5% to 5.4% for the turning logo at `j-0.1`. The time of a
+  render depends on the number of pixels and on the edges that one line
+  crosses (32 at most at every tolerance), not on the number of edges of the
+  drawing. Only the transform is in proportion to the edges.
+- The gain of joining curves is in memory: at `j-0.1`, 39% less flash and 21%
+  less RAM than without it.
+- **Chosen tolerance: 0.1 pixel.** Its largest distance from the drawing
+  (0.110 pixel) is about the same as the distance that the conversion of
+  cubic curves to quadratic curves already makes without joining (0.095
+  pixel, tolerance `t-0.05`), and enlarged pictures of the result show no
+  difference from `j-0`. At 0.2 the distance doubles and five times as many
+  pixels change, for 660 bytes less flash; at 0.5 the small circles of the
+  icon lose their shape. `j-0.05` changes almost no pixel and saves about two
+  thirds of what `j-0.1` saves. The tolerance is in pixels of the converted
+  size, so a drawing that will be shown enlarged should be converted at that
+  larger scale (`s-`). The default of the importer stays 0.
+- The importer's estimate of the RAM is too low for this drawing: 8,124 bytes
+  for `j-0.1`, where 9,744 were measured. After `shape()` and `transform()`
+  the rasteriser had 8,184 bytes, as estimated; the arrays for the segments of
+  one line then grew to 72 segments while the logo was drawn, where the
+  estimate allows for about 40 (the edges that one line crosses plus 8). A curve
+  that is nearly level gives several segments on one line.
+- On the T-Display S3 one time did not fit: the first "turning" scene of the
+  sketch took 28.9 ms where the same scene took 21.4 ms when the scenes ran
+  again in the other order (the table has the second run). The cause was not
+  found. The sketch makes a new `App` for each scene and does not free the
+  earlier ones.
+
+The logo at `j-0.1` without its background is
+`examples/resources/craftmicro_logo.h` (456 points, 254 edges of which 205 are
+curves, 3,936 bytes of flash). The host benchmark draws it over the gradient
+background of `examples/027-shape` in two rows: `logo` (0.8 of its size,
+turned by 3 degrees per frame: 203.9 µs for 21,005 pixels per frame) and
+`logostill` (its own size, the whole display redrawn: 389.9 µs).
+
+`../sdk-testing/041-logo` shows the same two shapes on a board, with the logo
+turning and changing size as the icon of the example does (one turn in 18
+seconds, 0.3 to 1.0 of the size that fits the stage). Means of 24 seconds
+(`MEASUREMENTS.md`, "The logo"):
+
+| Board | Render with the display | Composing only | Pixels per render |
+|---|---|---|---|
+| Teensy 4.1, ILI9341 320x240 | 10.8 ms (92.8 fps), longest 21.4 ms (46.6 fps) | 4.3 ms (230.8 fps), longest 7.4 ms (134.9 fps) | 11,981 |
+| T-Display S3, ST7789 320x170 | 18.9 ms (53.0 fps), longest 32.9 ms (30.4 fps) | 14.4 ms (69.3 fps), longest 23.3 ms (42.9 fps) | 6,051 |
+
+No render was longer than a frame period on either board, so both hold 30
+frames per second; the T-Display S3 has 0.5 ms left at the longest render. On
+the T-Display S3 composing is 76% of the mean render, and one pixel of a
+dirty area costs 2.4 µs to compose, where the icon over the same background
+costs 1.4 µs. The likely cause, which was not measured, is that the logo has
+more edges on each line (up to 30, in a smaller bounding box).
+
+## Quality settings (30 December 2026)
+
+Plan step 9: which settings make a render shorter at run time, by how much,
+and what the picture loses. The investigation tried four settings as a
+prototype. Decided by the author that day ("Decided" below): `Shape` has one
+setting, `Shape::antialias(Antialias)`; curves are drawn within a fixed 1/8
+pixel; the settings for the curves and for the gradient are removed. All
+times are in `MEASUREMENTS.md`, "Quality settings of a `Shape`". The
+sections "Result" to "Small features left out" describe the prototype, whose
+functions `curveTolerance`, `gradientBlock` and `antialiasAtRest` no longer
+exist, and its times are with curves within 1/32 pixel.
+
+### Result
+
+| Setting | Composing time saved | With the display (logo, mean) | What the picture loses |
+|---|---|---|---|
+| No antialiasing | 22% to 29% (T-Display S3), 27% to 35% (Teensy 4.1) | 21% (T-Display S3), 15% (Teensy 4.1) | Every edge has steps of one pixel, and they move along the edge while the shape turns. Parts thinner than a pixel break up |
+| Curves within 1/4 pixel (now 1/32) | 3% to 12%: 8% to 12% for the logo, 3% to 7% for the icon | Not measured alone | 108 to 153 pixels of a picture of 320x240 differ by more than 16 of 255, none by more than 64. Not visible in the host's pictures |
+| Radial gradient in squares of 2x2 pixels | 2% to 7% while a shape moves over it, 18% to 19% for a redraw of the whole display | Not measured alone | The borders between the color bands of the gradient have steps of 2 pixels |
+| The same in squares of 4x4 | 4% to 17%, and 40% to 43% for the whole display | Not measured | Squares of 4 pixels are visible |
+| Small separate parts left out | 1% to 4% while the drawing stays readable (host) | Not measured | Whole parts disappear (a letter, the hole in a letter) |
+
+No antialiasing is the only setting that saves a large part of the time. It
+does not change the number of pixels that are sent, so the saving with a
+display is smaller than the saving in composing: 15% on the Teensy 4.1,
+where composing is 48% of a render of the logo, and 21% on the T-Display S3,
+where it is 82% (`MEASUREMENTS.md`, "With bands").
+
+### No antialiasing
+
+`Rasteriser::antialias(false)`. A pixel then has the color that the shape has
+at the centre of the pixel. For a line, `beginLine` takes one position from
+each edge, where the edge passes the centre line of the line (`_sample`,
+which moves the edge to the bottom of the line exactly as `_trace` does, so
+both settings can be switched at any line). An edge is on the centre line
+from its top end to, but not including, its bottom end, so two pieces that
+meet on the centre line give one position if one continues the other. The
+position becomes a segment over the whole height of the line on the left side
+of the first pixel whose centre is at or right of it (`_step`). `renderSpan`
+applies such a segment to the fill table before the pixel and calculates no
+areas, so every pixel is part of a run of one fill.
+
+What it saves, per pixel that an edge passes through: the areas (`_move`
+with an area, `_compose`, which mixes the fills) and, in the stage, the blend
+onto the line, because every pixel of the shape now has alpha 255 or 0. A
+curve that is nearly level passes through many pixels of one line and now
+costs one position for the line. The time that is left is the edges
+themselves (`_nextChord`, the sort), the runs, and the stage.
+
+Checked by the tests: a pixel is inside the shape exactly if its centre is
+(polygons and a round shape), no pixel of the flat icon is a mix of fills,
+the picture differs from the antialiased one only at pixels beside an edge,
+any part of a line and a sweep from any line give the same pixels, and (host
+program) a partial redraw ends with the picture of a full redraw.
+
+The method has no level between the two. With supersampling (the Flash
+player: 1, 4 or 16 samples per pixel) the cost follows the number of samples.
+Here the cost of antialiasing is one fixed amount of work for each pixel that
+an edge passes through, and a cheaper approximation of the area was not
+found.
+
+### No antialiasing only while the shape moves
+
+`Shape::antialias(Antialias::atRest)` (in the prototype:
+`antialiasAtRest(true)`). `Shape::transform` runs in every render and
+already compares the matrix with the one of the last render. With the
+setting, a render in which the matrix or the whole pixels of the position
+changed draws without antialiasing; the first render in which nothing changed
+turns antialiasing on and marks the shape dirty, so it is drawn once more.
+After that the stage draws nothing until the shape moves again.
+
+- While the shape moves, the time is that of no antialiasing (table "With the
+  display", setting 3 against 2).
+- The render after a stop sends every pixel of the shape again and takes the
+  time of a render at full quality. It is one render in which nothing moves.
+  If the longest render matters (to hold a frame rate), this setting only
+  helps while the shape moves; on the T-Display S3 the render after the stop
+  is the longest render of the logo in this setting (21.6 ms against 25.8 ms
+  at full quality, where the longest render also redraws the old place).
+- `DisplayObject::rotation` and the other setters mark an object dirty also
+  if the value is the same. A sketch that sets the same rotation in every
+  frame keeps a shape at rest dirty: it is then drawn with antialiasing in
+  every frame, as it is without the setting.
+
+### Curves
+
+A curve is drawn as chords that are within 1/32 pixel of it. A larger
+distance needs fewer chords: `Rasteriser::curveTolerance(units)`, in 1/32
+pixel. Each chord costs a 64-bit division when it first crosses the bottom of
+a line, and a segment in every line it ends in.
+
+| Tolerance | Host: the two rows of the logo | Host: the five rows of the icon | Boards, composing: logo | Boards, composing: icon | Largest difference of a color channel (of 255), in pictures of 320x240 | Pixels that differ by more than 16 |
+|---|---|---|---|---|---|---|
+| 1/16 pixel | Not measured | Not measured | 95% to 96% | 97% to 99% | Not measured | Not measured |
+| 1/8 pixel | 91% and 97% | 98% to 102% | 91% to 94% | 95% to 98% | 24 to 32 | 2 to 13 |
+| 1/4 pixel | 88% and 96% | 96% to 101% | 88% to 92% | 93% to 97% | 52 to 64 | 108 to 153 |
+| 1/2 pixel | 85% and 95% | 95% to 98% | 87% to 90% | 93% to 97% | 108 to 120 | 312 to 522 |
+
+The times of the host vary by about 2% between runs, so the icon's rows show
+no certain saving there. Most of the saving is reached at 1/4 pixel. The logo
+gains the most, because more of its edges are curves. This is a small saving
+for a setting. At 1/8 pixel 2 to 13 pixels of a picture differ by more than
+16 of 255, so the fixed distance of 1/32 pixel is closer than it needs to
+be. In the picture of the logo at its own size, 1,298 pixels differ: 1,253
+of them by one step of RGB565 (4 or 8 of 255), 43 by 12 or 16, and 2 by 24.
+A fixed 1/8 pixel, with no setting, would save 6% to 9% of the composing
+time of the logo and 2% to 5% of the icon's on both boards. With the display
+the mean render of the logo is 3.0% shorter on the Teensy 4.1 (8,365 to
+8,110 µs, 119.5 to 123.3 fps) and 5.7% shorter on the T-Display S3 (16,771
+to 15,814 µs, 59.6 to 63.2 fps). Not changed.
+
+### Gradients
+
+A radial gradient takes one square root for each pixel
+(`gradientSpanRadial`). `Rasteriser::gradientBlock(shift)` gives every square
+of `1 << shift` pixels the color at the centre of the square
+(`gradientSpanRadialBlocks` in `graphics/GradientTable.h`; the squares start
+at multiples of their size, so a partial redraw gives the same pixels). A
+redraw of the whole background of the example (54,400 pixels) takes 30.2 ms
+on the T-Display S3, 24.4 ms in squares of 2x2 and 18.3 ms in squares of
+4x4, so about half of the time of a gradient pixel is the calculation of
+its color. While a shape moves over the gradient the saving is 2% to 7% for
+2x2, because only the dirty areas are redrawn.
+
+The same time may be saved without a change of the picture: the squared
+distance of the pixels of a line is a quadratic in the pixel number, which
+whole-number forward differences give exactly, with two additions for each
+pixel in place of four multiplications in floating point. That is an
+optimisation and not a quality setting, and was not tried.
+
+### Small features left out
+
+The data has no outlines, only edges with a fill on each side, so the only
+thing that can be left out without a wrong fill is a separate part: edges
+that share no point with the rest. A part inside another part is smaller
+than it, so leaving out all parts under a size keeps the fills right. The
+logo has 13 parts (one of 149 edges, 12 of 4 to 23 edges), the icons 3 or 4.
+
+Measured on the host with a copy of the logo's data without the parts whose
+longer side is under a limit:
+
+| Scale | Limit | Edges left out (of 254) | Time |
+|---|---|---|---|
+| 0.19 | 1 pixel | 5 | 98% to 99% |
+| 0.19 | 2 pixels | 13 | 96% to 99% |
+| 0.19 | 4 pixels | 56 | 83% to 88% |
+| 0.30 | 2 pixels | 13 | 96% to 97% |
+| 0.30 | 4 pixels | 20 | 94% to 96% |
+
+The ranges are of four runs. The first run is left out of the first two
+rows: it gave 101% and 110% there, which is variation of the host, because
+fewer edges cannot take longer. At a scale of 0.63 only the smallest part (5 edges) is under 4 pixels and none is under
+2, so almost nothing is left out where a render is longest. With a limit of
+1 or 2 pixels the saving is 1% to 4%. With 4 pixels the letters of "micro"
+disappear one by one and the hole of the "o" fills in. To do this at run time the importer would have to
+sort the edges of a layer by the size of their part and store the sizes.
+Not worth the change for these drawings.
+
+### Decided (30 December 2026)
+
+- **One setting, on `Shape`:** `Shape::antialias(Antialias)`, with
+  `Antialias::always` (the default), `Antialias::none` and
+  `Antialias::atRest` (no antialiasing in a render in which the drawing
+  moved, and one more render with antialiasing when it has stopped). An enum
+  and not two switches, because the two switches of the prototype depended
+  on each other. `Rasteriser::antialias(bool)` stays as it was in the
+  prototype: the rasteriser does not know whether a shape moves. A change of
+  the setting marks the shape dirty only if its pixels change.
+- **Curves within a fixed 1/8 pixel**, with no setting. With the display the
+  mean render of the logo is 3.0% shorter on the Teensy 4.1 and 5.7% shorter
+  on the T-Display S3. In the picture of the logo at its own size, 1,298
+  pixels differ from the picture with 1/32 pixel, 1,253 of them by one step
+  of RGB565. The tests that compare with the importer's pictures now allow a
+  largest difference of 44 of 255 (measured 23 to 39; before 13 to 16), and
+  the test of a round shape allows an area 1% smaller (measured 0.6%).
+- **Removed:** `curveTolerance`, `gradientBlock`
+  (`gradientSpanRadialBlocks`) and `antialiasAtRest`.
+- **Not done:** small parts are not left out.
+
+Times with the display after these changes (`../sdk-testing/041-logo`,
+environments `teensy41-quality` and `t-display-s3-quality`, which show the
+three settings in turn; the number of white squares in the corner is the
+number of the setting). The logo, mean and longest of the renders that draw:
+
+| Board | `Antialias::always` | `Antialias::none` | `Antialias::atRest` |
+|---|---|---|---|
+| Teensy 4.1, ILI9341 320x240 | 8,077 µs (123.8 fps), longest 14,455 µs (69.2 fps) | 7,016 µs (142.5 fps), longest 12,892 µs (77.6 fps) | 7,033 µs (142.2 fps), longest 12,893 µs (77.6 fps) |
+| T-Display S3, ST7789 320x170 | 15,849 µs (63.1 fps), longest 24,514 µs (40.8 fps) | 12,940 µs (77.3 fps), longest 20,030 µs (49.9 fps) | 12,978 µs (77.1 fps), longest 20,557 µs (48.6 fps) |
+
+Host benchmark with curves within 1/8 pixel (the pictures of the rows with a
+`Shape` change): `shape` 114.6 to 110.0 µs, `shapestill` 184.7 to 179.5 µs,
+`logo` 173.8 to 159.0 µs, `logostill` 397.6 to 381.4 µs.
+
+Not done, and not decided:
+
+- A default for all shapes in `Common.h`, for a slower processor.
+- The radial gradient calculated with whole numbers ("Gradients" above).
+- The setters of `DisplayObject` mark an object dirty also if the value is
+  the same, which keeps a shape with `Antialias::atRest` antialiased and
+  redrawn in every frame if a sketch sets the same value in every frame.
 
 ## Importer
 
@@ -460,13 +1014,18 @@ Order of work:
   `fill-opacity` and `opacity`. A value set on a group or on the root element
   applies to the elements inside it. With no fill, an element is black.
 - Colors as `#rgb`, `#rrggbb`, `rgb(r,g,b)` and the color names of SVG.
-- Second file onward: `<linearGradient>` and `<radialGradient>` with their
-  stops and `gradientTransform`.
+- `<linearGradient>` and `<radialGradient>` as a fill (`fill:url(#id)`), with
+  their stops (`offset`, `stop-color`, `stop-opacity`, as attributes or in
+  `style`), `gradientUnits`, `gradientTransform`, and a reference to another
+  gradient (`href`) for the values that one does not set.
+- `stroke` (a color or a gradient), `stroke-width`, `stroke-linecap`,
+  `stroke-linejoin`, `stroke-miterlimit`, `stroke-opacity` and `paint-order`,
+  and `<line>` (see "Strokes").
 - It stops with a message for anything it cannot convert: an embedded image,
-  text that is not curves, a stroke, a clip path, a mask, a filter, a `<style>`
-  element, `<use>`. An element with a gradient fill stops it only if no option
-  leaves that element out, so the icon and the logo can be converted now
-  without their background.
+  text that is not curves, a dashed stroke, a stroke with
+  `vector-effect: non-scaling-stroke`, a clip path, a mask, a filter, a
+  `<style>` element, `<use>`, a pattern fill, a gradient with a `spreadMethod`
+  other than pad, and a radial gradient whose focal point is not its centre.
 
 ### Steps
 
@@ -571,9 +1130,11 @@ measured.
 
 | Drawing | Edges | Points | Flash | RAM (calculated) | Largest pixel difference | Largest distance |
 | --- | --- | --- | --- | --- | --- | --- |
-| Flat icon | 73 (24 lines, 49 curves) | 119 | 1140 bytes | 2756 bytes | 13 of 255 | 0.046 pixel |
-| Icon, `x-background` | 69 | 115 | 1084 bytes | 2548 bytes | 13 of 255 | 0.046 pixel |
-| Logo, `x-background` | 420 (58 lines, 362 curves) | 779 | 6548 bytes | 9444 bytes | 25 of 255 | 0.095 pixel |
+| Flat icon | 73 (24 lines, 49 curves) | 119 | 1148 bytes | 2756 bytes | 13 of 255 | 0.046 pixel |
+| Icon, `x-background` | 69 | 115 | 1092 bytes | 2548 bytes | 13 of 255 | 0.046 pixel |
+| Icon with its gradient | 73 (24 lines, 49 curves) | 119 | 1212 bytes | 3812 bytes | 13 of 255 | 0.046 pixel |
+| Logo, `x-background` | 420 (58 lines, 362 curves) | 779 | 6556 bytes | 9444 bytes | 25 of 255 | 0.095 pixel |
+| Logo with its gradient | 424 (62 lines, 362 curves) | 783 | 6676 bytes | 10708 bytes | 16 of 255 | 0.095 pixel |
 
 The flat icon takes about 0.15 s and the logo about 0.35 s. The flat icon has 78
 pieces after step 2, 90 after 12 cuts, 77 after step 6 and 73 after step 7.
@@ -660,8 +1221,97 @@ a circle of radius 1 at (0, 0). The matrix makes the rings ellipses when the
 SVG has them so. When the matrix of the display object changes, the shape
 combines the two matrices once. Along a run, the position in the gradient then
 changes by a constant amount per pixel. A radial gradient needs one square root
-per pixel, as the existing `RadialGradient` does. The colors come from a table
-of 256 entries (1 KB of RAM per gradient), as in the existing gradients.
+per pixel. The colors come from a table of 256 entries (1 KB of RAM per
+gradient), as in the existing gradients.
+
+In the importer (written on 30 December 2026):
+
+- The matrix of a gradient is the inverse of: the matrix of the element,
+  multiplied by `gradientTransform`, multiplied by the position of the
+  gradient (`cx`, `cy`, `r`, or `x1`, `y1`, `x2`, `y2`), and for
+  `objectBoundingBox` units by the bounding box of the element.
+- The fill of an area of the result is still one fill: the elements that
+  cover the area, drawn over each other. If a gradient shows there, the result
+  is a gradient with the same matrix whose stops are each mixed with what is
+  over and under them. That is exact where the opacity of the stops is equal.
+  The script stops with a message for the two cases where the result is not a
+  gradient: a partly transparent element over a gradient whose stops differ in
+  opacity (or such a gradient over other elements), and a partly transparent
+  gradient over another gradient.
+- A gradient whose stops all have one color becomes a solid fill.
+- The preview and the reference pictures give a gradient one color per pixel,
+  its color at the centre of the pixel, as the rasteriser does.
+- Checked against another program: the preview of the icon with its gradient
+  differs from the picture that macOS Quick Look draws of the SVG by 1 of 255
+  at most in 75,800 of the 76,800 pixels; the others are at the edges of the
+  icon.
+
+### Strokes (30 December 2026)
+
+The data and the rasteriser have no strokes. The importer makes the outline
+of each stroke and adds it to the list of elements as one more filled element
+with the rule "nonzero", directly after the fill of its own element (before
+it, if `paint-order` puts the stroke first). The steps after reading (cut at
+every crossing, find the fill on each side, remove what is hidden) then treat
+it like any other element. Where a stroke lies over the fill of its own
+element or over itself, only the visible edges are written.
+
+The outline is made in the coordinates of the element, before its
+`transform`, because the width of a stroke is a length in those coordinates:
+a transform that scales the two axes differently makes the stroke wider along
+one axis.
+
+- **Sides.** The line at half the width from each segment. For a straight
+  segment it is a line. For a curve it is n quadratic curves, one per equal
+  part of the parameter, with the smallest n for which no part is further
+  than half the tolerance (`t-`) from the exact line. The control point of a
+  part is where the directions at its two ends meet.
+- **Joins.** On the outside of a corner: a miter (if its length divided by
+  the width is at most `stroke-miterlimit`, otherwise a bevel), a round join
+  (an arc) or a bevel. On the inside of a corner the outline goes to the
+  corner point of the path and out again. That line lies inside the stroke
+  and is removed by the later steps.
+- **Caps.** Butt, round or square, at both ends of a path that is not closed.
+  A path that returns to its start without the command `Z` is not closed and
+  has two caps there, as in SVG.
+- **Outlines.** A path that is not closed gives one outline (one side, the
+  cap, the other side back, the cap). A closed path gives two outlines that
+  run in opposite directions, so the area inside the inner one is not filled.
+- A gradient as the stroke is placed by the outline of the element, not by
+  the outline of the stroke, as in SVG.
+
+Limits:
+
+- The width of a stroke scales with the shape. A stroke that keeps its width
+  (`vector-effect: non-scaling-stroke`) and a dashed stroke stop the script.
+- A path without length draws nothing. SVG draws a dot there for a round or a
+  square cap.
+- `stroke-linejoin` values other than miter, round and bevel stop the script.
+
+Checked on 30 December 2026 against the pictures that macOS draws of the same
+SVG files (Quick Look, at four times the size and reduced), because the
+importer's own check compares the result with the outlines that the importer
+made:
+
+| Drawing | Largest difference of a pixel |
+|---|---|
+| `craftmicro-icon-stroke.svg` | 11 of 255 |
+| `craftmicro-icon.svg`, which has no stroke, for comparison | 11 of 255 |
+| A test drawing with every cap and join, closed and open paths, a tight curve, a curve that crosses itself, a transform that scales the axes differently, `stroke-opacity`, `paint-order` and a gradient stroke | 16 of 255 |
+| A test drawing with sharp corners at four miter limits, repeated points and a path that turns back on itself | 13 of 255 |
+
+The test drawings are not in the repository.
+
+`examples/resources/craftmicro_icon_stroke.h` is the flat icon with its
+surround as one stroked path (width 11.8, butt caps), without its background:
+
+| Drawing | Points | Edges | Flash |
+|---|---|---|---|
+| Surround as a filled area (`craftmicro_icon_flat.h`) | 115 | 69 | 1092 bytes |
+| Surround as a stroke (`craftmicro_icon_stroke.h`) | 120 | 72 | 1136 bytes |
+
+The stroke of that drawing does not close at the lower left corner, so the
+two pictures differ there.
 
 ### Not stored
 
@@ -741,16 +1391,40 @@ The importer and the rasteriser are built side by side, one SVG file at a time.
    by `../sdk-testing/040-shape`, three rows in the host benchmark, and times
    from a Teensy 4.1 and a T-Display S3 (see "Example and measurements").
 6. Gradient fills in the importer, the data and the rasteriser, with the
-   existing `Gradient` classes where they fit. Tested on the icon.
+   existing `Gradient` classes where they fit. Tested on the icon. Done on
+   30 December 2026 (see "Gradients as written"). The gradient classes of the
+   display module draw into a `Box` and stay as they are; the shared part is
+   `graphics/GradientTable.h`, which the rasteriser, the new
+   `EllipticalGradient` and `RadialGradient` use.
 7. The logo. Measure points, edges, memory and frame time, and choose the
-   simplification tolerance.
-8. Later, each separate:
-   - a builder that makes shapes in code;
-   - animation: points moved by code, then keyframes;
-   - a winding rule for a layer with one fill;
-   - strokes converted to fills, in the importer;
-   - cubic curves in the rasteriser, if quadratic curves need too many points;
-   - the stage skips the empty parts of a shape's bounding box.
+   simplification tolerance. Done on 30 December 2026 (see "The logo"): the
+   tolerance is 0.1 pixel (`j-0.1`).
+8. Later, each separate. Both items that stayed in this list are done:
+   - strokes converted to fills, in the importer. Done on 30 December 2026
+     (see "Strokes");
+   - the stage skips the empty parts of a shape's bounding box. Done on 30
+     December 2026 (see "Bands").
+
+   Four items were in this list until 30 December 2026 and are now issues on
+   the project board, https://github.com/orgs/craftmicro/projects/1. In
+   "Planned": a builder that makes shapes in code (#145), and animation, first
+   points moved by code and then keyframes (#146). In "Backlog": a winding
+   rule for a layer with one fill (#147), which the builder and animation
+   need, and cubic curves in the rasteriser, if quadratic curves need too many
+   points (#148).
+9. Investigate quality settings that reduce the time of a render at run time,
+   as the quality setting of the Flash player did. A shape drawn at a lower
+   quality has less antialiasing or none, or its smaller features are not
+   drawn. Two uses:
+   - the quality is lower all the time, for a slower processor;
+   - the quality of a moving object is lower while it moves and is raised
+     again when it is at rest.
+
+   Done on 30 December 2026 (see "Quality settings"): `Shape::antialias`,
+   and curves within a fixed 1/8 pixel.
+10. Investigate a faster conversion to RGB565. `to565` takes 11 instructions
+    and 16.7 cycles per pixel on the ESP32-S3, and 10 instructions and 7.1
+    cycles on the Teensy 4.1 (`MEASUREMENTS.md`, "Loops").
 
 ## Open questions
 

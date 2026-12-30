@@ -11,6 +11,7 @@
 // Gradients
 #include "display/LinearGradient.h"
 #include "display/RadialGradient.h"
+#include "display/EllipticalGradient.h"
 #include "display/ConicalGradient.h"
 // Filters
 #include "display/filters/TintFilter.h"
@@ -104,6 +105,16 @@ namespace craft {
          * @param area The area in stage pixels. Can extend past the display
          */
         void _addDirty(ClipRect* area);
+
+        /**
+         * @brief Add the areas that an object draws on to the dirty areas
+         *
+         * Adds the areas that the object gives (DisplayObject::drawnAreas). If it gives
+         * none, adds its bounds.
+         * @param object The object
+         * @param clean  true for where the object was drawn last, false for where it is now
+         */
+        void _addDirtyAreas(DisplayObject* object, bool clean);
 
         /**
          * Increments as the display list is traversed. Used to calculate

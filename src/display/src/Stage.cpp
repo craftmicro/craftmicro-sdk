@@ -61,6 +61,18 @@ namespace craft {
                 _line = new color8888[_lineCapacity];
                 _span = new color8888[_lineCapacity];
             }
+            // Order the areas from the top of the display down. An object that is in several
+            // areas below each other (the bands of a Shape) is then drawn line after line,
+            // which a Shape does faster than a start at a line in its middle
+            for (uint8_t i = 1; i < _dirtyCount; i++) {
+                ClipRect area(&_dirtyAreas[i]);
+                uint8_t j = i;
+                while (j > 0 && ((_dirtyAreas[j - 1].y > area.y) || (_dirtyAreas[j - 1].y == area.y && _dirtyAreas[j - 1].x > area.x))) {
+                    _dirtyAreas[j].set(&_dirtyAreas[j - 1]);
+                    j--;
+                }
+                _dirtyAreas[j].set(&area);
+            }
             // Render each dirty area
             for (uint8_t i = 0; i < _dirtyCount; i++) {
                 renderBounds->set(&_dirtyAreas[i]);
@@ -362,6 +374,13 @@ namespace craft {
         _dirtyAreas[_dirtyCount++].set(&n);
     }
 
+    void Stage::_addDirtyAreas(DisplayObject* object, bool clean) {
+        ClipRect areas[CRAFTMICRO_DIRTY_AREAS];
+        uint8_t count = object->drawnAreas(areas, CRAFTMICRO_DIRTY_AREAS, clean);
+        if (!count) _addDirty(clean ? object->cleanBounds : object->globalBounds);
+        for (uint8_t i = 0; i < count; i++) _addDirty(&areas[i]);
+    }
+
     void Stage::_traverse(Display* display, DisplayObject* child, bool forceDirty, Matrix* t, bool isMask, bool hidden) {
         // Step all children
         while (child) {
@@ -414,7 +433,7 @@ namespace craft {
 
             // If child is dirty, include it's old position
             else if (child->isDirty() && !child->cleanBounds->isEmpty()) {
-                _addDirty(child->cleanBounds);
+                _addDirtyAreas(child, true);
                 child->cleanBounds->clear();
             }
 
@@ -433,7 +452,7 @@ namespace craft {
                 _displayList->insertByPosition(child);
 
                 // Add current position to screen dirty area
-                if (child->isDirty() && !partlyDirty) _addDirty(child->globalBounds);
+                if (child->isDirty() && !partlyDirty) _addDirtyAreas(child, false);
                 child->cleanBounds->set(child->globalBounds);
             }
 

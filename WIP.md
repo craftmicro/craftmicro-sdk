@@ -11,22 +11,46 @@ Frame times measured on boards are not kept here: they are in
 ## 30 December 2026: vector rasteriser
 
 The design and plan for a vector rasteriser are in `RASTERISER.md`, and the
-design is still being discussed. Steps 1 to 5 of its plan are done:
+design is still being discussed. Steps 1 to 7 of its plan are done:
 
 - The importer `extras/scripts/vector/svg_to_h.py` converts the solid fills
-  of an SVG drawing to a header with a `craft::ShapeData` (measured results
-  are in `RASTERISER.md`).
+  and the linear and radial gradients of an SVG drawing to a header with a
+  `craft::ShapeData` (measured results are in `RASTERISER.md`).
 - `data/ShapeData.h` and `graphics/Rasteriser.h`: the rasteriser draws lines,
-  quadratic curves, solid fills and layers, one line at a time, with host
-  tests in `test/graphics/Rasteriser.cpp`.
+  quadratic curves, solid fills, gradients and layers, one line at a time,
+  with host tests in `test/graphics/Rasteriser.cpp`.
+- Gradient fills (step 6): `examples/resources/craftmicro_icon.h` is the icon
+  with its background, a radial gradient with rings that are ellipses. The
+  tests compare it with pictures that the importer draws. `RASTERISER.md`
+  ("Gradients as written") has what the code does, and `MEASUREMENTS.md`
+  ("Gradients") the times on both boards.
+- `examples/027-shape` draws its icons over a rectangle with that gradient
+  (`examples/resources/craftmicro_background.h`). It was uploaded to the
+  Teensy 4.1 and the T-Display S3; the picture was checked on the host, and
+  the picture on the two displays was not looked at when the times were
+  taken. On the T-Display S3, 22 of 717 renders took up to 34.4 ms while the
+  icon was near its largest size. With the bands (below) the longest render
+  is 29.6 ms (33.7 fps), so the example holds 30 frames per second again.
+- `EllipticalGradient` (`display/EllipticalGradient.h`): a gradient for a
+  `Box` with rings that are ellipses at any angle. `examples/006-gradient`
+  shows it as a fourth gradient; that example was not compiled for a board
+  (`../sdk-testing/006-gradient` has an older sketch that does not compile).
 - `display/Shape.h`: the display object, with host tests in
   `test/display/Shape.cpp`. It replaces the earlier `Shape`, which nothing
   used.
 - `examples/027-shape` (the icon turns and changes size), built by
-  `../sdk-testing/040-shape`. It runs on a Teensy 4.1 and a T-Display S3 at
-  30 frames per second (times in `MEASUREMENTS.md`). The render times come
-  from serial, and the picture on the two displays was not looked at when
-  they were taken. It compiles for the Teensy 3.6.
+  `../sdk-testing/040-shape`. It runs on a Teensy 4.1 and a T-Display S3
+  (times in `MEASUREMENTS.md`). The render times come from serial, and the
+  picture on the two displays was not looked at when they were taken. It
+  compiles for the Teensy 3.6.
+- The logo (step 7): converted at five simplification tolerances and
+  measured on both boards (`RASTERISER.md`, "The logo"). The tolerance
+  chosen is 0.1 pixel. `examples/resources/craftmicro_logo.h` is the logo at
+  that tolerance without its background; the host benchmark has two rows
+  for it, and `../sdk-testing/041-logo` shows it turning over the gradient
+  background on a Teensy 4.1 and a T-Display S3 (both hold 30 frames per
+  second; the picture on the displays was not looked at when the times were
+  taken). No example of the SDK shows the logo.
 - The host benchmark (`test/benchmark`) renders the scene of the example as
   three more rows. `RASTERISER.md` ("Example and measurements") has the
   numbers.
@@ -34,7 +58,7 @@ design is still being discussed. Steps 1 to 5 of its plan are done:
 Not done:
 
 - Composing (the rasteriser and the stage together) was measured apart from
-  sending on both boards, with `extras/adapters/display/Discard_display.h`.
+  sending on both boards, with `extras/adapters/display/Null_display.h`.
   A profiling sketch (not in the repository) measured the parts for the
   unchanged icon: `renderSpan` 49%, `beginLine` 14% and the stage 37% on the
   T-Display S3.
@@ -44,19 +68,39 @@ Not done:
   about twice the clock cycles per instruction), not a fault or a setting:
   `MEASUREMENTS.md`, "Composing compared". Nothing was changed to make it
   faster.
-- Most of a frame on the Teensy 4.1 is sending the pixels of the box around
-  the icon. The stage has no way yet to skip the empty parts of that box.
-- The stage asks a shape for every pixel of its bounding box and blends it,
-  also where the shape is empty or opaque.
+- A shape that changes is redrawn in up to 8 bands that follow its outline,
+  not in its whole box (step 8 of the plan; `RASTERISER.md`, "Bands"). Inside
+  a band the stage still asks the shape for every pixel and blends it, also
+  where the shape is empty or opaque.
 - The arrays for the segments of one line grow while the first frames are
   drawn if a drawing has many curves that are nearly level (the logo). The
-  importer could store the number that is needed.
+  importer could store the number that is needed. For the same reason the
+  importer's estimate of the RAM is too low for the logo (8,124 bytes, and
+  9,744 were measured).
 - `docs/` has not been generated again for the new and changed headers.
 - The importer has no automated tests of its own. It was tested with drawings
   in a temporary folder; `RASTERISER.md` lists what they covered. The tests of
   the rasteriser and of `Shape` compare with pictures that the importer draws.
-- Gradient fills (plan step 6) are refused. `x-background` leaves out the
-  gradient background of the icon and the logo.
+- The gradient of `examples/027-shape` shows as bands on an RGB565 display,
+  because its colors differ by few steps of RGB565. The SDK does not dither.
+- A `Shape` is never opaque for the stage, so the background rectangle of
+  `examples/027-shape` is blended onto the line and not written directly.
+- `LinearGradient` does not use the run of `graphics/GradientTable.h`, which
+  takes a third of its time per pixel on the T-Display S3.
+- The importer converts strokes to filled areas (step 8 of the plan,
+  `RASTERISER.md`, "Strokes"). `examples/resources/craftmicro_icon_stroke.h`
+  is the icon with its surround as one stroked path of width 11.8 with butt
+  caps. Not converted: dashes, a stroke that keeps its width when the drawing
+  is scaled, and the dot that SVG draws for a path without length.
+- Step 9 of the plan (quality settings that reduce the time of a render) is
+  done: `RASTERISER.md`, "Quality settings". `Shape::antialias` takes
+  `Antialias::always`, `none` or `atRest`; drawing without antialiasing saves
+  22% to 35% of the composing time. Curves are drawn within 1/8 pixel, not
+  1/32. Not written: a default in `Common.h` for all shapes.
+- The setters of `DisplayObject` (`rotation`, `scale` and others) mark the
+  object dirty also if the value does not change, so a sketch that sets the
+  same value in every frame has the object redrawn in every frame.
+- Step 10 (a faster conversion to RGB565) is not started.
 
 ## 25 December 2026
 

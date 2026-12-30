@@ -22,8 +22,12 @@ using namespace craft;
  * The drawing is the Craft Micro icon. It was drawn in a vector drawing
  * program and exported as an SVG file, and extras/scripts/vector/svg_to_h.py
  * converted it to resources/craftmicro_icon_flat.h: 115 points and 69 edges
- * (20 lines and 49 curves) in 1084 bytes of flash. The README in
+ * (20 lines and 49 curves) in 1092 bytes of flash. The README in
  * resources/craftmicro_icon has the command.
+ *
+ * Behind the icon is a second Shape, resources/craftmicro_background.h: one
+ * rectangle whose fill is a radial gradient (176 bytes of flash, and about
+ * 2 KB of RAM for the table of colors of the gradient while it is displayed).
  *
  * ShapeScene.h builds the scene and moves the icon.
  */

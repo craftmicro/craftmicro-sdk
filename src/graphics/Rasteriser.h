@@ -4,6 +4,7 @@
 #include "data/ShapeData.h"
 #include "geom/Matrix.h"
 #include "graphics/Color8888.h"
+#include "graphics/GradientTable.h"
 
 namespace craft {
 
@@ -26,10 +27,15 @@ namespace craft {
      *
      * A quadratic curve is drawn as a row of short straight lines (chords). Their
      * number comes from the size of the curve after the matrix, so that no chord is
-     * further than about 1/32 pixel from the curve.
+     * further than about 1/8 pixel from the curve.
      *
-     * Memory: 4 bytes per point, 4 bytes per edge (8 for a curve), and about 90 bytes
-     * for every edge that one line of the display crosses.
+     * A fill is one color, a linear gradient or a radial gradient. A gradient has one
+     * color per pixel: its color at the centre of the pixel. The colors are read from a
+     * table of 256 colors that is calculated from the stops when the shape is set.
+     *
+     * Memory: 4 bytes per point, 4 bytes per edge (8 for a curve), about 90 bytes
+     * for every edge that one line of the display crosses, and 1056 bytes for every
+     * gradient.
      */
     class Rasteriser {
     public:
@@ -137,6 +143,38 @@ namespace craft {
          *              alpha. A pixel outside the shape has the value 0
          */
         void renderSpan(int16_t x, int16_t count, color8888* out);
+
+        /**
+         * @brief The columns that the shape can draw on, for rows of lines
+         *
+         * The lines from y on are divided into bands of the same number of lines. For
+         * each band this gives the first and the last column that an edge reaches on any
+         * line of the band. The shape draws nothing outside those columns, if the fill
+         * outside the outermost edges is nothing (as in every drawing from the importer).
+         * The values are from the points of the last call of transform.
+         * @param y      The y coordinate of the first line of the first band
+         * @param shift  Each band has 1 << shift lines (3 for 8 lines). At most 10
+         * @param count  The number of bands
+         * @param left   (out) The first column of each band
+         * @param right  (out) The last column of each band. Less than the first column if no edge is in the band
+         */
+        void bands(int16_t y, uint8_t shift, uint8_t count, int16_t* left, int16_t* right);
+
+        /**
+         * @brief Draw with or without antialiasing
+         *
+         * Without antialiasing every pixel has the color that the shape has at the centre
+         * of the pixel, and no pixel is a mix of fills. The rasteriser then takes one
+         * position from each edge for a line, and calculates no areas.
+         * @param on false to draw without antialiasing
+         */
+        void antialias(bool on) { _antialias = on; _hasLine = false; }
+
+        /**
+         * @brief Whether the shape is drawn with antialiasing
+         * @return false if it is drawn without
+         */
+        bool antialias() { return _antialias; }
 
         /**
          * @brief The number of edges that continue below the line that beginLine prepared
@@ -334,6 +372,45 @@ namespace craft {
         };
 
         /**
+         * @brief Where a gradient lies on the display
+         */
+        struct GradientState {
+            /**
+             * The matrix from the centre of a pixel of the display to a position in the
+             * gradient (see ShapeGradientData): the change of x per pixel to the right
+             */
+            float_t a;
+            /**
+             * The change of y per pixel to the right
+             */
+            float_t b;
+            /**
+             * The change of x per line down
+             */
+            float_t c;
+            /**
+             * The change of y per line down
+             */
+            float_t d;
+            /**
+             * X of the position in the gradient of the display's position (0, 0)
+             */
+            float_t tx;
+            /**
+             * Y of the position in the gradient of the display's position (0, 0)
+             */
+            float_t ty;
+            /**
+             * X of the position in the gradient of the centre of pixel 0 of the current line
+             */
+            float_t lineX;
+            /**
+             * Y of the position in the gradient of the centre of pixel 0 of the current line
+             */
+            float_t lineY;
+        };
+
+        /**
          * @brief How much of one fill of one layer is present, while renderSpan runs
          */
         struct TableEntry {
@@ -400,6 +477,25 @@ namespace craft {
         bool _trace(ActiveEdge& a, int32_t lineBottom);
 
         /**
+         * Move an edge down to the bottom of a line, as _trace does, and add the one
+         * position where it passes the centre line of the line, if it does. Used
+         * without antialiasing
+         * @param a The edge
+         * @param lineBottom The bottom of the line, in 1/256 of a line
+         * @return false if the edge ends in the line
+         */
+        bool _sample(ActiveEdge& a, int32_t lineBottom);
+
+        /**
+         * Add a change of fill at a position on the centre line of a line: a segment
+         * over the whole height of the line, on the left side of the first pixel whose
+         * centre is at or right of the position
+         * @param a The edge
+         * @param x The position, in 1/65536 of a pixel
+         */
+        void _step(const ActiveEdge& a, int32_t x);
+
+        /**
          * @brief Add a segment for a part of an active edge
          * @param a The active edge
          * @param x0 X of one end as 16.16 fixed point
@@ -462,19 +558,59 @@ namespace craft {
         uint16_t _heightAt(const Segment& s, int32_t x);
 
         /**
-         * @brief The color of a run of pixels between edges, from the heights in the table
-         * @return The color as ARGB
+         * @brief The fill of a run of pixels between edges, from the heights in the table
+         * @return The index of the fill if one fill alone gives the color of the run
+         *         (0 if nothing is drawn there), or -1 if the color is a mix of fills,
+         *         which _compose calculates
          */
-        color8888 _runColor();
+        int16_t _runFill();
+
+        /**
+         * @brief Whether a fill of the table is a gradient, so that the color that
+         * _compose returns depends on the pixel
+         * @return true if a fill with height in the table is a gradient
+         */
+        bool _tableHasGradient();
 
         /**
          * @brief The color of a pixel from the areas (cover) in the table
          *
          * Mixes the fills of each layer by their area, and draws each layer over the
          * layers below it.
+         * @param px The column of the pixel, which sets the color of a gradient
          * @return The color as ARGB
          */
-        color8888 _compose();
+        color8888 _compose(int32_t px);
+
+        /**
+         * @brief The color of a fill at a pixel of the current line
+         * @param fill The index of the fill. Not 0
+         * @param px The column of the pixel
+         * @return The color as ARGB
+         */
+        color8888 _fillColor(uint8_t fill, int32_t px);
+
+        /**
+         * @brief Write a run of pixels of one fill on the current line
+         * @param fill The index of the fill, or 0 for nothing
+         * @param px The column of the first pixel
+         * @param count The number of pixels
+         * @param out (out) The pixels as ARGB
+         */
+        void _fillSpan(uint8_t fill, int32_t px, int32_t count, color8888* out);
+
+        /**
+         * @brief Check the fills and the gradients of the shape, and calculate the table
+         * of colors of each gradient from its stops
+         * @return false if the data is not valid or there is not enough memory
+         */
+        bool _buildGradients();
+
+        /**
+         * @brief Calculate where each gradient lies on the display
+         * @param matrix The matrix of the shape, or null for none
+         */
+        void _placeGradients(const Matrix* matrix);
 
         /**
          * The shape
@@ -561,6 +697,22 @@ namespace craft {
          * The number of table entries that there is memory for
          */
         uint16_t _tableCapacity = 0;
+
+        /**
+         * Where each gradient of the shape lies on the display
+         */
+        GradientState* _gradients = nullptr;
+
+        /**
+         * The colors of the gradients: one table of CRAFTMICRO_GRADIENT_TABLE_SIZE colors
+         * after the other
+         */
+        color8888* _gradientTables = nullptr;
+
+        /**
+         * False to draw without antialiasing
+         */
+        bool _antialias = true;
 
         /**
          * The line that beginLine prepared last

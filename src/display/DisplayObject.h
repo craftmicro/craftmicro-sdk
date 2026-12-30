@@ -378,6 +378,24 @@ namespace craft {
         virtual void transform(Matrix* t);
 
         /**
+         * @brief The areas of the stage that hold every pixel that the object draws
+         *
+         * The stage calls this for an object that has changed, to find what to redraw.
+         * An object whose pixels fill only a part of its global bounds (a Shape that is
+         * turned, for example) can give smaller areas here. The stage then redraws those
+         * areas and not the whole bounds. The default gives no areas.
+         *
+         * In one render the stage asks for the areas where the object was drawn last
+         * (clean is true) before it asks for the areas where the object is now (clean is
+         * false, after transform), so an object needs to keep one list only.
+         * @param areas    (out) The areas, in the coordinates of the stage
+         * @param capacity The number of areas that there is room for
+         * @param clean    true for the areas that were given at the last call with clean false
+         * @return The number of areas. 0 means all of globalBounds (all of cleanBounds if clean is true)
+         */
+        virtual uint8_t drawnAreas(ClipRect* areas, uint8_t capacity, bool clean) { return 0; }
+
+        /**
          * @brief Convert a global X coordinate to a local coord
          *
          * @param x The global X coordinate
