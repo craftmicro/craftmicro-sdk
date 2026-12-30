@@ -1126,6 +1126,33 @@ part of its time, and two builds for the ESP32 differ by more than the
 change. Both displays take the low byte first; the function for the high
 byte first ran on the boards in the two sketches above only.
 
+### `examples/012-benchmark` with the displays
+
+`../sdk-testing/025-benchmark`, built with the SDK of the commit before the
+change (`e69e048`) and with the SDK after it, uploaded in turn, twice each.
+Each value is the mean of 100 frames; a full redraw differed by at most 1 µs
+between cycles and between the two uploads on the Teensy 4.1, and by at most
+57 µs on the T-Display S3. The frame time of the animated mode depends on the
+cycle of the animation, so the table gives its shortest and its longest
+cycle. Both displays take the low byte first.
+
+| Board | Mode | Before | Now | Change |
+|---|---|---|---|---|
+| Teensy 4.1, ILI9341 320x240 on SPI (`ILI9341_t3_display.h`) | Idle | 30 µs (33,333.3 fps) | 30 µs (33,333.3 fps) | +0.0% |
+| Teensy 4.1 | Animated, shortest of the cycles | 3,896 µs (256.7 fps) | 3,886 µs (257.3 fps) | -0.3% |
+| Teensy 4.1 | Animated, longest of the cycles | 3,956 µs (252.8 fps) | 3,946 µs (253.4 fps) | -0.3% |
+| Teensy 4.1 | Full redraw (76,800 pixels) | 47,808 µs (20.9 fps) | 47,401 µs (21.1 fps) | -0.9% |
+| T-Display S3, ST7789 320x170, 8-bit parallel (`TFT_eSPI_display.h`) | Idle | 136 µs (7,352.9 fps) | 136 µs (7,352.9 fps) | +0.0% |
+| T-Display S3 | Animated, shortest of the cycles | 14,534 µs (68.8 fps) | 14,463 µs (69.1 fps) | -0.5% |
+| T-Display S3 | Animated, longest of the cycles | 15,350 µs (65.1 fps) | 15,282 µs (65.4 fps) | -0.4% |
+| T-Display S3 | Full redraw (54,400 pixels) | 78,714 µs (12.7 fps) | 78,078 µs (12.8 fps) | -0.8% |
+
+A full redraw is 407 µs shorter on the Teensy 4.1 (3.2 cycles for each pixel)
+and 636 µs shorter on the T-Display S3 (2.8 cycles for each pixel), which is
+what the loop alone saves. It is less than 1% of the frame, because most of
+the frame is the time to send: these two adapters do not send with DMA, so
+the processor waits while a block is sent.
+
 Not done: a display with `pixelScale` above 1 still converts with `to565` and
 `to565Swapped`, one pixel per pass. The vector instructions of the ESP32-S3
 were not tried.
