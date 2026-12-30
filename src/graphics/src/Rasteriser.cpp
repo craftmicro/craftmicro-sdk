@@ -42,6 +42,13 @@ namespace craft {
         const uint8_t MAX_SHIFT = 6;
 
         /**
+         * The largest distance of a chord from the curve that it stands for, in units:
+         * 1/8 pixel. A larger distance needs fewer chords and shows as flat parts of a
+         * curve; with a smaller one a render takes longer (RASTERISER.md, "Curves")
+         */
+        const uint32_t CHORD_DISTANCE = 2;
+
+        /**
          * Segments that there is room for at first, on top of one for each edge
          */
         const uint16_t EXTRA_SEGMENTS = 8;
@@ -98,6 +105,67 @@ namespace craft {
             return true;
         }
 
+        /**
+         * How far outside the exact outline the rasteriser can place a point, in units:
+         * across (the division below rounds down, and the point where a curve is cut is
+         * rounded to a whole unit)
+         */
+        const int32_t BAND_MARGIN_X = 3;
+
+        /**
+         * The same, up and down
+         */
+        const int32_t BAND_MARGIN_Y = 1;
+
+        /**
+         * Widen the columns of each band that a straight line passes through
+         * @param ax X of one end, in units
+         * @param ay Y of that end
+         * @param bx X of the other end
+         * @param by Y of the other end
+         * @param top Y of the top of the first band, in units
+         * @param shift The height of a band is 1 << shift units
+         * @param count The number of bands
+         * @param minX The smallest x of each band so far, in units
+         * @param maxX The largest x of each band so far
+         */
+        inline void bandLine(int32_t ax, int32_t ay, int32_t bx, int32_t by, int32_t top, uint8_t shift, int32_t count, int16_t* minX, int16_t* maxX) {
+            const int32_t size = (int32_t)1 << shift;
+            if (ay > by) {
+                int32_t t = ax; ax = bx; bx = t;
+                t = ay; ay = by; by = t;
+            }
+            // The bands that the line reaches. Each band is taken BAND_MARGIN_Y larger at its top and bottom
+            int32_t above = ay - BAND_MARGIN_Y - top - 1;
+            int32_t below = by + BAND_MARGIN_Y - top;
+            if (below < 0) return;
+            int32_t first = above < 0 ? 0 : above >> shift;
+            int32_t last = below >> shift;
+            if (last >= count) last = count - 1;
+            for (int32_t i = first; i <= last; i++) {
+                // The part of the line inside the band
+                int32_t y0 = top + i * size - BAND_MARGIN_Y;
+                int32_t y1 = y0 + size + 2 * BAND_MARGIN_Y;
+                int32_t x0 = ax, x1 = bx;
+                if (y0 > ay || y1 < by) {
+                    int32_t dx = bx - ax, dy = by - ay;
+                    // The product fits in 32 bits unless the line is longer than 2048 pixels
+                    bool small = (dx > -32768 && dx < 32768 && dy < 32768);
+                    if (y0 > ay) x0 = ax + (small ? dx * (y0 - ay) / dy : (int32_t)((int64_t)dx * (y0 - ay) / dy));
+                    if (y1 < by) x1 = ax + (small ? dx * (y1 - ay) / dy : (int32_t)((int64_t)dx * (y1 - ay) / dy));
+                }
+                if (x0 > x1) {
+                    int32_t t = x0; x0 = x1; x1 = t;
+                }
+                x0 -= BAND_MARGIN_X;
+                x1 += BAND_MARGIN_X;
+                if (x0 < -32768) x0 = -32768;
+                if (x1 > 32767) x1 = 32767;
+                if (x0 < minX[i]) minX[i] = (int16_t)x0;
+                if (x1 > maxX[i]) maxX[i] = (int16_t)x1;
+            }
+        }
+
     } // namespace
 
     Rasteriser::Rasteriser() {}
@@ -113,6 +181,10 @@ namespace craft {
         free(_segments);
         free(_open);
         free(_table);
+        free(_gradients);
+        free(_gradientTables);
+        _gradients = nullptr;
+        _gradientTables = nullptr;
         _points = nullptr;
         _pieces = nullptr;
         _active = nullptr;
@@ -181,11 +253,84 @@ namespace craft {
         uint32_t edges = (uint32_t)data->maxActiveEdges + 2;
         if (edges < 8) edges = 8;
         if (edges > 0x1fff) edges = 0x1fff;
-        if (!_points || !_pieces || !_reserveEdges((uint16_t)edges) || !_reserveSegments((uint16_t)(edges + EXTRA_SEGMENTS))) {
+        if (!_points || !_pieces || !_reserveEdges((uint16_t)edges) || !_reserveSegments((uint16_t)(edges + EXTRA_SEGMENTS))
+            || !_buildGradients()) {
             _free();
             return false;
         }
         return transform(nullptr);
+    }
+
+    bool Rasteriser::_buildGradients() {
+        uint16_t count = _data->gradientCount;
+        // Every fill must be of a known kind, and a gradient fill must name a gradient
+        for (uint16_t i = 1; i < _data->fillCount; i++) {
+            const ShapeFillData& f = _data->fills[i];
+            if (f.type == (uint8_t)ShapeFillType::Solid) continue;
+            if (f.type != (uint8_t)ShapeFillType::Linear && f.type != (uint8_t)ShapeFillType::Radial) return false;
+            if (f.gradient >= count) return false;
+        }
+        if (!count) return true;
+        if (!_data->gradients) return false;
+        _gradients = (GradientState*)calloc(count, sizeof(GradientState));
+        _gradientTables = (color8888*)malloc(sizeof(color8888) * CRAFTMICRO_GRADIENT_TABLE_SIZE * count);
+        if (!_gradients || !_gradientTables) return false;
+
+        for (uint16_t g = 0; g < count; g++) {
+            const ShapeGradientData& gradient = _data->gradients[g];
+            const ShapeGradientStopData* stops = gradient.stops;
+            if (!stops || !gradient.stopCount) return false;
+            color8888* table = _gradientTables + (uint32_t)g * CRAFTMICRO_GRADIENT_TABLE_SIZE;
+            uint16_t last = gradient.stopCount - 1;
+            uint16_t s = 0;
+            for (uint32_t i = 0; i < CRAFTMICRO_GRADIENT_TABLE_SIZE; i++) {
+                // Entry i is at position i / 255, which is i * 257 of 65535
+                uint32_t position = i * (65535 / (CRAFTMICRO_GRADIENT_TABLE_SIZE - 1));
+                // Of two stops at one position, the later one gives the color from there on
+                while (s < last && position >= stops[s + 1].position) s++;
+                if (s == last || position <= stops[s].position) {
+                    table[i] = stops[s].color;
+                }
+                else {
+                    float_t t = (float_t)(position - stops[s].position) / (float_t)(stops[s + 1].position - stops[s].position);
+                    table[i] = lerp8888(stops[s].color, stops[s + 1].color, t);
+                }
+            }
+        }
+        return true;
+    }
+
+    void Rasteriser::_placeGradients(const Matrix* matrix) {
+        for (uint16_t g = 0; g < _data->gradientCount; g++) {
+            const float_t* m = _data->gradients[g].matrix;
+            GradientState& state = _gradients[g];
+            // The matrix of the shape converts a position in the shape to a position on the
+            // display. The gradient needs the opposite direction first: ia, ib, ic, id, itx,
+            // ity convert a position on the display to a position in the shape
+            float_t ia = 1, ib = 0, ic = 0, id = 1, itx = 0, ity = 0;
+            if (matrix) {
+                float_t det = matrix->a * matrix->d - matrix->b * matrix->c;
+                // A shape without area draws nothing. Written so that a value that is not a
+                // number is also caught
+                if (!(det > 0 || det < 0)) {
+                    state.a = state.b = state.c = state.d = state.tx = state.ty = 0;
+                    continue;
+                }
+                ia = matrix->d / det;
+                ib = -matrix->b / det;
+                ic = -matrix->c / det;
+                id = matrix->a / det;
+                itx = -(ia * matrix->tx + ic * matrix->ty);
+                ity = -(ib * matrix->tx + id * matrix->ty);
+            }
+            // Then the matrix of the gradient, from the shape to the gradient
+            state.a = m[0] * ia + m[2] * ib;
+            state.b = m[1] * ia + m[3] * ib;
+            state.c = m[0] * ic + m[2] * id;
+            state.d = m[1] * ic + m[3] * id;
+            state.tx = m[0] * itx + m[2] * ity + m[4];
+            state.ty = m[1] * itx + m[3] * ity + m[5];
+        }
     }
 
     bool Rasteriser::transform(const Matrix* matrix) {
@@ -217,6 +362,7 @@ namespace craft {
             }
             mirrored = (a * d - b * c) < 0;
         }
+        _placeGradients(matrix);
         _buildPieces(mirrored);
         _valid = true;
         return true;
@@ -283,6 +429,76 @@ namespace craft {
         _y2 = ((maxY + UNITS - 1) >> 4) - 1;
         if (_x2 < _x) _x2 = _x;
         if (_y2 < _y) _y2 = _y;
+    }
+
+    void Rasteriser::bands(int16_t y, uint8_t shift, uint8_t count, int16_t* left, int16_t* right) {
+        for (uint8_t i = 0; i < count; i++) {
+            left[i] = INT16_MAX;
+            right[i] = INT16_MIN;
+        }
+        if (_valid && shift <= 10) {
+            // A line is inside its two ends, and a curve is inside the triangle of its two
+            // ends and its control point. The columns of a band are those of the part of
+            // each line and each triangle that is inside the band
+            int32_t top = (int32_t)y * UNITS;
+            // The height of a band in units, as a shift
+            uint8_t unitShift = shift + 4;
+            uint16_t pointCount = _data->pointCount;
+            const ShapeEdgeData* edges = _data->edges;
+            for (uint16_t i = 0; i < _data->edgeCount; i++) {
+                const ShapeEdgeData& e = edges[i];
+                if (e.p0 >= pointCount || e.p1 >= pointCount) continue;
+                const ShapePointData& p0 = _points[e.p0];
+                const ShapePointData& p1 = _points[e.p1];
+                bool curved = e.control < pointCount;
+                int32_t minX = p0.x, maxX = p0.x, minY = p0.y, maxY = p0.y;
+                if (p1.x < minX) minX = p1.x;
+                if (p1.x > maxX) maxX = p1.x;
+                if (p1.y < minY) minY = p1.y;
+                if (p1.y > maxY) maxY = p1.y;
+                if (curved) {
+                    const ShapePointData& c = _points[e.control];
+                    if (c.x < minX) minX = c.x;
+                    if (c.x > maxX) maxX = c.x;
+                    if (c.y < minY) minY = c.y;
+                    if (c.y > maxY) maxY = c.y;
+                }
+                // The bands that the edge reaches, as bandLine finds them. Most edges are
+                // inside one band: that band gets all of the edge
+                int32_t first = (minY - BAND_MARGIN_Y - top - 1) >> unitShift;
+                int32_t last = (maxY + BAND_MARGIN_Y - top) >> unitShift;
+                if (last < 0 || first >= count) continue;
+                if (first == last) {
+                    minX -= BAND_MARGIN_X;
+                    maxX += BAND_MARGIN_X;
+                    if (minX < -32768) minX = -32768;
+                    if (maxX > 32767) maxX = 32767;
+                    if (minX < left[first]) left[first] = (int16_t)minX;
+                    if (maxX > right[first]) right[first] = (int16_t)maxX;
+                    continue;
+                }
+                bandLine(p0.x, p0.y, p1.x, p1.y, top, unitShift, count, left, right);
+                if (curved) {
+                    const ShapePointData& c = _points[e.control];
+                    bandLine(p0.x, p0.y, c.x, c.y, top, unitShift, count, left, right);
+                    bandLine(c.x, c.y, p1.x, p1.y, top, unitShift, count, left, right);
+                }
+            }
+        }
+        // From units to whole pixels, as for the bounds, and not outside the bounds
+        for (uint8_t i = 0; i < count; i++) {
+            if (left[i] > right[i]) {
+                left[i] = 0;
+                right[i] = -1;
+                continue;
+            }
+            int32_t l = left[i] >> 4;
+            int32_t r = ((right[i] + UNITS - 1) >> 4) - 1;
+            if (l < _x) l = _x;
+            if (r > _x2) r = _x2;
+            left[i] = (int16_t)l;
+            right[i] = (int16_t)r;
+        }
     }
 
     void Rasteriser::_piecePoints(const Piece& piece, PiecePoints& points) {
@@ -385,6 +601,15 @@ namespace craft {
         }
         if (layer == _data->layerCount) return;
 
+        // A sweep that starts below the top of the shape passes every piece above its
+        // first line. A piece ends at or above the lowest of the points of its edge, so
+        // most of those pieces are left out here, before their points are calculated
+        if (piece.top * (FULL / UNITS) < lineTop) {
+            int16_t lowest = _points[e.p0].y > _points[e.p1].y ? _points[e.p0].y : _points[e.p1].y;
+            if (e.control < _data->pointCount && _points[e.control].y > lowest) lowest = _points[e.control].y;
+            if (lowest * (FULL / UNITS) <= lineTop) return;
+        }
+
         PiecePoints p;
         _piecePoints(piece, p);
         if (p.bottomY * (FULL / UNITS) <= lineTop) return;
@@ -418,9 +643,9 @@ namespace craft {
             // The length of A in units, near enough: the longer side plus half the shorter
             uint32_t lx = (uint32_t)(ax < 0 ? -ax : ax) >> 12, ly = (uint32_t)(ay < 0 ? -ay : ay) >> 12;
             uint32_t length = lx > ly ? lx + (ly >> 1) : ly + (lx >> 1);
-            // n^2 >= length / 2 keeps every chord within half a unit (1/32 pixel) of the curve
+            // n^2 >= length / (4 d) keeps every chord within d units of the curve
             uint8_t shift = 0;
-            while (shift < MAX_SHIFT && (2u << (2 * shift)) < length) shift++;
+            while (shift < MAX_SHIFT && ((4u * CHORD_DISTANCE) << (2 * shift)) < length) shift++;
             if (shift) {
                 a.shift = shift;
                 // Step to the first point: A / n^2 + B / n. It is kept multiplied by n, so
@@ -442,8 +667,16 @@ namespace craft {
             if (!_nextChord(a)) return;
         }
         if (a.y < lineTop) {
+            // The chord starts above the line. Its x at the top of the line is calculated as
+            // _trace calculates it line by line (to the bottom of the first line of the
+            // chord, then a whole number of lines), so that a sweep that starts at this line
+            // gives exactly the pixels of a sweep that started at the top of the shape
             int64_t slope = ((int64_t)(a.endX - a.x) * 65536) / (a.endY - a.y);
-            a.x += (int32_t)((slope * (lineTop - a.y)) >> 16);
+            int32_t firstBottom = ((a.y >> 8) + 1) * FULL;
+            a.x += (int32_t)((slope * (firstBottom - a.y)) >> 16);
+            a.slope = (int32_t)(slope >> 8);
+            a.hasSlope = 1;
+            a.x += ((lineTop - firstBottom) >> 8) * a.slope;
             a.y = lineTop;
         }
         _activeCount++;
@@ -502,6 +735,59 @@ namespace craft {
         }
     }
 
+    void Rasteriser::_step(const ActiveEdge& a, int32_t x) {
+        if (_segmentCount == _segmentCapacity) {
+            uint32_t more = (uint32_t)_segmentCapacity + 8;
+            if (more > 0x3fff || !_reserveSegments((uint16_t)more)) return;
+        }
+        // The centre of pixel n is at n + 1/2. The first pixel with its centre at or right
+        // of x: n >= x - 1/2
+        int32_t pixel = (int32_t)(((int64_t)x + 32767) >> 16);
+        Segment& s = _segments[_segmentCount++];
+        s.xl = s.xr = pixel * FULL;
+        s.height = (uint16_t)FULL;
+        s.before = a.before;
+        s.after = a.after;
+        s.layer = a.layer;
+    }
+
+    bool Rasteriser::_sample(ActiveEdge& a, int32_t lineBottom) {
+        // An edge gives a position if it is on the centre line: from its top end, to but
+        // not including its bottom end. Two edges that meet on the centre line then give
+        // one position if one continues the other, and two or none if they turn back
+        int32_t centre = lineBottom - FULL / 2;
+        for (;;) {
+            if (a.endY <= lineBottom) {
+                // The chord ends in this line
+                if (a.y <= centre && centre < a.endY) {
+                    _step(a, a.x + (int32_t)(((int64_t)(a.endX - a.x) * (centre - a.y)) / (a.endY - a.y)));
+                }
+                a.x = a.endX;
+                a.y = a.endY;
+                if (!_nextChord(a)) return false;
+                if (a.y >= lineBottom) return true;
+                continue;
+            }
+            // The chord goes on below this line. Its x at the bottom of the line is
+            // calculated exactly as _trace does
+            int32_t x;
+            if (a.hasSlope) {
+                x = a.x + a.slope;
+                _step(a, a.x + (a.slope >> 1));
+            }
+            else {
+                int64_t slope = ((int64_t)(a.endX - a.x) * 65536) / (a.endY - a.y);
+                x = a.x + (int32_t)((slope * (lineBottom - a.y)) >> 16);
+                if (a.y <= centre) _step(a, a.x + (int32_t)((slope * (centre - a.y)) >> 16));
+                a.slope = (int32_t)(slope >> 8);
+                a.hasSlope = 1;
+            }
+            a.x = x;
+            a.y = lineBottom;
+            return true;
+        }
+    }
+
     void Rasteriser::beginLine(int16_t y) {
         _segmentCount = 0;
         if (!_valid || y < _y || y > _y2) {
@@ -520,6 +806,14 @@ namespace craft {
         }
         _line = y;
         _hasLine = true;
+
+        // The position in each gradient of the centre of pixel 0 of this line
+        for (uint16_t g = 0; g < _data->gradientCount; g++) {
+            GradientState& state = _gradients[g];
+            float_t cy = (float_t)y + (float_t)0.5;
+            state.lineX = state.a * (float_t)0.5 + state.c * cy + state.tx;
+            state.lineY = state.b * (float_t)0.5 + state.d * cy + state.ty;
+        }
 
         int32_t lineBottomUnits = ((int32_t)y + 1) * UNITS;
         while (_nextPiece < _pieceCount && _pieces[_nextPiece].top < lineBottomUnits) {
@@ -542,7 +836,7 @@ namespace craft {
         // The parts of each edge inside this line. An edge that ends here is removed
         uint16_t kept = 0;
         for (uint16_t i = 0; i < _activeCount; i++) {
-            if (!_trace(_active[i], lineBottom)) continue;
+            if (!(_antialias ? _trace(_active[i], lineBottom) : _sample(_active[i], lineBottom))) continue;
             if (kept != i) _active[kept] = _active[i];
             kept++;
         }
@@ -624,24 +918,61 @@ namespace craft {
         return (uint16_t)((uint32_t)s.height * (uint32_t)(x - s.xl) / (uint32_t)(s.xr - s.xl));
     }
 
-    color8888 Rasteriser::_runColor() {
+    int16_t Rasteriser::_runFill() {
         const ShapeFillData* fills = _data->fills;
-        uint16_t i = 0;
-        for (; i < _tableCount; i++) {
+        for (uint16_t i = 0; i < _tableCount; i++) {
             const TableEntry& e = _table[i];
-            if (e.height != FULL) break;
+            if (e.height != FULL) return -1;
             // A layer with nothing shows the layers below it
             if (!e.fill) continue;
             // An opaque fill over the whole height: the layers below it are not read
-            if (fills[e.fill].opaque) return fills[e.fill].color;
-            break;
+            if (fills[e.fill].opaque) return e.fill;
+            // A fill that lets the layers below it through: it alone gives the color only
+            // if those layers have nothing
+            for (uint16_t j = i + 1; j < _tableCount; j++) {
+                if (_table[j].fill) return -1;
+            }
+            return e.fill;
         }
-        if (i == _tableCount) return 0;
-        for (i = 0; i < _tableCount; i++) _table[i].cover = (int32_t)_table[i].height * FULL;
-        return _compose();
+        return 0;
     }
 
-    color8888 Rasteriser::_compose() {
+    bool Rasteriser::_tableHasGradient() {
+        if (!_data->gradientCount) return false;
+        const ShapeFillData* fills = _data->fills;
+        for (uint16_t i = 0; i < _tableCount; i++) {
+            if (_table[i].fill && fills[_table[i].fill].type != (uint8_t)ShapeFillType::Solid) return true;
+        }
+        return false;
+    }
+
+    color8888 Rasteriser::_fillColor(uint8_t fill, int32_t px) {
+        const ShapeFillData& f = _data->fills[fill];
+        if (f.type == (uint8_t)ShapeFillType::Solid) return f.color;
+        const GradientState& state = _gradients[f.gradient];
+        const color8888* table = _gradientTables + (uint32_t)f.gradient * CRAFTMICRO_GRADIENT_TABLE_SIZE;
+        if (f.type == (uint8_t)ShapeFillType::Linear) return gradientColorLinear(table, state.lineX, state.a, px);
+        return gradientColorRadial(table, state.lineX, state.lineY, state.a, state.b, px);
+    }
+
+    void Rasteriser::_fillSpan(uint8_t fill, int32_t px, int32_t count, color8888* out) {
+        const ShapeFillData& f = _data->fills[fill];
+        if (!fill || f.type == (uint8_t)ShapeFillType::Solid) {
+            color8888 color = fill ? f.color : 0;
+            while (count-- > 0) *out++ = color;
+            return;
+        }
+        const GradientState& state = _gradients[f.gradient];
+        const color8888* table = _gradientTables + (uint32_t)f.gradient * CRAFTMICRO_GRADIENT_TABLE_SIZE;
+        if (f.type == (uint8_t)ShapeFillType::Linear) {
+            gradientSpanLinear(table, state.lineX, state.a, px, count, out);
+        }
+        else {
+            gradientSpanRadial(table, state.lineX, state.lineY, state.a, state.b, px, count, out);
+        }
+    }
+
+    color8888 Rasteriser::_compose(int32_t px) {
         const ShapeFillData* fills = _data->fills;
         // The part of the pixel that the layers read so far let through
         uint32_t through = FULL_COVER;
@@ -661,7 +992,7 @@ namespace craft {
                 uint32_t w = (uint32_t)e.cover;
                 if (w > room) w = room;
                 room -= w;
-                color8888 c = fills[e.fill].color;
+                color8888 c = (fills[e.fill].type == (uint8_t)ShapeFillType::Solid) ? fills[e.fill].color : _fillColor(e.fill, px);
                 uint32_t a = alpha(c);
                 if (a != 255) w = (w * a + 127) / 255;
                 if (through != FULL_COVER) w = (w * through) >> 16;
@@ -730,6 +1061,17 @@ namespace craft {
         while (px < end) {
             left = px * FULL;
             int32_t right = left + FULL;
+            if (!_antialias) {
+                // Every segment is a change of fill on the left side of a pixel, over the
+                // whole height of the line: it changes the table and no pixel is a mix
+                bool changed = false;
+                while (next < _segmentCount && _segments[next].xl < right) {
+                    const Segment& s = _segments[next++];
+                    _move(s.layer, s.before, s.after, (int16_t)s.height, 0);
+                    changed = true;
+                }
+                if (changed) _cleanTable();
+            }
             while (next < _segmentCount && _segments[next].xl < right) {
                 _open[openCount].segment = next++;
                 _open[openCount].done = 0;
@@ -743,9 +1085,22 @@ namespace craft {
                     int32_t nextPixel = _segments[next].xl >> 8;
                     if (nextPixel < runEnd) runEnd = nextPixel;
                 }
-                color8888 color = _runColor();
                 color8888* o = out + (px - x);
-                for (int32_t n = runEnd - px; n > 0; n--) *o++ = color;
+                int16_t fill = _runFill();
+                if (fill >= 0) {
+                    _fillSpan((uint8_t)fill, px, runEnd - px, o);
+                }
+                else {
+                    // A mix of fills. Without a gradient every pixel of the run has one color
+                    for (uint16_t i = 0; i < _tableCount; i++) _table[i].cover = (int32_t)_table[i].height * FULL;
+                    if (_tableHasGradient()) {
+                        for (int32_t p = px; p < runEnd; p++) *o++ = _compose(p);
+                    }
+                    else {
+                        color8888 color = _compose(px);
+                        for (int32_t n = runEnd - px; n > 0; n--) *o++ = color;
+                    }
+                }
                 px = runEnd;
                 continue;
             }
@@ -753,11 +1108,11 @@ namespace craft {
             // If an opaque fill of a higher layer covers the whole pixel, the edges in it are
             // hidden: they change the table, and no area is calculated
             bool hidden = false;
-            color8888 hiddenColor = 0;
+            uint8_t hiddenFill = 0;
             const TableEntry& top = _table[0];
             if (top.height == FULL && top.fill && fills[top.fill].opaque) {
                 hidden = true;
-                hiddenColor = fills[top.fill].color;
+                hiddenFill = top.fill;
                 for (uint16_t i = 0; i < openCount; i++) {
                     if (_segments[_open[i].segment].layer >= top.layer) {
                         hidden = false;
@@ -799,7 +1154,7 @@ namespace craft {
                     i++;
                 }
             }
-            out[px - x] = hidden ? hiddenColor : _compose();
+            out[px - x] = hidden ? _fillColor(hiddenFill, px) : _compose(px);
             _cleanTable();
             px++;
         }

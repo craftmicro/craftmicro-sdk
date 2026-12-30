@@ -46,9 +46,22 @@ from PIL import Image, ImageChops, ImageColor
 # is a list of edges that do not cross, each with the fill on its left and on
 # its right, which is what craft::Rasteriser reads.
 #
-# The script stops with a message for anything it cannot convert: a stroke, a
-# gradient (not yet), an embedded image, text that is not curves, a clip path,
-# a mask, a filter.
+# A fill is a color, a linear gradient or a radial gradient (also one whose
+# rings are ellipses). Of a gradient the script reads the stops, the position,
+# gradientUnits, gradientTransform and a reference to another gradient (href).
+#
+# A stroke is converted to a filled area: the script makes the outline of the
+# stroke (its two sides, its joins and its caps) and treats it as one more
+# filled element, drawn over the fill of its own element. It reads
+# stroke-width, stroke-linecap, stroke-linejoin, stroke-miterlimit,
+# stroke-opacity and paint-order. The shape that is written has no strokes,
+# so the width of a stroke scales with the shape.
+#
+# The script stops with a message for anything it cannot convert: a dashed
+# stroke, a stroke that keeps its width when the drawing is scaled, a
+# pattern, a gradient that repeats or reflects (spreadMethod) or has a focal
+# point away from its centre, an embedded image, text that is not curves, a
+# clip path, a mask, a filter.
 #
 # This script, the structs in data/ShapeData.h and the rasteriser must be
 # changed together.
@@ -109,6 +122,15 @@ def mat_mul(m, n):
 
 def mat_point(m, p):
 	return (m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5])
+
+
+# The matrix that undoes m, or None if m makes every area flat
+def mat_inverse(m):
+	a, b, c, d, e, f = m
+	det = a * d - b * c
+	if abs(det) < 1e-12 * max(1e-12, abs(a * d) + abs(b * c)):
+		return None
+	return (d / det, -b / det, -c / det, a / det, (c * f - d * e) / det, (b * e - a * f) / det)
 
 
 def quad_point(p0, c, p1, t):
@@ -208,6 +230,7 @@ class Outline:
 		self.scale = scale           # units per coordinate step of the element, for arcs
 		self.tolerance = tolerance
 		self.contours = []
+		self.subpaths = []           # (segments, closed) as drawn, for strokes: an open one has no closing line
 		self.current = []
 		self.start = (0.0, 0.0)
 		self.pos = (0.0, 0.0)
@@ -289,10 +312,17 @@ class Outline:
 				(e1[0] - k * d1[0], e1[1] - k * d1[1]), end))
 			start = end
 
-	def close(self):
+	# Ends the outline that is being drawn. explicit is true if the drawing closes
+	# it (the path command Z, or a closed element such as a rectangle). A fill
+	# closes every outline; a stroke has caps at the ends of one that is not closed
+	def close(self, explicit=False):
 		if self.current:
+			if not explicit:
+				self.subpaths.append((list(self.current), False))
 			if self.pos != self.start:
 				self.current.append(('L', self.pos, self.start))
+			if explicit:
+				self.subpaths.append((list(self.current), True))
 			self.contours.append(self.current)
 			self.current = []
 		self.pos = self.start
@@ -350,7 +380,7 @@ def parse_path(d, outline):
 		if letter is not None:
 			cmd = letter
 			if cmd in 'Zz':
-				outline.close()
+				outline.close(True)
 				last_kind = None
 				continue
 			if cmd not in 'MmLlHhVvCcSsQqTtAa':
@@ -448,24 +478,327 @@ def parse_amount(text, what):
 	return min(1.0, max(0.0, value))
 
 
-# One filled element of the drawing
+###
+### Strokes: the outline of a stroke, which is then filled like any element
+###
+
+def seg_reverse(seg):
+	return (seg[0],) + tuple(reversed(seg[1:]))
+
+
+def seg_point(seg, t):
+	if t <= 0:
+		return seg[1]
+	if t >= 1:
+		return seg[-1]
+	if seg[0] == 'L':
+		return lerp(seg[1], seg[2], t)
+	if seg[0] == 'Q':
+		return quad_point(seg[1], seg[2], seg[3], t)
+	return cubic_point(seg[1], seg[2], seg[3], seg[4], t)
+
+
+# The direction of a segment at a parameter, as a vector of length 1, or None
+# if the segment has no length
+def seg_direction(seg, t):
+	size = sum(dist(seg[i], seg[i + 1]) for i in range(1, len(seg) - 1))
+	if size == 0:
+		return None
+	if seg[0] == 'L':
+		d = (seg[2][0] - seg[1][0], seg[2][1] - seg[1][1])
+	elif seg[0] == 'Q':
+		p0, c, p1 = seg[1:]
+		d = ((1 - t) * (c[0] - p0[0]) + t * (p1[0] - c[0]), (1 - t) * (c[1] - p0[1]) + t * (p1[1] - c[1]))
+	else:
+		d = cubic_derivative(seg[1], seg[2], seg[3], seg[4], t)
+	n = math.hypot(d[0], d[1])
+	if n < 1e-9 * size:
+		# A control point lies on the end of the curve, so the curve has no speed
+		# there: take the direction between two points close to it
+		a = seg_point(seg, max(0.0, t - 1e-4))
+		b = seg_point(seg, min(1.0, t + 1e-4))
+		d = (b[0] - a[0], b[1] - a[1])
+		n = math.hypot(d[0], d[1])
+		if n == 0:
+			return None
+	return (d[0] / n, d[1] / n)
+
+
+# The point at distance h from a point of a segment, at a right angle to the
+# segment: on the side that the direction of the segment points to after a
+# quarter turn from the x axis towards the y axis
+def seg_offset_point(seg, t, h):
+	p = seg_point(seg, t)
+	d = seg_direction(seg, t)
+	return (p[0] - h * d[1], p[1] + h * d[0])
+
+
+# Draws the line at distance h from a segment, from the position of the pen
+# (which is that line's start) to its end. For a curve the line is drawn as
+# quadratic curves: n equal parts of the parameter, with the smallest n for
+# which no part is further than tol from the exact line
+def offset_segment(pen, seg, h, tol):
+	if seg[0] == 'L':
+		pen.line_to(seg_offset_point(seg, 1.0, h))
+		return
+
+	def part(ta, tb):
+		a, b = seg_offset_point(seg, ta, h), seg_offset_point(seg, tb, h)
+		da, db = seg_direction(seg, ta), seg_direction(seg, tb)
+		samples = [seg_offset_point(seg, ta + (tb - ta) * k / 8, h) for k in range(1, 8)]
+		crs = da[0] * db[1] - da[1] * db[0]
+		dot = da[0] * db[0] + da[1] * db[1]
+		ex, ey = b[0] - a[0], b[1] - a[1]
+		# A curve whose control point is where the directions at the two ends meet.
+		# It is used if the part turns by less than 60 degrees and that point lies
+		# after the start and before the end
+		if dot > 0.5 and abs(crs) > 1e-9:
+			u = (ex * db[1] - ey * db[0]) / crs
+			w = (ex * da[1] - ey * da[0]) / crs
+			if u > 0 and w < 0:
+				control = (a[0] + u * da[0], a[1] + u * da[1])
+				if max(nearest_on_quad(a, control, b, s)[1] for s in samples) <= tol:
+					return (control, b)
+		if max(point_segment_distance(s, a, b) for s in samples) <= tol:
+			return (None, b)
+		return None
+
+	n = 1
+	while True:
+		parts = []
+		for i in range(n):
+			found = part(i / n, (i + 1) / n)
+			if found is None:
+				if n < 64:
+					break
+				found = (None, seg_offset_point(seg, (i + 1) / n, h))
+			parts.append(found)
+		if len(parts) == n:
+			break
+		n += 1
+	for control, end in parts:
+		if control is None:
+			pen.line_to(end)
+		else:
+			pen.quad_to(control, end)
+
+
+# Draws the corner of one side of a stroke at the point p, where the direction
+# changes from d0 to d1. The pen is at the end of the side before the corner
+def stroke_join(pen, p, d0, d1, h, join, miter_limit, tol):
+	q0 = (p[0] - h * d0[1], p[1] + h * d0[0])
+	q1 = (p[0] - h * d1[1], p[1] + h * d1[0])
+	crs = d0[0] * d1[1] - d0[1] * d1[0]
+	dot = d0[0] * d1[0] + d0[1] * d1[1]
+	if dist(q0, q1) <= tol / 4:
+		# The two segments have the same direction here
+		pen.line_to(q1)
+	elif crs > 0:
+		# This side is the inside of the corner. The line goes by the corner point
+		# of the path, which keeps the outline in one piece; the part of it that
+		# lies inside the stroke has no effect, because the outline is filled
+		# wherever it winds around a point
+		pen.line_to(p)
+		pen.line_to(q1)
+	elif join == 'round':
+		pen.arc_to(h, h, 0, False, False, q1)
+	elif join == 'miter' and dot > -1 + 1e-12 and math.sqrt(2 / (1 + dot)) <= miter_limit:
+		k = h / (1 + dot)
+		pen.line_to((p[0] - k * (d0[1] + d1[1]), p[1] + k * (d0[0] + d1[0])))
+		pen.line_to(q1)
+	else:
+		pen.line_to(q1)
+
+
+# Draws the end of a stroke at the point p, where the path ends with the
+# direction d. The pen is at the end of one side and goes to the other side
+def stroke_cap(pen, p, d, h, cap):
+	q1 = (p[0] + h * d[1], p[1] - h * d[0])
+	if cap == 'round':
+		pen.arc_to(h, h, 0, False, False, q1)
+	elif cap == 'square':
+		pen.line_to((p[0] - h * d[1] + h * d[0], p[1] + h * d[0] + h * d[1]))
+		pen.line_to((q1[0] + h * d[0], q1[1] + h * d[1]))
+	pen.line_to(q1)
+
+
+# Draws one side of a stroke: the lines at distance h from the segments, and
+# the corners between them. The pen is at the start of the side
+def stroke_side(pen, segs, closed, h, join, miter_limit, tol):
+	for i, seg in enumerate(segs):
+		offset_segment(pen, seg, h, tol)
+		if i + 1 < len(segs) or closed:
+			following = segs[(i + 1) % len(segs)]
+			stroke_join(pen, seg[-1], seg_direction(seg, 1.0), seg_direction(following, 0.0), h, join, miter_limit, tol)
+
+
+# The outline of the stroke of an element, in the coordinates of the element.
+# The result is to be filled with the rule "nonzero": it can cross itself
+# (on the inside of a corner, and where the stroke passes over itself).
+# - A path that is not closed gives one outline: one side, the cap at the end,
+#   the other side back to the start, and the cap at the start.
+# - A closed path gives two outlines, one per side, that run in opposite
+#   directions, so that the area inside the inner one is not filled.
+# - A path without length gives nothing (SVG draws a dot for a round or square cap).
+def stroke_outline(outline, width, cap, join, miter_limit):
+	outline.close()
+	pen = Outline(outline.scale, outline.tolerance)
+	h = width / 2
+	tol = outline.tolerance / (2 * outline.scale)
+	for segs, closed in outline.subpaths:
+		segs = [seg for seg in segs if seg_direction(seg, 0.0) is not None]
+		if not segs:
+			continue
+		back = [seg_reverse(seg) for seg in reversed(segs)]
+		pen.move_to(seg_offset_point(segs[0], 0.0, h))
+		stroke_side(pen, segs, closed, h, join, miter_limit, tol)
+		if closed:
+			pen.close(True)
+			pen.move_to(seg_offset_point(back[0], 0.0, h))
+			stroke_side(pen, back, True, h, join, miter_limit, tol)
+		else:
+			stroke_cap(pen, segs[-1][-1], seg_direction(segs[-1], 1.0), h, cap)
+			stroke_side(pen, back, False, h, join, miter_limit, tol)
+			stroke_cap(pen, back[-1][-1], seg_direction(back[-1], 1.0), h, cap)
+		pen.close(True)
+	return pen
+
+
+# A gradient: the fill of an element, or the fill of an area of the result.
+# The gradient has its own coordinates, in which a linear gradient goes from
+# x = 0 (position 0.0) to x = 1 (position 1.0), and a radial gradient is a
+# circle of radius 1 around (0, 0), with position 0.0 at the centre and 1.0 on
+# the circle. Before position 0.0 and after 1.0 the color stays as it is there
+class GradientFill:
+	__slots__ = ('kind', 'matrix', 'stops', 'key')
+
+	def __init__(self, kind, matrix, stops):
+		self.kind = kind            # 'linear' or 'radial'
+		self.matrix = tuple(matrix) # from grid units of the drawing to the coordinates of the gradient
+		# ((position, (r, g, b, a)), ...) in order of position. Each of r, g, b, a is 0.0 to 255.0,
+		# and the color is not multiplied by its alpha
+		self.stops = tuple((float(pos), tuple(float(v) for v in color)) for pos, color in stops)
+		self.key = (kind, self.matrix, self.stops)
+
+	def __eq__(self, other):
+		return isinstance(other, GradientFill) and self.key == other.key
+
+	def __hash__(self):
+		return hash(self.key)
+
+	def opaque(self):
+		return all(rnd(color[3]) == 255 for pos, color in self.stops)
+
+	# The position along the gradient (not limited to 0.0 - 1.0) of a point in grid units
+	def position(self, p):
+		x, y = mat_point(self.matrix, p)
+		return x if self.kind == 'linear' else math.hypot(x, y)
+
+	# The color (r, g, b, a) at a position along the gradient
+	def color(self, t):
+		stops = self.stops
+		if t <= stops[0][0]:
+			return stops[0][1]
+		for i in range(1, len(stops)):
+			if t < stops[i][0]:
+				p0, c0 = stops[i - 1]
+				p1, c1 = stops[i]
+				k = (t - p0) / (p1 - p0)
+				return tuple(a + (b - a) * k for a, b in zip(c0, c1))
+		return stops[-1][1]
+
+	def describe(self):
+		return '%s gradient, %d stops' % (self.kind, len(self.stops))
+
+
+# One filled area of the drawing: the fill of an element, or its stroke
 class Element:
-	def __init__(self, number, kind, contours, color, alpha, rule, problem=None):
+	def __init__(self, number, kind, contours, color, alpha, rule, problem=None, gradient=None):
 		self.problem = problem    # why the element cannot be converted, or None
 		self.number = number      # position in paint order, from 1
-		self.kind = kind          # name of the SVG element
+		self.kind = kind          # name of the SVG element, or 'stroke' for the stroke of one
 		self.contours = contours  # closed outlines: lists of ('L', p0, p1), ('Q', p0, c, p1), ('C', p0, c1, c2, p1)
 		self.color = color        # (r, g, b)
-		self.alpha = alpha        # 0.0 to 1.0
+		self.alpha = alpha        # 0.0 to 1.0. It also applies to a gradient
 		self.rule = rule          # 'evenodd' or 'nonzero'
+		self.gradient = gradient  # a GradientFill in place of the color, or None
 
 
-INHERITED = ('fill', 'fill-rule', 'fill-opacity', 'stroke', 'stroke-width', 'visibility')
-NOT_INHERITED = ('opacity', 'display', 'clip-path', 'mask', 'filter')
+# The fill of an area: the elements that the area is inside, drawn over each
+# other in paint order. inside has one true or false value per element. Returns
+# a color (r, g, b, a), or a GradientFill if a gradient shows in the area.
+# Stops if the result cannot be written as one color or one gradient
+def composite(elements, inside):
+	r = g = b = a = 0.0    # the color so far, multiplied by its alpha a (0.0 to 1.0)
+	stops = None           # or the stops so far: [position, r, g, b, a], the same way
+	source = None          # the element whose gradient the stops come from
+	for flag, e in zip(inside, elements):
+		if not flag:
+			continue
+		al = e.alpha
+		if e.gradient is None:
+			if stops is not None and al < 1:
+				if len({round(st[4], 9) for st in stops}) > 1:
+					fail('Element %d is partly transparent and lies over the gradient of element %d, whose stops differ in opacity. '
+						'The result is not a gradient, so it cannot be converted' % (e.number, source.number))
+				for st in stops:
+					st[1] = e.color[0] * al + st[1] * (1 - al)
+					st[2] = e.color[1] * al + st[2] * (1 - al)
+					st[3] = e.color[2] * al + st[3] * (1 - al)
+					st[4] = al + st[4] * (1 - al)
+				continue
+			if stops is not None:
+				# An opaque element hides the gradient under it
+				stops = None
+				r = g = b = a = 0.0
+			r = e.color[0] * al + r * (1 - al)
+			g = e.color[1] * al + g * (1 - al)
+			b = e.color[2] * al + b * (1 - al)
+			a = al + a * (1 - al)
+			continue
+		own = [(pos, color, color[3] / 255 * al) for pos, color in e.gradient.stops]
+		uniform = len({round(sa, 9) for pos, color, sa in own}) == 1
+		opaque = all(sa >= 1 for pos, color, sa in own)
+		if stops is not None and not opaque:
+			fail('Element %d has a gradient that is partly transparent and lies over the gradient of element %d. '
+				'Two gradients over each other cannot be converted' % (e.number, source.number))
+		if a > 0 and not uniform:
+			fail('Element %d has a gradient whose stops differ in opacity, and it lies over other elements. '
+				'The result is not a gradient, so it cannot be converted' % e.number)
+		# Each stop over the color below it. With one opacity for all stops, the color
+		# between two stops of the result is the color that the drawing has there
+		stops = [[pos, color[0] * sa + r * (1 - sa), color[1] * sa + g * (1 - sa), color[2] * sa + b * (1 - sa),
+			sa + a * (1 - sa)] for pos, color, sa in own]
+		source = e
+		r = g = b = a = 0.0
+	if stops is None:
+		a8 = rnd(a * 255)
+		return (0, 0, 0, 0) if a8 == 0 else (rnd(r / a), rnd(g / a), rnd(b / a), a8)
+	colors = []
+	for pos, sr, sg, sb, sa in stops:
+		a8 = rnd(sa * 255)
+		colors.append((pos, (0, 0, 0, 0) if a8 == 0 else (rnd(sr / sa), rnd(sg / sa), rnd(sb / sa), a8)))
+	# A stop with alpha 0 has no color of its own: it takes the color of the stop next to
+	# it, so that the color does not turn to black on the way to transparent
+	for i, (pos, color) in enumerate(colors):
+		if color[3] == 0:
+			near = [c for p2, c in colors[i + 1:] + colors[:i][::-1] if c[3]]
+			if near:
+				colors[i] = (pos, near[0][:3] + (0,))
+	if len({color for pos, color in colors}) == 1:
+		return colors[0][1]
+	return GradientFill(source.gradient.kind, source.gradient.matrix, colors)
+
+
+INHERITED = ('fill', 'fill-rule', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap',
+	'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'paint-order', 'visibility')
+NOT_INHERITED = ('opacity', 'display', 'clip-path', 'mask', 'filter', 'vector-effect')
 SHAPES = ('path', 'rect', 'circle', 'ellipse', 'polygon', 'polyline', 'line')
 GROUPS = ('g', 'a')
 IGNORED = ('defs', 'title', 'desc', 'metadata', 'linearGradient', 'radialGradient', 'pattern',
 	'clipPath', 'mask', 'filter', 'symbol', 'marker')
+GRADIENTS = ('linearGradient', 'radialGradient')
+XLINK_HREF = '{http://www.w3.org/1999/xlink}href'
 
 
 class Reader:
@@ -474,10 +807,116 @@ class Reader:
 		self.elements = []
 		self.count = 0
 		self.notes = []
+		self.gradients = {}   # id -> <linearGradient> or <radialGradient> element
 
 	def note(self, text):
 		if text not in self.notes:
 			self.notes.append(text)
+
+	def find_gradients(self, root):
+		for el in root.iter():
+			if el.tag in tuple(SVG_NS + name for name in GRADIENTS) and el.get('id'):
+				self.gradients[el.get('id')] = el
+
+	# The gradients that a gradient takes missing values from (href), itself first
+	def gradient_chain(self, el):
+		chain = []
+		while el is not None and el not in chain:
+			chain.append(el)
+			ref = (el.get('href') or el.get(XLINK_HREF) or '').strip()
+			el = self.gradients.get(ref[1:]) if ref.startswith('#') else None
+		return chain
+
+	# The fill of an element from a gradient of the drawing. Returns (gradient, color):
+	# a GradientFill, or a color (r, g, b, a) where the gradient is one color, or
+	# (None, None) where it draws nothing. outline is the element before its matrix
+	def gradient_fill(self, el, outline, matrix, number):
+		chain = self.gradient_chain(el)
+		radial = el.tag == SVG_NS + 'radialGradient'
+
+		def attr(name):
+			for g in chain:
+				if g.get(name) is not None:
+					return g.get(name).strip()
+			return None
+
+		spread = attr('spreadMethod') or 'pad'
+		if spread != 'pad':
+			fail('Element %d has a gradient with spreadMethod "%s". Only gradients that keep their last color (pad) are converted' % (number, spread))
+		units = attr('gradientUnits') or 'objectBoundingBox'
+		if units not in ('objectBoundingBox', 'userSpaceOnUse'):
+			fail('Element %d: unknown gradientUnits "%s"' % (number, units))
+
+		def length(name, default):
+			text = attr(name)
+			if text is None:
+				text = default
+			if text.endswith('%'):
+				if units == 'userSpaceOnUse':
+					fail('Element %d has a gradient whose %s is a percentage of the drawing ("%s"). '
+						'Give it as a number, or use gradientUnits="objectBoundingBox"' % (number, name, text))
+				return float(text[:-1]) / 100
+			return parse_length(text, name)
+
+		stops = []
+		for g in chain:
+			found = [st for st in g if st.tag == SVG_NS + 'stop']
+			if found:
+				last = 0.0
+				for st in found:
+					style = {}
+					for name in ('offset', 'stop-color', 'stop-opacity'):
+						if name in st.attrib:
+							style[name] = st.attrib[name].strip()
+					for decl in st.get('style', '').split(';'):
+						if ':' in decl:
+							name, value = decl.split(':', 1)
+							style[name.strip()] = value.strip()
+					last = max(last, parse_amount(style.get('offset', '0'), 'offset'))
+					try:
+						rgb = ImageColor.getrgb(style.get('stop-color', 'black'))
+					except ValueError:
+						fail('Element %d: the stop color "%s" of its gradient is not a color that the script knows' % (number, style.get('stop-color')))
+					opacity = parse_amount(style.get('stop-opacity', '1'), 'stop-opacity') * (rgb[3] / 255 if len(rgb) == 4 else 1.0)
+					stops.append((last, (rgb[0], rgb[1], rgb[2], 255 * opacity)))
+				break
+		if not stops:
+			return None, None
+		last_color = tuple(rnd(v) for v in stops[-1][1])
+
+		# From the coordinates of the gradient (see GradientFill) to those of the element
+		if radial:
+			cx, cy, radius = length('cx', '50%'), length('cy', '50%'), length('r', '50%')
+			fx = length('fx', '%r' % cx) if attr('fx') is not None else cx
+			fy = length('fy', '%r' % cy) if attr('fy') is not None else cy
+			if math.hypot(fx - cx, fy - cy) > 1e-6 * max(1e-12, abs(radius)) or (attr('fr') is not None and length('fr', '0') > 0):
+				fail('Element %d has a radial gradient with a focal point away from its centre (fx, fy, fr), which is not converted' % number)
+			base = (radius, 0.0, 0.0, radius, cx, cy)
+		else:
+			x1, y1, x2, y2 = length('x1', '0%'), length('y1', '0%'), length('x2', '100%'), length('y2', '0%')
+			dx, dy = x2 - x1, y2 - y1
+			base = (dx, dy, -dy, dx, x1, y1)
+		to_element = mat_mul(parse_transform(attr('gradientTransform')), base)
+		if units == 'objectBoundingBox':
+			xs, ys = [], []
+			for contour in outline.transformed(IDENTITY):
+				for seg in contour:
+					if seg[0] == 'L':
+						points = [seg[1], seg[2]]
+					elif seg[0] == 'Q':
+						points = flatten_quad(seg[1], seg[2], seg[3], self.tolerance / outline.scale)
+					else:
+						points = flatten_cubic(seg[1], seg[2], seg[3], seg[4], self.tolerance / outline.scale)
+					xs += [q[0] for q in points]
+					ys += [q[1] for q in points]
+			if not xs or max(xs) == min(xs) or max(ys) == min(ys):
+				return None, None
+			to_element = mat_mul((max(xs) - min(xs), 0.0, 0.0, max(ys) - min(ys), min(xs), min(ys)), to_element)
+		inverse = mat_inverse(mat_mul(matrix, to_element))
+		# A gradient of no length or no radius is the color of its last stop
+		if inverse is None or len({color for pos, color in stops}) == 1:
+			return None, last_color
+		return GradientFill('radial' if radial else 'linear', inverse, stops), None
 
 	def walk(self, el, matrix, inherited, opacity):
 		if not el.tag.startswith(SVG_NS):
@@ -522,33 +961,37 @@ class Reader:
 
 		self.count += 1
 		number = self.count
-		stroke = style.get('stroke', 'none')
-		if stroke != 'none' and parse_length(style.get('stroke-width', '1'), 'stroke-width') > 0:
-			fail('Element %d (<%s>) has a stroke. Strokes are not converted: convert them to curves in the drawing program' % (number, tag))
-		if style.get('visibility', 'visible') != 'visible' or tag == 'line':
+		if style.get('visibility', 'visible') != 'visible':
 			return
 
 		fill = style.get('fill', 'black')
-		if fill in ('none', 'transparent'):
-			return
-		# A fill that cannot be converted stops the script only if the element is not left out
-		problem = None
-		rgb = (0, 0, 0)
-		if fill.startswith('url('):
-			problem = 'Element %d (<%s>) has a gradient or pattern fill (%s), which is not converted yet' % (number, tag, fill)
-		else:
+		if tag == 'line':
+			fill = 'none'   # a line has no area
+		has_fill = fill not in ('none', 'transparent')
+		stroke = style.get('stroke', 'none')
+		stroke_width = 0.0
+		if stroke not in ('none', 'transparent'):
+			stroke_width = parse_length(style.get('stroke-width', '1'), 'stroke-width')
+		if stroke_width > 0:
+			cap = style.get('stroke-linecap', 'butt')
+			if cap not in ('butt', 'round', 'square'):
+				fail('Element %d (<%s>): unknown stroke-linecap "%s"' % (number, tag, cap))
+			join = style.get('stroke-linejoin', 'miter')
+			if join not in ('miter', 'round', 'bevel'):
+				fail('Element %d (<%s>) has a stroke with stroke-linejoin "%s". Only miter, round and bevel are converted' % (number, tag, join))
 			try:
-				rgb = ImageColor.getrgb(fill)
+				miter_limit = float(style.get('stroke-miterlimit', '4'))
 			except ValueError:
-				problem = 'Element %d (<%s>): the fill "%s" is not a color that the script knows' % (number, tag, fill)
-		alpha = opacity * own_opacity * parse_amount(style.get('fill-opacity', '1'), 'fill-opacity')
-		if len(rgb) == 4:
-			alpha *= rgb[3] / 255
-		if alpha <= 0:
+				fail('Element %d (<%s>): stroke-miterlimit "%s" is not a number' % (number, tag, style.get('stroke-miterlimit')))
+			if miter_limit < 1:
+				fail('Element %d (<%s>): stroke-miterlimit %g is less than 1' % (number, tag, miter_limit))
+			dashes = style.get('stroke-dasharray', 'none')
+			if dashes != 'none' and any(float(x) > 0 for x in re.findall(NUMBER, dashes)):
+				fail('Element %d (<%s>) has a dashed stroke. Dashes are not converted: convert the stroke to curves in the drawing program' % (number, tag))
+			if own.get('vector-effect', 'none') == 'non-scaling-stroke':
+				fail('Element %d (<%s>) has a stroke that keeps its width when the drawing is scaled (vector-effect), which cannot be converted' % (number, tag))
+		if not has_fill and stroke_width <= 0:
 			return
-		rule = style.get('fill-rule', 'nonzero')
-		if rule not in ('nonzero', 'evenodd'):
-			fail('Element %d: unknown fill-rule "%s"' % (number, rule))
 
 		def num(name, default=0.0):
 			return parse_length(el.get(name), name) if el.get(name) is not None else default
@@ -581,6 +1024,7 @@ class Reader:
 				o.arc_to(rx, ry, 0, False, True, (x, y + h - ry))
 				o.line_to((x, y + ry))
 				o.arc_to(rx, ry, 0, False, True, (x + rx, y))
+			o.close(True)
 		elif tag in ('circle', 'ellipse'):
 			cx, cy = num('cx'), num('cy')
 			rx = num('r') if tag == 'circle' else num('rx')
@@ -590,6 +1034,10 @@ class Reader:
 			o.move_to((cx + rx, cy))
 			o.arc_to(rx, ry, 0, False, True, (cx - rx, cy))
 			o.arc_to(rx, ry, 0, False, True, (cx + rx, cy))
+			o.close(True)
+		elif tag == 'line':
+			o.move_to((num('x1'), num('y1')))
+			o.line_to((num('x2'), num('y2')))
 		else:
 			v = [float(x) for x in re.findall(NUMBER, el.get('points', ''))]
 			for i in range(0, len(v) - 1, 2):
@@ -597,9 +1045,58 @@ class Reader:
 					o.move_to((v[0], v[1]))
 				else:
 					o.line_to((v[i], v[i + 1]))
-		contours = o.transformed(matrix)
-		if contours:
-			self.elements.append(Element(number, tag, contours, rgb[:3], alpha, rule, problem))
+			if tag == 'polygon':
+				o.close(True)
+
+		# The areas to fill, in paint order: (what, kind, paint, opacity, outline, rule)
+		layers = []
+		if has_fill:
+			rule = style.get('fill-rule', 'nonzero')
+			if rule not in ('nonzero', 'evenodd'):
+				fail('Element %d: unknown fill-rule "%s"' % (number, rule))
+			layers.append(('fill', tag, fill, style.get('fill-opacity', '1'), o, rule))
+		if stroke_width > 0:
+			layers.append(('stroke', 'stroke', stroke, style.get('stroke-opacity', '1'),
+				stroke_outline(o, stroke_width, cap, join, miter_limit), 'nonzero'))
+			# paint-order lists what is drawn first; what it does not list follows as fill, stroke, markers
+			order = style.get('paint-order', 'normal').split()
+			if 'stroke' in order and ('fill' not in order or order.index('stroke') < order.index('fill')):
+				layers.reverse()
+
+		for what, kind, paint, amount, outline, rule in layers:
+			# A paint that cannot be converted stops the script only if the element is not left out
+			problem = None
+			rgb = (0, 0, 0)
+			gradient_element = None
+			if paint.startswith('url('):
+				m = re.match(r'url\(\s*["\']?#([^"\')\s]+)["\']?\s*\)', paint)
+				gradient_element = self.gradients.get(m.group(1)) if m else None
+				if gradient_element is None:
+					problem = 'Element %d (<%s>) has a %s (%s) that is a pattern or that the drawing does not define. Only gradients are converted' % (number, tag, what, paint)
+			else:
+				try:
+					rgb = ImageColor.getrgb(paint)
+				except ValueError:
+					problem = 'Element %d (<%s>): the %s "%s" is not a color that the script knows' % (number, tag, what, paint)
+			alpha = opacity * own_opacity * parse_amount(amount, what + '-opacity')
+			if len(rgb) == 4:
+				alpha *= rgb[3] / 255
+			if alpha <= 0:
+				continue
+			contours = outline.transformed(matrix)
+			gradient = None
+			if gradient_element is not None and contours:
+				# The position of a gradient is given by the outline of the element, also for its stroke
+				gradient, color = self.gradient_fill(gradient_element, o, matrix, number)
+				if gradient is None and color is None:
+					continue   # a gradient without stops draws nothing
+				if color is not None:
+					rgb = color[:3]
+					alpha *= color[3] / 255
+					if alpha <= 0:
+						continue
+			if contours:
+				self.elements.append(Element(number, kind, contours, rgb[:3], alpha, rule, problem, gradient))
 
 
 # Returns the filled elements in paint order, in grid units, and the size of
@@ -632,6 +1129,7 @@ def read_svg(svg_path, scale, tolerance):
 		fail('The drawing has no viewBox and no width and height in pixels')
 
 	reader = Reader(tolerance)
+	reader.find_gradients(root)
 	matrix = mat_mul((GRID * scale, 0, 0, GRID * scale, 0, 0), view)
 	# The root element is read as a group: its styles apply to everything in it
 	root.tag = SVG_NS + 'g'
@@ -1192,17 +1690,11 @@ def classify(pieces, elements):
 		key = tuple(sorted((k, n) for k, n in winding.items() if n))
 		if key in memo:
 			return memo[key]
-		r = g = b = a = 0.0
+		inside = []
 		for index, element in enumerate(elements):
 			n = winding.get(index, 0)
-			if (n & 1) if element.rule == 'evenodd' else n:
-				al = element.alpha
-				r = element.color[0] * al + r * (1 - al)
-				g = element.color[1] * al + g * (1 - al)
-				b = element.color[2] * al + b * (1 - al)
-				a = al + a * (1 - al)
-		a8 = rnd(a * 255)
-		color = (0, 0, 0, 0) if a8 == 0 else (rnd(r / a), rnd(g / a), rnd(b / a), a8)
+			inside.append(bool((n & 1) if element.rule == 'evenodd' else n))
+		color = composite(elements, inside)
 		if color not in fill_index:
 			fill_index[color] = len(fills)
 			fills.append(color)
@@ -1592,19 +2084,39 @@ def row_crossings(segments, rows, rows_per_unit):
 	return result
 
 
+# The colors of a gradient for one line of pixels of a picture: a list with the
+# color of each pixel multiplied by its alpha, and the same as bytes. inverse is
+# the matrix from grid units of the picture to grid units of the drawing, or
+# None if they are the same
+def gradient_line(fill, line, width, inverse):
+	pms = []
+	for i in range(width):
+		p = ((i + 0.5) * GRID, (line + 0.5) * GRID)
+		if inverse is not None:
+			p = mat_point(inverse, p)
+		r, g, b, a = fill.color(fill.position(p))
+		pms.append((r * a / 255, g * a / 255, b * a / 255, a))
+	return pms, bytes(min(255, rnd(c)) for pm in pms for c in pm)
+
+
 # Makes an image from rows of crossings. state_color is called for each
 # crossing, from left to right, and returns the color to the right of it.
 # Each row is 1/SAMPLES of a pixel high. Along a row the covered part of each
 # pixel is calculated exactly, so the image is close to the exact covered area
-# of each pixel, and a small move of an edge gives a small change of color
-def paint(rows, width, height, start_row, state_color):
+# of each pixel, and a small move of an edge gives a small change of color.
+# A color is (r, g, b, a) or a GradientFill; inverse is for gradients (see
+# gradient_line)
+def paint(rows, width, height, start_row, state_color, inverse=None):
 	data = bytearray()
 	partial = {}   # pixel -> [r, g, b, a] of the pixels that a row covers in part, as a sum over the rows
 	premultiplied = {}
+	gradient_lines = {}   # gradient -> the colors of the pixels of the current line of pixels
 	error_area = 0.0   # area in pixels that was painted in ERROR_COLOR
 	for number, crossings in enumerate(rows):
 		row = bytearray(4 * width)
 		base = (number // SAMPLES) * width
+		if number % SAMPLES == 0:
+			gradient_lines = {}
 		crossings.sort(key=lambda c: c[0])
 		crossings.append((width * GRID, False, None))
 		color = start_row()
@@ -1613,11 +2125,18 @@ def paint(rows, width, height, start_row, state_color):
 			x = min(float(width), max(0.0, x / GRID))
 			if x > at and color is ERROR_COLOR:
 				error_area += (x - at) / SAMPLES
-			if x > at and color[3]:
-				if color not in premultiplied:
-					pm = tuple(c * color[3] / 255 for c in color[:3]) + (color[3],)
-					premultiplied[color] = (pm, bytes(rnd(c) for c in pm))
-				pm, pm_bytes = premultiplied[color]
+			gradient = isinstance(color, GradientFill)
+			if x > at and (gradient or color[3]):
+				if gradient:
+					# A gradient has one color per pixel: its color at the centre of the pixel
+					if color not in gradient_lines:
+						gradient_lines[color] = gradient_line(color, number // SAMPLES, width, inverse)
+					pms, pm_bytes = gradient_lines[color]
+				else:
+					if color not in premultiplied:
+						pm = tuple(c * color[3] / 255 for c in color[:3]) + (color[3],)
+						premultiplied[color] = (pm, bytes(rnd(c) for c in pm))
+					pm, pm_bytes = premultiplied[color]
 				ia, ib = int(at), int(x)
 				ends = []
 				if ia == ib:
@@ -1627,11 +2146,13 @@ def paint(rows, width, height, start_row, state_color):
 						ends.append((ia, ia + 1 - at))
 						ia += 1
 					if ib > ia:
-						row[4 * ia:4 * ib] = pm_bytes * (ib - ia)
+						row[4 * ia:4 * ib] = pm_bytes[4 * ia:4 * ib] if gradient else pm_bytes * (ib - ia)
 					if x > ib:
 						ends.append((ib, x - ib))
 				for i, part in ends:
 					acc = partial.setdefault(base + i, [0.0, 0.0, 0.0, 0.0])
+					if gradient:
+						pm = pms[i]
 					for k in range(4):
 						acc[k] += pm[k] * part
 			at = max(at, x)
@@ -1680,7 +2201,7 @@ def render_edges(pieces, fills, width, height, matrix=None):
 			return fills[present[0]]
 		return ERROR_COLOR
 
-	return paint(rows, width, height, start_row, state_color)
+	return paint(rows, width, height, start_row, state_color, mat_inverse(matrix) if matrix else None)
 
 
 # The drawing as the SVG file describes it, from the curves as they were read
@@ -1705,15 +2226,7 @@ def render_reference(elements, width, height):
 		w = state['winding']
 		key = tuple(bool((w.get(i, 0) & 1) if e.rule == 'evenodd' else w.get(i, 0)) for i, e in enumerate(elements))
 		if key not in memo:
-			r = g = b = a = 0.0
-			for inside, e in zip(key, elements):
-				if inside:
-					r = e.color[0] * e.alpha + r * (1 - e.alpha)
-					g = e.color[1] * e.alpha + g * (1 - e.alpha)
-					b = e.color[2] * e.alpha + b * (1 - e.alpha)
-					a = e.alpha + a * (1 - e.alpha)
-			a8 = rnd(a * 255)
-			memo[key] = (0, 0, 0, 0) if a8 == 0 else (rnd(r / a), rnd(g / a), rnd(b / a), a8)
+			memo[key] = composite(elements, key)
 		return memo[key]
 
 	def start_row():
@@ -1855,15 +2368,23 @@ def write_header(name, source_name, pieces, fills, origin, width, height, origin
 	lines = sum(1 for e in edges if e[2] == NO_CONTROL)
 	curves = len(edges) - lines
 	active = max_active_edges(pieces)
-	flash = 4 * len(points) + 8 * len(edges) + 8 * len(fills) + 4 + 36
+	gradients = [f for f in fills if isinstance(f, GradientFill)]
+	stop_count = sum(len(g.stops) for g in gradients)
+	for g in gradients:
+		if len(g.stops) > 0xFFFF:
+			fail('A gradient has %d stops. The data holds at most 65535' % len(g.stops))
+	# 4 bytes per point, 8 per edge and per fill, 4 for the one layer, 44 for the ShapeData,
+	# and 32 per gradient with 8 per stop (with a float_t of 4 bytes)
+	flash = 4 * len(points) + 8 * len(edges) + 8 * len(fills) + 4 + 44 + 32 * len(gradients) + 8 * stop_count
 	# What craft::Rasteriser allocates at first: 4 bytes per point, 4 bytes per piece (a
 	# curve can become two pieces), 52 bytes for each edge that one line crosses (for two
 	# more edges than the estimate and at least 8), 36 bytes for each straight part of
 	# an edge in one line (for 8 more than that number of edges), and 8 bytes for the
 	# one layer. It allocates more if a line has more straight parts, which a drawing
-	# with many curves that are nearly level has
+	# with many curves that are nearly level has. Each gradient takes 1024 bytes for
+	# a table of 256 colors and 32 bytes for its position on the display
 	capacity = max(8, active + 2)
-	ram = 4 * len(points) + 4 * (lines + 2 * curves) + 52 * capacity + 36 * (capacity + 8) + 8
+	ram = 4 * len(points) + 4 * (lines + 2 * curves) + 52 * capacity + 36 * (capacity + 8) + 8 + 1056 * len(gradients)
 
 	out = '#pragma once\n\n'
 	out += '#include "data/ShapeData.h"\n\n'
@@ -1886,10 +2407,35 @@ def write_header(name, source_name, pieces, fills, origin, width, height, origin
 	out += 'static const craft::ShapeLayerData ' + name + '_layers[] = {\n'
 	out += '\t{ 0, %d },\n' % len(edges)
 	out += '};\n\n'
-	out += '// %d fills and the unused entry 0: type (0 = solid color), opaque, gradient, color as ARGB\n' % (len(fills) - 1)
+	def number(v):
+		text = '%.9g' % v
+		return text if ('.' in text or 'e' in text or 'n' in text) else text + '.0'
+
+	for index, gradient in enumerate(gradients):
+		out += '// Stops of gradient %d: position (0 to 65535), color as ARGB\n' % index
+		out += 'static const craft::ShapeGradientStopData %s_gradient%d_stops[] = {\n' % (name, index)
+		for pos, (r, g, b, a) in gradient.stops:
+			out += '\t{ %d, 0x%02x%02x%02x%02x },\n' % (min(65535, max(0, rnd(pos * 65535))), rnd(a), rnd(r), rnd(g), rnd(b))
+		out += '};\n\n'
+	if gradients:
+		out += '// %d gradients: the matrix (a, b, c, d, tx, ty) from a position in the shape, in pixels, to a\n' % len(gradients)
+		out += '// position in the gradient, then the stops and their number. A linear gradient goes from x = 0\n'
+		out += '// to x = 1 of its own positions. A radial gradient is a circle of radius 1 around (0, 0)\n'
+		out += 'static const craft::ShapeGradientData ' + name + '_gradients[] = {\n'
+		for index, gradient in enumerate(gradients):
+			# From pixels of the shape to grid units of the drawing, then to the gradient
+			m = mat_mul(gradient.matrix, (GRID, 0.0, 0.0, GRID, origin[0], origin[1]))
+			out += '\t{ { %s }, %s_gradient%d_stops, %d },\n' % (', '.join(number(v) for v in m), name, index, len(gradient.stops))
+		out += '};\n\n'
+	out += '// %d fills and the unused entry 0: type (0 = solid color, 1 = linear gradient, 2 = radial gradient),\n' % (len(fills) - 1)
+	out += '// opaque, index of the gradient, color as ARGB (of a solid color)\n'
 	out += 'static const craft::ShapeFillData ' + name + '_fills[] = {\n'
-	for r, g, b, a in fills:
-		out += '\t{ 0, %d, 0, 0x%02x%02x%02x%02x },\n' % (1 if a == 255 else 0, a, r, g, b)
+	for fill in fills:
+		if isinstance(fill, GradientFill):
+			out += '\t{ %d, %d, %d, 0x00000000 },\n' % (1 if fill.kind == 'linear' else 2, 1 if fill.opaque() else 0, gradients.index(fill))
+		else:
+			r, g, b, a = fill
+			out += '\t{ 0, %d, 0, 0x%02x%02x%02x%02x },\n' % (1 if a == 255 else 0, a, r, g, b)
 	out += '};\n\n'
 	xs = [p[0] for p in points] or [0]
 	ys = [p[1] for p in points] or [0]
@@ -1902,9 +2448,12 @@ def write_header(name, source_name, pieces, fills, origin, width, height, origin
 	out += '\t.edges = ' + name + '_edges,\n'
 	out += '\t.layers = ' + name + '_layers,\n'
 	out += '\t.fills = ' + name + '_fills,\n'
+	out += '\t.gradientCount = %d,\n' % len(gradients)
+	out += '\t.gradients = ' + (name + '_gradients' if gradients else 'nullptr') + ',\n'
 	out += '};\n'
-	summary = '%d points, %d edges (%d lines, %d curves), %d fills. Flash: %d bytes. RAM while displayed: about %d bytes' % (
-		len(points), len(edges), lines, curves, len(fills) - 1, flash, ram)
+	summary = '%d points, %d edges (%d lines, %d curves), %d fills%s. Flash: %d bytes. RAM while displayed: about %d bytes' % (
+		len(points), len(edges), lines, curves, len(fills) - 1,
+		' (%d gradients)' % len(gradients) if gradients else '', flash, ram)
 	return out, summary
 
 
@@ -1956,14 +2505,14 @@ class Conversion:
 		self.report = []
 		scale = options['s']
 		elements, width, height, notes = read_svg(svg_path, scale, options['t'] * GRID)
-		self.report.append('%d filled elements in paint order:' % len(elements))
+		self.report.append('%d fills and strokes in paint order:' % len(elements))
 		kept = []
 		for position, e in enumerate(elements):
 			left_out = str(e.number) in options['x']
 			if position == 0 and 'background' in options['x'] and is_background(e, width, height):
 				left_out = True
 			self.report.append('  %2d  %-8s %s%s%s%s' % (e.number, e.kind,
-				'not a color' if e.problem else '#%02x%02x%02x' % e.color,
+				'not a color' if e.problem else e.gradient.describe() if e.gradient else '#%02x%02x%02x' % e.color,
 				'' if e.alpha >= 1 else ' opacity %.2f' % e.alpha,
 				' (background)' if is_background(e, width, height) else '',
 				'  left out' if left_out else ''))
@@ -1979,7 +2528,7 @@ class Conversion:
 					print('  ' + line)
 				fail(e.problem)
 		if not kept:
-			fail('The drawing has no filled elements')
+			fail('The drawing has no fills and no strokes')
 		self.elements = kept
 		self.width = width
 		self.height = height

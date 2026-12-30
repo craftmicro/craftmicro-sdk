@@ -308,6 +308,32 @@ redraw in the table above agrees with that measurement: 78,799 µs minus
 54,400 pixels at 0.74 µs leaves 38.5 ms for composing, and 39.2 ms was
 measured with the pixels discarded.
 
+#### With a gradient background (30 December 2026)
+
+The example now draws the icons over a `Shape` with a radial gradient
+(`examples/resources/craftmicro_background.h`) in place of one stage color.
+The same two builds and the same method (24 seconds from 4 seconds after the
+first line on serial; 717 and 719 renders), with the SDK's uncommitted work of
+that day, including `gradientRoot`.
+
+| Of the renders | With the display | Pixels discarded | Difference: sending | Pixels |
+|---|---|---|---|---|
+| Shortest | 4,807 µs (208.0 fps) | 3,844 µs (260.1 fps) | 963 µs | 1,176 |
+| Median | 17,161 µs (58.3 fps) | 11,370 µs (88.0 fps) | 5,791 µs | 7,676 |
+| Mean | 17,447 µs (57.3 fps) | 11,483 µs (87.1 fps) | 5,964 µs | 8,060 |
+| Longest | 34,380 µs (29.1 fps) | 21,261 µs (47.0 fps) | 13,119 µs | 18,144 |
+
+22 of the 717 renders with the display were longer than a frame period of
+33,333 µs (33,393 to 34,380 µs), so at the largest size of the icon the
+example does not hold 30 frames per second on this board (it does with the
+bands that were added later that day: "With bands"). The build printed
+30.1 renders per second over the 24 seconds, because the app shortens the
+wait after a late render. The first render after the reset (54,400 pixels)
+took 77,541 µs (12.9 fps) with the display and 37,892 µs (26.4 fps) with the
+pixels discarded. Composing takes 4,262 µs more at the mean than without the
+gradient (7,221 µs before), which is 0.53 µs or 127 processor cycles for each
+pixel of a dirty area. Sending is unchanged.
+
 ## Teensy 4.1, ILI9341 320x240 on SPI
 
 600 MHz, SPI at 30 MHz (the default clock of ILI9341_t3), `ILI9341_t3_display.h`
@@ -356,7 +382,7 @@ work of 30 December 2026 that is not committed yet.
 
 `../sdk-testing/040-shape` has two builds of the scene. `teensy41-measure`
 is the example with the display. `teensy41-nodisplay` uses
-`Discard_display.h`, an adapter of the same size that takes the pixels and
+`Null_display.h`, an adapter of the same size that takes the pixels and
 discards them, so its render time is the time to compose a frame (the
 rasteriser and the stage) without the time to send it. `ILI9341_t3_display.h`
 does not use DMA, so a render with the display is composing plus sending, and
@@ -387,6 +413,28 @@ with the bus time of a full redraw above (0.534 µs per pixel). Composing costs
 0.13 µs per pixel at the mean and 0.34 µs at the shortest render, where the
 icon is small and more of its pixels are on an edge.
 
+#### With a gradient background (30 December 2026)
+
+The example now draws the icons over a `Shape` with a radial gradient
+(`examples/resources/craftmicro_background.h`) in place of one stage color.
+The same two builds and the same method (24 seconds from 4 seconds after the
+first line on serial; 721 and 720 renders), with the SDK's uncommitted work of
+that day.
+
+| Of the renders | With the display | Pixels discarded | Difference: sending | Pixels |
+|---|---|---|---|---|
+| Shortest | 2,445 µs (409.0 fps) | 1,165 µs (858.4 fps) | 1,280 µs | 2,320 |
+| Median | 11,917 µs (83.9 fps) | 3,865 µs (258.7 fps) | 8,052 µs | 15,017 |
+| Mean | 12,489 µs (80.1 fps) | 3,917 µs (255.3 fps) | 8,572 µs | 15,969 |
+| Longest | 26,704 µs (37.4 fps) | 7,494 µs (133.4 fps) | 19,210 µs | 35,800 |
+
+No render was longer than a frame period of 33,333 µs. The first render (the
+whole display, 76,800 pixels) took 52,845 µs (18.9 fps) with the display and
+11,601 µs (86.2 fps) with the pixels discarded. Composing takes 1,818 µs more
+at the mean than without the gradient (2,099 µs before), which is 0.11 µs or
+68 processor cycles for each pixel of a dirty area. Composing is now 31% of
+the mean render with the display.
+
 ## Teensy 3.6, ILI9341 320x240 on SPI
 
 180 MHz, SPI at 30 MHz (the highest clock without overclocking the bus),
@@ -401,10 +449,10 @@ full redraw is 41.0 ms.
 
 Why the T-Display S3 (ESP32-S3 at 240 MHz) composes a frame several times
 slower than the Teensy 4.1 (Cortex-M7 at 600 MHz). One profiling sketch ran on
-both boards: the same scenes on a `DiscardDisplay` (`Discard_display.h`) of
+both boards: the same scenes on a `NullDisplay` (`Null_display.h`) of
 320x170 pixels, so nothing is sent and both boards compose the same pixels.
-Both builds use `-O2` (`teensy` platform; `espressif32@9.0.0`). SDK at
-`4e02645` plus the work of 30 December 2026 that is not committed yet. The
+Both builds use `-O2` (`teensy` platform; `espressif32@9.0.0`). SDK as
+merged in `f030df7`. The
 sketch is not in the repository. It measures with the cycle counter of the
 processor, which was checked against `micros()` on both boards (600.00 and
 240.00 million counts per second). A time is the mean of 20 renders, 240 for
@@ -571,3 +619,370 @@ drawing of the icon `Rasteriser::renderSpan` takes 6,509 µs against 5,445 µs
 
 Not measured: the frame time with a display. The display library is compiled
 with the same flag, so the time to send can change as well.
+
+## Gradients: Teensy 4.1 and T-Display S3 (30 December 2026)
+
+Gradient fills of a vector shape (`Rasteriser`), the new `EllipticalGradient`,
+and the existing gradients, on both boards. One sketch (not in the repository)
+ran on both: each scene covers a `NullDisplay` of 320x170 pixels (54,400
+pixels) and is redrawn whole, so nothing is sent. Both builds use `-O2`
+(`teensy` platform; `espressif32@9.0.0`). A time is the mean of 20 renders,
+measured with the cycle counter of the processor. The gradient has the four
+stops of the background of the Craft Micro icon.
+
+| Scene (320x170, pixels discarded) | Teensy 4.1 | T-Display S3 |
+|---|---|---|
+| Empty stage | 1,020 µs (980.7 fps) | 4,880 µs (204.9 fps) |
+| Opaque `Box` | 1,081 µs (925.0 fps) | 4,864 µs (205.6 fps) |
+| `Box` with a `LinearGradient` | 2,707 µs (369.4 fps) | 17,348 µs (57.6 fps) |
+| `Box` with a `RadialGradient` | 5,570 µs (179.5 fps) | 21,788 µs (45.9 fps) |
+| `Box` with an `EllipticalGradient`, turned by 30 degrees | 4,941 µs (202.4 fps) | 19,444 µs (51.4 fps) |
+| Flat icon (`craftmicro_icon_flat.h`) at its own size over the stage color | 3,358 µs (297.8 fps) | 16,978 µs (58.9 fps) |
+| Icon with its gradient background (`craftmicro_icon.h`), one `Shape` over the whole display | 7,472 µs (133.8 fps) | 34,126 µs (29.3 fps) |
+| The same shape with one color in place of the gradient | 4,032 µs (248.0 fps) | 21,482 µs (46.5 fps) |
+
+The radial gradient of the icon adds 3.4 ms on the Teensy 4.1 and 12.6 ms on
+the T-Display S3 to the same shape with one color. A shape that covers the
+display costs more than a stage color behind a smaller shape (rows 6 and 8),
+because the stage blends every pixel of a shape onto the line and writes a
+stage color directly.
+
+### The square root
+
+A radial gradient needs one square root per pixel inside its outer edge. With
+`sqrtf` the scenes of the T-Display S3 took 39,187 µs (25.5 fps) for the
+`RadialGradient`, 33,757 µs (29.6 fps) for the `EllipticalGradient` and
+49,071 µs (20.4 fps) for the icon with its gradient. `gradientRoot`
+(`graphics/GradientTable.h`) replaces it: an approximation with an error of at
+most 0.44 entries of the table of 256 colors. The table above is with it.
+
+| 320 pixels in a loop, cycles per pixel | Teensy 4.1 | T-Display S3 |
+|---|---|---|
+| `sqrtf` alone | 34.1 | 128.3 |
+| `gradientRoot` alone | 32.0 | 40.6 |
+| Radial run inside the gradient, with `sqrtf` | 51.1 | 173.6 |
+| Radial run inside the gradient, with `gradientRoot` | 52.1 | 79.1 |
+| The same run with no root (the table read by the square of the distance) | 37.1 | 44.9 |
+| Radial run beyond the outer edge | 25.1 | 39.0 |
+| Linear run inside the gradient | 6.6 | 16.2 |
+| Linear run before the start | 2.6 | 4.1 |
+
+On the Teensy 4.1 the two roots take the same time, because the processor has
+an instruction for the square root. `RadialGradient` now uses the same run as
+the elliptical gradient and the rasteriser. That made it 44% faster on the
+T-Display S3 (39,187 to 21,788 µs) and 15% slower on the Teensy 4.1 (4,837 to
+5,570 µs), where the earlier code needed one multiplication less per pixel.
+The existing `LinearGradient` takes 55 cycles per pixel more than an opaque
+`Box` on the T-Display S3, where the linear run of `GradientTable.h` takes 16;
+`LinearGradient` was not changed.
+
+## The logo: Teensy 4.1 and T-Display S3 (30 December 2026)
+
+The Craft Micro logo as a `Shape`: 254 edges, of which 205 are curves, where
+the icon of `examples/027-shape` has 69. `RASTERISER.md` ("The logo") has the
+times of the logo at five simplification tolerances, from a timing sketch on a
+`NullDisplay` of 320x240 pixels; the tolerance changes the time of a render by
+5% at most.
+
+`../sdk-testing/041-logo` draws `examples/resources/craftmicro_logo.h`
+(tolerance 0.1 pixel) over `examples/resources/craftmicro_background.h` (a
+rectangle with a radial gradient). The logo turns once in 18 seconds and its
+scale goes between 0.3 and 1.0 of the size that fits the stage in a cycle of
+8 seconds, as the icon of `examples/027-shape` does. The `-measure` and
+`-nodisplay` environments are as in `../sdk-testing/040-shape`, and the method
+is the same (24 seconds from 4 seconds after the first line on serial, about
+720 renders per build). `-O2` on both boards, SDK with the uncommitted work of
+that day.
+
+Teensy 4.1, ILI9341 320x240 on SPI at 30 MHz:
+
+| Of the renders | With the display | Pixels discarded | Difference: sending | Pixels |
+|---|---|---|---|---|
+| Shortest | 2,811 µs (355.7 fps) | 1,766 µs (566.3 fps) | 1,045 µs | 1,914 |
+| Median | 10,508 µs (95.2 fps) | 4,329 µs (231.0 fps) | 6,179 µs | 11,420 |
+| Mean | 10,778 µs (92.8 fps) | 4,333 µs (230.8 fps) | 6,445 µs | 11,981 |
+| Longest | 21,442 µs (46.6 fps) | 7,411 µs (134.9 fps) | 14,031 µs | 26,208 |
+
+T-Display S3, ST7789 320x170, 8-bit parallel:
+
+| Of the renders | With the display | Pixels discarded | Difference: sending | Pixels |
+|---|---|---|---|---|
+| Shortest | 7,446 µs (134.3 fps) | 6,715 µs (148.9 fps) | 731 µs | 960 |
+| Median | 18,654 µs (53.6 fps) | 14,299 µs (69.9 fps) | 4,355 µs | 5,772 |
+| Mean | 18,877 µs (53.0 fps) | 14,420 µs (69.3 fps) | 4,457 µs | 6,051 |
+| Longest | 32,858 µs (30.4 fps) | 23,292 µs (42.9 fps) | 9,566 µs | 13,248 |
+
+No render was longer than a frame period of 33,333 µs on either board. The
+first render (the whole display) took 53,327 µs (18.8 fps) on the Teensy 4.1
+and 80,399 µs (12.4 fps) on the T-Display S3 with the display, and 12,086 µs
+(82.7 fps) and 40,889 µs (24.5 fps) with the pixels discarded.
+
+Composing is 40% of the mean render on the Teensy 4.1 and 76% on the
+T-Display S3. Per pixel of a dirty area it costs 0.36 µs on the Teensy 4.1
+and 2.4 µs on the T-Display S3; the icon over the same background costs 0.25
+µs and 1.4 µs. The logo sends fewer pixels than the icon, because its
+bounding box is smaller. Why a pixel costs more was not measured; the logo
+has up to 30 edges on one line.
+
+## With bands: the logo and the icons on both boards (30 December 2026)
+
+A `Shape` that changes is now redrawn in up to 8 horizontal bands that follow
+its outline, and no longer in its whole bounding box (`RASTERISER.md`,
+"Bands"). The same projects, environments and method as in the sections
+before (`../sdk-testing/041-logo` and `../sdk-testing/040-shape`; 24 seconds
+from 4 seconds after the first line on serial, 717 to 720 renders per build;
+`-O2`). "Box" is the measurement from those sections, made earlier that day
+without the bands. The two are separate builds, and the times of two builds
+for an ESP32 differ by up to about 500 µs without a change of the code.
+
+The logo (`041-logo`), Teensy 4.1:
+
+| Of the renders | With the display, box | With the display, bands | Pixels discarded, box | Pixels discarded, bands | Pixels, box | Pixels, bands |
+|---|---|---|---|---|---|---|
+| Shortest | 2,811 µs (355.7 fps) | 2,676 µs (373.7 fps) | 1,766 µs (566.3 fps) | 1,772 µs (564.3 fps) | 1,914 | 1,516 |
+| Median | 10,508 µs (95.2 fps) | 7,621 µs (131.2 fps) | 4,329 µs (231.0 fps) | 3,798 µs (263.3 fps) | 11,420 | 6,903 |
+| Mean | 10,778 µs (92.8 fps) | 8,146 µs (122.8 fps) | 4,333 µs (230.8 fps) | 3,873 µs (258.2 fps) | 11,981 | 7,906 |
+| Longest | 21,442 µs (46.6 fps) | 17,713 µs (56.5 fps) | 7,411 µs (134.9 fps) | 7,192 µs (139.0 fps) | 26,208 | 19,418 |
+
+The logo (`041-logo`), T-Display S3:
+
+| Of the renders | With the display, box | With the display, bands | Pixels discarded, box | Pixels discarded, bands | Pixels, box | Pixels, bands |
+|---|---|---|---|---|---|---|
+| Shortest | 7,446 µs (134.3 fps) | 7,532 µs (132.8 fps) | 6,715 µs (148.9 fps) | 6,759 µs (148.0 fps) | 960 | 960 |
+| Median | 18,654 µs (53.6 fps) | 15,761 µs (63.4 fps) | 14,299 µs (69.9 fps) | 13,179 µs (75.9 fps) | 5,772 | 3,518 |
+| Mean | 18,877 µs (53.0 fps) | 16,479 µs (60.7 fps) | 14,420 µs (69.3 fps) | 13,438 µs (74.4 fps) | 6,051 | 4,132 |
+| Longest | 32,858 µs (30.4 fps) | 27,421 µs (36.5 fps) | 23,292 µs (42.9 fps) | 20,930 µs (47.8 fps) | 13,248 | 9,190 |
+
+The icons of `examples/027-shape` (`040-shape`), Teensy 4.1:
+
+| Of the renders | With the display, box | With the display, bands | Pixels discarded, box | Pixels discarded, bands | Pixels, box | Pixels, bands |
+|---|---|---|---|---|---|---|
+| Shortest | 2,445 µs (409.0 fps) | 2,471 µs (404.7 fps) | 1,165 µs (858.4 fps) | 1,191 µs (839.6 fps) | 2,320 | 2,320 |
+| Median | 11,917 µs (83.9 fps) | 10,191 µs (98.1 fps) | 3,865 µs (258.7 fps) | 3,583 µs (279.1 fps) | 15,017 | 12,255 |
+| Mean | 12,489 µs (80.1 fps) | 10,853 µs (92.1 fps) | 3,917 µs (255.3 fps) | 3,610 µs (277.0 fps) | 15,969 | 13,443 |
+| Longest | 26,704 µs (37.4 fps) | 21,505 µs (46.5 fps) | 7,494 µs (133.4 fps) | 6,466 µs (154.7 fps) | 35,800 | 28,064 |
+
+The icons of `examples/027-shape` (`040-shape`), T-Display S3:
+
+| Of the renders | With the display, box | With the display, bands | Pixels discarded, box | Pixels discarded, bands | Pixels, box | Pixels, bands |
+|---|---|---|---|---|---|---|
+| Shortest | 4,807 µs (208.0 fps) | 4,848 µs (206.3 fps) | 3,844 µs (260.1 fps) | 3,844 µs (260.1 fps) | 1,176 | 1,176 |
+| Median | 17,161 µs (58.3 fps) | 15,203 µs (65.8 fps) | 11,370 µs (88.0 fps) | 10,677 µs (93.7 fps) | 7,676 | 6,121 |
+| Mean | 17,447 µs (57.3 fps) | 15,893 µs (62.9 fps) | 11,483 µs (87.1 fps) | 10,850 µs (92.2 fps) | 8,060 | 6,816 |
+| Longest | 34,380 µs (29.1 fps) | 29,641 µs (33.7 fps) | 21,261 µs (47.0 fps) | 18,969 µs (52.7 fps) | 18,144 | 14,707 |
+
+Mean of the renders, bands against box:
+
+| Scene | Board | With the display | Pixels discarded (composing) | Pixels | Difference: sending |
+|---|---|---|---|---|---|
+| Logo | Teensy 4.1 | -24% (92.8 to 122.8 fps) | -11% | -34% | 6,445 to 4,273 µs |
+| Logo | T-Display S3 | -13% (53.0 to 60.7 fps) | -7% | -32% | 4,457 to 3,041 µs |
+| Icons | Teensy 4.1 | -13% (80.1 to 92.1 fps) | -8% | -16% | 8,572 to 7,243 µs |
+| Icons | T-Display S3 | -9% (57.3 to 62.9 fps) | -5% | -15% | 5,964 to 5,043 µs |
+
+With the display, no render of either scene was longer than a frame period of
+33,333 µs on either board. The icons on the T-Display S3 had 22 of 717
+renders over a frame period with the box, and their longest render is now
+29,641 µs (33.7 fps).
+
+The gain is larger for the logo, which fills less of its box than the icon
+does. It is larger on the Teensy 4.1 than on the T-Display S3, because the
+Teensy spends more of a render on sending, and the time to send is in
+proportion to the pixels. Composing falls less than the pixels: the
+rasteriser's work for the edges of each line does not depend on the width of
+an area. The shortest renders change by less than the variation between
+builds: near its smallest size a drawing has fewer than 2,048 pixels in its
+box, and a shape of that size gives no bands.
+
+## The fixed cost of a dirty area (30 December 2026)
+
+A timing sketch (not kept) with 8 boxes of 8x8 pixels that are too far apart
+for the stage to merge their areas, and one box of 64x8 pixels. Each render
+changes the color of the 8 small boxes (8 dirty areas of 64 pixels) or of the
+wide box (1 dirty area of 512 pixels), so both send 512 pixels. A seventh of
+the difference is the fixed cost of one more area. The same firmware renders
+to the display and to a `NullDisplay`; behind the boxes is the stage color or
+a `Shape` with the radial gradient of `examples/resources/craftmicro_background.h`.
+Mean of 200 renders, `-O2`, `CRAFTMICRO_DIRTY_AREAS` 8.
+
+| Board | Behind the boxes | 8 areas, display | 1 area, display | 8 areas, no display | 1 area, no display | One area, with display | Of that, in the stage |
+|---|---|---|---|---|---|---|---|
+| Teensy 4.1, ILI9341 on SPI at 30 MHz | Stage color | 400.1 µs (2,499 fps) | 303.8 µs (3,292 fps) | 71.7 µs (13,947 fps) | 26.0 µs (38,462 fps) | 13.8 µs | 6.5 µs |
+| Teensy 4.1, ILI9341 on SPI at 30 MHz | Gradient `Shape` | 467.7 µs (2,138 fps) | 313.5 µs (3,190 fps) | 139.2 µs (7,184 fps) | 35.7 µs (28,011 fps) | 22.0 µs | 14.8 µs |
+| T-Display S3, ST7789, 8-bit parallel | Stage color | 736.5 µs (1,358 fps) | 493.3 µs (2,027 fps) | 317.4 µs (3,151 fps) | 115.5 µs (8,658 fps) | 34.7 µs | 28.8 µs |
+| T-Display S3, ST7789, 8-bit parallel | Gradient `Shape` | 994.3 µs (1,006 fps) | 533.5 µs (1,874 fps) | 565.4 µs (1,769 fps) | 152.7 µs (6,549 fps) | 65.8 µs | 59.0 µs |
+
+The display's part of one area (the window commands, `drawBegin` and
+`drawEnd`) is 6 to 7 µs on both boards. The larger part is in the stage: for
+each area it goes through the display list and starts every object in the
+area, and a `Shape` that is drawn from a line below its top goes through its
+pieces from the first one. With the display, one pixel more in an area cost
+0.55 µs on the Teensy 4.1 and 0.81 µs on the T-Display S3 in this sketch, so
+one area costs as much as 25 to 40 pixels on the Teensy 4.1 and 43 to 81
+pixels on the T-Display S3. `CRAFTMICRO_DIRTY_MERGE_PIXELS` is 128.
+
+With `CRAFTMICRO_DIRTY_AREAS` at 16 the host benchmark gives the same pixels
+and the same areas per frame in every row, because no frame of its scenes
+has more than 8 areas.
+
+## Quality settings of a `Shape` (30 December 2026)
+
+Plan step 9 of `RASTERISER.md` ("Quality settings" there has the
+conclusions). Three settings of the prototype were timed: no antialiasing
+(`Shape::antialias(false)`), curves drawn with straight parts that are within
+1/4 or 1/2 pixel of the curve instead of 1/32 (`Shape::curveTolerance(8)` and
+`(16)`), and a radial gradient with one color for each square of 2x2 or 4x4
+pixels (`Shape::gradientBlock(1)` and `(2)`). All builds use `-O2`.
+
+These are times of the prototype, in which curves were within 1/32 pixel.
+Of its settings the SDK kept one, as `Shape::antialias(Antialias)`;
+`curveTolerance`, `gradientBlock` and `antialiasAtRest` were removed and
+curves are now within a fixed 1/8 pixel. "After the decision" at the end of
+this section has the times of the code as it is.
+
+### Composing only
+
+A timing sketch (not kept) with a display that discards the pixels
+(`Null_display.h`, 320x170 on both boards, so both compose the same pixels):
+the logo (254 edges) or the flat icon (69 edges) over the background `Shape`
+with a radial gradient. The shape turns by 3 degrees per render for 120
+renders. One firmware runs every setting, in two passes in opposite order;
+the tables give the mean of the two passes, which differed by at most 0.1% on
+the Teensy 4.1 and 1.8% on the T-Display S3. The sizes are parts of the size
+of the drawing: 0.63 is the largest that fits 170 lines at every angle. A
+percentage is of the time at full quality. The settings do not change the
+number of pixels.
+
+### Teensy 4.1, composing only
+
+| Scene | Pixels per render | Full quality | No antialiasing | Curves within 1/4 pixel | Curves within 1/2 pixel | Gradient in squares of 2x2 | Gradient in squares of 4x4 | No antialiasing, gradient 2x2 | All: no antialiasing, 1/2 pixel, 4x4 |
+|---|---|---|---|---|---|---|---|---|---|
+| Logo, 0.19 of its size, turning | 1,216 | 1,367 µs (731.5 fps) | 953 µs (1,049.3 fps), 70% | 1,207 µs (828.5 fps), 88% | 1,186 µs (843.2 fps), 87% | 1,342 µs (745.4 fps), 98% | 1,305 µs (766.3 fps), 95% | 927 µs (1,078.7 fps), 68% | 834 µs (1,199.0 fps), 61% |
+| Logo, 0.63 of its size, turning | 8,418 | 4,177 µs (239.4 fps) | 2,779 µs (359.8 fps), 67% | 3,806 µs (262.7 fps), 91% | 3,738 µs (267.5 fps), 89% | 3,990 µs (250.6 fps), 96% | 3,735 µs (267.7 fps), 89% | 2,591 µs (386.0 fps), 62% | 2,173 µs (460.2 fps), 52% |
+| Logo, turning, size as in the example (0.19 to 0.63) | 4,340 | 2,746 µs (364.2 fps) | 1,833 µs (545.6 fps), 67% | 2,474 µs (404.2 fps), 90% | 2,426 µs (412.2 fps), 88% | 2,650 µs (377.4 fps), 97% | 2,519 µs (397.0 fps), 92% | 1,738 µs (575.4 fps), 63% | 1,495 µs (668.9 fps), 54% |
+| Icon, 0.19 of its size, turning | 1,171 | 784 µs (1,275.5 fps) | 512 µs (1,953.1 fps), 65% | 733 µs (1,364.3 fps), 93% | 732 µs (1,366.1 fps), 93% | 759 µs (1,317.5 fps), 97% | 724 µs (1,381.2 fps), 92% | 487 µs (2,053.4 fps), 62% | 434 µs (2,304.1 fps), 55% |
+| Icon, 0.63 of its size, turning | 10,325 | 3,145 µs (318.0 fps) | 2,286 µs (437.4 fps), 73% | 3,041 µs (328.8 fps), 97% | 3,025 µs (330.6 fps), 96% | 2,912 µs (343.4 fps), 93% | 2,598 µs (384.9 fps), 83% | 2,053 µs (487.1 fps), 65% | 1,686 µs (593.1 fps), 54% |
+| Icon, turning, size as in the example | 5,224 | 1,909 µs (523.8 fps) | 1,343 µs (744.6 fps), 70% | 1,834 µs (545.3 fps), 96% | 1,820 µs (549.5 fps), 95% | 1,793 µs (557.7 fps), 94% | 1,634 µs (612.0 fps), 86% | 1,227 µs (815.0 fps), 64% | 1,031 µs (969.9 fps), 54% |
+| Whole display redrawn: the background alone | 54,400 | 6,714 µs (148.9 fps) | 6,638 µs (150.6 fps), 99% | 6,714 µs (148.9 fps), 100% | 6,714 µs (148.9 fps), 100% | 5,479 µs (182.5 fps), 82% | 3,802 µs (263.0 fps), 57% | 5,372 µs (186.2 fps), 80% | 3,695 µs (270.6 fps), 55% |
+| Whole display redrawn: the background and the icon at 0.63 | 54,400 | 8,304 µs (120.4 fps) | 7,399 µs (135.2 fps), 89% | 8,203 µs (121.9 fps), 99% | 8,186 µs (122.2 fps), 99% | 7,069 µs (141.5 fps), 85% | 5,392 µs (185.5 fps), 65% | 6,133 µs (163.1 fps), 74% | 4,405 µs (227.0 fps), 53% |
+
+The longest render of the rows with the size of the example:
+
+| Scene | Full quality | No antialiasing | Curves within 1/4 pixel | Curves within 1/2 pixel | Gradient in squares of 2x2 | Gradient in squares of 4x4 | No antialiasing, gradient 2x2 | All: no antialiasing, 1/2 pixel, 4x4 |
+|---|---|---|---|---|---|---|---|---|
+| Logo, turning, size as in the example (0.19 to 0.63) | 4,351 µs (229.8 fps) | 2,971 µs (336.6 fps), 68% | 3,989 µs (250.7 fps), 92% | 3,919 µs (255.2 fps), 90% | 4,150 µs (241.0 fps), 95% | 3,874 µs (258.1 fps), 89% | 2,770 µs (361.0 fps), 64% | 2,322 µs (430.7 fps), 53% |
+| Icon, turning, size as in the example | 3,171 µs (315.4 fps) | 2,321 µs (430.8 fps), 73% | 3,070 µs (325.7 fps), 97% | 3,054 µs (327.4 fps), 96% | 2,946 µs (339.4 fps), 93% | 2,638 µs (379.1 fps), 83% | 2,094 µs (477.6 fps), 66% | 1,731 µs (577.7 fps), 55% |
+
+### T-Display S3, composing only
+
+| Scene | Pixels per render | Full quality | No antialiasing | Curves within 1/4 pixel | Curves within 1/2 pixel | Gradient in squares of 2x2 | Gradient in squares of 4x4 | No antialiasing, gradient 2x2 | All: no antialiasing, 1/2 pixel, 4x4 |
+|---|---|---|---|---|---|---|---|---|---|
+| Logo, 0.19 of its size, turning | 1,216 | 7,114 µs (140.6 fps) | 5,400 µs (185.2 fps), 76% | 6,377 µs (156.8 fps), 90% | 6,294 µs (158.9 fps), 88% | 6,998 µs (142.9 fps), 98% | 6,864 µs (145.7 fps), 96% | 5,274 µs (189.6 fps), 74% | 4,871 µs (205.3 fps), 68% |
+| Logo, 0.63 of its size, turning | 8,418 | 19,619 µs (51.0 fps) | 14,374 µs (69.6 fps), 73% | 17,974 µs (55.6 fps), 92% | 17,722 µs (56.4 fps), 90% | 18,879 µs (53.0 fps), 96% | 17,934 µs (55.8 fps), 91% | 13,600 µs (73.5 fps), 69% | 11,832 µs (84.5 fps), 60% |
+| Logo, turning, size as in the example (0.19 to 0.63) | 4,340 | 13,387 µs (74.7 fps) | 9,825 µs (101.8 fps), 73% | 12,158 µs (82.3 fps), 91% | 11,966 µs (83.6 fps), 89% | 12,953 µs (77.2 fps), 97% | 12,464 µs (80.2 fps), 93% | 9,376 µs (106.7 fps), 70% | 8,329 µs (120.1 fps), 62% |
+| Icon, 0.19 of its size, turning | 1,171 | 3,596 µs (278.1 fps) | 2,562 µs (390.2 fps), 71% | 3,376 µs (296.3 fps), 94% | 3,360 µs (297.7 fps), 93% | 3,476 µs (287.7 fps), 97% | 3,348 µs (298.6 fps), 93% | 2,441 µs (409.7 fps), 68% | 2,216 µs (451.4 fps), 62% |
+| Icon, 0.63 of its size, turning | 10,325 | 14,632 µs (68.3 fps) | 11,450 µs (87.3 fps), 78% | 14,195 µs (70.4 fps), 97% | 14,128 µs (70.8 fps), 97% | 13,554 µs (73.8 fps), 93% | 12,398 µs (80.7 fps), 85% | 10,355 µs (96.6 fps), 71% | 8,938 µs (111.9 fps), 61% |
+| Icon, turning, size as in the example | 5,224 | 8,888 µs (112.5 fps) | 6,752 µs (148.1 fps), 76% | 8,566 µs (116.7 fps), 96% | 8,496 µs (117.7 fps), 96% | 8,356 µs (119.7 fps), 94% | 7,756 µs (128.9 fps), 87% | 6,207 µs (161.1 fps), 70% | 5,448 µs (183.6 fps), 61% |
+| Whole display redrawn: the background alone | 54,400 | 30,222 µs (33.1 fps) | 29,878 µs (33.5 fps), 99% | 30,232 µs (33.1 fps), 100% | 30,238 µs (33.1 fps), 100% | 24,418 µs (41.0 fps), 81% | 18,260 µs (54.8 fps), 60% | 24,016 µs (41.6 fps), 79% | 17,839 µs (56.1 fps), 59% |
+| Whole display redrawn: the background and the icon at 0.63 | 54,400 | 38,186 µs (26.2 fps) | 34,664 µs (28.8 fps), 91% | 37,722 µs (26.5 fps), 99% | 37,658 µs (26.6 fps), 99% | 32,388 µs (30.9 fps), 85% | 26,201 µs (38.2 fps), 69% | 28,719 µs (34.8 fps), 75% | 22,352 µs (44.7 fps), 59% |
+
+The longest render of the rows with the size of the example:
+
+| Scene | Full quality | No antialiasing | Curves within 1/4 pixel | Curves within 1/2 pixel | Gradient in squares of 2x2 | Gradient in squares of 4x4 | No antialiasing, gradient 2x2 | All: no antialiasing, 1/2 pixel, 4x4 |
+|---|---|---|---|---|---|---|---|---|
+| Logo, turning, size as in the example (0.19 to 0.63) | 20,369 µs (49.1 fps) | 15,273 µs (65.5 fps), 75% | 18,797 µs (53.2 fps), 92% | 18,518 µs (54.0 fps), 91% | 19,481 µs (51.3 fps), 96% | 18,472 µs (54.1 fps), 91% | 14,361 µs (69.6 fps), 71% | 12,446 µs (80.3 fps), 61% |
+| Icon, turning, size as in the example | 14,694 µs (68.1 fps) | 11,589 µs (86.3 fps), 79% | 14,229 µs (70.3 fps), 97% | 14,185 µs (70.5 fps), 97% | 13,641 µs (73.3 fps), 93% | 12,443 µs (80.4 fps), 85% | 10,539 µs (94.9 fps), 72% | 9,161 µs (109.2 fps), 62% |
+
+The settings for curves and for the gradient change nothing in a row whose
+scene has no such part: the curve tolerance does not change the time of the
+background alone, and the antialiasing changes it by 1% (the background is a
+rectangle with 4 edges).
+
+### With the display
+
+`../sdk-testing/041-logo`, environments `teensy41-quality` and
+`t-display-s3-quality`: the logo over the gradient background, with each
+setting for 12 seconds. In every setting the logo makes the same movements:
+3 seconds of turning and changing size as in the example, then 1 second at
+rest, three times. "Mean" and "longest" are of the renders that draw
+(about 270 per setting); a render at rest that draws nothing takes 5 to 8 µs
+on the Teensy 4.1 and 65 to 85 µs on the T-Display S3. The first render
+after a change of setting is left out, because a change of the gradient
+setting redraws the whole display. Each setting was captured two or three
+times; the means differed by at most 0.2%.
+
+| Board | Setting | Mean | Longest | The last render that draws before each of the three rests |
+|---|---|---|---|---|
+| Teensy 4.1, ILI9341 320x240 on SPI | 1: full quality | 8,367 µs (119.5 fps) | 14,848 µs (67.3 fps) | 12,139 µs (82.4 fps), 2,879 µs (347.3 fps), 11,788 µs (84.8 fps) |
+| Teensy 4.1, ILI9341 320x240 on SPI | 2: no antialiasing | 7,071 µs (141.4 fps), 85% | 12,966 µs (77.1 fps), 87% | 10,403 µs (96.1 fps), 2,294 µs (435.9 fps), 10,103 µs (99.0 fps) |
+| Teensy 4.1, ILI9341 320x240 on SPI | 3: no antialiasing while the logo moves, antialiasing at rest | 7,090 µs (141.0 fps), 85% | 12,966 µs (77.1 fps), 87% | 11,884 µs (84.1 fps), 2,672 µs (374.3 fps), 11,611 µs (86.1 fps) |
+| Teensy 4.1, ILI9341 320x240 on SPI | 4: as 3, and curves within 1/4 pixel, and the gradient in squares of 2x2 | 6,789 µs (147.3 fps), 81% | 12,425 µs (80.5 fps), 84% | 11,200 µs (89.3 fps), 2,423 µs (412.7 fps), 10,884 µs (91.9 fps) |
+| T-Display S3, ST7789 320x170, 8-bit parallel | 1: full quality | 16,751 µs (59.7 fps) | 25,802 µs (38.8 fps) | 22,478 µs (44.5 fps), 8,606 µs (116.2 fps), 22,125 µs (45.2 fps) |
+| T-Display S3, ST7789 320x170, 8-bit parallel | 2: no antialiasing | 13,244 µs (75.5 fps), 79% | 20,377 µs (49.1 fps), 79% | 17,561 µs (56.9 fps), 7,016 µs (142.5 fps), 17,482 µs (57.2 fps) |
+| T-Display S3, ST7789 320x170, 8-bit parallel | 3: no antialiasing while the logo moves, antialiasing at rest | 13,298 µs (75.2 fps), 79% | 21,634 µs (46.2 fps), 84% | 21,634 µs (46.2 fps), 7,819 µs (127.9 fps), 21,184 µs (47.2 fps) |
+| T-Display S3, ST7789 320x170, 8-bit parallel | 4: as 3, and curves within 1/4 pixel, and the gradient in squares of 2x2 | 12,392 µs (80.7 fps), 74% | 19,429 µs (51.5 fps), 75% | 19,429 µs (51.5 fps), 7,003 µs (142.8 fps), 18,961 µs (52.7 fps) |
+
+In settings 3 and 4 the last render before a rest is the one that draws the
+logo again with antialiasing after it has stopped. In setting 3 it takes
+nearly as long as the last render of setting 1 at the same place (the render
+of setting 1 also redraws where the logo was before its last movement), and
+on the T-Display S3 it is the longest render of setting 3. In settings 3 and
+4 there are 3 more renders that draw than in settings 1 and 2: one after
+each stop.
+
+### Curves within 1/16 and 1/8 pixel
+
+Measured after the tables above, with the same two sketches and a build of
+its own, so the times at full quality differ a little from those tables.
+Composing only (the timing sketch, mean of the two passes, which differed by
+at most 0.1% on the Teensy 4.1 and 1.7% on the T-Display S3):
+
+| Board | Scene | 1/32 pixel (as now) | 1/16 pixel | 1/8 pixel | 1/4 pixel | 1/2 pixel |
+|---|---|---|---|---|---|---|
+| Teensy 4.1 | Logo, 0.19 of its size | 1,368 µs (731.0 fps) | 1,296 µs (771.6 fps), 95% | 1,241 µs (805.8 fps), 91% | 1,207 µs (828.5 fps), 88% | 1,186 µs (843.2 fps), 87% |
+| Teensy 4.1 | Logo, 0.63 of its size | 4,178 µs (239.3 fps) | 4,022 µs (248.6 fps), 96% | 3,900 µs (256.4 fps), 93% | 3,807 µs (262.7 fps), 91% | 3,738 µs (267.5 fps), 89% |
+| Teensy 4.1 | Logo, size as in the example | 2,746 µs (364.2 fps) | 2,631 µs (380.1 fps), 96% | 2,540 µs (393.7 fps), 92% | 2,474 µs (404.2 fps), 90% | 2,426 µs (412.2 fps), 88% |
+| Teensy 4.1 | Icon, 0.19 of its size | 784 µs (1,275.5 fps) | 759 µs (1,317.5 fps), 97% | 749 µs (1,335.1 fps), 96% | 733 µs (1,364.3 fps), 93% | 732 µs (1,366.1 fps), 93% |
+| Teensy 4.1 | Icon, 0.63 of its size | 3,145 µs (318.0 fps) | 3,097 µs (322.9 fps), 98% | 3,070 µs (325.7 fps), 98% | 3,041 µs (328.8 fps), 97% | 3,026 µs (330.5 fps), 96% |
+| Teensy 4.1 | Icon, size as in the example | 1,909 µs (523.8 fps) | 1,877 µs (532.8 fps), 98% | 1,853 µs (539.7 fps), 97% | 1,834 µs (545.3 fps), 96% | 1,820 µs (549.3 fps), 95% |
+| T-Display S3 | Logo, 0.19 of its size | 7,110 µs (140.6 fps) | 6,764 µs (147.8 fps), 95% | 6,516 µs (153.5 fps), 92% | 6,376 µs (156.8 fps), 90% | 6,286 µs (159.1 fps), 88% |
+| T-Display S3 | Logo, 0.63 of its size | 19,575 µs (51.1 fps) | 18,876 µs (53.0 fps), 96% | 18,324 µs (54.6 fps), 94% | 17,932 µs (55.8 fps), 92% | 17,646 µs (56.7 fps), 90% |
+| T-Display S3 | Logo, size as in the example | 13,284 µs (75.3 fps) | 12,816 µs (78.0 fps), 96% | 12,402 µs (80.6 fps), 93% | 12,124 µs (82.5 fps), 91% | 11,922 µs (83.9 fps), 90% |
+| T-Display S3 | Icon, 0.19 of its size | 3,598 µs (278.0 fps) | 3,484 µs (287.1 fps), 97% | 3,427 µs (291.8 fps), 95% | 3,368 µs (296.9 fps), 94% | 3,359 µs (297.7 fps), 93% |
+| T-Display S3 | Icon, 0.63 of its size | 14,590 µs (68.5 fps) | 14,378 µs (69.6 fps), 99% | 14,262 µs (70.1 fps), 98% | 14,142 µs (70.7 fps), 97% | 14,074 µs (71.1 fps), 96% |
+| T-Display S3 | Icon, size as in the example | 8,843 µs (113.1 fps) | 8,702 µs (114.9 fps), 98% | 8,602 µs (116.3 fps), 97% | 8,520 µs (117.4 fps), 96% | 8,462 µs (118.2 fps), 96% |
+
+With the display (`../sdk-testing/041-logo`, the `-quality` environments,
+which now have a setting 5: full quality with curves within 1/8 pixel; the
+logo, about 270 renders that draw per setting, each setting captured two or
+three times):
+
+| Board | Curves within | Mean | Longest |
+|---|---|---|---|
+| Teensy 4.1, ILI9341 320x240 on SPI | 1/32 pixel (as now) | 8,365 µs (119.5 fps) | 14,847 µs (67.4 fps) |
+| Teensy 4.1, ILI9341 320x240 on SPI | 1/8 pixel | 8,110 µs (123.3 fps), 97.0% | 14,511 µs (68.9 fps), 97.7% |
+| T-Display S3, ST7789 320x170, 8-bit parallel | 1/32 pixel (as now) | 16,771 µs (59.6 fps) | 25,695 µs (38.9 fps) |
+| T-Display S3, ST7789 320x170, 8-bit parallel | 1/8 pixel | 15,814 µs (63.2 fps), 94.3% | 24,599 µs (40.7 fps), 95.7% |
+
+### After the decision
+
+The code as it is after step 9: `Shape::antialias` with three settings, and
+curves within a fixed 1/8 pixel. `../sdk-testing/041-logo`, environments
+`teensy41-quality` and `t-display-s3-quality`: the logo over the background
+with a radial gradient, moving for 3 seconds and at rest for 1 second, 12
+seconds per setting. Mean and longest of the renders that draw (270 per
+setting, 273 for `atRest`, each setting captured two or three times; the
+T-Display S3's means differed by at most 0.3% between captures):
+
+| Board | `Antialias::always` | `Antialias::none` | `Antialias::atRest` |
+|---|---|---|---|
+| Teensy 4.1, ILI9341 320x240 on SPI: mean | 8,077 µs (123.8 fps) | 7,016 µs (142.5 fps), 86.9% | 7,033 µs (142.2 fps), 87.1% |
+| Teensy 4.1: longest | 14,455 µs (69.2 fps) | 12,892 µs (77.6 fps) | 12,893 µs (77.6 fps) |
+| Teensy 4.1: the first render at rest | not a separate render | not a separate render | 11,529 µs (86.7 fps) |
+| T-Display S3, ST7789 320x170, 8-bit parallel: mean | 15,849 µs (63.1 fps) | 12,940 µs (77.3 fps), 81.6% | 12,978 µs (77.1 fps), 81.9% |
+| T-Display S3: longest | 24,514 µs (40.8 fps) | 20,030 µs (49.9 fps) | 20,557 µs (48.6 fps) |
+| T-Display S3: the first render at rest | not a separate render | not a separate render | 20,557 µs (48.6 fps) |
+
+With `atRest` the first render at rest draws the whole logo again with
+antialiasing, where the two other settings draw nothing. On the T-Display S3
+it is the longest render of that setting.

@@ -1,4 +1,5 @@
 #include "../RadialGradient.h"
+#include "graphics/GradientTable.h"
 
 namespace craft {
 
@@ -17,26 +18,18 @@ namespace craft {
         _needsCalc = false;
         _buildLut();
 
-        // Lookup table entries per pixel of distance. With a radius of 0 every pixel
-        // except the center is beyond the outer edge
+        // The part of the radius that one pixel of distance is. With a radius of 0 every
+        // pixel except the center is beyond the outer edge
         float_t dx = _x2 - _x;
         float_t dy = _y2 - _y;
         float_t radius = sqrtf(dx * dx + dy * dy);
-        _scale = (radius > 0) ? ((lutSize - 1) / radius) : (float_t)1e9;
+        _scale = (radius > 0) ? (1 / radius) : (float_t)1e9;
     }
 
     void RadialGradient::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
-        float_t dx = rx - _x;
-        float_t dy = ry - _y;
-        float_t dy2 = dy * dy;
-        const float_t limit = lutSize - 1;
-        const color8888 lastColor = _lut[lutSize - 1];
-        while (count-- > 0) {
-            // Distance from the center, as a position in the lookup table
-            float_t p = sqrtf(dx * dx + dy2) * _scale + (float_t)0.5;
-            *out++ = (p >= limit) ? lastColor : _lut[(int32_t)p];
-            dx += 1;
-        }
+        // The position of pixel 0 of this line, measured from the center in parts of the
+        // radius. One pixel to the right changes only x
+        gradientSpanRadial(_lut, -_x * _scale, (ry - _y) * _scale, _scale, 0, rx, count, out);
     }
 
     void RadialGradient::calcPixel(int16_t rx, int16_t ry) {

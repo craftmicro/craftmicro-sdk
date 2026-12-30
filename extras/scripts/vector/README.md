@@ -6,10 +6,10 @@ cross, each with the fill on its left and on its right. This is the data that
 the vector rasteriser reads. The design of both is in `RASTERISER.md` at the
 top of the SDK.
 
-Status on 30 December 2026: the importer converts solid fills, and the display
-object `craft::Shape` (`display/Shape.h`) draws the result at any position,
-scale and rotation. `examples/027-shape` shows it. Gradient fills are not
-converted.
+Status on 30 December 2026: the importer converts solid fills and linear and
+radial gradients, and the display object `craft::Shape` (`display/Shape.h`)
+draws the result at any position, scale and rotation. `examples/027-shape`
+shows it.
 
 ```bash
 python3 svg_to_h.py                          # every .svg file in the resources folder
@@ -33,11 +33,36 @@ It needs Pillow (`pip install pillow`), for color names and for the preview.
   leave an element out.
 - A translucent fill over other fills becomes a new solid fill with the
   combined color. A translucent fill over nothing stays translucent.
+- A gradient fill (`fill:url(#id)` that names a `<linearGradient>` or a
+  `<radialGradient>`): the stops with their color and opacity, the position,
+  `gradientUnits`, `gradientTransform`, and a reference to another gradient
+  (`href`). With a `gradientTransform` that scales its two axes differently,
+  the rings of a radial gradient are ellipses. Before its start and after its
+  end a gradient keeps the color of its first and last stop.
+- A translucent solid fill over a gradient becomes a gradient with other
+  stops, and so does a gradient of one opacity over solid fills.
 
-It stops with a message for anything that it cannot convert: a stroke, a
-gradient or pattern fill, an embedded image, text that is not curves, a
-`<style>` element, `<use>`, a clip path, a mask or a filter. An element with a
-fill that cannot be converted is accepted if an option leaves it out.
+- A stroke: `stroke` (a color or a gradient), `stroke-width`,
+  `stroke-linecap` (butt, round, square), `stroke-linejoin` (miter, round,
+  bevel), `stroke-miterlimit`, `stroke-opacity` and `paint-order`, and the
+  element `<line>`. The script converts a stroke to a filled area: the header
+  has no strokes, so the width of a stroke scales with the shape. In the list
+  that the script prints, a stroke has the number of its element, and the
+  option `x-` with that number leaves out the fill and the stroke. A path
+  without length draws nothing, also with round or square caps.
+
+It stops with a message for anything that it cannot convert: a dashed stroke,
+a stroke that keeps its width when the drawing is scaled (`vector-effect`), a
+pattern fill, an embedded image, text that is not curves, a `<style>` element,
+`<use>`, a clip path, a mask or a filter. Of gradients it cannot convert: one
+that repeats or reflects (`spreadMethod`), a radial gradient with a focal
+point away from its centre, a translucent gradient over another gradient, and
+a gradient whose stops differ in opacity where it lies over or under another
+translucent fill. An element with a fill that cannot be converted is accepted
+if an option leaves it out.
+
+Each gradient takes 32 bytes of flash and 8 bytes per stop, and 1056 bytes of
+RAM while the shape is displayed (a table of 256 colors).
 
 When exporting from Affinity, select "Flatten transforms", "Use hex colors"
 and "Text as curves", and do not rasterise anything.
@@ -57,6 +82,13 @@ Options are parts of the file name, as for images
 | `c-15` | Corner angle in degrees. Edges that meet at a larger angle are never joined | 15 |
 | `m-0.125` | Minimum length of an edge in pixels. Shorter edges are removed | 0.125 |
 
+`j-` reduces the memory of a drawing with many curves and changes the time to
+draw it very little. For the Craft Micro logo, `j-0.1` gave 39% less flash and
+21% less RAM than no joining, with no difference that can be seen; at `j-0.2`
+small details start to change, and at `j-0.5` small circles lose their shape.
+The tolerance is in pixels of the converted size. `RASTERISER.md` ("The
+logo") has the measurements.
+
 Points are stored in units of 1/16 pixel after the scale is applied. A shape
 that will be shown enlarged should be converted at a larger scale, so that the
 rounding is smaller on the display.
@@ -72,7 +104,7 @@ Processing craftmicro_icon_flat_320x240 (vector)
   Edges: 78 after curves were converted, 90 after 12 cuts, 77 visible, 73 after joining
   Check against the drawing: largest difference of a pixel 13 of 255 at (122, 122), 0 pixels differ by more than 16
   Largest distance of an edge from the outlines of the drawing: 0.046 pixels at (123.4, 127.0)
-  119 points, 73 edges (24 lines, 49 curves), 4 fills. Flash: 1140 bytes. RAM while displayed: about 2756 bytes
+  119 points, 73 edges (24 lines, 49 curves), 4 fills. Flash: 1148 bytes. RAM while displayed: about 2756 bytes
 ```
 
 - The numbers in the list of elements are the numbers that `x-` takes.

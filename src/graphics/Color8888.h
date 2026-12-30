@@ -526,6 +526,20 @@ namespace craft {
     }
 
     /**
+     * Interpolate between two ARGB colors, channel by channel. The alpha is interpolated
+     * as the colors are, and the colors are not multiplied by their alpha
+     * @param	a		First color in ARGB 32-bit
+     * @param	b		Second color in ARGB 32-bit
+     * @param	t		Position 0.0 - 1.0. The result is a at 0.0 and b at 1.0
+     * @return       The color between the two in ARGB 32-bit
+     */
+    inline color8888 lerp8888(color8888 a, color8888 b, float_t t) {
+        float_t u = 1 - t;
+        uint32_t al = (uint32_t)((a >> 24) * u + (b >> 24) * t + 0.5);
+        return (al << 24) | lerp888(a & 0xffffff, b & 0xffffff, t);
+    }
+
+    /**
      * Tint a color with another color, with integers only. The alpha of the original
      * color is preserved.
      * @param	c		The color to tint in ARGB 32-bit

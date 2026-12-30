@@ -19,7 +19,7 @@ Craft Micro does not drive a display itself. A display adapter is a small class,
 | `GC9A01_SPI_display.h` | `craft::GC9A01Display` | None (uses the framework's SPI library). For a 240x240 GC9A01 display on SPI; the default pins are those of the Waveshare ESP32-S3-LCD-1.28 | Waveshare ESP32-S3-LCD-1.28-B |
 | `ILI9341_SPI_display.h` | `craft::ILI9341Display` | None (uses the framework's SPI library). For a 240x320 ILI9341 display on SPI; the default pins are those of the wiring it was tested with (see the top of the file) | ESP32-WROVER-B (ESP32-DevKitC V4) |
 | `ST7701_RGB_display.h` | `craft::ST7701RGBDisplay` | None (uses the LCD driver of the ESP32 Arduino framework). For an ST7701S on a 16-bit RGB interface of an ESP32-S3 with PSRAM. The display has no memory, so the adapter supplies a framebuffer of the whole display. The default pins and start-up commands are those of the ZX2D10GE01R-V4848 | ZX2D10GE01R-V4848 (round 480x480) |
-| `Discard_display.h` | `craft::DiscardDisplay` | None. It takes the pixels, counts them and discards them, and needs no display. Use it to measure how long a frame takes without the time to send the pixels | Teensy 4.1, LilyGo T-Display S3 |
+| `Null_display.h` | `craft::NullDisplay` | None. It takes the pixels, counts them and discards them, and needs no display. Use it to measure how long a frame takes without the time to send the pixels | Teensy 4.1, LilyGo T-Display S3 |
 
 ### Choosing a display adapter
 

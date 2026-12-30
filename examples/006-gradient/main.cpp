@@ -9,8 +9,9 @@ Box* box;
 // One gradient of each type. The box shows one at a time
 LinearGradient* linear;
 RadialGradient* radial;
+EllipticalGradient* elliptical;
 ConicalGradient* conical;
-Gradient* gradients[3];
+Gradient* gradients[4];
 int current = 0;
 uint32_t nextChange = 0;
 
@@ -39,7 +40,7 @@ bool onRenderFrame(uint32_t event, void* data) {
     // Switch to the next type of gradient after a period of time
     if (millis() >= nextChange) {
         nextChange = millis() + SHOW_TIME;
-        current = (current + 1) % 3;
+        current = (current + 1) % 4;
         box->gradient = gradients[current];
     }
 
@@ -55,6 +56,9 @@ bool onRenderFrame(uint32_t event, void* data) {
     );
     // Radial: the outer edge is at the point on the circle, so the size changes
     radial->position(center_x, center_y, center_x + c, center_y - s);
+    // Elliptical: the first radius ends at the point on the circle, so the ellipse turns
+    // and changes size. Its second radius is half as long (set once, in setup)
+    elliptical->position(center_x, center_y, center_x + c, center_y - s);
     // Conical: the first stop points at the point on the circle, so it turns
     conical->position(center_x, center_y, center_x + c, center_y - s);
     box->dirty();
@@ -78,14 +82,16 @@ void setup() {
     box->width(app->stage->width() - 20);
     box->height(app->stage->height() - 20);
 
-    // Create a linear, a radial and a conical gradient with the same stops.
+    // Create a linear, a radial, an elliptical and a conical gradient with the same stops.
     // The linear gradient is applied to the box first.
     center_x = (app->stage->width() - 20) / 2;
     center_y = (app->stage->height() - 20) / 2;
     gradients[0] = linear = LinearGradient::Create(7);
     gradients[1] = radial = RadialGradient::Create(7);
-    gradients[2] = conical = ConicalGradient::Create(7);
-    for (int i = 0; i < 3; i++) addStops(gradients[i]);
+    gradients[2] = elliptical = EllipticalGradient::Create(7);
+    gradients[3] = conical = ConicalGradient::Create(7);
+    for (int i = 0; i < 4; i++) addStops(gradients[i]);
+    elliptical->ratio(0.5);
     box->gradient = linear;
     nextChange = millis() + SHOW_TIME;
 

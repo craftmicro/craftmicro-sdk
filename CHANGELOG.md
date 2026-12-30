@@ -154,9 +154,18 @@
   - `extras/scripts/vector/svg_to_h.py` converts the filled areas of an SVG file to a header with a `craft::ShapeData` (`data/ShapeData.h`): edges that do not cross, each with the fill on its left and on its right. Solid fills only. `build_resources.py` runs it for `.svg` files
   - `Rasteriser` (`graphics/Rasteriser.h`) draws a `ShapeData` one line at a time with anti-aliased lines and quadratic curves, under any matrix
   - `Shape` (`display/Shape.h`) is now the display object for a `ShapeData`: it can be moved, scaled, rotated and mirrored. The earlier `Shape` (an array of points, drawn as its bounding box) is removed
-  - `examples/027-shape` turns and scales the Craft Micro icon
+  - `examples/027-shape` turns and scales the Craft Micro icon over a background with a radial gradient
+  - A fill can be a linear or a radial gradient (`ShapeGradientData`). The importer reads `<linearGradient>` and `<radialGradient>`, and the rings of a radial gradient can be ellipses. `examples/resources/craftmicro_icon.h` is the icon with its gradient background, and `examples/resources/craftmicro_background.h` is that background alone
+  - The importer converts strokes to filled areas (`stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin`, `stroke-miterlimit`, `stroke-opacity`, `paint-order`, and `<line>`). `examples/resources/craftmicro_icon_stroke.h` is the icon with its surround as a stroke
+  - A `Shape` that changes is redrawn in up to 8 horizontal bands that follow its outline, not in its whole bounding box, so fewer pixels are drawn and sent (`DisplayObject::drawnAreas`, `Rasteriser::bands`). The stage renders its dirty areas in order from the top of the display down. Times in `MEASUREMENTS.md`
+  - `Shape::antialias` sets when a shape is drawn with antialiasing: `Antialias::always` (the default), `Antialias::none`, or `Antialias::atRest` (not in a render in which the shape moved, and once more with antialiasing when it has stopped). Without antialiasing a render takes 22% to 35% less time to compose (`MEASUREMENTS.md`, "Quality settings of a `Shape`"). `Rasteriser::antialias` is the switch of the rasteriser
+  - A curve is drawn as straight parts within 1/8 pixel of it
+- Added `EllipticalGradient` (`display/EllipticalGradient.h`): a gradient for a `Box` whose rings are ellipses, set by a center, two radii and a rotation (`ellipse`), or by `position` and `ratio`. `examples/006-gradient` shows it as a fourth gradient
+- Added `graphics/GradientTable.h`: functions that write a run of a linear or radial gradient from a table of 256 colors. A pixel gets the same color in a run that starts at any pixel
+- Changed: `RadialGradient` uses the radial run of `GradientTable.h`, whose square root is an approximation (at most 0.44 entries of the table from the exact value). It is 44% faster on an ESP32-S3 and 15% slower on a Teensy 4.1 (`MEASUREMENTS.md`, "Gradients")
+- Fixed: a redraw of a part of a `Shape` that started below the top of an edge could give a pixel on that edge a value 1 of 255 away from a redraw of the whole shape
 - `CRAFTMICRO_BENCHMARK` can be set with a build flag
-- Added the display adapter `extras/adapters/display/Discard_display.h` (`DiscardDisplay`): it discards the pixels, to measure the time of a render without the time to send
+- Added the display adapter `extras/adapters/display/Null_display.h` (`NullDisplay`): it discards the pixels, to measure the time of a render without the time to send
 
 ## v0.3.0
 

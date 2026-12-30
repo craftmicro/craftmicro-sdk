@@ -60,7 +60,7 @@ namespace craft {
     protected:
 
         /**
-         * @brief Lookup table entries per pixel of distance from the center
+         * @brief The part of the radius that one pixel of distance from the center is
          */
         float_t _scale = 0;
     };

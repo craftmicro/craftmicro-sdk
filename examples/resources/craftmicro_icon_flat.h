@@ -53,7 +53,8 @@ static const craft::ShapeLayerData craftmicro_icon_flat_layers[] = {
 	{ 0, 69 },
 };
 
-// 3 fills and the unused entry 0: type (0 = solid color), opaque, gradient, color as ARGB
+// 3 fills and the unused entry 0: type (0 = solid color, 1 = linear gradient, 2 = radial gradient),
+// opaque, index of the gradient, color as ARGB (of a solid color)
 static const craft::ShapeFillData craftmicro_icon_flat_fills[] = {
 	{ 0, 0, 0, 0x00000000 },
 	{ 0, 1, 0, 0xff000000 },
@@ -76,4 +77,6 @@ static const craft::ShapeData craftmicro_icon_flat = {
 	.edges = craftmicro_icon_flat_edges,
 	.layers = craftmicro_icon_flat_layers,
 	.fills = craftmicro_icon_flat_fills,
+	.gradientCount = 0,
+	.gradients = nullptr,
 };

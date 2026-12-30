@@ -3,7 +3,10 @@
 #include <utility>
 #include <vector>
 #include "graphics/Rasteriser.h"
+#include "resources/craftmicro_icon.h"
 #include "resources/craftmicro_icon_flat.h"
+#include "resources/craftmicro_icon_stroke.h"
+#include "resources/craftmicro_logo.h"
 #include "ShapeTestSupport.h"
 
 using namespace craft;
@@ -22,10 +25,42 @@ namespace {
         std::vector<ShapeEdgeData> edges;
         std::vector<ShapeLayerData> layers;
         std::vector<ShapeFillData> fills;
+        std::vector<ShapeGradientData> gradients;
+        std::vector<std::vector<ShapeGradientStopData>> stops;
         ShapeData data;
 
         TestShape() {
             fills.push_back({ 0, 0, 0, 0 });
+        }
+
+        // A gradient fill. The matrix (a, b, c, d, tx, ty) converts a position in the shape,
+        // in pixels, to a position in the gradient
+        uint8_t gradient(ShapeFillType type, const std::vector<float_t>& matrix, const std::vector<ShapeGradientStopData>& gradientStops) {
+            ShapeGradientData g = {};
+            for (int i = 0; i < 6; i++) g.matrix[i] = matrix[i];
+            g.stopCount = (uint16_t)gradientStops.size();
+            gradients.push_back(g);
+            stops.push_back(gradientStops);
+            uint8_t opaque = 1;
+            for (const ShapeGradientStopData& stop : gradientStops) {
+                if ((stop.color >> 24) != 255) opaque = 0;
+            }
+            fills.push_back({ (uint8_t)type, opaque, (uint16_t)(gradients.size() - 1), 0 });
+            return (uint8_t)(fills.size() - 1);
+        }
+
+        // A linear gradient that starts at x0, y0 and ends at x1, y1
+        uint8_t linear(double x0, double y0, double x1, double y1, const std::vector<ShapeGradientStopData>& gradientStops) {
+            double dx = x1 - x0, dy = y1 - y0;
+            double length2 = dx * dx + dy * dy;
+            return gradient(ShapeFillType::Linear, { (float_t)(dx / length2), 0, (float_t)(dy / length2), 0,
+                (float_t)(-(x0 * dx + y0 * dy) / length2), 0 }, gradientStops);
+        }
+
+        // A radial gradient around cx, cy whose last ring is an ellipse with the radii rx and ry
+        uint8_t radial(double cx, double cy, double rx, double ry, const std::vector<ShapeGradientStopData>& gradientStops) {
+            return gradient(ShapeFillType::Radial, { (float_t)(1 / rx), 0, 0, (float_t)(1 / ry),
+                (float_t)(-cx / rx), (float_t)(-cy / ry) }, gradientStops);
         }
 
         uint8_t fill(color8888 color) {
@@ -107,9 +142,32 @@ namespace {
             data.edges = edges.data();
             data.layers = layers.data();
             data.fills = fills.data();
+            for (size_t i = 0; i < gradients.size(); i++) gradients[i].stops = stops[i].data();
+            data.gradientCount = (uint16_t)gradients.size();
+            data.gradients = gradients.empty() ? nullptr : gradients.data();
             return &data;
         }
     };
+
+    // From black at the start to white at the end: the gray level of a pixel is the
+    // entry of the gradient's table that the pixel reads
+    const std::vector<ShapeGradientStopData> BLACK_TO_WHITE = { { 0, 0xff000000 }, { 65535, 0xffffffff } };
+
+    // The entry of a table of 256 colors for a position along a gradient
+    int entryAt(double position) {
+        int entry = (int)floor(position * 255 + 0.5);
+        return entry < 0 ? 0 : (entry > 255 ? 255 : entry);
+    }
+
+    // The largest difference of a channel between a pixel and an opaque gray
+    int grayDifference(color8888 c, int gray) {
+        int worst = abs((int)(c >> 24) - 255);
+        for (int shift = 0; shift < 24; shift += 8) {
+            int d = abs((int)((c >> shift) & 0xff) - gray);
+            if (d > worst) worst = d;
+        }
+        return worst;
+    }
 
     // The area of an outline in square pixels
     double areaOf(const Outline& outline) {
@@ -453,15 +511,49 @@ TEST_CASE("Rasteriser: any part of a line, and lines in any order") {
                 r.beginLine((int16_t)y);
                 r.renderSpan(0, W, line.data());
                 CAPTURE(start, y);
-                // An edge that starts above the first line has its x from a different
-                // calculation, so a pixel on it can differ by one step of alpha
-                for (int x = 0; x < W; x++) {
-                    color8888 a = line[x], b = whole[y * W + x];
-                    for (int shift = 0; shift < 32; shift += 8) {
-                        CHECK(abs((int)((a >> shift) & 0xff) - (int)((b >> shift) & 0xff)) <= 1);
-                    }
+                // An edge that starts above the first line is placed as a sweep from the
+                // top places it, so every pixel is the same
+                CHECK(line == std::vector<color8888>(whole.begin() + y * W, whole.begin() + (y + 1) * W));
+            }
+        }
+    }
+}
+
+TEST_CASE("Rasteriser: a sweep that starts at any line gives the pixels of a sweep from the top") {
+    // Long edges and curves at many angles: the flat icon, and the icon with its background
+    for (const ShapeData* data : { &craftmicro_icon_flat, &craftmicro_icon }) {
+        for (int angle = -40; angle <= 40; angle += 10) {
+            CAPTURE(data->gradientCount, angle);
+            Rasteriser r;
+            REQUIRE(r.shape(data));
+            Matrix m;
+            float_t c = (float_t)cos(angle * 3.14159265358979 / 180), sn = (float_t)sin(angle * 3.14159265358979 / 180);
+            m.a = (float_t)0.3 * c;
+            m.b = (float_t)0.3 * sn;
+            m.c = (float_t)-0.3 * sn;
+            m.d = (float_t)0.3 * c;
+            m.tx = (float_t)0.3;
+            m.ty = (float_t)0.7;
+            REQUIRE(r.transform(&m));
+            int width = r.x2() - r.x() + 1;
+            std::vector<std::vector<color8888>> whole;
+            std::vector<color8888> line(width);
+            for (int y = r.y(); y <= r.y2(); y++) {
+                r.beginLine((int16_t)y);
+                r.renderSpan(r.x(), (int16_t)width, line.data());
+                whole.push_back(line);
+            }
+            int wrong = 0;
+            for (int start = r.y() + 1; start < r.y2(); start += 5) {
+                // A line far away first, so that the sweep does not continue from the last one
+                r.beginLine(r.y2());
+                for (int y = start; y < start + 4 && y <= r.y2(); y++) {
+                    r.beginLine((int16_t)y);
+                    r.renderSpan(r.x(), (int16_t)width, line.data());
+                    if (line != whole[y - r.y()]) wrong++;
                 }
             }
+            CHECK(wrong == 0);
         }
     }
 }
@@ -626,12 +718,13 @@ TEST_CASE("Rasteriser: the area and the symmetry of a round shape") {
         REQUIRE(r.shape(shape.finish()));
         auto pixels = render(r, W, H);
 
-        // The chords are inside the curves by up to 1/32 pixel, which makes the area
-        // smaller by less than 1/32 pixel for each pixel of outline
+        // The chords are inside the curves by up to 1/8 pixel, which makes the area
+        // smaller by less than 1/8 pixel for each pixel of outline. Measured on 30
+        // December 2026: 0.6% smaller for the two large shapes
         double area = areaOfArcs(shapes[i].ends, shapes[i].controls);
         double sum = alphaSum(pixels);
         CHECK(sum <= area + 0.25);
-        CHECK(sum >= area * 0.995 - 0.25);
+        CHECK(sum >= area * 0.99 - 0.25);
 
         for (int y = 0; y < H; y++) {
             for (int x = 0; x < W; x++) {
@@ -699,12 +792,752 @@ TEST_CASE("Rasteriser: the flat icon against the importer's pictures") {
         REQUIRE(expected.size() == pixels.size());
         ShapeDifference d = shapeDifference(pixels, expected, reference.width);
         CAPTURE(d.largest, d.x, d.y, d.over8);
-        // The rasteriser rounds every point to 1/16 pixel after the matrix and draws curves
-        // as chords up to 1/32 pixel from the curve; the importer does neither. 1/32 pixel
-        // of a whole pixel side is 8 of 255, and the two can add up in one pixel. Measured
-        // on 30 December 2026: the largest difference was 16, 13 and 13, and 65, 15 and 36
-        // pixels differed by more than 8
-        CHECK(d.largest <= 20);
-        CHECK(d.over8 <= 100);
+        // The rasteriser rounds every point to 1/16 pixel after the matrix, which moves
+        // an edge by up to 1/32 pixel, and draws curves as chords up to 1/8 pixel from
+        // the curve; the importer does neither. Of a whole pixel side, 1/32 pixel is 8 of
+        // 255 and 1/8 pixel is 32, and the two can add up in one pixel. Measured on 30
+        // December 2026: the largest difference was 28 to 34, and 106 to 172 pixels
+        // differed by more than 8. (With chords up to 1/32 pixel from the curve, as the
+        // rasteriser drew until that day: 13 to 16, and 15 to 65 pixels)
+        CHECK(d.largest <= 44);
+        CHECK(d.over8 <= 220);
+    }
+}
+
+TEST_CASE("Rasteriser: a linear gradient") {
+    TestShape shape;
+    // From x = 10 to x = 30. The rectangle is wider than the gradient on both sides
+    uint8_t fill = shape.linear(10, 0, 30, 0, BLACK_TO_WHITE);
+    shape.polygon({ { 2, 2 }, { 42, 2 }, { 42, 12 }, { 2, 12 } }, fill);
+    Rasteriser r;
+    REQUIRE(r.shape(shape.finish()));
+    auto pixels = render(r, W, H);
+    for (int y = 0; y < H; y++) {
+        for (int x = 0; x < W; x++) {
+            CAPTURE(x, y);
+            color8888 c = pixels[y * W + x];
+            if (x < 2 || x >= 42 || y < 2 || y >= 12) {
+                CHECK(c == 0);
+                continue;
+            }
+            // The color of a pixel is the color at its centre
+            int gray = entryAt((x + 0.5 - 10) / 20);
+            CHECK(grayDifference(c, gray) <= 1);
+            // Before the start and after the end the color stays
+            if (x < 10) CHECK(c == 0xff000000);
+            if (x >= 30) CHECK(c == 0xffffffff);
+        }
+    }
+    // The middle of the gradient is neither end
+    CHECK(grayDifference(pixels[5 * W + 20], 134) <= 1);
+
+    SECTION("At an angle") {
+        TestShape slanted;
+        // From (8, 4) to (32, 22): the position of a point is its distance along that line
+        fill = slanted.linear(8, 4, 32, 22, BLACK_TO_WHITE);
+        slanted.polygon({ { 0, 0 }, { 48, 0 }, { 48, 40 }, { 0, 40 } }, fill);
+        Rasteriser a;
+        REQUIRE(a.shape(slanted.finish()));
+        auto slantedPixels = render(a, W, H);
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                CAPTURE(x, y);
+                double t = ((x + 0.5 - 8) * 24 + (y + 0.5 - 4) * 18) / (24 * 24 + 18 * 18);
+                CHECK(grayDifference(slantedPixels[y * W + x], entryAt(t)) <= 1);
+            }
+        }
+    }
+}
+
+TEST_CASE("Rasteriser: stops of a gradient") {
+    SECTION("Three stops") {
+        TestShape shape;
+        uint8_t fill = shape.linear(0, 0, 40, 0, { { 0, RED }, { 16384, GREEN }, { 65535, BLUE } });
+        shape.polygon({ { 0, 0 }, { 48, 0 }, { 48, 4 }, { 0, 4 } }, fill);
+        Rasteriser r;
+        REQUIRE(r.shape(shape.finish()));
+        auto pixels = render(r, W, H);
+        // Pixel 0 has its centre at 0.5 of 40, which is 1/20 of the way to the second stop
+        CHECK(abs((int)((pixels[0] >> 16) & 0xff) - 242) <= 3);
+        CHECK(abs((int)((pixels[0] >> 8) & 0xff) - 13) <= 3);
+        // Pixel 9 has its centre at 9.5 of 40, just before the second stop at a quarter
+        CHECK(((pixels[9] >> 8) & 0xff) > 230);
+        CHECK(((pixels[9] >> 16) & 0xff) < 25);
+        // Pixel 24 has its centre at 24.5 of 40, which is 0.483 of the way from the second
+        // stop to the third
+        color8888 c = pixels[24];
+        CHECK(abs((int)((c >> 8) & 0xff) - 132) <= 3);
+        CHECK(abs((int)(c & 0xff) - 123) <= 3);
+        CHECK(((c >> 16) & 0xff) == 0);
+        CHECK(pixels[40] == BLUE);
+        CHECK(pixels[47] == BLUE);
+    }
+
+    SECTION("Two stops at one position make a step") {
+        TestShape shape;
+        uint8_t fill = shape.linear(0, 0, 40, 0, { { 0, RED }, { 32768, RED }, { 32768, BLUE }, { 65535, BLUE } });
+        shape.polygon({ { 0, 0 }, { 48, 0 }, { 48, 4 }, { 0, 4 } }, fill);
+        Rasteriser r;
+        REQUIRE(r.shape(shape.finish()));
+        auto pixels = render(r, W, H);
+        for (int x = 0; x < W; x++) {
+            CAPTURE(x);
+            CHECK(pixels[x] == (x < 20 ? RED : BLUE));
+        }
+    }
+
+    SECTION("One stop is one color") {
+        TestShape shape;
+        uint8_t fill = shape.linear(0, 0, 40, 0, { { 30000, GREEN } });
+        shape.polygon({ { 0, 0 }, { 48, 0 }, { 48, 4 }, { 0, 4 } }, fill);
+        Rasteriser r;
+        REQUIRE(r.shape(shape.finish()));
+        auto pixels = render(r, W, H);
+        for (int x = 0; x < W; x++) CHECK(pixels[x] == GREEN);
+    }
+
+    SECTION("A gradient that is much shorter than a pixel") {
+        TestShape shape;
+        uint8_t fill = shape.linear(20.2, 0, 20.2001, 0, BLACK_TO_WHITE);
+        shape.polygon({ { 0, 0 }, { 48, 0 }, { 48, 4 }, { 0, 4 } }, fill);
+        Rasteriser r;
+        REQUIRE(r.shape(shape.finish()));
+        auto pixels = render(r, W, H);
+        for (int x = 0; x < W; x++) {
+            CAPTURE(x);
+            // The centre of pixel 19 is at 19.5, before the gradient, and that of pixel 20 after it
+            CHECK(pixels[x] == (x < 20 ? 0xff000000 : 0xffffffff));
+        }
+    }
+}
+
+TEST_CASE("Rasteriser: a radial gradient with rings that are ellipses") {
+    TestShape shape;
+    // The centre of the gradient is the centre of pixel (24, 20). The last ring is 20 pixels
+    // wide and 10 pixels high from the centre
+    uint8_t fill = shape.radial(24.5, 20.5, 20, 10, BLACK_TO_WHITE);
+    shape.polygon({ { 0, 0 }, { 48, 0 }, { 48, 40 }, { 0, 40 } }, fill);
+    Rasteriser r;
+    REQUIRE(r.shape(shape.finish()));
+    auto pixels = render(r, W, H);
+    for (int y = 0; y < H; y++) {
+        for (int x = 0; x < W; x++) {
+            CAPTURE(x, y);
+            double dx = (x - 24) / 20.0, dy = (y - 20) / 10.0;
+            CHECK(grayDifference(pixels[y * W + x], entryAt(sqrt(dx * dx + dy * dy))) <= 1);
+        }
+    }
+    CHECK(pixels[20 * W + 24] == 0xff000000);
+    // 8 pixels to the right is the same ring as 4 pixels down
+    CHECK(pixels[20 * W + 32] == pixels[24 * W + 24]);
+    CHECK(grayDifference(pixels[20 * W + 32], 102) <= 1);
+    // After the last ring the color stays
+    CHECK(pixels[20 * W + 45] == 0xffffffff);
+    CHECK(pixels[31 * W + 24] == 0xffffffff);
+    CHECK(pixels[0] == 0xffffffff);
+}
+
+TEST_CASE("Rasteriser: a gradient follows the matrix of the shape") {
+    TestShape shape;
+    // 20 x 10 pixels around the origin, with the gradient along its length
+    uint8_t fill = shape.linear(-10, 0, 10, 0, BLACK_TO_WHITE);
+    shape.polygon({ { -10, -5 }, { 10, -5 }, { 10, 5 }, { -10, 5 } }, fill);
+    Rasteriser r;
+    REQUIRE(r.shape(shape.finish()));
+
+    SECTION("Turned by a quarter and twice the size") {
+        // x of the shape goes down the display: 40 lines from y = 0, 20 pixels wide from x = 14
+        Matrix m;
+        m.a = 0;
+        m.b = 2;
+        m.c = -2;
+        m.d = 0;
+        m.tx = 24;
+        m.ty = 20;
+        REQUIRE(r.transform(&m));
+        auto pixels = render(r, W, H);
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                CAPTURE(x, y);
+                if (x < 14 || x >= 34) CHECK(pixels[y * W + x] == 0);
+                else CHECK(grayDifference(pixels[y * W + x], entryAt((y + 0.5) / 40)) <= 1);
+            }
+        }
+    }
+
+    SECTION("Mirrored") {
+        Matrix m;
+        m.a = -1;
+        m.tx = 24;
+        m.ty = 20;
+        REQUIRE(r.transform(&m));
+        auto pixels = render(r, W, H);
+        for (int x = 14; x < 34; x++) {
+            CAPTURE(x);
+            // The start of the gradient is now on the right, at x = 34
+            CHECK(grayDifference(pixels[20 * W + x], entryAt((34 - (x + 0.5)) / 20)) <= 1);
+        }
+    }
+
+    SECTION("A matrix that makes the shape flat draws nothing") {
+        Matrix m;
+        m.a = 0;
+        m.d = 0;
+        REQUIRE(r.transform(&m));
+        for (color8888 c : render(r, W, H)) CHECK(c == 0);
+    }
+
+    SECTION("A radial gradient scaled by different amounts") {
+        TestShape round;
+        fill = round.radial(0, 0, 10, 10, BLACK_TO_WHITE);
+        round.polygon({ { -12, -12 }, { 12, -12 }, { 12, 12 }, { -12, 12 } }, fill);
+        Rasteriser a;
+        REQUIRE(a.shape(round.finish()));
+        // Twice as wide and half as high, with the centre at the centre of pixel (24, 20)
+        Matrix m;
+        m.a = 2;
+        m.d = 0.5;
+        m.tx = 24.5;
+        m.ty = 20.5;
+        REQUIRE(a.transform(&m));
+        auto pixels = render(a, W, H);
+        for (int y = 15; y < 26; y++) {
+            for (int x = 1; x < 48; x++) {
+                CAPTURE(x, y);
+                double dx = (x - 24) / 20.0, dy = (y - 20) / 5.0;
+                CHECK(grayDifference(pixels[y * W + x], entryAt(sqrt(dx * dx + dy * dy))) <= 1);
+            }
+        }
+    }
+}
+
+TEST_CASE("Rasteriser: a gradient with alpha, and at an edge") {
+    TestShape shape;
+    // Red from transparent to opaque. The last line of the rectangle is half covered
+    uint8_t fill = shape.linear(0, 0, 40, 0, { { 0, 0x00ff0000 }, { 65535, 0xffff0000 } });
+    shape.polygon({ { 0, 2 }, { 40, 2 }, { 40, 11.5 }, { 0, 11.5 } }, fill);
+    Rasteriser r;
+    REQUIRE(r.shape(shape.finish()));
+    auto pixels = render(r, W, H);
+    for (int x = 0; x < 40; x++) {
+        CAPTURE(x);
+        int alpha = entryAt((x + 0.5) / 40);
+        color8888 c = pixels[5 * W + x];
+        CHECK(abs((int)(c >> 24) - alpha) <= 1);
+        if (c >> 24) CHECK((c & 0xffffff) == 0xff0000);
+        c = pixels[11 * W + x];
+        CHECK(abs((int)(c >> 24) - alpha / 2) <= 1);
+        if (c >> 24) CHECK((c & 0xffffff) == 0xff0000);
+    }
+
+    SECTION("An edge between a gradient and a color") {
+        TestShape two;
+        uint8_t gray = two.linear(0, 0, 0, 20, BLACK_TO_WHITE);
+        uint8_t red = two.fill(RED);
+        // The edge between the two fills is in the middle of the pixels of column 10
+        two.edge(10.5, 0, 10.5, 20, red, gray);
+        two.edge(0, 20, 0, 0, 0, gray);
+        two.edge(20, 0, 20, 20, 0, red);
+        Rasteriser a;
+        REQUIRE(a.shape(two.finish()));
+        auto twoPixels = render(a, W, H);
+        for (int y = 0; y < 20; y++) {
+            CAPTURE(y);
+            int level = entryAt((y + 0.5) / 20);
+            CHECK(grayDifference(twoPixels[y * W + 5], level) <= 1);
+            CHECK(twoPixels[y * W + 15] == RED);
+            // Half of the gradient and half red
+            color8888 c = twoPixels[y * W + 10];
+            CHECK((c >> 24) == 255);
+            CHECK(abs((int)((c >> 16) & 0xff) - (255 + level) / 2) <= 1);
+            CHECK(abs((int)((c >> 8) & 0xff) - level / 2) <= 1);
+            CHECK(abs((int)(c & 0xff) - level / 2) <= 1);
+        }
+    }
+}
+
+TEST_CASE("Rasteriser: gradients in layers") {
+    Outline box = { { 2.5, 2.5 }, { 29.5, 2.5 }, { 29.5, 21.5 }, { 2.5, 21.5 } };
+    Outline triangle = { { 8.25, 5.5 }, { 24.5, 9.75 }, { 12.75, 18.25 } };
+
+    SECTION("A translucent layer over a gradient") {
+        TestShape shape;
+        uint8_t gray = shape.linear(0, 0, 32, 0, BLACK_TO_WHITE);
+        uint8_t half = shape.fill(0x80ff0000);
+        shape.polygon(box, gray);
+        shape.layer();
+        shape.polygon(triangle, half);
+        shape.layer();
+        Rasteriser r;
+        REQUIRE(r.shape(shape.finish()));
+        auto pixels = render(r, W, H);
+        // Inside the triangle, every pixel of a line has another color below the red
+        for (int x = 13; x < 20; x++) {
+            CAPTURE(x);
+            int level = entryAt((x + 0.5) / 32);
+            color8888 c = pixels[12 * W + x];
+            CHECK((c >> 24) == 255);
+            CHECK(abs((int)((c >> 16) & 0xff) - (255 * 128 + level * 127) / 255) <= 2);
+            CHECK(abs((int)((c >> 8) & 0xff) - level * 127 / 255) <= 2);
+            CHECK(abs((int)(c & 0xff) - level * 127 / 255) <= 2);
+        }
+        CHECK(grayDifference(pixels[4 * W + 4], entryAt(4.5 / 32)) <= 1);
+    }
+
+    SECTION("A gradient with alpha over a color") {
+        TestShape shape;
+        uint8_t green = shape.fill(GREEN);
+        uint8_t fade = shape.linear(0, 0, 32, 0, { { 0, 0x00ff0000 }, { 65535, 0xffff0000 } });
+        shape.polygon(box, green);
+        shape.layer();
+        shape.polygon(triangle, fade);
+        shape.layer();
+        Rasteriser r;
+        REQUIRE(r.shape(shape.finish()));
+        auto pixels = render(r, W, H);
+        for (int x = 13; x < 20; x++) {
+            CAPTURE(x);
+            int alpha = entryAt((x + 0.5) / 32);
+            color8888 c = pixels[12 * W + x];
+            CHECK((c >> 24) == 255);
+            CHECK(abs((int)((c >> 16) & 0xff) - alpha) <= 2);
+            CHECK(abs((int)((c >> 8) & 0xff) - (255 - alpha)) <= 2);
+            CHECK((c & 0xff) == 0);
+        }
+        CHECK(pixels[4 * W + 4] == GREEN);
+    }
+
+    SECTION("Edges of the lower layer under an opaque gradient are hidden") {
+        TestShape plain;
+        uint8_t green = plain.fill(GREEN);
+        uint8_t gray = plain.linear(8, 0, 25, 0, BLACK_TO_WHITE);
+        plain.polygon(box, green);
+        plain.layer();
+        plain.polygon(triangle, gray);
+        plain.layer();
+
+        // The same with a box of the lower layer that ends inside the triangle
+        Outline inner = { { 12.5, 9.5 }, { 16.5, 9.5 }, { 16.5, 13.5 }, { 12.5, 13.5 } };
+        TestShape hidden;
+        green = hidden.fill(GREEN);
+        uint8_t blue = hidden.fill(BLUE);
+        gray = hidden.linear(8, 0, 25, 0, BLACK_TO_WHITE);
+        hidden.polygon(box, green);
+        hidden.polygon(inner, blue, green);
+        hidden.layer();
+        hidden.polygon(triangle, gray);
+        hidden.layer();
+
+        Rasteriser a, b;
+        REQUIRE(a.shape(plain.finish()));
+        REQUIRE(b.shape(hidden.finish()));
+        auto pixelsA = render(a, W, H);
+        CHECK(pixelsA == render(b, W, H));
+        CHECK(grayDifference(pixelsA[12 * W + 14], entryAt((14.5 - 8) / 17)) <= 1);
+    }
+}
+
+TEST_CASE("Rasteriser: a pixel of a gradient does not depend on the run it is written in") {
+    for (int kind = 0; kind < 2; kind++) {
+        CAPTURE(kind);
+        TestShape shape;
+        std::vector<ShapeGradientStopData> stops = { { 0, 0xff102030 }, { 20000, 0x80f0e010 }, { 65535, 0xff0040ff } };
+        uint8_t fill = kind ? shape.radial(21.3, 17.7, 23.1, 12.9, stops) : shape.linear(3.3, 1.7, 40.1, 30.9, stops);
+        uint8_t red = shape.fill(RED);
+        shape.polygon({ { 1.5, 1.25 }, { 44.75, 3.5 }, { 40.25, 36.5 }, { 4.5, 30.25 } }, fill);
+        shape.polygon({ { 20, 10 }, { 26, 12 }, { 22, 20 } }, red, fill);
+        Rasteriser r;
+        REQUIRE(r.shape(shape.finish()));
+        Matrix m;
+        m.a = 0.93f;
+        m.b = 0.21f;
+        m.c = -0.17f;
+        m.d = 0.88f;
+        m.tx = 6.3f;
+        m.ty = 1.9f;
+        REQUIRE(r.transform(&m));
+        auto whole = render(r, W, H);
+        // Runs of other lengths, which start at other pixels
+        for (int length : { 1, 3, 7, 16 }) {
+            CAPTURE(length);
+            std::vector<color8888> parts(W * H, 0);
+            for (int y = 0; y < H; y++) {
+                r.beginLine((int16_t)y);
+                for (int x = (y * 5) % length - length; x < W; x += length) {
+                    int from = x < 0 ? 0 : x;
+                    int to = x + length > W ? W : x + length;
+                    if (to > from) r.renderSpan((int16_t)from, (int16_t)(to - from), &parts[y * W + from]);
+                }
+            }
+            CHECK(parts == whole);
+        }
+        // A line drawn again after other lines
+        std::vector<color8888> again(W);
+        r.beginLine(30);
+        r.beginLine(12);
+        r.renderSpan(0, W, again.data());
+        CHECK(again == std::vector<color8888>(whole.begin() + 12 * W, whole.begin() + 13 * W));
+    }
+}
+
+TEST_CASE("Rasteriser: gradient data that is not valid is refused") {
+    TestShape shape;
+    uint8_t fill = shape.linear(0, 0, 10, 0, BLACK_TO_WHITE);
+    shape.polygon({ { 0, 0 }, { 10, 0 }, { 10, 10 }, { 0, 10 } }, fill);
+    Rasteriser r;
+    REQUIRE(r.shape(shape.finish()));
+
+    SECTION("A fill that names a gradient that does not exist") {
+        shape.fills[fill].gradient = 1;
+        CHECK_FALSE(r.shape(shape.finish()));
+        CHECK_FALSE(r.isValid());
+    }
+    SECTION("A kind of fill that does not exist") {
+        shape.fills[fill].type = 3;
+        CHECK_FALSE(r.shape(shape.finish()));
+    }
+    SECTION("A gradient without stops") {
+        shape.stops[0].clear();
+        shape.gradients[0].stopCount = 0;
+        CHECK_FALSE(r.shape(shape.finish()));
+    }
+    SECTION("Gradients are counted but absent") {
+        const ShapeData* data = shape.finish();
+        ShapeData copy = *data;
+        copy.gradients = nullptr;
+        CHECK_FALSE(r.shape(&copy));
+    }
+    SECTION("Positions that are not numbers do not crash") {
+        shape.gradients[0].matrix[0] = NAN;
+        shape.gradients[0].matrix[4] = INFINITY;
+        REQUIRE(r.shape(shape.finish()));
+        auto pixels = render(r, W, H);
+        CHECK((pixels[5 * W + 5] >> 24) == 255);
+    }
+}
+
+TEST_CASE("Rasteriser: the icon with a gradient against the importer's pictures") {
+    for (int i = 0; i < gradient_reference_count; i++) {
+        const ShapeReference& reference = *gradient_references[i];
+        CAPTURE(reference.name);
+        Rasteriser r;
+        REQUIRE(r.shape(&craftmicro_icon));
+        Matrix m;
+        m.a = reference.matrix[0];
+        m.b = reference.matrix[1];
+        m.c = reference.matrix[2];
+        m.d = reference.matrix[3];
+        m.tx = reference.matrix[4];
+        m.ty = reference.matrix[5];
+        REQUIRE(r.transform(&m));
+        auto pixels = render(r, reference.width, reference.height);
+        auto expected = shapeReferencePixels(reference);
+        REQUIRE(expected.size() == pixels.size());
+        ShapeDifference d = shapeDifference(pixels, expected, reference.width);
+        CAPTURE(d.largest, d.x, d.y, d.over8);
+        // The limits are those of the flat icon: the differences are at the edges. Inside
+        // the gradient, the color of a pixel comes from a table of 256 colors, where the
+        // importer calculates it from the stops
+        CHECK(d.largest <= 44);
+        CHECK(d.over8 <= 220);
+        // Away from the edges, a pixel of the gradient differs by at most 1 of 255. Such a
+        // pixel has a color between those of the first and the last stop, and the four
+        // pixels next to it have nearly the same color
+        auto inGradient = [&](int x, int y) {
+            color8888 e = expected[y * reference.width + x];
+            uint32_t red = (e >> 16) & 0xff, green = (e >> 8) & 0xff, blue = e & 0xff;
+            return (e >> 24) == 255 && red >= 78 && red <= 129 && red > green && green > blue;
+        };
+        auto channelDifference = [](color8888 a, color8888 b) {
+            int worst = 0;
+            for (int shift = 0; shift < 32; shift += 8) {
+                int diff = abs((int)((a >> shift) & 0xff) - (int)((b >> shift) & 0xff));
+                if (diff > worst) worst = diff;
+            }
+            return worst;
+        };
+        int checked = 0, wrong = 0;
+        for (int y = 1; y < reference.height - 1; y++) {
+            for (int x = 1; x < reference.width - 1; x++) {
+                color8888 e = expected[y * reference.width + x];
+                bool inside = inGradient(x, y);
+                const int next[4][2] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
+                for (int n = 0; n < 4 && inside; n++) {
+                    int nx = x + next[n][0], ny = y + next[n][1];
+                    inside = inGradient(nx, ny) && channelDifference(e, expected[ny * reference.width + nx]) <= 3;
+                }
+                if (!inside) continue;
+                checked++;
+                if (channelDifference(pixels[y * reference.width + x], e) > 1) wrong++;
+            }
+        }
+        CAPTURE(checked, wrong);
+        CHECK(checked > 1000);
+        CHECK(wrong == 0);
+    }
+}
+
+TEST_CASE("Rasteriser: the bands hold every pixel that is drawn") {
+    const ShapeData* data = GENERATE(&craftmicro_icon_flat, &craftmicro_icon_stroke, &craftmicro_logo);
+    CAPTURE(data->pointCount);
+    Rasteriser r;
+    REQUIRE(r.shape(data));
+    const int PW = 420, PH = 420;
+    long boundsPixels = 0, bandPixels = 0;
+    for (int step = 0; step < 40; step++) {
+        CAPTURE(step);
+        double angle = step * 9.37 * 3.14159265358979 / 180;
+        double scale = 0.35 + 0.02 * (step % 23);
+        Matrix m;
+        m.a = (float_t)(cos(angle) * scale);
+        m.b = (float_t)(sin(angle) * scale);
+        m.c = (float_t)(-sin(angle) * scale);
+        m.d = (float_t)(cos(angle) * scale);
+        // Some are mirrored
+        if (step % 5 == 0) {
+            m.a = -m.a;
+            m.b = -m.b;
+        }
+        m.tx = (float_t)(210 + 0.37 * step);
+        m.ty = (float_t)(210 - 0.21 * step);
+        REQUIRE(r.transform(&m));
+        REQUIRE(r.y() >= 0);
+        REQUIRE(r.y2() < PH);
+        auto pixels = render(r, PW, PH);
+        for (int height : { 8, 16, 32, 64 }) {
+            CAPTURE(height);
+            // The first band starts on a line that is a multiple of the height, as Shape asks for
+            int first = (r.y() / height) * height;
+            int count = (r.y2() - first) / height + 1;
+            std::vector<int16_t> left(count), right(count);
+            uint8_t shift = 0;
+            while ((1 << shift) < height) shift++;
+            r.bands((int16_t)first, shift, (uint8_t)count, left.data(), right.data());
+            int outside = 0;
+            for (int y = 0; y < PH; y++) {
+                for (int x = 0; x < PW; x++) {
+                    if (!(pixels[y * PW + x] >> 24)) continue;
+                    int band = (y - first) / height;
+                    if (y < first || band >= count || x < left[band] || x > right[band]) outside++;
+                }
+            }
+            CHECK(outside == 0);
+            for (int b = 0; b < count; b++) {
+                if (right[b] < left[b]) continue;
+                CHECK(left[b] >= r.x());
+                CHECK(right[b] <= r.x2());
+                if (height == 16) {
+                    int top = first + b * height, bottom = top + height - 1;
+                    if (top < r.y()) top = r.y();
+                    if (bottom > r.y2()) bottom = r.y2();
+                    bandPixels += (long)(right[b] - left[b] + 1) * (bottom - top + 1);
+                }
+            }
+        }
+        boundsPixels += (long)(r.x2() - r.x() + 1) * (r.y2() - r.y() + 1);
+    }
+    // Over all these angles the bands of 16 lines hold fewer pixels than the bounds
+    CAPTURE(boundsPixels, bandPixels);
+    CHECK(bandPixels < boundsPixels * 0.85);
+}
+
+TEST_CASE("Rasteriser: the bands of a square on its corner follow its sides") {
+    // A square with a diagonal of 96 pixels, standing on a corner at (60, 100)
+    TestShape shape;
+    uint8_t red = shape.fill(RED);
+    shape.edge(60, 4, 108, 52, 0, red);
+    shape.edge(108, 52, 60, 100, 0, red);
+    shape.edge(60, 100, 12, 52, 0, red);
+    shape.edge(12, 52, 60, 4, 0, red);
+    Rasteriser r;
+    REQUIRE(r.shape(shape.finish()));
+    REQUIRE(r.transform(nullptr));
+    CHECK(r.x() == 12);
+    CHECK(r.x2() == 107);
+    CHECK(r.y() == 4);
+    CHECK(r.y2() == 99);
+    int16_t left[13], right[13];
+    r.bands(0, 3, 13, left, right);
+    // Lines 0 to 7 hold the top corner down to line 7: 4 lines below the corner at y = 4,
+    // so the sides are 4 pixels from x = 60 at the bottom of the band. One pixel more
+    // is allowed on each side
+    CHECK(left[0] <= 56);
+    CHECK(left[0] >= 55);
+    CHECK(right[0] >= 63);
+    CHECK(right[0] <= 64);
+    // Lines 48 to 55 hold the widest part
+    CHECK(left[6] == 12);
+    CHECK(right[6] == 107);
+    // Lines 88 to 95: the sides are 12 pixels from x = 60 at the top of the band
+    CHECK(left[11] <= 48);
+    CHECK(left[11] >= 47);
+    CHECK(right[11] >= 71);
+    CHECK(right[11] <= 72);
+    // Lines 96 to 103 hold the bottom corner from line 96
+    CHECK(left[12] <= 56);
+    CHECK(left[12] >= 55);
+    // A band that the shape does not reach is empty, and so is every band of no shape
+    r.bands(104, 3, 2, left, right);
+    CHECK(right[0] < left[0]);
+    CHECK(right[1] < left[1]);
+    Rasteriser none;
+    none.bands(0, 3, 2, left, right);
+    CHECK(right[0] < left[0]);
+}
+
+TEST_CASE("Rasteriser: without antialiasing a pixel has the fill at its centre") {
+    SECTION("polygons") {
+        // Edges at many slopes. The points are on whole sixteenths of a pixel
+        std::vector<Outline> outlines = {
+            { { 3.25, 2.1875 }, { 30.6875, 6.4375 }, { 12.125, 33.5625 } },
+            { { 2.3125, 1.4375 }, { 7.625, 1.4375 }, { 7.625, 5.6875 }, { 2.3125, 5.6875 } },
+            { { 40.5, 3.5 }, { 44.5, 20.25 }, { 36.75, 36.5 }, { 20.25, 38.0625 }, { 33.5, 19.5 } },
+        };
+        for (size_t i = 0; i < outlines.size(); i++) {
+            CAPTURE(i);
+            const Outline& outline = outlines[i];
+            TestShape shape;
+            shape.polygon(outline, shape.fill(RED));
+            Rasteriser r;
+            REQUIRE(r.shape(shape.finish()));
+            r.antialias(false);
+            auto pixels = render(r, W, H);
+            int inside = 0;
+            for (int y = 0; y < H; y++) {
+                for (int x = 0; x < W; x++) {
+                    CAPTURE(x, y);
+                    color8888 pixel = pixels[y * W + x];
+                    // No pixel is a mix
+                    CHECK((pixel == RED || pixel == 0));
+                    // Is the centre inside, and how far is it from the nearest edge?
+                    double px = x + 0.5, py = y + 0.5, nearest = 1e9;
+                    bool in = false;
+                    for (size_t n = 0; n < outline.size(); n++) {
+                        const auto& a = outline[n];
+                        const auto& b = outline[(n + 1) % outline.size()];
+                        if ((a.second > py) != (b.second > py) && px < a.first + (py - a.second) * (b.first - a.first) / (b.second - a.second)) in = !in;
+                        double dx = b.first - a.first, dy = b.second - a.second;
+                        double t = ((px - a.first) * dx + (py - a.second) * dy) / (dx * dx + dy * dy);
+                        t = t < 0 ? 0 : (t > 1 ? 1 : t);
+                        double ex = a.first + t * dx - px, ey = a.second + t * dy - py;
+                        nearest = std::min(nearest, sqrt(ex * ex + ey * ey));
+                    }
+                    // A centre on an edge, or nearly, can be on either side
+                    if (nearest < 0.02) continue;
+                    CHECK(pixel == (in ? RED : (color8888)0));
+                    if (in) inside++;
+                }
+            }
+            CHECK(inside > 10);
+        }
+    }
+    SECTION("curves") {
+        // A round shape of eight curves about (24, 20), within 0.1 pixel of a circle of radius 15
+        TestShape shape;
+        shape.arcs(
+            { { 39, 20 }, { 34.625, 30.625 }, { 24, 35 }, { 13.375, 30.625 }, { 9, 20 }, { 13.375, 9.375 }, { 24, 5 }, { 34.625, 9.375 } },
+            { { 39, 26.25 }, { 30.25, 35 }, { 17.75, 35 }, { 9, 26.25 }, { 9, 13.75 }, { 17.75, 5 }, { 30.25, 5 }, { 39, 13.75 } },
+            shape.fill(RED));
+        Rasteriser r;
+        REQUIRE(r.shape(shape.finish()));
+        r.antialias(false);
+        auto pixels = render(r, W, H);
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                CAPTURE(x, y);
+                color8888 pixel = pixels[y * W + x];
+                CHECK((pixel == RED || pixel == 0));
+                double d = sqrt((x + 0.5 - 24) * (x + 0.5 - 24) + (y + 0.5 - 20) * (y + 0.5 - 20));
+                if (d < 14.8) CHECK(pixel == RED);
+                if (d > 15.2) CHECK(pixel == 0);
+            }
+        }
+    }
+}
+
+TEST_CASE("Rasteriser: without antialiasing, the icons in any part of a line and from any line") {
+    for (const ShapeData* data : { &craftmicro_icon_flat, &craftmicro_icon }) {
+        for (int angle = -40; angle <= 40; angle += 20) {
+            CAPTURE(data->gradientCount, angle);
+            Rasteriser r;
+            REQUIRE(r.shape(data));
+            Matrix m;
+            float_t c = (float_t)cos(angle * 3.14159265358979 / 180), sn = (float_t)sin(angle * 3.14159265358979 / 180);
+            m.a = (float_t)0.3 * c;
+            m.b = (float_t)0.3 * sn;
+            m.c = (float_t)-0.3 * sn;
+            m.d = (float_t)0.3 * c;
+            m.tx = (float_t)0.3;
+            m.ty = (float_t)0.7;
+            REQUIRE(r.transform(&m));
+            int width = r.x2() - r.x() + 1, height = r.y2() - r.y() + 1;
+            // With antialiasing, for the comparison
+            std::vector<std::vector<color8888>> smooth;
+            std::vector<color8888> line(width);
+            for (int y = r.y(); y <= r.y2(); y++) {
+                r.beginLine((int16_t)y);
+                r.renderSpan(r.x(), (int16_t)width, line.data());
+                smooth.push_back(line);
+            }
+            r.antialias(false);
+            std::vector<std::vector<color8888>> whole;
+            for (int y = r.y(); y <= r.y2(); y++) {
+                r.beginLine((int16_t)y);
+                r.renderSpan(r.x(), (int16_t)width, line.data());
+                whole.push_back(line);
+            }
+            int mixed = 0, changedInside = 0, different = 0;
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    color8888 pixel = whole[y][x];
+                    if (pixel != smooth[y][x]) different++;
+                    if (!data->gradientCount) {
+                        // The color of one fill, or nothing
+                        bool found = (pixel == 0);
+                        for (uint16_t f = 1; f < data->fillCount; f++) {
+                            if (pixel == data->fills[f].color) found = true;
+                        }
+                        if (!found) mixed++;
+                    }
+                    // Where the antialiased picture has one color in a pixel and the four
+                    // pixels beside it, no edge is near and the pixel is the same. The
+                    // color of a gradient changes from pixel to pixel, so this is for
+                    // the flat icon
+                    if (!data->gradientCount && x > 0 && y > 0 && x < width - 1 && y < height - 1) {
+                        color8888 s = smooth[y][x];
+                        if (smooth[y][x - 1] == s && smooth[y][x + 1] == s && smooth[y - 1][x] == s && smooth[y + 1][x] == s && pixel != s) changedInside++;
+                    }
+                }
+            }
+            CHECK(mixed == 0);
+            CHECK(changedInside == 0);
+            // Only pixels on an edge differ. At this size they are about a fifth of the bounds
+            CHECK(different > 0);
+            CHECK(different < width * height / 3);
+
+            // Any part of a line
+            int wrong = 0;
+            std::vector<color8888> parts(width);
+            for (int y = r.y(); y <= r.y2(); y += 3) {
+                r.beginLine((int16_t)y);
+                for (int x = 0; x < width; x += 7) {
+                    int n = std::min(7, width - x);
+                    r.renderSpan((int16_t)(r.x() + x), (int16_t)n, parts.data() + x);
+                }
+                if (parts != whole[y - r.y()]) wrong++;
+            }
+            CHECK(wrong == 0);
+
+            // A sweep that starts at any line
+            for (int start = r.y() + 1; start < r.y2(); start += 5) {
+                r.beginLine(r.y2());
+                for (int y = start; y < start + 4 && y <= r.y2(); y++) {
+                    r.beginLine((int16_t)y);
+                    r.renderSpan(r.x(), (int16_t)width, line.data());
+                    if (line != whole[y - r.y()]) wrong++;
+                }
+            }
+            CHECK(wrong == 0);
+        }
     }
 }

@@ -9,6 +9,25 @@
  *              points are not calculated again
  *   shapefull  as "shape", and the whole display is redrawn in every frame
  *
+ * Four rows compare fills. Each redraws the whole display in every frame, and nothing
+ * moves:
+ *
+ *   iconflat   the icon of examples/027-shape at its own size, over the background
+ *              color of the stage
+ *   icongrad   the same icon with its background, a radial gradient with rings that
+ *              are ellipses (resources/craftmicro_icon.h): a Shape that covers the display
+ *   boxradial  a Box that covers the display, filled with a RadialGradient
+ *   boxellipse the same Box filled with an EllipticalGradient
+ *
+ * Two rows draw the Craft Micro logo (resources/craftmicro_logo.h: 254 edges, of which
+ * 205 are curves, and up to 30 edges on one line) over the gradient background of
+ * examples/027-shape:
+ *
+ *   logo       the logo at 0.8 of its size turns by 3 degrees per frame, so its points
+ *              are calculated again in every frame and the area around it is redrawn
+ *   logostill  the logo at its own size, not turned. The whole display is redrawn in
+ *              every frame
+ *
  * Measured: processor time per frame on the host (compositing only).
  * Counted: pixels sent, calls to the display, and address windows opened. On real
  * hardware the bus transfer is usually the slowest step, and the host cannot time it.
@@ -23,6 +42,8 @@
 #include <vector>
 #include "012-benchmark/BenchmarkScene.h"
 #include "027-shape/ShapeScene.h"
+#include "resources/craftmicro_icon.h"
+#include "resources/craftmicro_logo.h"
 
 using namespace craft;
 
@@ -166,6 +187,65 @@ int main(int argc, char** argv) {
             scene->update((float_t)1 / 30);
             app->stage->dirty();
         });
+    });
+
+    // The icon in the middle of the stage at the size of the drawing (320 x 240)
+    run("iconflat", outDir, [](App* app) {
+        app->stage->backgroundColor(0x81776c);
+        Shape* icon = Shape::Create(&craftmicro_icon_flat);
+        icon->position(WIDTH / 2, HEIGHT / 2);
+        app->stage->addChild(icon);
+        return std::function<void()>([app]() { app->stage->dirty(); });
+    });
+    run("icongrad", outDir, [](App* app) {
+        Shape* icon = Shape::Create(&craftmicro_icon);
+        icon->position(WIDTH / 2, HEIGHT / 2);
+        // The drawing is 320 x 240 pixels. On a stage of another size it still covers the stage
+        float_t scaleX = (float_t)WIDTH / 320, scaleY = (float_t)HEIGHT / 240;
+        icon->scale(scaleX > scaleY ? scaleX : scaleY);
+        app->stage->addChild(icon);
+        return std::function<void()>([app]() { app->stage->dirty(); });
+    });
+    // The stops of the gradient of the icon, in a gradient object on a Box
+    auto gradientBox = [](App* app, Gradient* gradient) {
+        gradient->stop(0, 0x81776c, 1.0, 0.0)->stop(1, 0x776e64, 1.0, 0.57)->stop(2, 0x625b52, 1.0, 0.8)->stop(3, 0x4e4841, 1.0, 1.0);
+        Box* box = Box::Create(0, 0, WIDTH, HEIGHT);
+        box->gradient = gradient;
+        app->stage->addChild(box);
+        return std::function<void()>([app]() { app->stage->dirty(); });
+    };
+    run("boxradial", outDir, [gradientBox](App* app) {
+        RadialGradient* gradient = RadialGradient::Create(4);
+        gradient->position(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT / 2);
+        return gradientBox(app, gradient);
+    });
+    run("boxellipse", outDir, [gradientBox](App* app) {
+        EllipticalGradient* gradient = EllipticalGradient::Create(4);
+        gradient->ellipse(WIDTH / 2, HEIGHT / 2, WIDTH / 2, HEIGHT / 2, 30);
+        return gradientBox(app, gradient);
+    });
+
+    // The logo over the background of examples/027-shape
+    auto logoScene = [](App* app) {
+        Shape* background = Shape::Create(&craftmicro_background);
+        background->position(WIDTH / 2, HEIGHT / 2);
+        float_t scaleX = (float_t)WIDTH / 320, scaleY = (float_t)HEIGHT / 240;
+        float_t cover = scaleX > scaleY ? scaleX : scaleY;
+        background->scale(cover > 1 ? cover : 1);
+        app->stage->addChild(background);
+        Shape* logo = Shape::Create(&craftmicro_logo);
+        logo->position(WIDTH / 2, HEIGHT / 2);
+        app->stage->addChild(logo);
+        return logo;
+    };
+    run("logo", outDir, [logoScene](App* app) {
+        Shape* logo = logoScene(app);
+        logo->scale((float_t)0.8);
+        return std::function<void()>([logo]() { logo->rotation(logo->rotation() + 3); });
+    });
+    run("logostill", outDir, [logoScene](App* app) {
+        logoScene(app);
+        return std::function<void()>([app]() { app->stage->dirty(); });
     });
     return 0;
 }

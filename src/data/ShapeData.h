@@ -19,7 +19,9 @@ namespace craft {
      * @brief The kinds of fill (ShapeFillData::type)
      */
     enum class ShapeFillType {
-        Solid = 0, ///< One color
+        Solid = 0,  ///< One color
+        Linear = 1, ///< A linear gradient
+        Radial = 2, ///< A radial gradient. Its rings are circles or ellipses
     };
 
     /**
@@ -99,13 +101,55 @@ namespace craft {
          */
         uint8_t opaque;
         /**
-         * Index of a gradient. Not used yet
+         * Index of the gradient of a linear or radial fill in ShapeData::gradients.
+         * Not used by a solid fill
          */
         uint16_t gradient;
         /**
-         * The color of a solid fill, as ARGB
+         * The color of a solid fill, as ARGB. Not used by a gradient
          */
         color8888 color;
+    };
+
+    /**
+     * @brief A stop of a gradient: the color at one position along the gradient
+     */
+    struct ShapeGradientStopData {
+        /**
+         * The position along the gradient: 0 is the start and 65535 is the end
+         */
+        uint16_t position;
+        /**
+         * The color at the position, as ARGB (not multiplied by its alpha)
+         */
+        color8888 color;
+    };
+
+    /**
+     * @brief A gradient of a shape: where it lies in the shape, and its colors
+     *
+     * A gradient has positions of its own. A linear gradient starts at x = 0 and ends
+     * at x = 1 of those positions, and y has no effect. A radial gradient starts at
+     * (0, 0) and ends on the circle of radius 1 around it. The matrix converts a
+     * position in the shape to a position in the gradient, so it sets where the gradient
+     * starts and ends, its direction, and whether the rings of a radial gradient are
+     * circles or ellipses. Before the start and after the end, the color is that of the
+     * first and of the last stop.
+     */
+    struct ShapeGradientData {
+        /**
+         * The matrix from a position in the shape, in pixels, to a position in the
+         * gradient: a, b, c, d, tx, ty as in Matrix (x' = a x + c y + tx, y' = b x + d y + ty)
+         */
+        float_t matrix[6];
+        /**
+         * The stops in order of position. Two stops at one position make a step in color
+         */
+        const ShapeGradientStopData* stops;
+        /**
+         * The number of stops. At least 1
+         */
+        uint16_t stopCount;
     };
 
     /**
@@ -174,6 +218,14 @@ namespace craft {
          * The fills. Entry 0 means nothing and its values are not used
          */
         const ShapeFillData* fills;
+        /**
+         * The number of gradients
+         */
+        uint16_t gradientCount;
+        /**
+         * The gradients that the fills use, or null if there are none
+         */
+        const ShapeGradientData* gradients;
     };
 
 } // namespace craft

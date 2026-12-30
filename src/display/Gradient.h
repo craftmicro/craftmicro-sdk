@@ -85,6 +85,8 @@ namespace craft {
          *
          * Linear gradient: position 0.0 is at x,y and position 1.0 is at x2,y2.
          * Radial gradient: x,y is the center and x2,y2 is a point on the outer edge.
+         * Elliptical gradient: x,y is the center and x2,y2 is the end of the first radius
+         * of the outer edge (see EllipticalGradient::ratio for the second radius).
          * Conical gradient: x,y is the center and position 0.0 is in the direction of x2,y2.
          */
         void position(float_t x, float_t y, float_t x2, float_t y2);
