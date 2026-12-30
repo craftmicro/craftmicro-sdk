@@ -23,6 +23,12 @@ processImageFilesFromFolder(folder_path)
 ###
 from audio.xm_to_h import processXmFilesFromFolder
 processXmFilesFromFolder(folder_path)
+
+###
+### VECTOR DRAWINGS
+###
+from vector.svg_to_h import processSvgFilesFromFolder
+processSvgFilesFromFolder(folder_path)
 		
 # Wait before exit for user to read messages
 print()

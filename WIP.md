@@ -8,6 +8,56 @@ CHANGELOG).
 Frame times measured on boards are not kept here: they are in
 `MEASUREMENTS.md`.
 
+## 30 December 2026: vector rasteriser
+
+The design and plan for a vector rasteriser are in `RASTERISER.md`, and the
+design is still being discussed. Steps 1 to 5 of its plan are done:
+
+- The importer `extras/scripts/vector/svg_to_h.py` converts the solid fills
+  of an SVG drawing to a header with a `craft::ShapeData` (measured results
+  are in `RASTERISER.md`).
+- `data/ShapeData.h` and `graphics/Rasteriser.h`: the rasteriser draws lines,
+  quadratic curves, solid fills and layers, one line at a time, with host
+  tests in `test/graphics/Rasteriser.cpp`.
+- `display/Shape.h`: the display object, with host tests in
+  `test/display/Shape.cpp`. It replaces the earlier `Shape`, which nothing
+  used.
+- `examples/027-shape` (the icon turns and changes size), built by
+  `../sdk-testing/040-shape`. It runs on a Teensy 4.1 and a T-Display S3 at
+  30 frames per second (times in `MEASUREMENTS.md`). The render times come
+  from serial, and the picture on the two displays was not looked at when
+  they were taken. It compiles for the Teensy 3.6.
+- The host benchmark (`test/benchmark`) renders the scene of the example as
+  three more rows. `RASTERISER.md` ("Example and measurements") has the
+  numbers.
+
+Not done:
+
+- Composing (the rasteriser and the stage together) was measured apart from
+  sending on both boards, with `extras/adapters/display/Discard_display.h`.
+  A profiling sketch (not in the repository) measured the parts for the
+  unchanged icon: `renderSpan` 49%, `beginLine` 14% and the stage 37% on the
+  T-Display S3.
+- With the same scene at the same size, the T-Display S3 composes a frame of
+  the example 5.0 times slower than the Teensy 4.1, and the benchmark scene
+  7.3 times slower. The cause is the processor (2.5 times lower clock, and
+  about twice the clock cycles per instruction), not a fault or a setting:
+  `MEASUREMENTS.md`, "Composing compared". Nothing was changed to make it
+  faster.
+- Most of a frame on the Teensy 4.1 is sending the pixels of the box around
+  the icon. The stage has no way yet to skip the empty parts of that box.
+- The stage asks a shape for every pixel of its bounding box and blends it,
+  also where the shape is empty or opaque.
+- The arrays for the segments of one line grow while the first frames are
+  drawn if a drawing has many curves that are nearly level (the logo). The
+  importer could store the number that is needed.
+- `docs/` has not been generated again for the new and changed headers.
+- The importer has no automated tests of its own. It was tested with drawings
+  in a temporary folder; `RASTERISER.md` lists what they covered. The tests of
+  the rasteriser and of `Shape` compare with pictures that the importer draws.
+- Gradient fills (plan step 6) are refused. `x-background` leaves out the
+  gradient background of the icon and the logo.
+
 ## 25 December 2026
 
 Public properties that change how an object is drawn but do not mark it dirty.

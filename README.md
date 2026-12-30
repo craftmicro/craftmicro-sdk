@@ -24,6 +24,20 @@ Craft Micro itself has no dependencies. However, it's likely that the hardware y
 
 The examples use [Bodmer's TFT_eSPI library](https://github.com/Bodmer/TFT_eSPI).
 
+## Compiler optimization on ESP32
+
+Compile ESP32 projects with `-O2`. The ESP32 platform compiles for small code (`-Os`) unless the project replaces the flag, and the SDK is then considerably slower. In `platformio.ini`:
+
+```ini
+build_unflags = -Os
+build_flags =
+	-O2
+```
+
+Measured on a TTGO T-Display S3 (`espressif32@9.0.0`), composing a frame took 26% longer with `-Os` for the scene of `examples/027-shape` and 44% longer for a full redraw of `examples/012-benchmark`. The firmware was 14 kB larger with `-O2`. The measurements are in `MEASUREMENTS.md`.
+
+Teensy projects need no change: the Teensy platform compiles with `-O2` by default.
+
 ## Minimum requirements
 
 Tested on:

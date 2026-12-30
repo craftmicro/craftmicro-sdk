@@ -1,6 +1,13 @@
 /**
  * Host benchmark for the renderer. Builds the scene from examples/012-benchmark and
- * renders it to a display that stores the pixels in memory.
+ * renders it to a display that stores the pixels in memory. It then does the same
+ * with the scene from examples/027-shape (a vector drawing that turns and changes
+ * size), as three rows:
+ *
+ *   shape      the scene as the example runs it, one frame per 1/30 second
+ *   shapestill the drawing stays as it is and is redrawn in every frame, so its
+ *              points are not calculated again
+ *   shapefull  as "shape", and the whole display is redrawn in every frame
  *
  * Measured: processor time per frame on the host (compositing only).
  * Counted: pixels sent, calls to the display, and address windows opened. On real
@@ -11,9 +18,11 @@
  */
 #include <chrono>
 #include <cstdio>
+#include <functional>
 #include <string>
 #include <vector>
 #include "012-benchmark/BenchmarkScene.h"
+#include "027-shape/ShapeScene.h"
 
 using namespace craft;
 
@@ -83,22 +92,28 @@ static void writePPM(const std::string& path, const std::vector<uint16_t>& image
     fclose(f);
 }
 
-static Result run(BenchmarkMode mode, const char* name, const char* outDir) {
+/**
+ * Time one scene
+ * @param name The name of the row, and of the image
+ * @param outDir The folder for the image of the last frame, or null
+ * @param setup Builds the scene for an app and returns the function that changes the
+ *        scene before each frame
+ */
+static Result run(const char* name, const char* outDir, const std::function<std::function<void()>(App*)>& setup) {
     Result best;
     for (int r = 0; r < RUNS; r++) {
         // The app and scene are not deleted: pooled objects are reused by the next run
         BenchDisplay* display = new BenchDisplay();
         App* app = new App(display);
-        BenchmarkScene* scene = new BenchmarkScene(app);
-        scene->setMode(mode);
+        std::function<void()> step = setup(app);
         for (int i = 0; i < WARMUP_FRAMES; i++) {
-            scene->step();
+            step();
             app->update();
         }
         display->resetCounters();
         auto start = std::chrono::steady_clock::now();
         for (int i = 0; i < TIMED_FRAMES; i++) {
-            scene->step();
+            step();
             app->update();
         }
         auto end = std::chrono::steady_clock::now();
@@ -112,15 +127,45 @@ static Result run(BenchmarkMode mode, const char* name, const char* outDir) {
         best.hash = hash;
         if (r == 0 && outDir) writePPM(std::string(outDir) + "/" + name + ".ppm", display->image);
     }
-    printf("%-9s cpu %9.1f us/frame | pixels %8.1f | calls %8.1f | windows %5.2f | bus %8.1f us | hash %08x\n",
+    printf("%-10s cpu %9.1f us/frame | pixels %8.1f | calls %8.1f | windows %5.2f | bus %8.1f us | hash %08x\n",
         name, best.micros, best.pixels, best.calls, best.windows, best.pixels * 16.0 / BUS_HZ * 1e6, best.hash);
     return best;
 }
 
+/**
+ * The scene of examples/012-benchmark in one of its modes
+ */
+static std::function<void()> benchmarkScene(App* app, BenchmarkMode mode) {
+    BenchmarkScene* scene = new BenchmarkScene(app);
+    scene->setMode(mode);
+    return [scene]() { scene->step(); };
+}
+
 int main(int argc, char** argv) {
     const char* outDir = argc > 1 ? argv[1] : nullptr;
-    run(BenchmarkMode::Idle, "idle", outDir);
-    run(BenchmarkMode::Animated, "animated", outDir);
-    run(BenchmarkMode::Full, "full", outDir);
+    run("idle", outDir, [](App* app) { return benchmarkScene(app, BenchmarkMode::Idle); });
+    run("animated", outDir, [](App* app) { return benchmarkScene(app, BenchmarkMode::Animated); });
+    run("full", outDir, [](App* app) { return benchmarkScene(app, BenchmarkMode::Full); });
+
+    // 200 frames of 1/30 second are 6.7 seconds of the example: most of one cycle of
+    // the size of the icon (8 seconds), from its middle size up to the largest and
+    // down to the smallest
+    run("shape", outDir, [](App* app) {
+        ShapeScene* scene = new ShapeScene(app);
+        return std::function<void()>([scene]() { scene->update((float_t)1 / 30); });
+    });
+    run("shapestill", outDir, [](App* app) {
+        ShapeScene* scene = new ShapeScene(app);
+        // The largest size of the icon
+        scene->update(2);
+        return std::function<void()>([scene]() { scene->icon->dirty(); });
+    });
+    run("shapefull", outDir, [](App* app) {
+        ShapeScene* scene = new ShapeScene(app);
+        return std::function<void()>([scene, app]() {
+            scene->update((float_t)1 / 30);
+            app->stage->dirty();
+        });
+    });
     return 0;
 }

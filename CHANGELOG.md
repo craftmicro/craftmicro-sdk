@@ -150,6 +150,13 @@
 - The SDK now runs on a Teensy 4.1 (tested with `ILI9341_t3_display.h`; times in `MEASUREMENTS.md`)
 - Added the input adapter `extras/adapters/input/PS2_trackball_input.h` (`PS2Trackball`): reads the movement of a trackball or mouse with a PS/2 interface, with no library. Not tested on a board yet
 - Removed `PixelStack` (`display/Pixel.h`), which the renderer has not used since it draws runs of pixels
+- Added vector drawings (design and state in `RASTERISER.md`)
+  - `extras/scripts/vector/svg_to_h.py` converts the filled areas of an SVG file to a header with a `craft::ShapeData` (`data/ShapeData.h`): edges that do not cross, each with the fill on its left and on its right. Solid fills only. `build_resources.py` runs it for `.svg` files
+  - `Rasteriser` (`graphics/Rasteriser.h`) draws a `ShapeData` one line at a time with anti-aliased lines and quadratic curves, under any matrix
+  - `Shape` (`display/Shape.h`) is now the display object for a `ShapeData`: it can be moved, scaled, rotated and mirrored. The earlier `Shape` (an array of points, drawn as its bounding box) is removed
+  - `examples/027-shape` turns and scales the Craft Micro icon
+- `CRAFTMICRO_BENCHMARK` can be set with a build flag
+- Added the display adapter `extras/adapters/display/Discard_display.h` (`DiscardDisplay`): it discards the pixels, to measure the time of a render without the time to send
 
 ## v0.3.0
 

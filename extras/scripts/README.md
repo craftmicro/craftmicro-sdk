@@ -15,6 +15,8 @@ to header files. The following files are processed:
 - .xm (XM music modules)
 - .bdf (BDF pixel font files)
 - .png/bmp/jpg (Pixmaps: images and tile sheets)
+- .svg (Shapes: vector drawings, [read more](vector/README.md). Nothing in the
+  SDK draws them yet)
 
 Tile maps are not converted by `build_resources.py`. Convert each one
 with `maps/tilemap_to_h.py` ([read more](maps/README.md)).
@@ -26,7 +28,7 @@ top of the script describes the JSON file. The Aseprite script
 
 You can specify options in the filename of the resources. Be sure
 to check out the readme files in each of the sub-folders here to
-see which options are available for `audio`, `fonts` and `images`.
+see which options are available for `audio`, `fonts`, `images` and `vector`.
 
 ## Editors
 
