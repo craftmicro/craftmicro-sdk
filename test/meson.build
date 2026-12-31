@@ -43,6 +43,7 @@ test_files = [
     './input/Input.cpp',
     './utils/FixedPointMath.cpp',
     './utils/Math.cpp',
+    './geom/Matrix.cpp',
     './utils/MemoryPool.cpp',
 ]
 inc = include_directories(

@@ -110,10 +110,7 @@ namespace craft {
 
     void LayeredSprite::reset() {
         _supported = true;
-        _stepU = 1;
-        _stepV = 0;
-        _lineU = 0;
-        _lineV = 1;
+        _orientation = 0;
         _startU = 0;
         _startV = 0;
         _data = nullptr;
@@ -278,20 +275,19 @@ namespace craft {
         // The pixel (rx, ry) of the bounds shows the pixel (u, v) of the sprite:
         //   u = a * rx + b * ry + u0
         //   v = c * rx + d * ry + v0
-        // (the inverse of the transform; u0 and v0 make the lowest value 0)
-        _stepU = 1;
-        _stepV = 0;
-        _lineU = 0;
-        _lineV = 1;
+        // (the inverse of the transform; u0 and v0 make the lowest value 0).
+        // The 8 orientations are numbered here, once for each render, so that
+        // renderSpan can use code in which a, b, c and d are constants
+        _orientation = 0;
         _startU = 0;
         _startV = 0;
         if (!_supported || !_data) return;
-        _stepU = (int8_t)_transform->a;
-        _lineU = (int8_t)_transform->b;
-        _stepV = (int8_t)_transform->c;
-        _lineV = (int8_t)_transform->d;
-        if (_stepU + _lineU < 0) _startU = _data->width - 1;
-        if (_stepV + _lineV < 0) _startV = _data->height - 1;
+        int32_t a = (int32_t)_transform->a, b = (int32_t)_transform->b;
+        int32_t c = (int32_t)_transform->c, d = (int32_t)_transform->d;
+        if (a != 0) _orientation = (a < 0 ? 1 : 0) | (d < 0 ? 2 : 0);
+        else _orientation = 4 | (b < 0 ? 1 : 0) | (c < 0 ? 2 : 0);
+        if (a + b < 0) _startU = _data->width - 1;
+        if (c + d < 0) _startV = _data->height - 1;
     }
 
     void LayeredSprite::beginLine(int16_t ry) {}
@@ -299,6 +295,88 @@ namespace craft {
     void LayeredSprite::calcPixel(int16_t rx, int16_t ry) {
         renderSpan(rx, ry, 1, &_rc);
         _ra = alphaFloat(_rc >> 24);
+    }
+
+    /**
+     * Draw the layers of a frame onto a run of pixels, for one orientation.
+     *
+     * The orientation is given as template parameters, so the compiler makes one
+     * copy of this code for each orientation, in which the multiplications by
+     * these values and the tests of them are gone. For a sprite that is not
+     * turned (1, 0, 0, 1) what is left is a test of the line, the first and last
+     * pixel of the layer on the line, and the loop over the pixels.
+     *
+     * @tparam STEP_U Change of the x position in the sprite for each pixel to the right on the display (1, 0 or -1)
+     * @tparam STEP_V Change of the y position in the sprite for each pixel to the right
+     * @tparam LINE_U Change of the x position in the sprite for each line down on the display
+     * @tparam LINE_V Change of the y position in the sprite for each line down
+     * @param data   The data of the sprite
+     * @param frame  The frame to draw
+     * @param startU The x position in the sprite of the pixel at the top left of the bounds
+     * @param startV The y position in the sprite of that pixel
+     * @param rx     The x position of the first pixel of the run, from the left of the bounds
+     * @param ry     The line, from the top of the bounds
+     * @param n      The number of pixels
+     * @param out    (out) The pixels, which the caller has set to 0
+     */
+    template <int STEP_U, int STEP_V, int LINE_U, int LINE_V>
+    static inline void drawLayers(const LayeredSpriteData* data, const SpriteFrame* frame, int32_t startU, int32_t startV, int32_t rx, int32_t ry, int32_t n, color8888* out) {
+        // The pixel of the sprite that the first pixel of the run shows. Each next
+        // pixel of the run is one pixel along a row of the sprite (STEP_U is 1 or -1),
+        // or along a column if the sprite is turned on its side (STEP_V is 1 or -1)
+        int32_t u = STEP_U * rx + LINE_U * ry + startU;
+        int32_t v = STEP_V * rx + LINE_V * ry + startV;
+
+        // Draw each layer that the run crosses, from the lowest to the highest
+        for (int i = 0; i < frame->layerCount; i++) {
+            const SpriteLayer* layer = &frame->layerData[i];
+            const SpritePart* part = &data->partData[layer->partIndex];
+            int32_t partWidth = part->width;
+            int32_t partHeight = part->height;
+            if (layer->orientation & Transform::Rotate90) {
+                partWidth = part->height;
+                partHeight = part->width;
+            }
+            // The position that changes along the run (from the corner of the layer),
+            // its step, and the size of the layer in that direction. The other
+            // position is the same for the whole run, so test it first
+            int32_t moving, size;
+            const int32_t step = (STEP_U != 0) ? STEP_U : STEP_V;
+            int32_t lu, lv;
+            if (STEP_U != 0) {
+                lv = v - layer->y;
+                if (lv < 0 || lv >= partHeight) continue;
+                lu = u - layer->x;
+                moving = lu;
+                size = partWidth;
+            }
+            else {
+                lu = u - layer->x;
+                if (lu < 0 || lu >= partWidth) continue;
+                lv = v - layer->y;
+                moving = lv;
+                size = partHeight;
+            }
+            // The first and last pixel of the run that are inside the layer
+            int32_t first = (step > 0) ? -moving : moving - (size - 1);
+            int32_t last = (step > 0) ? size - 1 - moving : moving;
+            if (first < 0) first = 0;
+            if (last > n - 1) last = n - 1;
+            if (first > last) continue;
+
+            const int32_t dataStep = STEP_U * layer->strideX + STEP_V * layer->strideY;
+            const uint8_t* p = part->partData + layer->start
+                + (lv + first * STEP_V) * layer->strideY
+                + (lu + first * STEP_U) * layer->strideX;
+            const color8888* palette = data->paletteData;
+            color8888* o = out + first;
+            for (int32_t k = first; k <= last; k++) {
+                color8888 c = palette[*p];
+                if (c >> 24) *o = c | 0xff000000;
+                p += dataStep;
+                o++;
+            }
+        }
     }
 
     void LayeredSprite::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
@@ -312,58 +390,26 @@ namespace craft {
             n = min(n, (int32_t)_data->width - rx);
             if (n <= 0) return;
         }
-
-        // The pixel of the sprite that the first pixel of the run shows. Each next
-        // pixel of the run is one pixel along a row of the sprite (_stepU is 1 or -1),
-        // or along a column if the sprite is turned on its side (_stepV is 1 or -1)
-        int32_t u = _stepU * rx + _lineU * ry + _startU;
-        int32_t v = _stepV * rx + _lineV * ry + _startV;
-
-        // Draw each layer that the run crosses, from the lowest to the highest
-        for (int i = 0; i < _frame->layerCount; i++) {
-            const SpriteLayer* layer = &_frame->layerData[i];
-            const SpritePart* part = &_data->partData[layer->partIndex];
-            int32_t partWidth = part->width;
-            int32_t partHeight = part->height;
-            if (layer->orientation & Transform::Rotate90) {
-                partWidth = part->height;
-                partHeight = part->width;
-            }
-            // The first pixel of the run, from the corner of the layer
-            int32_t lu = u - layer->x;
-            int32_t lv = v - layer->y;
-            // The position that changes along the run, its step, and the size of the layer in that direction
-            int32_t moving, step, size;
-            if (_stepU != 0) {
-                if (lv < 0 || lv >= partHeight) continue;
-                moving = lu;
-                step = _stepU;
-                size = partWidth;
-            }
-            else {
-                if (lu < 0 || lu >= partWidth) continue;
-                moving = lv;
-                step = _stepV;
-                size = partHeight;
-            }
-            // The first and last pixel of the run that are inside the layer
-            int32_t first = (step > 0) ? -moving : moving - (size - 1);
-            int32_t last = (step > 0) ? size - 1 - moving : moving;
-            if (first < 0) first = 0;
-            if (last > n - 1) last = n - 1;
-            if (first > last) continue;
-
-            int32_t dataStep = _stepU * layer->strideX + _stepV * layer->strideY;
-            const uint8_t* p = part->partData + layer->start
-                + (lv + first * _stepV) * layer->strideY
-                + (lu + first * _stepU) * layer->strideX;
-            color8888* o = out + first;
-            for (int32_t k = first; k <= last; k++) {
-                color8888 c = _data->paletteData[*p];
-                if (c >> 24) *o = c | 0xff000000;
-                p += dataStep;
-                o++;
-            }
+        // _orientation is set in _transformed: bit 2 is set if the sprite is on its
+        // side, and bits 0 and 1 are the signs. Tests of one bit each and not a
+        // switch: the compiler makes a jump table for a switch, and a jump through
+        // a table took about 28 cycles more for each call on a Cortex-M7
+        const uint8_t orientation = _orientation;
+        if (orientation == 0) {
+            drawLayers<1, 0, 0, 1>(_data, _frame, 0, 0, rx, ry, n, out);
+        }
+        else if (!(orientation & 4)) {
+            if (!(orientation & 2)) drawLayers<-1, 0, 0, 1>(_data, _frame, _startU, _startV, rx, ry, n, out);
+            else if (!(orientation & 1)) drawLayers<1, 0, 0, -1>(_data, _frame, _startU, _startV, rx, ry, n, out);
+            else drawLayers<-1, 0, 0, -1>(_data, _frame, _startU, _startV, rx, ry, n, out);
+        }
+        else if (!(orientation & 2)) {
+            if (!(orientation & 1)) drawLayers<0, 1, 1, 0>(_data, _frame, _startU, _startV, rx, ry, n, out);
+            else drawLayers<0, 1, -1, 0>(_data, _frame, _startU, _startV, rx, ry, n, out);
+        }
+        else {
+            if (!(orientation & 1)) drawLayers<0, -1, 1, 0>(_data, _frame, _startU, _startV, rx, ry, n, out);
+            else drawLayers<0, -1, -1, 0>(_data, _frame, _startU, _startV, rx, ry, n, out);
         }
     }
 
