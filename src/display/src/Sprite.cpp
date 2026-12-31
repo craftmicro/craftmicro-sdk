@@ -1,5 +1,4 @@
 #include "../Sprite.h"
-#include "utils/Math.h"
 
 namespace craft {
 
@@ -44,43 +43,11 @@ namespace craft {
         return _supported;
     }
 
-    bool Sprite::_snapMatrix() {
-        // The four values that rotate and scale, each as the nearest whole number.
-        // Sine and cosine of a multiple of 90 degrees are not exactly 0, 1 or -1 in
-        // floating point, so a small difference is accepted
-        float_t values[4] = { _transform->a, _transform->b, _transform->c, _transform->d };
-        int32_t m[4];
-        for (int i = 0; i < 4; i++) {
-            m[i] = (int32_t)floor(values[i] + (float_t)0.5);
-            // A value that is not a number also fails
-            if (!Math::approx(values[i], (float_t)m[i]) || m[i] < -1 || m[i] > 1) return false;
-        }
-        int32_t a = m[0], b = m[1], c = m[2], d = m[3];
-        // Not turned or turned by 180 degrees (a and d), or turned by 90 or 270 degrees (b and c)
-        bool upright = (a != 0) && (d != 0) && (b == 0) && (c == 0);
-        bool sideways = (a == 0) && (d == 0) && (b != 0) && (c != 0);
-        if (!upright && !sideways) return false;
-
-        // With exact values, the corners of the bounds are whole pixels from the
-        // position, and the children are placed by an exact matrix as well
-        _transform->a = a;
-        _transform->b = b;
-        _transform->c = c;
-        _transform->d = d;
-
-        // A position that is a whole number of pixels can be slightly off after it was
-        // turned with a parent whose values are not exact (4.999999 for 5). The bounds
-        // are truncated to whole pixels, so such a position would be drawn 1 pixel off
-        float_t tx = floor(_transform->tx + (float_t)0.5);
-        float_t ty = floor(_transform->ty + (float_t)0.5);
-        if (Math::approx(_transform->tx, tx)) _transform->tx = tx;
-        if (Math::approx(_transform->ty, ty)) _transform->ty = ty;
-        return true;
-    }
-
     void Sprite::_transformed() {
         _resetOrientation();
-        if (!_snapMatrix()) _supported = false;
+        // With exact values, the corners of the bounds are whole pixels from the
+        // position, and the children are placed by an exact matrix as well
+        _supported = _transform->snapToRightAngles();
         DisplayObject::_transformed();
         if (!_supported || !pixmapData) return;
         int32_t a = (int32_t)_transform->a, b = (int32_t)_transform->b, c = (int32_t)_transform->c, d = (int32_t)_transform->d;
@@ -142,6 +109,13 @@ namespace craft {
     }
 
     void LayeredSprite::reset() {
+        _supported = true;
+        _stepU = 1;
+        _stepV = 0;
+        _lineU = 0;
+        _lineV = 1;
+        _startU = 0;
+        _startV = 0;
         _data = nullptr;
         _anim = nullptr;
         _frame = nullptr;
@@ -291,64 +265,103 @@ namespace craft {
         return -1;
     }
 
+    bool LayeredSprite::isTransformSupported() {
+        return _supported;
+    }
+
+    void LayeredSprite::_transformed() {
+        // With exact values, the corners of the bounds are whole pixels from the
+        // position, and the children are placed by an exact matrix as well
+        _supported = _transform->snapToRightAngles();
+        DisplayObject::_transformed();
+
+        // The pixel (rx, ry) of the bounds shows the pixel (u, v) of the sprite:
+        //   u = a * rx + b * ry + u0
+        //   v = c * rx + d * ry + v0
+        // (the inverse of the transform; u0 and v0 make the lowest value 0)
+        _stepU = 1;
+        _stepV = 0;
+        _lineU = 0;
+        _lineV = 1;
+        _startU = 0;
+        _startV = 0;
+        if (!_supported || !_data) return;
+        _stepU = (int8_t)_transform->a;
+        _lineU = (int8_t)_transform->b;
+        _stepV = (int8_t)_transform->c;
+        _lineV = (int8_t)_transform->d;
+        if (_stepU + _lineU < 0) _startU = _data->width - 1;
+        if (_stepV + _lineV < 0) _startV = _data->height - 1;
+    }
+
     void LayeredSprite::beginLine(int16_t ry) {}
 
     void LayeredSprite::calcPixel(int16_t rx, int16_t ry) {
-        if (!_frame) return;
-
-        // Step through each layer
-        _ra = 0.0;
-        const SpriteLayer* layer;
-        const SpritePart* part;
-        color8888 c;
-        uint8_t a;
-        for (int i = 0; i < _frame->layerCount; i++) {
-            layer = &_frame->layerData[i];
-            part = &_data->partData[layer->partIndex];
-            int partWidth = part->width;
-            int partHeight = part->height;
-            if (layer->orientation & Transform::Rotate90) {
-                partWidth = part->height;
-                partHeight = part->width;
-            }
-            // Check if part visible
-            if (rx >= layer->x && rx < (layer->x + partWidth) && ry >= layer->y && ry < (layer->y + partHeight)) {
-                // Draw pixel
-                c = _data->paletteData[part->partData[layer->start + (ry - layer->y) * layer->strideY + (rx - layer->x) * layer->strideX]];
-                a = c >> 24;
-                if (a > 0) {
-                    _rc = c;
-                    _ra = 1.0; //(_rc >> 24) / 255.0;
-                }
-            }
-        }
+        renderSpan(rx, ry, 1, &_rc);
+        _ra = alphaFloat(_rc >> 24);
     }
 
     void LayeredSprite::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
         for (int16_t i = 0; i < count; i++) out[i] = 0;
         if (!_frame) return;
-        int16_t rx2 = rx + count - 1;
+        int32_t n = count;
+        if (!_supported) {
+            // The bounds are those of the transformed sprite, which can be larger than
+            // the sprite. The sprite is drawn at their top left, and nothing elsewhere
+            if (rx < 0 || ry < 0 || ry >= _data->height) return;
+            n = min(n, (int32_t)_data->width - rx);
+            if (n <= 0) return;
+        }
 
-        // Draw each layer that is on this line, from the lowest to the highest
+        // The pixel of the sprite that the first pixel of the run shows. Each next
+        // pixel of the run is one pixel along a row of the sprite (_stepU is 1 or -1),
+        // or along a column if the sprite is turned on its side (_stepV is 1 or -1)
+        int32_t u = _stepU * rx + _lineU * ry + _startU;
+        int32_t v = _stepV * rx + _lineV * ry + _startV;
+
+        // Draw each layer that the run crosses, from the lowest to the highest
         for (int i = 0; i < _frame->layerCount; i++) {
             const SpriteLayer* layer = &_frame->layerData[i];
             const SpritePart* part = &_data->partData[layer->partIndex];
-            int partWidth = part->width;
-            int partHeight = part->height;
+            int32_t partWidth = part->width;
+            int32_t partHeight = part->height;
             if (layer->orientation & Transform::Rotate90) {
                 partWidth = part->height;
                 partHeight = part->width;
             }
-            if (ry < layer->y || ry >= (layer->y + partHeight)) continue;
-            int16_t x = max((int)rx, (int)layer->x);
-            int16_t x2 = min((int)rx2, layer->x + partWidth - 1);
-            if (x > x2) continue;
-            const uint8_t* p = part->partData + layer->start + (ry - layer->y) * layer->strideY + (x - layer->x) * layer->strideX;
-            color8888* o = out + (x - rx);
-            for (; x <= x2; x++) {
+            // The first pixel of the run, from the corner of the layer
+            int32_t lu = u - layer->x;
+            int32_t lv = v - layer->y;
+            // The position that changes along the run, its step, and the size of the layer in that direction
+            int32_t moving, step, size;
+            if (_stepU != 0) {
+                if (lv < 0 || lv >= partHeight) continue;
+                moving = lu;
+                step = _stepU;
+                size = partWidth;
+            }
+            else {
+                if (lu < 0 || lu >= partWidth) continue;
+                moving = lv;
+                step = _stepV;
+                size = partHeight;
+            }
+            // The first and last pixel of the run that are inside the layer
+            int32_t first = (step > 0) ? -moving : moving - (size - 1);
+            int32_t last = (step > 0) ? size - 1 - moving : moving;
+            if (first < 0) first = 0;
+            if (last > n - 1) last = n - 1;
+            if (first > last) continue;
+
+            int32_t dataStep = _stepU * layer->strideX + _stepV * layer->strideY;
+            const uint8_t* p = part->partData + layer->start
+                + (lv + first * _stepV) * layer->strideY
+                + (lu + first * _stepU) * layer->strideX;
+            color8888* o = out + first;
+            for (int32_t k = first; k <= last; k++) {
                 color8888 c = _data->paletteData[*p];
                 if (c >> 24) *o = c | 0xff000000;
-                p += layer->strideX;
+                p += dataStep;
                 o++;
             }
         }

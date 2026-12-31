@@ -175,6 +175,24 @@ namespace craft {
         void invert();
 
         /**
+         * @brief Make the values exact if the matrix turns by a multiple of 90 degrees
+         *
+         * The matrix must be a rotation by 0, 90, 180 or 270 degrees with a scale of 1
+         * or -1 in each direction (8 orientations), with each of a, b, c and d within
+         * Math::Tolerance of 0, 1 or -1. Those four values are then set to exactly 0,
+         * 1 or -1, and a translation (tx, ty) that is within Math::Tolerance of a
+         * whole number is set to that number.
+         *
+         * The sine and cosine of a multiple of 90 degrees are not exactly 0, 1 or -1
+         * in floating point, so a position that such a matrix transforms can be
+         * slightly below a whole number (4.999999 for 5). An object that draws whole
+         * pixels by the matrix calls this first.
+         *
+         * @return true if the matrix is one of the 8 orientations. false if not; the matrix is then not changed
+         */
+        bool snapToRightAngles();
+
+        /**
          * @brief Rotate the matrix
          *
          * @param angle The angle in radians

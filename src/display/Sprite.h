@@ -133,15 +133,6 @@ namespace craft {
         void _transformed() override;
 
         /**
-         * @brief Make the values of the global matrix exact if it is a supported orientation
-         *
-         * The rotation and scale values become 0, 1 or -1. A translation that is
-         * within Math::Tolerance of a whole pixel becomes that whole pixel.
-         * @return false if the matrix is not a supported orientation. It is then not changed
-         */
-        bool _snapMatrix();
-
-        /**
          * Set the orientation to that of a tile that is not turned or flipped
          */
         void _resetOrientation();
@@ -252,6 +243,14 @@ namespace craft {
      * each frame once, in one direction: PingPong with 2 repeats goes to the last
      * frame and back to the first. The sprite then stays on the last frame that it
      * showed, and isFinished() is true:
+     *
+     * The sprite can be turned by a multiple of 90 degrees and flipped with the
+     * transform of the display object, as a Sprite can: `rotation(90)`,
+     * `rotation(180)`, `rotation(270)`, `scale(-1, 1)` (flipped horizontally),
+     * `scale(1, -1)` (flipped vertically), and any combination of these. The
+     * transforms of the parents count as well. The sprite turns and flips around
+     * its origin. With any other rotation or scale the sprite is drawn without
+     * rotation, flip or scale at the top left of its bounds.
      *
      * @code
      * // Play an animation, then go back to another one
@@ -372,17 +371,24 @@ namespace craft {
         bool isFinished();
 
         /**
+         * @return true if the sprite is drawn with the rotation and the flips of the
+         * transform. False if the transform is not supported. Valid after the stage
+         * has been rendered with the current transform
+         */
+        bool isTransformSupported();
+
+        /**
          * prepare to render the next line
          * @param ry The y position in local coordinates
          */
-        void beginLine(int16_t ry);
+        void beginLine(int16_t ry) override;
 
         /**
-         * Read a pixel from the sprite and advance position
+         * Read a pixel from the sprite
          * @param rx The x position in local coordinates
          * @param ry The y position in local coordinates
          */
-        void calcPixel(int16_t rx, int16_t ry);
+        void calcPixel(int16_t rx, int16_t ry) override;
 
         /**
          * Read a run of pixels from the sprite
@@ -402,6 +408,50 @@ namespace craft {
         int animationIndex(const char* name);
 
     protected:
+        /**
+         * @brief Set the orientation of the sprite and the global bounds from the global matrix
+         *
+         * If the matrix is a rotation by a multiple of 90 degrees with a scale of
+         * 1 or -1 in each direction, its values are made exact, so that the bounds
+         * hold exactly the pixels of the sprite.
+         */
+        void _transformed() override;
+
+        /**
+         * @brief True if the transform is one of the 8 supported orientations
+         */
+        bool _supported = true;
+
+        /**
+         * @brief Change of the x position in the sprite for each pixel to the right on the display (1, 0 or -1)
+         */
+        int8_t _stepU = 1;
+
+        /**
+         * @brief Change of the y position in the sprite for each pixel to the right on the display (1, 0 or -1)
+         */
+        int8_t _stepV = 0;
+
+        /**
+         * @brief Change of the x position in the sprite for each line down on the display (1, 0 or -1)
+         */
+        int8_t _lineU = 0;
+
+        /**
+         * @brief Change of the y position in the sprite for each line down on the display (1, 0 or -1)
+         */
+        int8_t _lineV = 1;
+
+        /**
+         * @brief The x position in the sprite of the pixel that is drawn at the top left of the bounds
+         */
+        int16_t _startU = 0;
+
+        /**
+         * @brief The y position in the sprite of the pixel that is drawn at the top left of the bounds
+         */
+        int16_t _startV = 0;
+
         /**
          * @brief The sprite data
          */

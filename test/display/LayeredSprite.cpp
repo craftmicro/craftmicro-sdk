@@ -1,5 +1,7 @@
 #include "catch.hpp"
 #include <vector>
+#include <string>
+#include "core/App.h"
 #include "display/Sprite.h"
 #include "resources/hero.h"
 #include "resources/ninja.h"
@@ -382,4 +384,241 @@ TEST_CASE("LayeredSpriteData stores the palette count minus 1", "[layeredsprite]
     // One header from each converter
     REQUIRE(hero.paletteCount + 1 == sizeof(hero_palette) / sizeof(hero_palette[0]));
     REQUIRE(ninja.paletteCount + 1 == sizeof(ninja_palette) / sizeof(ninja_palette[0]));
+}
+
+namespace {
+    class PixelDisplay : public Display {
+    public:
+        std::vector<uint8_t> pixels;
+        PixelDisplay(int w, int h) {
+            pixelFormat = PixelFormat::RGB888;
+            width = w;
+            height = h;
+            pixels.resize(w * h * 3);
+            framebuffer = pixels.data();
+        }
+        color888 at(int x, int y) {
+            const uint8_t* p = &pixels[(y * width + x) * 3];
+            return (p[0] << 16) | (p[1] << 8) | p[2];
+        }
+        void clear() {
+            std::fill(pixels.begin(), pixels.end(), 0);
+        }
+    };
+
+    const int PIXELS_W = 12;
+    const int PIXELS_H = 10;
+
+    // The color of the pixel with a letter. Palette entry 0 is transparent, entry 1 is A
+    color8888 letterColor(char letter) {
+        int i = letter - 'A' + 1;
+        return 0xff000000 | (i * 0x10 << 16) | (i * 7 << 8) | (255 - i);
+    }
+
+    // A sprite of 4 x 3 pixels with one frame of three layers. The tests name the
+    // pixels by letters:
+    //   A B C .
+    //   D E G H
+    //   L K I J
+    // Layer 0 is the part ABC DEF at (0, 0). Layer 1 is the part GH IJ at (2, 1), which
+    // covers F. Layer 2 is the part KL at (0, 2), flipped horizontally by its own
+    // orientation. The pixel at the top right is not drawn by any layer
+    struct TurnData {
+        color8888 palette[13];
+        const uint8_t pixels0[6] = { 1, 2, 3, 4, 5, 6 };
+        const uint8_t pixels1[4] = { 7, 8, 9, 10 };
+        const uint8_t pixels2[2] = { 11, 12 };
+        SpritePart parts[3];
+        SpriteLayer layers[3];
+        SpriteFrame frame;
+        SpriteAnim anim;
+        const int8_t names[2] = { 1, 'a' };
+        LayeredSpriteData data = {};
+
+        TurnData() {
+            palette[0] = 0;
+            for (int i = 1; i < 13; i++) palette[i] = letterColor('A' + i - 1);
+            parts[0] = { 3, 2, 0, 0, pixels0 };
+            parts[1] = { 2, 2, 0, 0, pixels1 };
+            parts[2] = { 2, 1, 0, 0, pixels2 };
+            layers[0] = { 0, Transform::None, 0, 0, 0, 1, 3 };
+            layers[1] = { 1, Transform::None, 2, 1, 0, 1, 2 };
+            // Flipped: starts at the last pixel of the row and steps back
+            layers[2] = { 2, Transform::FlipH, 0, 2, 1, -1, 2 };
+            frame = {};
+            frame.duration = 1;
+            frame.layerCount = 3;
+            frame.layerData = layers;
+            anim = {};
+            anim.frameCount = 1;
+            anim.frameData = &frame;
+            data.paletteCount = 12;
+            data.paletteData = palette;
+            data.partCount = 3;
+            data.partData = parts;
+            data.animCount = 1;
+            data.animData = &anim;
+            data.animNames = names;
+            data.width = 4;
+            data.height = 3;
+        }
+    };
+
+    // Compare the whole display: the letters in rows (separated by spaces) from
+    // (x, y), and the background elsewhere. A dot is a pixel that shows the background
+    void requirePixels(PixelDisplay& display, int x0, int y0, const std::string& rows) {
+        std::vector<color888> want(PIXELS_W * PIXELS_H, 0), got;
+        int x = x0, y = y0;
+        for (char letter : rows) {
+            if (letter == ' ') {
+                x = x0;
+                y++;
+                continue;
+            }
+            REQUIRE((x >= 0 && x < PIXELS_W && y >= 0 && y < PIXELS_H));
+            if (letter != '.') want[y * PIXELS_W + x] = letterColor(letter) & 0xffffff;
+            x++;
+        }
+        for (int py = 0; py < PIXELS_H; py++) {
+            for (int px = 0; px < PIXELS_W; px++) got.push_back(display.at(px, py));
+        }
+        REQUIRE(got == want);
+    }
+
+    // A stage with a black background
+    struct TurnScene {
+        TurnData turn;
+        PixelDisplay display;
+        App app;
+        TurnScene() : display(PIXELS_W, PIXELS_H), app(&display) {
+            app.stage->backgroundColor(0x000000);
+        }
+        LayeredSprite* sprite() {
+            return LayeredSprite::Create(&turn.data, 0, false);
+        }
+    };
+}
+
+TEST_CASE("LayeredSprite: rotations by 90 degrees and flips", "[layeredsprite]") {
+    struct Orientation {
+        craft::float_t rotation, scaleX, scaleY;
+        int x, y;
+        const char* rows;
+    };
+    // A sprite at (5, 5) with its origin at the top left
+    const Orientation orientations[] = {
+        { 0, 1, 1, 5, 5, "ABC. DEGH LKIJ" },
+        { 90, 1, 1, 2, 5, "LDA KEB IGC JH." },
+        { 180, 1, 1, 1, 2, "JIKL HGED .CBA" },
+        { 270, 1, 1, 5, 1, ".HJ CGI BEK ADL" },
+        { 0, -1, 1, 1, 5, ".CBA HGED JIKL" },
+        { 0, 1, -1, 5, 2, "LKIJ DEGH ABC." },
+        // The scale is applied after the rotation, so these are the picture of a
+        // rotation by 90 degrees, flipped on the display
+        { 90, -1, 1, 5, 5, "ADL BEK CGI .HJ" },
+        { 90, 1, -1, 2, 1, "JH. IGC KEB LDA" },
+        // The same orientations given in other ways
+        { -90, 1, 1, 5, 1, ".HJ CGI BEK ADL" },
+        { 0, -1, -1, 1, 2, "JIKL HGED .CBA" },
+        { 270, 1, -1, 5, 5, "ADL BEK CGI .HJ" },
+    };
+    for (const Orientation& o : orientations) {
+        CAPTURE(o.rotation, o.scaleX, o.scaleY);
+        TurnScene scene;
+        LayeredSprite* sprite = scene.sprite();
+        sprite->position(5, 5);
+        sprite->rotation(o.rotation);
+        sprite->scale(o.scaleX, o.scaleY);
+        scene.app.stage->addChild(sprite);
+        scene.app.update();
+        REQUIRE(sprite->isTransformSupported());
+        requirePixels(scene.display, o.x, o.y, o.rows);
+    }
+}
+
+TEST_CASE("LayeredSprite: turns and flips around its origin, and when the transform changes", "[layeredsprite]") {
+    TurnScene scene;
+    LayeredSprite* sprite = scene.sprite();
+    // The origin is the corner between E, G, K and I
+    sprite->originX(2);
+    sprite->originY(2);
+    sprite->position(6, 5);
+    scene.app.stage->addChild(sprite);
+    scene.app.update();
+    requirePixels(scene.display, 4, 3, "ABC. DEGH LKIJ");
+    sprite->rotation(180);
+    scene.app.update();
+    requirePixels(scene.display, 4, 4, "JIKL HGED .CBA");
+    sprite->rotation(90);
+    scene.app.update();
+    requirePixels(scene.display, 5, 3, "LDA KEB IGC JH.");
+    sprite->rotation(0);
+    sprite->scale(-1, 1);
+    scene.app.update();
+    requirePixels(scene.display, 4, 3, ".CBA HGED JIKL");
+}
+
+TEST_CASE("LayeredSprite: the transform of the parent counts", "[layeredsprite]") {
+    for (int px = -2; px <= 2; px++) {
+        for (int py = -2; py <= 1; py++) {
+            CAPTURE(px, py);
+            TurnScene scene;
+            DisplayObject* container = new DisplayObject();
+            container->position(6, 4);
+            container->rotation(90);
+            scene.app.stage->addChild(container);
+            LayeredSprite* sprite = scene.sprite();
+            // The position is turned with the parent: to the right in the parent is down on the display
+            sprite->position(px, py);
+            container->addChild(sprite);
+            scene.app.update();
+            REQUIRE(sprite->isTransformSupported());
+            requirePixels(scene.display, 6 - py - 3, 4 + px, "LDA KEB IGC JH.");
+        }
+    }
+}
+
+TEST_CASE("LayeredSprite: a redraw of one area of a turned sprite", "[layeredsprite]") {
+    TurnScene scene;
+    LayeredSprite* sprite = scene.sprite();
+    sprite->position(5, 5);
+    sprite->rotation(180);
+    scene.app.stage->addChild(sprite);
+    scene.app.update();
+    requirePixels(scene.display, 1, 2, "JIKL HGED .CBA");
+
+    // Only the area is drawn again, with the same pixels as in the full redraw.
+    // B, E and K are the column of the sprite from x = 1
+    scene.display.clear();
+    sprite->dirty(1, 0, 1, 3);
+    scene.app.update();
+    requirePixels(scene.display, 1, 2, "..K. ..E. ..B.");
+}
+
+TEST_CASE("LayeredSprite: a transform that is not supported draws the sprite without it", "[layeredsprite]") {
+    struct Case {
+        craft::float_t rotation, scaleX, scaleY;
+        int x, y;
+    };
+    const Case cases[] = {
+        // Twice the size: the bounds are 8 x 6 pixels from the position, and reach past the display
+        { 0, 2, 2, 5, 3 },
+        // Flipped and 1.5 times as wide: the bounds are 6 x 3 pixels to the left of the position
+        { 0, -1.5, 1, 0, 3 },
+        // 45 degrees: the bounds hold the turned rectangle
+        { 45, 1, 1, 3, 3 },
+    };
+    for (const Case& c : cases) {
+        CAPTURE(c.rotation, c.scaleX, c.scaleY);
+        TurnScene scene;
+        LayeredSprite* sprite = scene.sprite();
+        sprite->position(6, 3);
+        if (c.scaleX == 2) sprite->position(5, 3);
+        sprite->rotation(c.rotation);
+        sprite->scale(c.scaleX, c.scaleY);
+        scene.app.stage->addChild(sprite);
+        scene.app.update();
+        REQUIRE_FALSE(sprite->isTransformSupported());
+        requirePixels(scene.display, c.x, c.y, "ABC. DEGH LKIJ");
+    }
 }
