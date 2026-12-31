@@ -1,4 +1,5 @@
 #include "../Sprite.h"
+#include "utils/Math.h"
 
 namespace craft {
 
@@ -21,6 +22,7 @@ namespace craft {
             width(pixmapData->tileWidth);
             height(pixmapData->tileHeight);
         }
+        _resetOrientation();
         dirty();
     }
 
@@ -31,61 +33,94 @@ namespace craft {
         DisplayObject::update(dt, isRenderUpdate);
     }
 
-    void Sprite::beginLine(int16_t ry) {
-        switch (transform) {
-            case Transform::FlipH:
-                _dataOffset = (tileIndex * pixmapData->tileHeight + ry + 1) * pixmapData->tileWidth - renderBounds->x - 1;
-                _dataStep = -1;
-                break;
-            case Transform::FlipV:
-                _dataOffset = ((tileIndex + 1) * pixmapData->tileHeight - ry - 1) * pixmapData->tileWidth + renderBounds->x;
-                _dataStep = 1;
-                break;
-            case Transform::FlipH | Transform::FlipV:
-                _dataOffset = ((tileIndex + 1) * pixmapData->tileHeight - ry) * pixmapData->tileWidth - renderBounds->x - 1;
-                _dataStep = -1;
-                break;
-            default:
-                _dataOffset = (tileIndex * pixmapData->tileHeight + ry) * pixmapData->tileWidth + renderBounds->x;
-                _dataStep = 1;
-        }
+    void Sprite::_resetOrientation() {
+        _supported = true;
+        _dataStart = 0;
+        _dataStepX = 1;
+        _dataStepY = pixmapData ? pixmapData->tileWidth : 0;
     }
 
-    void Sprite::calcPixel(int16_t rx, int16_t ry) {
-        _rc = getPixel(_dataOffset);
-        _dataOffset += _dataStep;
-        switch (blendMode) {
-            case BlendMode::Stamp:
-                _ra = alphaFloat(_rc & 255);
-                _rc = color;
-                break;
-            default:
-                _ra = alphaFloat(_rc >> 24);
+    bool Sprite::isTransformSupported() {
+        return _supported;
+    }
+
+    bool Sprite::_snapMatrix() {
+        // The four values that rotate and scale, each as the nearest whole number.
+        // Sine and cosine of a multiple of 90 degrees are not exactly 0, 1 or -1 in
+        // floating point, so a small difference is accepted
+        float_t values[4] = { _transform->a, _transform->b, _transform->c, _transform->d };
+        int32_t m[4];
+        for (int i = 0; i < 4; i++) {
+            m[i] = (int32_t)floor(values[i] + (float_t)0.5);
+            // A value that is not a number also fails
+            if (!Math::approx(values[i], (float_t)m[i]) || m[i] < -1 || m[i] > 1) return false;
         }
+        int32_t a = m[0], b = m[1], c = m[2], d = m[3];
+        // Not turned or turned by 180 degrees (a and d), or turned by 90 or 270 degrees (b and c)
+        bool upright = (a != 0) && (d != 0) && (b == 0) && (c == 0);
+        bool sideways = (a == 0) && (d == 0) && (b != 0) && (c != 0);
+        if (!upright && !sideways) return false;
+
+        // With exact values, the corners of the bounds are whole pixels from the
+        // position, and the children are placed by an exact matrix as well
+        _transform->a = a;
+        _transform->b = b;
+        _transform->c = c;
+        _transform->d = d;
+
+        // A position that is a whole number of pixels can be slightly off after it was
+        // turned with a parent whose values are not exact (4.999999 for 5). The bounds
+        // are truncated to whole pixels, so such a position would be drawn 1 pixel off
+        float_t tx = floor(_transform->tx + (float_t)0.5);
+        float_t ty = floor(_transform->ty + (float_t)0.5);
+        if (Math::approx(_transform->tx, tx)) _transform->tx = tx;
+        if (Math::approx(_transform->ty, ty)) _transform->ty = ty;
+        return true;
+    }
+
+    void Sprite::_transformed() {
+        _resetOrientation();
+        if (!_snapMatrix()) _supported = false;
+        DisplayObject::_transformed();
+        if (!_supported || !pixmapData) return;
+        int32_t a = (int32_t)_transform->a, b = (int32_t)_transform->b, c = (int32_t)_transform->c, d = (int32_t)_transform->d;
+
+        // The pixel (rx, ry) of the bounds shows the pixel (u, v) of the tile:
+        //   u = a * rx + b * ry + u0
+        //   v = c * rx + d * ry + v0
+        // (the inverse of the transform; u0 and v0 make the lowest value 0)
+        int32_t tw = pixmapData->tileWidth;
+        int32_t th = pixmapData->tileHeight;
+        int32_t u0 = (a + b < 0) ? tw - 1 : 0;
+        int32_t v0 = (c + d < 0) ? th - 1 : 0;
+        _dataStart = v0 * tw + u0;
+        _dataStepX = c * tw + a;
+        _dataStepY = d * tw + b;
+    }
+
+    void Sprite::beginLine(int16_t ry) {}
+
+    void Sprite::calcPixel(int16_t rx, int16_t ry) {
+        renderSpan(rx, ry, 1, &_rc);
+        _ra = alphaFloat(_rc >> 24);
     }
 
     void Sprite::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
-        // Offset of the first pixel in the data, and the direction to step
         int32_t tw = pixmapData->tileWidth;
         int32_t th = pixmapData->tileHeight;
-        int32_t offset;
-        int32_t step = 1;
-        switch (transform) {
-            case Transform::FlipH:
-                offset = (tileIndex * th + ry + 1) * tw - rx - 1;
-                step = -1;
-                break;
-            case Transform::FlipV:
-                offset = ((tileIndex + 1) * th - ry - 1) * tw + rx;
-                break;
-            case Transform::FlipH | Transform::FlipV:
-                offset = ((tileIndex + 1) * th - ry) * tw - rx - 1;
-                step = -1;
-                break;
-            default:
-                offset = (tileIndex * th + ry) * tw + rx;
+        if (!_supported) {
+            // The bounds are those of the transformed tile, which can be larger than
+            // the tile. The tile is drawn at their top left, and nothing elsewhere
+            int32_t inside = (ry >= 0 && ry < th && rx >= 0) ? min((int32_t)count, tw - rx) : 0;
+            if (inside < 0) inside = 0;
+            for (int32_t i = inside; i < count; i++) out[i] = 0;
+            count = inside;
+            if (!count) return;
         }
-        getPixels(offset, step, count, out);
+        // Offset of the first pixel in the data. The step to the next pixel is 1 or -1
+        // along a row of the tile, or one row up or down if the tile is turned on its side
+        int32_t offset = tileIndex * th * tw + _dataStart + ry * _dataStepY + rx * _dataStepX;
+        getPixels(offset, _dataStepX, count, out);
         if (blendMode == BlendMode::Stamp) {
             // The blue channel of the pixmap is the alpha of the stamp color
             color8888 c = color & 0xffffff;
@@ -94,10 +129,6 @@ namespace craft {
                 out++;
             }
         }
-    }
-
-    void Sprite::skipPixel(int16_t rx, int16_t ry) {
-        _dataOffset += _dataStep;
     }
 
     /**

@@ -95,10 +95,7 @@ namespace craft {
         originY(oy);
     }
 
-    void Shape::transform(Matrix* t) {
-        // The transform of the object, which its children are placed in
-        _transform->copy(t);
-        _transform->apply(_sx, _sy, Math::degToRad(_rotation), _localBounds->p1.x, _localBounds->p1.y);
+    void Shape::_transformed() {
         globalBounds->clear();
         if (!_rasteriser.shape()) return;
 

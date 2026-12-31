@@ -150,17 +150,12 @@ namespace craft {
         return _tabWidth;
     }
 
-    /**
-     * @brief Set the global transform of the display object
-     *
-     * @param t The parent transformation matrix
-     */
-    void Text::transform(Matrix* t) {
+    void Text::_transformed() {
         // Do we need to recalculate text area?
         if (_needsCalc) _calculateSize();
 
-        // Now we can calc global position
-        DisplayObject::transform(t);
+        // Now we can calc the global bounds
+        DisplayObject::_transformed();
     }
 
     /*

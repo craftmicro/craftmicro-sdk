@@ -126,12 +126,6 @@ namespace craft {
          */
         uint8_t tabWidth();
 
-        /**
-         * @brief Set the global transform of the display object
-         *
-         * @param t The parent transformation matrix
-         */
-        virtual void transform(Matrix* t);
 
         /**
          * @brief Begin the render sweep for the current frame
@@ -168,6 +162,11 @@ namespace craft {
         virtual void endRender();
 
     protected:
+        /**
+         * @brief Calculate the size of the text if it has changed, then set the global bounds
+         */
+        void _transformed() override;
+
         const char* _text = "";				///< The text string. Never null
         Font* _font = 0;				///< The font to use
         color888 _color = 0;			///< The color of the text

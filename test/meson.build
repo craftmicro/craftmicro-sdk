@@ -35,12 +35,14 @@ test_files = [
     './display/World.cpp',
     './display/Render.cpp',
     './display/Shape.cpp',
+    './display/Sprite.cpp',
     './graphics/Bitmap.cpp',
     './graphics/Color.cpp',
     './graphics/Rasteriser.cpp',
     './graphics/Resources.cpp',
     './input/Input.cpp',
     './utils/FixedPointMath.cpp',
+    './utils/Math.cpp',
     './utils/MemoryPool.cpp',
 ]
 inc = include_directories(

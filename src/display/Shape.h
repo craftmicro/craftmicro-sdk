@@ -108,12 +108,6 @@ namespace craft {
         void origin(OriginType position, bool roundToInt = false) override;
 
         /**
-         * @brief Set the global transform of the display object, and its bounds on the stage
-         * @param t The parent transformation matrix
-         */
-        void transform(Matrix* t) override;
-
-        /**
          * @brief The areas of the stage that hold every pixel of the drawing
          *
          * The lines of the drawing are divided into at most 8 bands, and each band is
@@ -152,6 +146,12 @@ namespace craft {
         void calcPixel(int16_t rx, int16_t ry) override;
 
     protected:
+        /**
+         * @brief Give the global matrix to the rasteriser and set the bounds on the stage
+         * to those of the drawing
+         */
+        void _transformed() override;
+
 
         /**
          * @brief Draws the drawing. It holds the points after the transform

@@ -14,7 +14,7 @@ namespace craft {
     };
 
     /**
-     * Transformations supported by Sprite
+     * Flags for the orientation of a layer of a LayeredSprite (SpriteLayer::orientation)
      * E.g. rotate = Rotate90 | FlipH
      */
     typedef enum {
@@ -26,8 +26,21 @@ namespace craft {
 
     /**
      * @brief A display object that draws one tile of a Pixmap.
-     * The tile can be flipped and rotated with `transform`, and is drawn
-     * with the blend mode in `blendMode`.
+     *
+     * The tile is drawn with the blend mode in `blendMode`.
+     *
+     * The tile can be turned by a multiple of 90 degrees and flipped with the
+     * transform of the display object: `rotation(90)`, `rotation(180)`,
+     * `rotation(270)`, `scale(-1, 1)` (flipped horizontally), `scale(1, -1)`
+     * (flipped vertically), and any combination of these. The transforms of the
+     * parents count as well. The tile turns and flips around the origin of the
+     * sprite, so with the default origin (the top left corner) a flipped tile is
+     * drawn on the other side of the position of the sprite. Set the origin to
+     * the centre (`origin(OriginType::center)`) to turn and flip the tile in place.
+     *
+     * No other transform is supported. With any other rotation or scale the tile
+     * is drawn without rotation, flip or scale at the top left of the bounds of
+     * the sprite.
      */
     class Sprite : public Pixmap, public DisplayObject, public MemoryPool<Sprite> {
     public:
@@ -57,11 +70,6 @@ namespace craft {
         uint16_t tileIndex;
 
         /**
-         * transform for sprite
-         */
-        Transform transform = Transform::None;
-
-        /**
          * Blend mode for sprite
          */
         BlendMode blendMode = BlendMode::Normal;
@@ -86,13 +94,20 @@ namespace craft {
         void set(const PixmapData* pixmapData, uint16_t tileIndex = 0);
 
         /**
+         * @return true if the tile is drawn with the rotation and the flips of the
+         * transform. False if the transform is not supported. Valid after the stage
+         * has been rendered with the current transform
+         */
+        bool isTransformSupported();
+
+        /**
          * prepare to render the next line
          * @param ry The y position in local coordinates
          */
         void beginLine(int16_t ry) override;
 
         /**
-         * Read a pixel from the sprite and advance position
+         * Read a pixel from the sprite
          * @param rx The x position in local coordinates
          * @param ry The y position in local coordinates
          */
@@ -107,23 +122,49 @@ namespace craft {
          */
         void renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) override;
 
-        /**
-         * @brief Advance position without calculating pixel
-         * @param rx The x position in local coordinates
-         * @param ry The y position in local coordinates
-         */
-        void skipPixel(int16_t rx, int16_t ry) override;
-
     protected:
         /**
-         * Current offset into the pixel data
+         * @brief Set the orientation of the tile and the global bounds from the global matrix
+         *
+         * If the matrix is a rotation by a multiple of 90 degrees with a scale of
+         * 1 or -1 in each direction, its values are made exact, so that the bounds
+         * hold exactly the pixels of the tile.
          */
-        int32_t _dataOffset;
+        void _transformed() override;
 
         /**
-         * Current setp with each drawn pixel
+         * @brief Make the values of the global matrix exact if it is a supported orientation
+         *
+         * The rotation and scale values become 0, 1 or -1. A translation that is
+         * within Math::Tolerance of a whole pixel becomes that whole pixel.
+         * @return false if the matrix is not a supported orientation. It is then not changed
          */
-        int32_t _dataStep;
+        bool _snapMatrix();
+
+        /**
+         * Set the orientation to that of a tile that is not turned or flipped
+         */
+        void _resetOrientation();
+
+        /**
+         * True if the transform is one of the 8 supported orientations
+         */
+        bool _supported = true;
+
+        /**
+         * Offset in the tile, in pixels, of the pixel that is drawn at the top left of the bounds
+         */
+        int32_t _dataStart = 0;
+
+        /**
+         * Change of the offset in the tile for each pixel to the right on the display
+         */
+        int32_t _dataStepX = 1;
+
+        /**
+         * Change of the offset in the tile for each line down on the display
+         */
+        int32_t _dataStepY = 0;
 
     };
 
