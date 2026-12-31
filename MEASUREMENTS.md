@@ -1526,5 +1526,84 @@ with the high byte first on the Teensy 4.1, and 2,074 µs (482.2 fps) and
 3,683 µs (271.5 fps) and 3,711 µs (269.5 fps) on the Teensy 4.1, and 28,071
 µs (35.6 fps) and 28,205 µs (35.5 fps) on the T-Display S3.
 
-Not measured: a display with a framebuffer, a scale above 4, and a real
-display (both boards' displays were not used; the sketch sends nothing).
+Not measured: a display with a framebuffer, and a scale above 4.
+
+### Whole renders on the displays of the boards
+
+The same firmware and copy of the SDK as above, with the display of the
+board in place of `Null_display.h` (`REAL_DISPLAY` in
+`../sdk-testing/044-scaled-conversion`), so the times include the time to
+send. Both adapters take the pixels with the low byte first. Mean of 20
+renders of the whole stage, two passes in opposite order, which differed by
+at most 0.1%. Both displays showed the scene at scale 2 (seen by the
+maintainer; the scales 3 and 4 were not looked at).
+
+Teensy 4.1, ILI9341 (320x240) on SPI at 30 MHz with `ILI9341_t3_display.h`:
+
+| Scene | Scale | Stage | Before | Now | Change |
+|---|---|---|---|---|---|
+| Empty stage | 2 | 160x120 | 41,935 µs (23.8 fps) | 41,608 µs (24.0 fps) | -0.8% |
+| Empty stage | 3 | 106x80 | 41,369 µs (24.2 fps) | 41,220 µs (24.3 fps) | -0.4% |
+| Empty stage | 4 | 80x60 | 41,527 µs (24.1 fps) | 41,440 µs (24.1 fps) | -0.2% |
+| `examples/012-benchmark` | 2 | 160x120 | 45,224 µs (22.1 fps) | 44,900 µs (22.3 fps) | -0.7% |
+| `examples/012-benchmark` | 3 | 106x80 | 42,889 µs (23.3 fps) | 42,742 µs (23.4 fps) | -0.3% |
+| `examples/012-benchmark` | 4 | 80x60 | 42,665 µs (23.4 fps) | 42,579 µs (23.5 fps) | -0.2% |
+
+T-Display S3, ST7789 (320x170) on the 8-bit parallel bus with
+`TFT_eSPI_display.h`, `-O2`:
+
+| Scene | Scale | Stage | Before | Now | Change |
+|---|---|---|---|---|---|
+| Empty stage | 2 | 160x85 | 42,576 µs (23.5 fps) | 41,036 µs (24.4 fps) | -3.6% |
+| Empty stage | 3 | 106x56 | 40,478 µs (24.7 fps) | 39,764 µs (25.1 fps) | -1.8% |
+| Empty stage | 4 | 80x42 | 40,241 µs (24.9 fps) | 39,820 µs (25.1 fps) | -1.0% |
+| `examples/012-benchmark` | 2 | 160x85 | 56,828 µs (17.6 fps) | 55,330 µs (18.1 fps) | -2.6% |
+| `examples/012-benchmark` | 3 | 106x56 | 51,915 µs (19.3 fps) | 51,167 µs (19.5 fps) | -1.4% |
+| `examples/012-benchmark` | 4 | 80x42 | 48,288 µs (20.7 fps) | 48,082 µs (20.8 fps) | -0.4% |
+
+The time to send is 41 ms on the Teensy 4.1 and 38 ms to 39 ms on the
+T-Display S3, so the change is at most 0.8% and 3.6% of the time of a render.
+In microseconds the gain is close to the one without a display on the Teensy
+4.1 (327 µs and 390 µs for the empty stage at scale 2), and smaller on the
+T-Display S3 (1,540 µs and 2,177 µs). On the T-Display S3 the stage is less
+than 120 pixels high at every scale, so `examples/012-benchmark` has its
+compact layout.
+
+The SDK itself (no switch), scale 2, a build of its own:
+`examples/012-benchmark` takes 44,904 µs (22.3 fps) on the Teensy 4.1 and
+54,412 µs (18.4 fps) on the T-Display S3, and the empty stage takes 40,476 µs
+(24.7 fps) on the T-Display S3 (not measured on the Teensy 4.1). The times of
+the T-Display S3 are 1.4% and 1.7% shorter than in the build with the switch.
+
+### Scale 1 before and after
+
+At a `pixelScale` of 1 the change adds no code to the path of a line:
+`_drawLine` calls `convertSpan565` or `convertSpan565Swapped` as before. The
+old and the new SDK are therefore two builds (`main` at `ce14cd3` and the
+branch of the change), each built and measured twice, in the order `main`,
+branch, branch, `main`; the two runs of a build differed by at most 0.1%.
+Mean of 20 renders of the whole stage (320x240 without a display and on the
+ILI9341, 320x170 on the ST7789). T-Display S3 with `-O2`.
+
+| Board | Display | Scene | Byte order | `main` | Branch | Change |
+|---|---|---|---|---|---|---|
+| Teensy 4.1 | None | Empty stage | Low byte first | 1,003 µs (997.0 fps) | 1,024 µs (976.6 fps) | +2.1% |
+| Teensy 4.1 | None | Empty stage | High byte first | 1,262 µs (792.4 fps) | 1,261 µs (793.0 fps) | -0.1% |
+| Teensy 4.1 | None | `examples/012-benchmark` | Low byte first | 6,090 µs (164.2 fps) | 6,132 µs (163.1 fps) | +0.7% |
+| Teensy 4.1 | None | `examples/012-benchmark` | High byte first | 6,352 µs (157.4 fps) | 6,367 µs (157.1 fps) | +0.2% |
+| Teensy 4.1 | ILI9341 | Empty stage | Low byte first | 42,248 µs (23.7 fps) | 42,269 µs (23.7 fps) | +0.0% |
+| Teensy 4.1 | ILI9341 | `examples/012-benchmark` | Low byte first | 47,359 µs (21.1 fps) | 47,379 µs (21.1 fps) | +0.0% |
+| T-Display S3 | None | Empty stage | Low byte first | 6,046 µs (165.4 fps) | 6,045 µs (165.4 fps) | -0.0% |
+| T-Display S3 | None | Empty stage | High byte first | 6,552 µs (152.6 fps) | 6,543 µs (152.8 fps) | -0.1% |
+| T-Display S3 | None | `examples/012-benchmark` | Low byte first | 46,545 µs (21.5 fps) | 45,440 µs (22.0 fps) | -2.4% |
+| T-Display S3 | None | `examples/012-benchmark` | High byte first | 46,767 µs (21.4 fps) | 45,938 µs (21.8 fps) | -1.8% |
+| T-Display S3 | ST7789 | Empty stage | Low byte first | 43,838 µs (22.8 fps) | 43,840 µs (22.8 fps) | +0.0% |
+| T-Display S3 | ST7789 | `examples/012-benchmark` | Low byte first | 78,313 µs (12.8 fps) | 77,845 µs (12.8 fps) | -0.6% |
+
+The differences are those of two builds, not of the conversion. On the
+T-Display S3 the empty stage, which is the conversion and little else, takes
+the same time, and `examples/012-benchmark` takes 1.8% to 2.4% less without a
+display, in code that the change did not touch. On the Teensy 4.1 the branch
+takes 20 µs to 42 µs more with the low byte first and -1 µs to 15 µs more with
+the high byte first; the time of a render there changes with the position of
+the code ("Teensy 4.1: the position of the code changes the time").
