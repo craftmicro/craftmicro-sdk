@@ -109,6 +109,8 @@ void&#160;</td><td class="memItemRight"><b>identity</b> ()</td></tr>
 <tr class="memitem:abf6b44a6bbf0751e5664e16c80a69ce3" id="r_abf6b44a6bbf0751e5664e16c80a69ce3"><td class="memItemLeft"><a id="abf6b44a6bbf0751e5664e16c80a69ce3" name="abf6b44a6bbf0751e5664e16c80a69ce3"></a>
 void&#160;</td><td class="memItemRight"><b>invert</b> ()</td></tr>
 <tr class="memdesc:abf6b44a6bbf0751e5664e16c80a69ce3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invert the matrix. <br /></td></tr>
+<tr class="memitem:a1e89a13b39d621274e4c0bfd8de2057d" id="r_a1e89a13b39d621274e4c0bfd8de2057d"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a1e89a13b39d621274e4c0bfd8de2057d">snapToRightAngles</a> ()</td></tr>
+<tr class="memdesc:a1e89a13b39d621274e4c0bfd8de2057d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make the values exact if the matrix turns by a multiple of 90 degrees.  <br /></td></tr>
 <tr class="memitem:aff64a14890b65f8d14b1b11d726b62b6" id="r_aff64a14890b65f8d14b1b11d726b62b6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aff64a14890b65f8d14b1b11d726b62b6">rotate</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> angle)</td></tr>
 <tr class="memdesc:aff64a14890b65f8d14b1b11d726b62b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rotate the matrix.  <br /></td></tr>
 <tr class="memitem:ad62d7160419fb99b3932b7ae9a54daa7" id="r_ad62d7160419fb99b3932b7ae9a54daa7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad62d7160419fb99b3932b7ae9a54daa7">rotate</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> angle, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> ox, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> oy)</td></tr>
@@ -548,6 +550,28 @@ Public Attributes</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a1e89a13b39d621274e4c0bfd8de2057d" name="a1e89a13b39d621274e4c0bfd8de2057d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e89a13b39d621274e4c0bfd8de2057d">&#9670;&#160;</a></span>snapToRightAngles()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool craft::Matrix::snapToRightAngles </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Make the values exact if the matrix turns by a multiple of 90 degrees. </p>
+<p>The matrix must be a rotation by 0, 90, 180 or 270 degrees with a scale of 1 or -1 in each direction (8 orientations), with each of a, b, c and d within <a class="el" href="classcraft_1_1_math.html#a29a0ad2b12634d7e45b58ef78f0c6676" title="The largest difference at which approx() takes two values as equal, unless the caller gives another: ...">Math::Tolerance</a> of 0, 1 or -1. Those four values are then set to exactly 0, 1 or -1, and a translation (tx, ty) that is within <a class="el" href="classcraft_1_1_math.html#a29a0ad2b12634d7e45b58ef78f0c6676" title="The largest difference at which approx() takes two values as equal, unless the caller gives another: ...">Math::Tolerance</a> of a whole number is set to that number.</p>
+<p>The sine and cosine of a multiple of 90 degrees are not exactly 0, 1 or -1 in floating point, so a position that such a matrix transforms can be slightly below a whole number (4.999999 for 5). An object that draws whole pixels by the matrix calls this first.</p>
+<dl class="section return"><dt>Returns</dt><dd>true if the matrix is one of the 8 orientations. false if not; the matrix is then not changed </dd></dl>
 
 </div>
 </div>

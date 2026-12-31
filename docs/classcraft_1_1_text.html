@@ -117,8 +117,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a1e2df403016511d2fd720c5496d122ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the tab width in number of spaces.  <br /></td></tr>
 <tr class="memitem:aef861628ebf24c57de22052f6d2a47ad" id="r_aef861628ebf24c57de22052f6d2a47ad"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#aef861628ebf24c57de22052f6d2a47ad">tabWidth</a> ()</td></tr>
 <tr class="memdesc:aef861628ebf24c57de22052f6d2a47ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the tab width in number of spaces.  <br /></td></tr>
-<tr class="memitem:a168cb86e6ad82aeaa9cf2f3dac4e4ccc" id="r_a168cb86e6ad82aeaa9cf2f3dac4e4ccc"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a168cb86e6ad82aeaa9cf2f3dac4e4ccc">transform</a> (<a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *t)</td></tr>
-<tr class="memdesc:a168cb86e6ad82aeaa9cf2f3dac4e4ccc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the global transform of the display object.  <br /></td></tr>
 <tr class="memitem:adb5e979099ddd10c26ce297f2755a985" id="r_adb5e979099ddd10c26ce297f2755a985"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#adb5e979099ddd10c26ce297f2755a985">beginRender</a> (<a class="el" href="classcraft_1_1_clip_rect.html">ClipRect</a> *updateArea)</td></tr>
 <tr class="memdesc:adb5e979099ddd10c26ce297f2755a985"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin the render sweep for the current frame.  <br /></td></tr>
 <tr class="memitem:a766fbde5db6e7ff46acb57e6d8997ed5" id="r_a766fbde5db6e7ff46acb57e6d8997ed5"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a766fbde5db6e7ff46acb57e6d8997ed5">beginLine</a> (int16_t ry)</td></tr>
@@ -187,6 +185,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a1e9e3e460f397ebfe5502513cc57dd4b pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adjust the rotation by a value in degrees.  <br /></td></tr>
 <tr class="memitem:a1239efed649eeba288213e5e5019aa50 pub_methods_classcraft_1_1_display_object" id="r_a1239efed649eeba288213e5e5019aa50"><td class="memItemLeft">virtual <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a1239efed649eeba288213e5e5019aa50">rotation</a> ()</td></tr>
 <tr class="memitem:a27768ecc7c72f33d525f9669b68de30c pub_methods_classcraft_1_1_display_object" id="r_a27768ecc7c72f33d525f9669b68de30c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a27768ecc7c72f33d525f9669b68de30c">update</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> dt, boolean isRenderUpdate=false)</td></tr>
+<tr class="memitem:adcbbfe6b3d9b794c03adc037c117ba52 pub_methods_classcraft_1_1_display_object" id="r_adcbbfe6b3d9b794c03adc037c117ba52"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#adcbbfe6b3d9b794c03adc037c117ba52">transform</a> (<a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *parent)</td></tr>
+<tr class="memdesc:adcbbfe6b3d9b794c03adc037c117ba52 pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the global matrix and the global bounds of the display object.  <br /></td></tr>
+<tr class="memitem:a2751483e9c6eb3647e76ad17769c99dc pub_methods_classcraft_1_1_display_object" id="r_a2751483e9c6eb3647e76ad17769c99dc"><td class="memItemLeft">const <a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a2751483e9c6eb3647e76ad17769c99dc">transform</a> ()</td></tr>
+<tr class="memdesc:a2751483e9c6eb3647e76ad17769c99dc pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global matrix of the display object.  <br /></td></tr>
 <tr class="memitem:a4649624a96ec65f2bf6997ac5ffe03e3 pub_methods_classcraft_1_1_display_object" id="r_a4649624a96ec65f2bf6997ac5ffe03e3"><td class="memItemLeft">virtual uint8_t&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a4649624a96ec65f2bf6997ac5ffe03e3">drawnAreas</a> (<a class="el" href="classcraft_1_1_clip_rect.html">ClipRect</a> *areas, uint8_t capacity, bool clean)</td></tr>
 <tr class="memdesc:a4649624a96ec65f2bf6997ac5ffe03e3 pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The areas of the stage that hold every pixel that the object draws.  <br /></td></tr>
 <tr class="memitem:ab7a45203bc24068c892ac1460bb7ae16 pub_methods_classcraft_1_1_display_object" id="r_ab7a45203bc24068c892ac1460bb7ae16"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ab7a45203bc24068c892ac1460bb7ae16">globalToLocalX</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> x)</td></tr>
@@ -233,6 +235,8 @@ Static Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:ac031b73c35da4e41ef3704a043ede951" id="r_ac031b73c35da4e41ef3704a043ede951"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac031b73c35da4e41ef3704a043ede951">_transformed</a> () override</td></tr>
+<tr class="memdesc:ac031b73c35da4e41ef3704a043ede951"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the size of the text if it has changed, then set the global bounds.  <br /></td></tr>
 <tr class="memitem:ab255d63ebcb7fbb8a8f8b058e018741e" id="r_ab255d63ebcb7fbb8a8f8b058e018741e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab255d63ebcb7fbb8a8f8b058e018741e">_calculateSize</a> ()</td></tr>
 <tr class="memdesc:ab255d63ebcb7fbb8a8f8b058e018741e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the size of the text area based on the text string.  <br /></td></tr>
 <tr class="memitem:a2fabd3f1e9b6ab609b5b600dd07db497" id="r_a2fabd3f1e9b6ab609b5b600dd07db497"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2fabd3f1e9b6ab609b5b600dd07db497">_prepareLine</a> (bool skip)</td></tr>
@@ -323,7 +327,7 @@ bool&#160;</td><td class="memItemRight"><b>_justWrapped</b> = false</td></tr>
 <tr class="memdesc:ab8667c4b5dbe5c84d894d8213e0f07ef pro_attribs_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classcraft_1_1_rect.html" title="A rectangle with floating point coordinates.">Rect</a> describing the bounds in local space.  <br /></td></tr>
 <tr class="memitem:ab924b34462b450accf83d535a2419fcd pro_attribs_classcraft_1_1_display_object" id="r_ab924b34462b450accf83d535a2419fcd"><td class="memItemLeft">
 <a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *&#160;</td><td class="memItemRight"><b>_transform</b></td></tr>
-<tr class="memdesc:ab924b34462b450accf83d535a2419fcd pro_attribs_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global transform Calculated during each render cycle. <br /></td></tr>
+<tr class="memdesc:ab924b34462b450accf83d535a2419fcd pro_attribs_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global matrix Calculated by <a class="el" href="classcraft_1_1_display_object.html#a2751483e9c6eb3647e76ad17769c99dc" title="The global matrix of the display object.">transform()</a> before each render. <br /></td></tr>
 <tr class="memitem:a835e76ff00d189a43b429e4646d60bd0 pro_attribs_classcraft_1_1_display_object" id="r_a835e76ff00d189a43b429e4646d60bd0"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a835e76ff00d189a43b429e4646d60bd0">_parent</a> = 0</td></tr>
 <tr class="memitem:a29c2d8db77ee9b50fd05c18233d9a859 pro_attribs_classcraft_1_1_display_object" id="r_a29c2d8db77ee9b50fd05c18233d9a859"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a29c2d8db77ee9b50fd05c18233d9a859">_children</a> = 0</td></tr>
 <tr class="memitem:a639c86742a09abf2447edc875e0e9d36 pro_attribs_classcraft_1_1_display_object" id="r_a639c86742a09abf2447edc875e0e9d36"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a639c86742a09abf2447edc875e0e9d36">_childrenTop</a> = 0</td></tr>
@@ -458,6 +462,35 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="ac031b73c35da4e41ef3704a043ede951" name="ac031b73c35da4e41ef3704a043ede951"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac031b73c35da4e41ef3704a043ede951">&#9670;&#160;</a></span>_transformed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Text::_transformed </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Calculate the size of the text if it has changed, then set the global bounds. </p>
+
+<p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#a6305bf7443c5e12a324ae226070af2f0">craft::DisplayObject</a>.</p>
 
 </div>
 </div>
@@ -917,41 +950,6 @@ The new or recycled object </dd></dl>
   </table>
   </dd>
 </dl>
-
-</div>
-</div>
-<a id="a168cb86e6ad82aeaa9cf2f3dac4e4ccc" name="a168cb86e6ad82aeaa9cf2f3dac4e4ccc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a168cb86e6ad82aeaa9cf2f3dac4e4ccc">&#9670;&#160;</a></span>transform()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void craft::Text::transform </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *</td>          <td class="paramname"><span class="paramname"><em>t</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Set the global transform of the display object. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">t</td><td>The parent transformation matrix </td></tr>
-  </table>
-  </dd>
-</dl>
-
-<p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#ae9795a67762a66fcb81b2a1a26c476cc">craft::DisplayObject</a>.</p>
 
 </div>
 </div>

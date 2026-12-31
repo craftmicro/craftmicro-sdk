@@ -95,6 +95,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad61037514b8eaf9abf72f1418138137a" id="r_ad61037514b8eaf9abf72f1418138137a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad61037514b8eaf9abf72f1418138137a">set</a> (const <a class="el" href="structcraft_1_1_layered_sprite_data.html">LayeredSpriteData</a> *data, uint8_t animation=0, bool start=false)</td></tr>
 <tr class="memitem:af7d9b8799cb1b7191d7678bdffcb6ca1" id="r_af7d9b8799cb1b7191d7678bdffcb6ca1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af7d9b8799cb1b7191d7678bdffcb6ca1">animation</a> (int index)</td></tr>
 <tr class="memdesc:af7d9b8799cb1b7191d7678bdffcb6ca1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the active animation and go to its start.  <br /></td></tr>
+<tr class="memitem:a561ddf385cac74900f0a215d23b34cdd" id="r_a561ddf385cac74900f0a215d23b34cdd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a561ddf385cac74900f0a215d23b34cdd">originX</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> value) override</td></tr>
+<tr class="memdesc:a561ddf385cac74900f0a215d23b34cdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the origin x coordinate within the sprite.  <br /></td></tr>
+<tr class="memitem:af119bf4c8065900bd9166f2eaafa3d76" id="r_af119bf4c8065900bd9166f2eaafa3d76"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af119bf4c8065900bd9166f2eaafa3d76">originY</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> value) override</td></tr>
+<tr class="memdesc:af119bf4c8065900bd9166f2eaafa3d76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the origin y coordinate within the sprite.  <br /></td></tr>
+<tr class="memitem:aba14e07caaaacdc3d51fd6b92a465e24" id="r_aba14e07caaaacdc3d51fd6b92a465e24"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aba14e07caaaacdc3d51fd6b92a465e24">origin</a> (<a class="el" href="namespacecraft.html#a59bde65f663d4ba9cb0344782440f773">OriginType</a> position, bool roundToInt=false) override</td></tr>
+<tr class="memdesc:aba14e07caaaacdc3d51fd6b92a465e24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the origin within the sprite to a predefined position.  <br /></td></tr>
+<tr class="memitem:afe27fe2a4984a77e458d1bb4de05a5fe" id="r_afe27fe2a4984a77e458d1bb4de05a5fe"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afe27fe2a4984a77e458d1bb4de05a5fe">anchorOrigin</a> (bool use)</td></tr>
+<tr class="memdesc:afe27fe2a4984a77e458d1bb4de05a5fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set whether the origin of the sprite is the anchor of its active animation.  <br /></td></tr>
+<tr class="memitem:a29508e1a9906a8ad883d0a0908ad2ada" id="r_a29508e1a9906a8ad883d0a0908ad2ada"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a29508e1a9906a8ad883d0a0908ad2ada">anchorOrigin</a> ()</td></tr>
+<tr class="memdesc:a29508e1a9906a8ad883d0a0908ad2ada"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the origin of the sprite is the anchor of its active animation.  <br /></td></tr>
 <tr class="memitem:a448cde36485df598a87708ce50b162ab" id="r_a448cde36485df598a87708ce50b162ab"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a448cde36485df598a87708ce50b162ab">animation</a> (const char *name)</td></tr>
 <tr class="memdesc:a448cde36485df598a87708ce50b162ab"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the active animation and go to its start.  <br /></td></tr>
 <tr class="memitem:ac191dfd1a534df20e3b34005083697f3" id="r_ac191dfd1a534df20e3b34005083697f3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac191dfd1a534df20e3b34005083697f3">seek</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> time=0)</td></tr>
@@ -112,11 +122,14 @@ void&#160;</td><td class="memItemRight"><b>pause</b> ()</td></tr>
 <tr class="memdesc:a00abafbe24ba8b1ba6425fa2a78ebb49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the number of passes that the animation plays.  <br /></td></tr>
 <tr class="memitem:aea3323e823802ae9ae557b889497deee" id="r_aea3323e823802ae9ae557b889497deee"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aea3323e823802ae9ae557b889497deee">isFinished</a> ()</td></tr>
 <tr class="memdesc:aea3323e823802ae9ae557b889497deee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if the animation has played all of its passes.  <br /></td></tr>
-<tr class="memitem:a67eb506f084b889ef15174c250ef1494" id="r_a67eb506f084b889ef15174c250ef1494"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a67eb506f084b889ef15174c250ef1494">beginLine</a> (int16_t ry)</td></tr>
-<tr class="memitem:aaafaa223d0d9be0aad66df5374923776" id="r_aaafaa223d0d9be0aad66df5374923776"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aaafaa223d0d9be0aad66df5374923776">calcPixel</a> (int16_t rx, int16_t ry)</td></tr>
+<tr class="memitem:a5f24eb7ed9e36842b59eb77065aa9d4f" id="r_a5f24eb7ed9e36842b59eb77065aa9d4f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5f24eb7ed9e36842b59eb77065aa9d4f">isTransformSupported</a> ()</td></tr>
+<tr class="memitem:ac42d649a32b6e548053b7c0847b8b75b" id="r_ac42d649a32b6e548053b7c0847b8b75b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac42d649a32b6e548053b7c0847b8b75b">beginLine</a> (int16_t ry) override</td></tr>
+<tr class="memitem:ab2f6fb985b01a32036720779f2d05197" id="r_ab2f6fb985b01a32036720779f2d05197"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab2f6fb985b01a32036720779f2d05197">calcPixel</a> (int16_t rx, int16_t ry) override</td></tr>
 <tr class="memitem:a7c748c014edb8f499689f7fccc86b304" id="r_a7c748c014edb8f499689f7fccc86b304"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7c748c014edb8f499689f7fccc86b304">renderSpan</a> (int16_t rx, int16_t ry, int16_t count, <a class="el" href="namespacecraft.html#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *out) override</td></tr>
 <tr class="memitem:aeb05583825c3ea2e6456bbfd6e83edff" id="r_aeb05583825c3ea2e6456bbfd6e83edff"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#aeb05583825c3ea2e6456bbfd6e83edff">animationIndex</a> (const char *name)</td></tr>
 <tr class="memdesc:aeb05583825c3ea2e6456bbfd6e83edff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the index of the animation by name String comparison is slow. Use it once and cache the index.  <br /></td></tr>
+<tr class="memitem:a0c44a7516288a2b9da4caf2f80f47add" id="r_a0c44a7516288a2b9da4caf2f80f47add"><td class="memItemLeft">virtual <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0c44a7516288a2b9da4caf2f80f47add">originX</a> ()</td></tr>
+<tr class="memitem:a9b59b8dddea00ba23e97106615260e7b" id="r_a9b59b8dddea00ba23e97106615260e7b"><td class="memItemLeft">virtual <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9b59b8dddea00ba23e97106615260e7b">originY</a> ()</td></tr>
 <tr class="inherit_header pub_methods_classcraft_1_1_display_object"><td colspan="2">Public Member Functions inherited from <a class="el" href="classcraft_1_1_display_object.html">craft::DisplayObject</a></td></tr>
 <tr class="memitem:a1351034da3cf05918a80cdd76ace3dbc pub_methods_classcraft_1_1_display_object" id="r_a1351034da3cf05918a80cdd76ace3dbc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> ()</td></tr>
 <tr class="memitem:a322ab1c8f60d490790e487e7d01f68b4 pub_methods_classcraft_1_1_display_object" id="r_a322ab1c8f60d490790e487e7d01f68b4"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a322ab1c8f60d490790e487e7d01f68b4">~DisplayObject</a> ()</td></tr>
@@ -148,14 +161,6 @@ void&#160;</td><td class="memItemRight"><b>pause</b> ()</td></tr>
 <tr class="memitem:adc96704182ffd87ae717e287d5f70e92 pub_methods_classcraft_1_1_display_object" id="r_adc96704182ffd87ae717e287d5f70e92"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#adc96704182ffd87ae717e287d5f70e92">hasChildren</a> ()</td></tr>
 <tr class="memitem:a8bc3b0faa49fbc11e8faa8eccc7f0cbb pub_methods_classcraft_1_1_display_object" id="r_a8bc3b0faa49fbc11e8faa8eccc7f0cbb"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a8bc3b0faa49fbc11e8faa8eccc7f0cbb">next</a> (void)</td></tr>
 <tr class="memitem:a34b9cd03249362c0a2636a12f3a0651b pub_methods_classcraft_1_1_display_object" id="r_a34b9cd03249362c0a2636a12f3a0651b"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a34b9cd03249362c0a2636a12f3a0651b">prev</a> (void)</td></tr>
-<tr class="memitem:a516740d7166e2fd294c958dc00f9a510 pub_methods_classcraft_1_1_display_object" id="r_a516740d7166e2fd294c958dc00f9a510"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a516740d7166e2fd294c958dc00f9a510">originX</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> value)</td></tr>
-<tr class="memdesc:a516740d7166e2fd294c958dc00f9a510 pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the origin x coordinate within the object.  <br /></td></tr>
-<tr class="memitem:a0c44a7516288a2b9da4caf2f80f47add pub_methods_classcraft_1_1_display_object" id="r_a0c44a7516288a2b9da4caf2f80f47add"><td class="memItemLeft">virtual <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a0c44a7516288a2b9da4caf2f80f47add">originX</a> ()</td></tr>
-<tr class="memitem:a83e1cb58a51aeb9251bbf31d4fdccc81 pub_methods_classcraft_1_1_display_object" id="r_a83e1cb58a51aeb9251bbf31d4fdccc81"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a83e1cb58a51aeb9251bbf31d4fdccc81">originY</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> value)</td></tr>
-<tr class="memdesc:a83e1cb58a51aeb9251bbf31d4fdccc81 pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the origin y coordinate within the object.  <br /></td></tr>
-<tr class="memitem:a9b59b8dddea00ba23e97106615260e7b pub_methods_classcraft_1_1_display_object" id="r_a9b59b8dddea00ba23e97106615260e7b"><td class="memItemLeft">virtual <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a9b59b8dddea00ba23e97106615260e7b">originY</a> ()</td></tr>
-<tr class="memitem:a56b913417fde290a081f7834e9c036be pub_methods_classcraft_1_1_display_object" id="r_a56b913417fde290a081f7834e9c036be"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a56b913417fde290a081f7834e9c036be">origin</a> (<a class="el" href="namespacecraft.html#a59bde65f663d4ba9cb0344782440f773">OriginType</a> position, bool roundToInt=false)</td></tr>
-<tr class="memdesc:a56b913417fde290a081f7834e9c036be pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the origin within the object to predefined position.  <br /></td></tr>
 <tr class="memitem:a5e61df550692edc5354d40ce9f75f7cd pub_methods_classcraft_1_1_display_object" id="r_a5e61df550692edc5354d40ce9f75f7cd"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a5e61df550692edc5354d40ce9f75f7cd">x</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> value)</td></tr>
 <tr class="memdesc:a5e61df550692edc5354d40ce9f75f7cd pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the x coordinate.  <br /></td></tr>
 <tr class="memitem:ab07915a5b35f2e0496185e4ce6131421 pub_methods_classcraft_1_1_display_object" id="r_ab07915a5b35f2e0496185e4ce6131421"><td class="memItemLeft">virtual <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ab07915a5b35f2e0496185e4ce6131421">x</a> ()</td></tr>
@@ -181,8 +186,10 @@ void&#160;</td><td class="memItemRight"><b>pause</b> ()</td></tr>
 <tr class="memitem:a1e9e3e460f397ebfe5502513cc57dd4b pub_methods_classcraft_1_1_display_object" id="r_a1e9e3e460f397ebfe5502513cc57dd4b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a1e9e3e460f397ebfe5502513cc57dd4b">rotate</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> r)</td></tr>
 <tr class="memdesc:a1e9e3e460f397ebfe5502513cc57dd4b pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adjust the rotation by a value in degrees.  <br /></td></tr>
 <tr class="memitem:a1239efed649eeba288213e5e5019aa50 pub_methods_classcraft_1_1_display_object" id="r_a1239efed649eeba288213e5e5019aa50"><td class="memItemLeft">virtual <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a1239efed649eeba288213e5e5019aa50">rotation</a> ()</td></tr>
-<tr class="memitem:ae9795a67762a66fcb81b2a1a26c476cc pub_methods_classcraft_1_1_display_object" id="r_ae9795a67762a66fcb81b2a1a26c476cc"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ae9795a67762a66fcb81b2a1a26c476cc">transform</a> (<a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *t)</td></tr>
-<tr class="memdesc:ae9795a67762a66fcb81b2a1a26c476cc pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the global transform of the display object.  <br /></td></tr>
+<tr class="memitem:adcbbfe6b3d9b794c03adc037c117ba52 pub_methods_classcraft_1_1_display_object" id="r_adcbbfe6b3d9b794c03adc037c117ba52"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#adcbbfe6b3d9b794c03adc037c117ba52">transform</a> (<a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *parent)</td></tr>
+<tr class="memdesc:adcbbfe6b3d9b794c03adc037c117ba52 pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the global matrix and the global bounds of the display object.  <br /></td></tr>
+<tr class="memitem:a2751483e9c6eb3647e76ad17769c99dc pub_methods_classcraft_1_1_display_object" id="r_a2751483e9c6eb3647e76ad17769c99dc"><td class="memItemLeft">const <a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a2751483e9c6eb3647e76ad17769c99dc">transform</a> ()</td></tr>
+<tr class="memdesc:a2751483e9c6eb3647e76ad17769c99dc pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global matrix of the display object.  <br /></td></tr>
 <tr class="memitem:a4649624a96ec65f2bf6997ac5ffe03e3 pub_methods_classcraft_1_1_display_object" id="r_a4649624a96ec65f2bf6997ac5ffe03e3"><td class="memItemLeft">virtual uint8_t&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a4649624a96ec65f2bf6997ac5ffe03e3">drawnAreas</a> (<a class="el" href="classcraft_1_1_clip_rect.html">ClipRect</a> *areas, uint8_t capacity, bool clean)</td></tr>
 <tr class="memdesc:a4649624a96ec65f2bf6997ac5ffe03e3 pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The areas of the stage that hold every pixel that the object draws.  <br /></td></tr>
 <tr class="memitem:ab7a45203bc24068c892ac1460bb7ae16 pub_methods_classcraft_1_1_display_object" id="r_ab7a45203bc24068c892ac1460bb7ae16"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ab7a45203bc24068c892ac1460bb7ae16">globalToLocalX</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> x)</td></tr>
@@ -223,13 +230,18 @@ virtual&#160;</td><td class="memItemRight"><b>~MemoryPool</b> ()</td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a2feb02a3a546f98c63d68b12a9da951f" id="r_a2feb02a3a546f98c63d68b12a9da951f"><td class="memItemLeft">static <a class="el" href="classcraft_1_1_layered_sprite.html">LayeredSprite</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a2feb02a3a546f98c63d68b12a9da951f">Create</a> (const <a class="el" href="structcraft_1_1_layered_sprite_data.html">LayeredSpriteData</a> *data, uint8_t animation=0, bool start=false)</td></tr>
-<tr class="memdesc:a2feb02a3a546f98c63d68b12a9da951f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a new Layered <a class="el" href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap. The tile can be flipped and rotated with transform,...">Sprite</a> object The data is usually stored in flashmem.  <br /></td></tr>
+<tr class="memdesc:a2feb02a3a546f98c63d68b12a9da951f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a new Layered <a class="el" href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap.">Sprite</a> object The data is usually stored in flashmem.  <br /></td></tr>
 <tr class="inherit_header pub_static_methods_classcraft_1_1_memory_pool"><td colspan="2">Static Public Member Functions inherited from <a class="el" href="classcraft_1_1_memory_pool.html">craft::MemoryPool&lt; LayeredSprite &gt;</a></td></tr>
 <tr class="memitem:aedd0fc162a5df00e31cc79b90fee65b2 pub_static_methods_classcraft_1_1_memory_pool" id="r_aedd0fc162a5df00e31cc79b90fee65b2"><td class="memItemLeft">static <a class="el" href="classcraft_1_1_layered_sprite.html">LayeredSprite</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_memory_pool.html#aedd0fc162a5df00e31cc79b90fee65b2">Create</a> ()</td></tr>
 <tr class="memitem:a4f9e29bebbef3adc234cb509a43997eb pub_static_methods_classcraft_1_1_memory_pool" id="r_a4f9e29bebbef3adc234cb509a43997eb"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_memory_pool.html#a4f9e29bebbef3adc234cb509a43997eb">Destroy</a> ()</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a5659e732e0884920a05c8903e59c3ebd" id="r_a5659e732e0884920a05c8903e59c3ebd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5659e732e0884920a05c8903e59c3ebd">_transformed</a> () override</td></tr>
+<tr class="memdesc:a5659e732e0884920a05c8903e59c3ebd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the orientation of the sprite and the global bounds from the global matrix.  <br /></td></tr>
+<tr class="memitem:adc1373c38c241d2df390d9056faae7a8" id="r_adc1373c38c241d2df390d9056faae7a8"><td class="memItemLeft"><a id="adc1373c38c241d2df390d9056faae7a8" name="adc1373c38c241d2df390d9056faae7a8"></a>
+void&#160;</td><td class="memItemRight"><b>_applyAnchor</b> ()</td></tr>
+<tr class="memdesc:adc1373c38c241d2df390d9056faae7a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the origin to the anchor of the active animation, if the anchor is in use. <br /></td></tr>
 <tr class="memitem:a296e277dbabba1fcc1aca30071c10cb1" id="r_a296e277dbabba1fcc1aca30071c10cb1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a296e277dbabba1fcc1aca30071c10cb1">_rewind</a> ()</td></tr>
 <tr class="memdesc:a296e277dbabba1fcc1aca30071c10cb1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Go to the first frame of the active animation and start the count of passes again.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classcraft_1_1_display_object"><td colspan="2">Protected Member Functions inherited from <a class="el" href="classcraft_1_1_display_object.html">craft::DisplayObject</a></td></tr>
@@ -248,6 +260,17 @@ Protected Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
+<tr class="memitem:ae64fe925e24d68675c0e5a6f86d93223" id="r_ae64fe925e24d68675c0e5a6f86d93223"><td class="memItemLeft"><a id="ae64fe925e24d68675c0e5a6f86d93223" name="ae64fe925e24d68675c0e5a6f86d93223"></a>
+bool&#160;</td><td class="memItemRight"><b>_supported</b> = true</td></tr>
+<tr class="memdesc:ae64fe925e24d68675c0e5a6f86d93223"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if the transform is one of the 8 supported orientations. <br /></td></tr>
+<tr class="memitem:a1a684d429872a8aace5db0cfeb8cc34c" id="r_a1a684d429872a8aace5db0cfeb8cc34c"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a1a684d429872a8aace5db0cfeb8cc34c">_orientation</a> = 0</td></tr>
+<tr class="memdesc:a1a684d429872a8aace5db0cfeb8cc34c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of the orientation, 0 to 7, set by _transformed.  <br /></td></tr>
+<tr class="memitem:ac7db39c7318896cb93c1d6adff6a8dda" id="r_ac7db39c7318896cb93c1d6adff6a8dda"><td class="memItemLeft"><a id="ac7db39c7318896cb93c1d6adff6a8dda" name="ac7db39c7318896cb93c1d6adff6a8dda"></a>
+int16_t&#160;</td><td class="memItemRight"><b>_startU</b> = 0</td></tr>
+<tr class="memdesc:ac7db39c7318896cb93c1d6adff6a8dda"><td class="mdescLeft">&#160;</td><td class="mdescRight">The x position in the sprite of the pixel that is drawn at the top left of the bounds. <br /></td></tr>
+<tr class="memitem:a1c62db7ecaf3ff095d24fa5627cf53e7" id="r_a1c62db7ecaf3ff095d24fa5627cf53e7"><td class="memItemLeft"><a id="a1c62db7ecaf3ff095d24fa5627cf53e7" name="a1c62db7ecaf3ff095d24fa5627cf53e7"></a>
+int16_t&#160;</td><td class="memItemRight"><b>_startV</b> = 0</td></tr>
+<tr class="memdesc:a1c62db7ecaf3ff095d24fa5627cf53e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The y position in the sprite of the pixel that is drawn at the top left of the bounds. <br /></td></tr>
 <tr class="memitem:aa0773c4ba37484dbb369c92449ca80f7" id="r_aa0773c4ba37484dbb369c92449ca80f7"><td class="memItemLeft"><a id="aa0773c4ba37484dbb369c92449ca80f7" name="aa0773c4ba37484dbb369c92449ca80f7"></a>
 const <a class="el" href="structcraft_1_1_layered_sprite_data.html">LayeredSpriteData</a> *&#160;</td><td class="memItemRight"><b>_data</b> = nullptr</td></tr>
 <tr class="memdesc:aa0773c4ba37484dbb369c92449ca80f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The sprite data. <br /></td></tr>
@@ -278,6 +301,8 @@ uint8_t&#160;</td><td class="memItemRight"><b>_passes</b> = 0</td></tr>
 <tr class="memitem:afe82b263d5a64f1dd80aaaf940d09d96" id="r_afe82b263d5a64f1dd80aaaf940d09d96"><td class="memItemLeft"><a id="afe82b263d5a64f1dd80aaaf940d09d96" name="afe82b263d5a64f1dd80aaaf940d09d96"></a>
 bool&#160;</td><td class="memItemRight"><b>_finished</b> = false</td></tr>
 <tr class="memdesc:afe82b263d5a64f1dd80aaaf940d09d96"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if all passes have been played. <br /></td></tr>
+<tr class="memitem:a9e1523c63b8dbb73da0b95cbb32950c8" id="r_a9e1523c63b8dbb73da0b95cbb32950c8"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9e1523c63b8dbb73da0b95cbb32950c8">_anchorOrigin</a> = true</td></tr>
+<tr class="memdesc:a9e1523c63b8dbb73da0b95cbb32950c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">True while the origin is the anchor of the active animation.  <br /></td></tr>
 <tr class="inherit_header pro_attribs_classcraft_1_1_display_object"><td colspan="2">Protected Attributes inherited from <a class="el" href="classcraft_1_1_display_object.html">craft::DisplayObject</a></td></tr>
 <tr class="memitem:a4ec6821c3578c50da5f814ff1a7d05d6 pro_attribs_classcraft_1_1_display_object" id="r_a4ec6821c3578c50da5f814ff1a7d05d6"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a4ec6821c3578c50da5f814ff1a7d05d6">_dirty</a> = true</td></tr>
 <tr class="memitem:a47d193b9c398d8a81a79524d020dfd8f pro_attribs_classcraft_1_1_display_object" id="r_a47d193b9c398d8a81a79524d020dfd8f"><td class="memItemLeft"><a class="el" href="structcraft_1_1_display_object_1_1_partial_dirty.html">PartialDirty</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a47d193b9c398d8a81a79524d020dfd8f">_partialDirty</a> = nullptr</td></tr>
@@ -298,7 +323,7 @@ bool&#160;</td><td class="memItemRight"><b>_finished</b> = false</td></tr>
 <tr class="memdesc:ab8667c4b5dbe5c84d894d8213e0f07ef pro_attribs_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classcraft_1_1_rect.html" title="A rectangle with floating point coordinates.">Rect</a> describing the bounds in local space.  <br /></td></tr>
 <tr class="memitem:ab924b34462b450accf83d535a2419fcd pro_attribs_classcraft_1_1_display_object" id="r_ab924b34462b450accf83d535a2419fcd"><td class="memItemLeft">
 <a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *&#160;</td><td class="memItemRight"><b>_transform</b></td></tr>
-<tr class="memdesc:ab924b34462b450accf83d535a2419fcd pro_attribs_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global transform Calculated during each render cycle. <br /></td></tr>
+<tr class="memdesc:ab924b34462b450accf83d535a2419fcd pro_attribs_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global matrix Calculated by <a class="el" href="classcraft_1_1_display_object.html#a2751483e9c6eb3647e76ad17769c99dc" title="The global matrix of the display object.">transform()</a> before each render. <br /></td></tr>
 <tr class="memitem:a835e76ff00d189a43b429e4646d60bd0 pro_attribs_classcraft_1_1_display_object" id="r_a835e76ff00d189a43b429e4646d60bd0"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a835e76ff00d189a43b429e4646d60bd0">_parent</a> = 0</td></tr>
 <tr class="memitem:a29c2d8db77ee9b50fd05c18233d9a859 pro_attribs_classcraft_1_1_display_object" id="r_a29c2d8db77ee9b50fd05c18233d9a859"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a29c2d8db77ee9b50fd05c18233d9a859">_children</a> = 0</td></tr>
 <tr class="memitem:a639c86742a09abf2447edc875e0e9d36 pro_attribs_classcraft_1_1_display_object" id="r_a639c86742a09abf2447edc875e0e9d36"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a639c86742a09abf2447edc875e0e9d36">_childrenTop</a> = 0</td></tr>
@@ -341,6 +366,8 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A display object that plays a layered animation made of reusable parts. The parts, frames and animations are in a <a class="el" href="structcraft_1_1_layered_sprite_data.html" title="The data of a LayeredSprite: its palette, parts and animations. The data is usually const data in a g...">LayeredSpriteData</a>. </p>
 <p>An animation plays the number of passes in <a class="el" href="structcraft_1_1_sprite_anim.html#a9562b766b9f9fcc0f4b506980bf17d10" title="Number of passes through the frames in one direction (0=infinite).">SpriteAnim::repeats</a>. A pass shows each frame once, in one direction: PingPong with 2 repeats goes to the last frame and back to the first. The sprite then stays on the last frame that it showed, and <a class="el" href="#aea3323e823802ae9ae557b889497deee" title="Check if the animation has played all of its passes.">isFinished()</a> is true:</p>
+<p>The sprite can be turned by a multiple of 90 degrees and flipped with the transform of the display object, as a <a class="el" href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap.">Sprite</a> can: <span class="tt">rotation(90)</span>, <span class="tt">rotation(180)</span>, <span class="tt">rotation(270)</span>, <span class="tt"><a class="el" href="classcraft_1_1_display_object.html#ab5c74dc401d3f65785fec6d006b32471" title="Set the scale.">scale</a>(-1, 1)</span> (flipped horizontally), <span class="tt"><a class="el" href="classcraft_1_1_display_object.html#ab5c74dc401d3f65785fec6d006b32471" title="Set the scale.">scale</a>(1, -1)</span> (flipped vertically), and any combination of these. The transforms of the parents count as well. The sprite turns and flips around its origin. With any other rotation or scale the sprite is drawn without rotation, flip or scale at the top left of its bounds.</p>
+<p>The origin of the sprite is the anchor of its active animation (<a class="el" href="structcraft_1_1_sprite_anim.html#a90357c4b7e70fca39369a334d5c4e8c3" title="X coordinate of the anchor of the animation, from the left of the sprite. A LayeredSprite uses the an...">SpriteAnim::anchorX</a> and anchorY): a point of the sprite, for example between the feet of a character. The sprite is placed by this point, so <span class="tt"><a class="el" href="classcraft_1_1_display_object.html#ab07915a5b35f2e0496185e4ce6131421">x()</a></span> and <span class="tt"><a class="el" href="classcraft_1_1_display_object.html#a7eacaaf32de923786d2cbab77cf75727">y()</a></span> are the position of the anchor in the parent, and when the animation changes to one with another anchor, the anchor stays at that position and the picture moves. An animation whose anchor is (0, 0) has its origin at the top left, as any display object has by default. A sketch that sets the origin itself (<span class="tt"><a class="el" href="#aba14e07caaaacdc3d51fd6b92a465e24" title="Set the origin within the sprite to a predefined position.">origin()</a></span>, <span class="tt"><a class="el" href="#a0c44a7516288a2b9da4caf2f80f47add">originX()</a></span>, <span class="tt"><a class="el" href="#a9b59b8dddea00ba23e97106615260e7b">originY()</a></span>) keeps that origin when the animation changes, until it calls <span class="tt">anchorOrigin(true)</span>.</p>
 <div class="fragment"><div class="line"><span class="comment">// Play an animation, then go back to another one</span></div>
 <div class="line">ninja-&gt;animation(scratch);</div>
 <div class="line"><span class="comment">// and in loop()</span></div>
@@ -374,6 +401,36 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 
 </div>
 </div>
+<a id="a5659e732e0884920a05c8903e59c3ebd" name="a5659e732e0884920a05c8903e59c3ebd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5659e732e0884920a05c8903e59c3ebd">&#9670;&#160;</a></span>_transformed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::LayeredSprite::_transformed </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the orientation of the sprite and the global bounds from the global matrix. </p>
+<p>If the matrix is a rotation by a multiple of 90 degrees with a scale of 1 or -1 in each direction, its values are made exact, so that the bounds hold exactly the pixels of the sprite. </p>
+
+<p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#a6305bf7443c5e12a324ae226070af2f0">craft::DisplayObject</a>.</p>
+
+</div>
+</div>
 <a id="a37dd87bdbe5baa991cb4a2370cd3d936" name="a37dd87bdbe5baa991cb4a2370cd3d936"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a37dd87bdbe5baa991cb4a2370cd3d936">&#9670;&#160;</a></span>advance()</h2>
 
@@ -394,6 +451,52 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">dt</td><td>The time to move forward by, in seconds </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a29508e1a9906a8ad883d0a0908ad2ada" name="a29508e1a9906a8ad883d0a0908ad2ada"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29508e1a9906a8ad883d0a0908ad2ada">&#9670;&#160;</a></span>anchorOrigin() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool craft::LayeredSprite::anchorOrigin </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Check whether the origin of the sprite is the anchor of its active animation. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if it is. False after the sketch has set the origin itself </dd></dl>
+
+</div>
+</div>
+<a id="afe27fe2a4984a77e458d1bb4de05a5fe" name="afe27fe2a4984a77e458d1bb4de05a5fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe27fe2a4984a77e458d1bb4de05a5fe">&#9670;&#160;</a></span>anchorOrigin() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::LayeredSprite::anchorOrigin </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>use</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set whether the origin of the sprite is the anchor of its active animation. </p>
+<p>It is by default, until the sketch sets the origin itself.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">use</td><td>True to set the origin to the anchor of the active animation now and at each change of the animation. False to keep the origin as it is </td></tr>
   </table>
   </dd>
 </dl>
@@ -443,7 +546,7 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 </div><div class="memdoc">
 
 <p>Set the active animation and go to its start. </p>
-<p>The number of repeats is the one in the data of the animation. A sprite that is paused stays paused.</p>
+<p>The number of repeats is the one in the data of the animation. A sprite that is paused stays paused. The origin becomes the anchor of the animation, unless the sketch has set the origin itself.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">index</td><td>The index of the animation. The sprite draws nothing if there is no such animation </td></tr>
@@ -479,8 +582,8 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 
 </div>
 </div>
-<a id="a67eb506f084b889ef15174c250ef1494" name="a67eb506f084b889ef15174c250ef1494"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a67eb506f084b889ef15174c250ef1494">&#9670;&#160;</a></span>beginLine()</h2>
+<a id="ac42d649a32b6e548053b7c0847b8b75b" name="ac42d649a32b6e548053b7c0847b8b75b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac42d649a32b6e548053b7c0847b8b75b">&#9670;&#160;</a></span>beginLine()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -497,7 +600,7 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -512,8 +615,8 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 
 </div>
 </div>
-<a id="aaafaa223d0d9be0aad66df5374923776" name="aaafaa223d0d9be0aad66df5374923776"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaafaa223d0d9be0aad66df5374923776">&#9670;&#160;</a></span>calcPixel()</h2>
+<a id="ab2f6fb985b01a32036720779f2d05197" name="ab2f6fb985b01a32036720779f2d05197"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2f6fb985b01a32036720779f2d05197">&#9670;&#160;</a></span>calcPixel()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -534,11 +637,11 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Read a pixel from the sprite and advance position </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Read a pixel from the sprite </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">rx</td><td>The x position in local coordinates </td></tr>
     <tr><td class="paramname">ry</td><td>The y position in local coordinates </td></tr>
@@ -582,7 +685,7 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Construct a new Layered <a class="el" href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap. The tile can be flipped and rotated with transform,...">Sprite</a> object The data is usually stored in flashmem. </p>
+<p>Construct a new Layered <a class="el" href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap.">Sprite</a> object The data is usually stored in flashmem. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">data</td><td>The data for the sprite </td></tr>
@@ -591,7 +694,7 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
   </table>
   </dd>
 </dl>
-<p>Layered <a class="el" href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap. The tile can be flipped and rotated with transform,...">Sprite</a> </p>
+<p>Layered <a class="el" href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap.">Sprite</a> </p>
 
 </div>
 </div>
@@ -613,6 +716,193 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 <p>Check if the animation has played all of its passes. </p>
 <p>It has finished when the last frame has been shown for its full duration.</p>
 <dl class="section return"><dt>Returns</dt><dd>True from then until <a class="el" href="#af7d9b8799cb1b7191d7678bdffcb6ca1" title="Set the active animation and go to its start.">animation()</a> or <a class="el" href="#ac191dfd1a534df20e3b34005083697f3" title="Go to a time in the animation.">seek()</a> is called </dd></dl>
+
+</div>
+</div>
+<a id="a5f24eb7ed9e36842b59eb77065aa9d4f" name="a5f24eb7ed9e36842b59eb77065aa9d4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f24eb7ed9e36842b59eb77065aa9d4f">&#9670;&#160;</a></span>isTransformSupported()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool craft::LayeredSprite::isTransformSupported </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>true if the sprite is drawn with the rotation and the flips of the transform. False if the transform is not supported. Valid after the stage has been rendered with the current transform </dd></dl>
+
+</div>
+</div>
+<a id="aba14e07caaaacdc3d51fd6b92a465e24" name="aba14e07caaaacdc3d51fd6b92a465e24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba14e07caaaacdc3d51fd6b92a465e24">&#9670;&#160;</a></span>origin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::LayeredSprite::origin </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a59bde65f663d4ba9cb0344782440f773">OriginType</a></td>          <td class="paramname"><span class="paramname"><em>position</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>roundToInt</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the origin within the sprite to a predefined position. </p>
+<p>From this call on the sprite keeps the origin that the sketch sets, and no longer uses the anchor of its animations (see anchorOrigin).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">position</td><td>The position of the origin </td></tr>
+    <tr><td class="paramname">roundToInt</td><td>If true, rounds the x and y coordinates down to whole numbers </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#a56b913417fde290a081f7834e9c036be">craft::DisplayObject</a>.</p>
+
+</div>
+</div>
+<a id="a0c44a7516288a2b9da4caf2f80f47add" name="a0c44a7516288a2b9da4caf2f80f47add"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c44a7516288a2b9da4caf2f80f47add">&#9670;&#160;</a></span>originX() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> <a class="el" href="classcraft_1_1_display_object.html#a516740d7166e2fd294c958dc00f9a510">craft::DisplayObject::originX</a> </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> The origin x coordinate </dd></dl>
+
+<p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#a0c44a7516288a2b9da4caf2f80f47add">craft::DisplayObject</a>.</p>
+
+</div>
+</div>
+<a id="a561ddf385cac74900f0a215d23b34cdd" name="a561ddf385cac74900f0a215d23b34cdd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a561ddf385cac74900f0a215d23b34cdd">&#9670;&#160;</a></span>originX() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::LayeredSprite::originX </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the origin x coordinate within the sprite. </p>
+<p>From this call on the sprite keeps the origin that the sketch sets, and no longer uses the anchor of its animations (see anchorOrigin).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">value</td><td>The origin x coordinate </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#a516740d7166e2fd294c958dc00f9a510">craft::DisplayObject</a>.</p>
+
+</div>
+</div>
+<a id="a9b59b8dddea00ba23e97106615260e7b" name="a9b59b8dddea00ba23e97106615260e7b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b59b8dddea00ba23e97106615260e7b">&#9670;&#160;</a></span>originY() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> <a class="el" href="classcraft_1_1_display_object.html#a83e1cb58a51aeb9251bbf31d4fdccc81">craft::DisplayObject::originY</a> </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> The origin y coordinate </dd></dl>
+
+<p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#a9b59b8dddea00ba23e97106615260e7b">craft::DisplayObject</a>.</p>
+
+</div>
+</div>
+<a id="af119bf4c8065900bd9166f2eaafa3d76" name="af119bf4c8065900bd9166f2eaafa3d76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af119bf4c8065900bd9166f2eaafa3d76">&#9670;&#160;</a></span>originY() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::LayeredSprite::originY </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the origin y coordinate within the sprite. </p>
+<p>From this call on the sprite keeps the origin that the sketch sets, and no longer uses the anchor of its animations (see anchorOrigin).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">value</td><td>The origin y coordinate </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#a83e1cb58a51aeb9251bbf31d4fdccc81">craft::DisplayObject</a>.</p>
 
 </div>
 </div>
@@ -856,6 +1146,57 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 </dl>
 
 <p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#a27768ecc7c72f33d525f9669b68de30c">craft::DisplayObject</a>.</p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a9e1523c63b8dbb73da0b95cbb32950c8" name="a9e1523c63b8dbb73da0b95cbb32950c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e1523c63b8dbb73da0b95cbb32950c8">&#9670;&#160;</a></span>_anchorOrigin</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool craft::LayeredSprite::_anchorOrigin = true</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>True while the origin is the anchor of the active animation. </p>
+<p>It is not changed by <a class="el" href="#aff380794ab333977301dcb8404c896d7" title="Reset the layered sprite back to defaults.">reset()</a>, so new data keeps the choice of the sketch. </p>
+
+</div>
+</div>
+<a id="a1a684d429872a8aace5db0cfeb8cc34c" name="a1a684d429872a8aace5db0cfeb8cc34c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a684d429872a8aace5db0cfeb8cc34c">&#9670;&#160;</a></span>_orientation</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t craft::LayeredSprite::_orientation = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The number of the orientation, 0 to 7, set by _transformed. </p>
+<p>Bit 2 is set if the sprite is turned on its side (by 90 or 270 degrees). Bits 0 and 1 are the signs of the two values of the matrix that are not 0. 0 is a sprite that is not turned or flipped. </p>
 
 </div>
 </div>

@@ -75,6 +75,8 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a6ac8199999cc6ad2ced0c65708f8eba8" id="r_a6ac8199999cc6ad2ced0c65708f8eba8"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a6ac8199999cc6ad2ced0c65708f8eba8">approx</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> a, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> b, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> tolerance=<a class="el" href="#a29a0ad2b12634d7e45b58ef78f0c6676">Tolerance</a>)</td></tr>
+<tr class="memdesc:a6ac8199999cc6ad2ced0c65708f8eba8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if two values are equal or nearly equal.  <br /></td></tr>
 <tr class="memitem:a10d6d8ac2433029f23197dbd306103fd" id="r_a10d6d8ac2433029f23197dbd306103fd"><td class="memItemLeft">static <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a10d6d8ac2433029f23197dbd306103fd">lerp</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> a, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> b, <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> k)</td></tr>
 <tr class="memdesc:a10d6d8ac2433029f23197dbd306103fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Linear interpolation between two values Note: Does not check if k is in correct range.  <br /></td></tr>
 <tr class="memitem:aaaff9b04cb1e2b17c7201d80d969f2c0" id="r_aaaff9b04cb1e2b17c7201d80d969f2c0"><td class="memItemLeft">static double&#160;</td><td class="memItemRight"><a class="el" href="#aaaff9b04cb1e2b17c7201d80d969f2c0">radToDeg</a> (double r)</td></tr>
@@ -96,10 +98,58 @@ static constexpr const double&#160;</td><td class="memItemRight"><b>iPi</b> = 1.
 <tr class="memitem:a27792654ce201b7cfbc0d5940c6f86fc" id="r_a27792654ce201b7cfbc0d5940c6f86fc"><td class="memItemLeft"><a id="a27792654ce201b7cfbc0d5940c6f86fc" name="a27792654ce201b7cfbc0d5940c6f86fc"></a>
 static constexpr const double&#160;</td><td class="memItemRight"><b>_180_Pi</b> = 180.0 / <a class="el" href="#a36c5538ea68fda788453f2485b9055a1">Math::Pi</a></td></tr>
 <tr class="memdesc:a27792654ce201b7cfbc0d5940c6f86fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">180 / Pi <br /></td></tr>
+<tr class="memitem:a29a0ad2b12634d7e45b58ef78f0c6676" id="r_a29a0ad2b12634d7e45b58ef78f0c6676"><td class="memItemLeft">static constexpr const <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a29a0ad2b12634d7e45b58ef78f0c6676">Tolerance</a> = (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>)1 / 1024</td></tr>
+<tr class="memdesc:a29a0ad2b12634d7e45b58ef78f0c6676"><td class="mdescLeft">&#160;</td><td class="mdescRight">The largest difference at which <a class="el" href="#a6ac8199999cc6ad2ced0c65708f8eba8" title="Check if two values are equal or nearly equal.">approx()</a> takes two values as equal, unless the caller gives another: 1/1024.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p><a class="el" href="classcraft_1_1_math.html" title="Math helper functions.">Math</a> helper functions. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a6ac8199999cc6ad2ced0c65708f8eba8" name="a6ac8199999cc6ad2ced0c65708f8eba8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ac8199999cc6ad2ced0c65708f8eba8">&#9670;&#160;</a></span>approx()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool craft::Math::approx </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>tolerance</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="#a29a0ad2b12634d7e45b58ef78f0c6676">Tolerance</a></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check if two values are equal or nearly equal. </p>
+<p>Use it in place of == for values that were calculated, which are rarely exactly equal: the sine of 90 degrees and 1, for example.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>The first value </td></tr>
+    <tr><td class="paramname">b</td><td>The second value </td></tr>
+    <tr><td class="paramname">tolerance</td><td>The values are nearly equal if they differ by less than this </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true if the values differ by less than the tolerance. false if a value is not a number </dd></dl>
+
+</div>
+</div>
 <a id="abf9169f731aa42529fd8a8dd4ec43ae8" name="abf9169f731aa42529fd8a8dd4ec43ae8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abf9169f731aa42529fd8a8dd4ec43ae8">&#9670;&#160;</a></span>degToRad()</h2>
 
@@ -209,6 +259,32 @@ static constexpr const double&#160;</td><td class="memItemRight"><b>_180_Pi</b> 
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>double The angle in degrees </dd></dl>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a29a0ad2b12634d7e45b58ef78f0c6676" name="a29a0ad2b12634d7e45b58ef78f0c6676"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29a0ad2b12634d7e45b58ef78f0c6676">&#9670;&#160;</a></span>Tolerance</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> craft::Math::Tolerance = (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>)1 / 1024</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The largest difference at which <a class="el" href="#a6ac8199999cc6ad2ced0c65708f8eba8" title="Check if two values are equal or nearly equal.">approx()</a> takes two values as equal, unless the caller gives another: 1/1024. </p>
+<p>It is far above the error of a calculation with float values near 1 (about 0.0000001), and far below a difference that shows on a display (in a position, 1/1024 of a pixel). </p>
 
 </div>
 </div>
