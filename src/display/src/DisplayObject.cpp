@@ -551,14 +551,17 @@ namespace craft {
         return _dirty;
     }
 
-    /*
-     * @brief Set the global transform of the display object
-     *
-     * @param t The parent transformation matrix
-     */
-    void DisplayObject::transform(Matrix* t) {
-        _transform->copy(t);
+    void DisplayObject::transform(Matrix* parent) {
+        _transform->copy(parent);
         _transform->apply(_sx, _sy, Math::degToRad(_rotation), _localBounds->p1.x, _localBounds->p1.y);
+        _transformed();
+    }
+
+    const Matrix* DisplayObject::transform() {
+        return _transform;
+    }
+
+    void DisplayObject::_transformed() {
         Rect temp = Rect(_ox, _oy, _localBounds->width(), _localBounds->height());
         temp.transform(_transform);
         globalBounds->set(&temp);

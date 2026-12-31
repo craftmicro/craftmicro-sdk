@@ -148,7 +148,7 @@ public:
             s->origin(OriginType::centerBottom, true);
             s->x(30 + i * (w - 60) / 5);
             s->y(h - 6);
-            if (i & 2) s->transform = Transform::FlipH;
+            if (i & 2) s->scale(-1, 1);
         }
 
         // Animated layered sprite that walks across the stage (example 011)

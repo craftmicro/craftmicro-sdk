@@ -371,11 +371,29 @@ namespace craft {
         virtual void update(float_t dt, boolean isRenderUpdate = false);
 
         /**
-         * @brief Set the global transform of the display object
+         * @brief Calculate the global matrix and the global bounds of the display object
          *
-         * @param t The parent transformation matrix
+         * The stage calls this for every object before it renders. The global matrix is
+         * the matrix of the parent with the position, rotation and scale of this
+         * object applied. A class that draws by the matrix, or whose global bounds are
+         * not the transformed local bounds, overrides _transformed().
+         *
+         * @param parent The global matrix of the parent
          */
-        virtual void transform(Matrix* t);
+        void transform(Matrix* parent);
+
+        /**
+         * @brief The global matrix of the display object
+         *
+         * It converts a position in the object, from the position of the object (the
+         * coordinates in which its children are placed), to a position on the stage.
+         * The stage calculates it before each render, so a change of a position,
+         * rotation or scale (of this object or a parent) shows in it after the next
+         * render.
+         *
+         * @return The matrix. It cannot be changed: set the position, rotation and scale
+         */
+        const Matrix* transform();
 
         /**
          * @brief The areas of the stage that hold every pixel that the object draws
@@ -622,10 +640,19 @@ namespace craft {
         Rect* _localBounds;
 
         /**
-         * @brief The global transform
-         * Calculated during each render cycle.
+         * @brief The global matrix
+         * Calculated by transform() before each render.
          */
         Matrix* _transform;
+
+        /**
+         * @brief Called by transform() after it has calculated the global matrix (_transform)
+         *
+         * Sets globalBounds. The default sets it to the local bounds transformed by
+         * the global matrix. Override this to draw by the matrix, to set other
+         * bounds, or to change the matrix that the children are placed by.
+         */
+        virtual void _transformed();
 
         /**
          * The parent object, or 0 if this object has no parent
