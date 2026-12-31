@@ -143,6 +143,31 @@ namespace craft {
         ty = -(b * ttx + d * tty);
     }
 
+    bool Matrix::snapToRightAngles() {
+        // The four values that rotate and scale, each as the nearest whole number
+        float_t values[4] = { a, b, c, d };
+        int32_t m[4];
+        for (int i = 0; i < 4; i++) {
+            m[i] = (int32_t)floor(values[i] + (float_t)0.5);
+            // A value that is not a number also fails
+            if (!Math::approx(values[i], (float_t)m[i]) || m[i] < -1 || m[i] > 1) return false;
+        }
+        // Not turned or turned by 180 degrees (a and d), or turned by 90 or 270 degrees (b and c)
+        bool upright = (m[0] != 0) && (m[3] != 0) && (m[1] == 0) && (m[2] == 0);
+        bool sideways = (m[0] == 0) && (m[3] == 0) && (m[1] != 0) && (m[2] != 0);
+        if (!upright && !sideways) return false;
+        a = m[0];
+        b = m[1];
+        c = m[2];
+        d = m[3];
+
+        float_t x = floor(tx + (float_t)0.5);
+        float_t y = floor(ty + (float_t)0.5);
+        if (Math::approx(tx, x)) tx = x;
+        if (Math::approx(ty, y)) ty = y;
+        return true;
+    }
+
     void Matrix::rotate(float_t angle) {
         if (angle != 0) {
             float_t tcos = cosf(angle);
