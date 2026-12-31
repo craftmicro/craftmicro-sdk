@@ -438,9 +438,9 @@ namespace {
         TurnData() {
             palette[0] = 0;
             for (int i = 1; i < 13; i++) palette[i] = letterColor('A' + i - 1);
-            parts[0] = { 3, 2, 0, 0, pixels0 };
-            parts[1] = { 2, 2, 0, 0, pixels1 };
-            parts[2] = { 2, 1, 0, 0, pixels2 };
+            parts[0] = { 3, 2, pixels0 };
+            parts[1] = { 2, 2, pixels1 };
+            parts[2] = { 2, 1, pixels2 };
             layers[0] = { 0, Transform::None, 0, 0, 0, 1, 3 };
             layers[1] = { 1, Transform::None, 2, 1, 0, 1, 2 };
             // Flipped: starts at the last pixel of the row and steps back
@@ -620,5 +620,147 @@ TEST_CASE("LayeredSprite: a transform that is not supported draws the sprite wit
         scene.app.update();
         REQUIRE_FALSE(sprite->isTransformSupported());
         requirePixels(scene.display, c.x, c.y, "ABC. DEGH LKIJ");
+    }
+}
+
+TEST_CASE("LayeredSprite uses the anchor of the animation as its origin", "[layeredsprite]") {
+    TestData test(AnimationDirection::Forward, 0);
+    test.anims[0].anchorX = 4;
+    test.anims[0].anchorY = 8;
+    test.anims[1].anchorX = 2;
+    test.anims[1].anchorY = 5;
+    Matrix identity;
+
+    SECTION("the origin is the anchor of the first animation") {
+        TestSprite sprite;
+        sprite.set(&test.data, 0);
+        REQUIRE(sprite.anchorOrigin());
+        REQUIRE(sprite.originX() == 4);
+        REQUIRE(sprite.originY() == 8);
+    }
+
+    SECTION("the sprite is placed by the anchor") {
+        TestSprite sprite;
+        sprite.set(&test.data, 0);
+        sprite.x(20);
+        sprite.y(30);
+        sprite.transform(&identity);
+        // The top left of the 8x8 sprite is the anchor's distance above and left of the position
+        REQUIRE(sprite.globalBounds->x == 16);
+        REQUIRE(sprite.globalBounds->y == 22);
+        REQUIRE(sprite.globalBounds->x2 == 23);
+        REQUIRE(sprite.globalBounds->y2 == 29);
+    }
+
+    SECTION("a change of animation moves the picture, not the anchor") {
+        TestSprite sprite;
+        sprite.set(&test.data, 0);
+        sprite.x(20);
+        sprite.y(30);
+        sprite.clean();
+        sprite.animation(1);
+        REQUIRE(sprite.originX() == 2);
+        REQUIRE(sprite.originY() == 5);
+        REQUIRE(sprite.x() == 20);
+        REQUIRE(sprite.y() == 30);
+        REQUIRE(sprite.isDirty());
+        sprite.transform(&identity);
+        REQUIRE(sprite.globalBounds->x == 18);
+        REQUIRE(sprite.globalBounds->y == 25);
+        // By name as well
+        sprite.animation("one");
+        REQUIRE(sprite.originX() == 4);
+        REQUIRE(sprite.originY() == 8);
+    }
+
+    SECTION("the sprite turns and flips around the anchor") {
+        TestSprite sprite;
+        sprite.set(&test.data, 1);
+        sprite.x(20);
+        sprite.y(30);
+        sprite.scale(-1, 1);
+        sprite.transform(&identity);
+        REQUIRE(sprite.isTransformSupported());
+        // The anchor is 2 pixels from the left edge and 6 from the right edge.
+        // Flipped, 6 pixels are left of the position and 2 are right of it
+        REQUIRE(sprite.globalBounds->x == 14);
+        REQUIRE(sprite.globalBounds->x2 == 21);
+        REQUIRE(sprite.globalBounds->y == 25);
+    }
+
+    SECTION("an origin that the sketch sets stays when the animation changes") {
+        TestSprite sprite;
+        sprite.set(&test.data, 0);
+        SECTION("origin()") {
+            sprite.origin(OriginType::center);
+            REQUIRE(sprite.originX() == 4);
+            REQUIRE(sprite.originY() == 4);
+        }
+        SECTION("originX()") {
+            sprite.originX(1);
+            REQUIRE(sprite.originX() == 1);
+            REQUIRE(sprite.originY() == 8);
+        }
+        SECTION("originY()") {
+            sprite.originY(1);
+            REQUIRE(sprite.originX() == 4);
+            REQUIRE(sprite.originY() == 1);
+        }
+        REQUIRE_FALSE(sprite.anchorOrigin());
+        craft::float_t x = sprite.originX();
+        craft::float_t y = sprite.originY();
+        sprite.animation(1);
+        REQUIRE(sprite.originX() == x);
+        REQUIRE(sprite.originY() == y);
+        // New data keeps the choice of the sketch as well
+        sprite.set(&test.data, 1);
+        REQUIRE_FALSE(sprite.anchorOrigin());
+        REQUIRE(sprite.originX() == x);
+        REQUIRE(sprite.originY() == y);
+    }
+
+    SECTION("anchorOrigin(true) goes back to the anchor") {
+        TestSprite sprite;
+        sprite.set(&test.data, 1);
+        sprite.origin(OriginType::rightBottom);
+        sprite.anchorOrigin(true);
+        REQUIRE(sprite.anchorOrigin());
+        REQUIRE(sprite.originX() == 2);
+        REQUIRE(sprite.originY() == 5);
+        sprite.animation(0);
+        REQUIRE(sprite.originX() == 4);
+        REQUIRE(sprite.originY() == 8);
+        // anchorOrigin(false) keeps the origin as it is
+        sprite.anchorOrigin(false);
+        sprite.animation(1);
+        REQUIRE(sprite.originX() == 4);
+        REQUIRE(sprite.originY() == 8);
+    }
+
+    SECTION("an animation without an anchor has its origin at the top left") {
+        TestData plain(AnimationDirection::Forward, 0);
+        TestSprite sprite;
+        sprite.set(&plain.data, 0);
+        REQUIRE(sprite.originX() == 0);
+        REQUIRE(sprite.originY() == 0);
+        sprite.clean();
+        // The same anchor: nothing to redraw for the origin
+        sprite.anchorOrigin(true);
+        REQUIRE_FALSE(sprite.isDirty());
+    }
+
+    SECTION("an animation that does not exist leaves the origin as it is") {
+        TestSprite sprite;
+        sprite.set(&test.data, 0);
+        sprite.animation(7);
+        REQUIRE(sprite.originX() == 4);
+        REQUIRE(sprite.originY() == 8);
+    }
+
+    SECTION("the generated data of the ninja has its anchor between the feet") {
+        LayeredSprite* sprite = LayeredSprite::Create(&ninja, 0);
+        REQUIRE(sprite->originX() == 13);
+        REQUIRE(sprite->originY() == 32);
+        sprite->recycle();
     }
 }
