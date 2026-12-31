@@ -143,28 +143,48 @@ namespace craft {
         ty = -(b * ttx + d * tty);
     }
 
-    bool Matrix::snapToRightAngles() {
-        // The four values that rotate and scale, each as the nearest whole number
-        float_t values[4] = { a, b, c, d };
-        int32_t m[4];
-        for (int i = 0; i < 4; i++) {
-            m[i] = (int32_t)floor(values[i] + (float_t)0.5);
-            // A value that is not a number also fails
-            if (!Math::approx(values[i], (float_t)m[i]) || m[i] < -1 || m[i] > 1) return false;
-        }
-        // Not turned or turned by 180 degrees (a and d), or turned by 90 or 270 degrees (b and c)
-        bool upright = (m[0] != 0) && (m[3] != 0) && (m[1] == 0) && (m[2] == 0);
-        bool sideways = (m[0] == 0) && (m[3] == 0) && (m[1] != 0) && (m[2] != 0);
-        if (!upright && !sideways) return false;
-        a = m[0];
-        b = m[1];
-        c = m[2];
-        d = m[3];
+    /**
+     * Give 0, 1 or -1 if the value is within Math::Tolerance of it
+     * @param value The value
+     * @param whole (out) 0, 1 or -1
+     * @return false if the value is not near any of the three, or is not a number
+     */
+    static inline bool nearUnit(float_t value, int32_t& whole) {
+        if (Math::approx(value, 0)) whole = 0;
+        else if (Math::approx(value, 1)) whole = 1;
+        else if (Math::approx(value, -1)) whole = -1;
+        else return false;
+        return true;
+    }
 
-        float_t x = floor(tx + (float_t)0.5);
-        float_t y = floor(ty + (float_t)0.5);
-        if (Math::approx(tx, x)) tx = x;
-        if (Math::approx(ty, y)) ty = y;
+    /**
+     * Set a value to the nearest whole number if it is within Math::Tolerance of it
+     */
+    static inline void snapWhole(float_t& value) {
+        // The conversion to an integer is defined only for values that fit it. A float
+        // above 2^24 is a whole number already
+        const float_t limit = 16777216;
+        if (!(value > -limit && value < limit)) return;
+        // No floor(), which is a function of the C library on some processors: the
+        // conversion rounds towards 0, so add a half away from 0 first
+        float_t whole = (float_t)(int32_t)(value + (value < 0 ? (float_t)-0.5 : (float_t)0.5));
+        if (Math::approx(value, whole)) value = whole;
+    }
+
+    bool Matrix::snapToRightAngles() {
+        // The four values that rotate and scale, each as 0, 1 or -1
+        int32_t ma, mb, mc, md;
+        if (!nearUnit(a, ma) || !nearUnit(b, mb) || !nearUnit(c, mc) || !nearUnit(d, md)) return false;
+        // Not turned or turned by 180 degrees (a and d), or turned by 90 or 270 degrees (b and c)
+        bool upright = (ma != 0) && (md != 0) && (mb == 0) && (mc == 0);
+        bool sideways = (ma == 0) && (md == 0) && (mb != 0) && (mc != 0);
+        if (!upright && !sideways) return false;
+        a = ma;
+        b = mb;
+        c = mc;
+        d = md;
+        snapWhole(tx);
+        snapWhole(ty);
         return true;
     }
 

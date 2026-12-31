@@ -423,24 +423,13 @@ namespace craft {
         bool _supported = true;
 
         /**
-         * @brief Change of the x position in the sprite for each pixel to the right on the display (1, 0 or -1)
+         * @brief The number of the orientation, 0 to 7, set by _transformed
+         *
+         * Bit 2 is set if the sprite is turned on its side (by 90 or 270 degrees).
+         * Bits 0 and 1 are the signs of the two values of the matrix that are not 0.
+         * 0 is a sprite that is not turned or flipped.
          */
-        int8_t _stepU = 1;
-
-        /**
-         * @brief Change of the y position in the sprite for each pixel to the right on the display (1, 0 or -1)
-         */
-        int8_t _stepV = 0;
-
-        /**
-         * @brief Change of the x position in the sprite for each line down on the display (1, 0 or -1)
-         */
-        int8_t _lineU = 0;
-
-        /**
-         * @brief Change of the y position in the sprite for each line down on the display (1, 0 or -1)
-         */
-        int8_t _lineV = 1;
+        uint8_t _orientation = 0;
 
         /**
          * @brief The x position in the sprite of the pixel that is drawn at the top left of the bounds

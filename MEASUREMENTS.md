@@ -1156,3 +1156,215 @@ the processor waits while a block is sent.
 Not done: a display with `pixelScale` above 1 still converts with `to565` and
 `to565Swapped`, one pixel per pass. The vector instructions of the ESP32-S3
 were not tried.
+
+## Sprites turned and flipped by the transform (31 December 2026)
+
+`Sprite` and `LayeredSprite` are turned by a multiple of 90 degrees and flipped
+by the transform of the display object (issues 163 and 92). Measured with
+`../sdk-testing/043-sprite-benchmark`, which composes a stage of 320x240
+pixels (RGB565) into a display that discards the pixels (`Null_display.h`),
+so the times have no time to send. The whole stage is redrawn in every
+render (76,800 pixels), and a time is the mean of 50 renders; the shortest
+render was at most 0.5% below the mean. Before is the SDK at commit `23c064e`,
+after is commit `4ffd74e`, each in its own firmware.
+
+The sets, one shown at a time, each sprite with its origin at its centre:
+
+- Obelix: 20 `Sprite`s of 37x55 pixels, a Pixmap with a palette (4 bits for each pixel)
+- Normal map: 48 `Sprite`s of 32x32 pixels, a Pixmap without a palette (RGB888)
+- Ninja: 63 `LayeredSprite`s of 24x32 pixels (the first frame of "Walk")
+
+Before, a `Sprite` was flipped with the field `Sprite::transform` and could
+not be turned by 90 degrees, and a `LayeredSprite` could not be flipped or
+turned: those cells are empty.
+
+### Teensy 4.1
+
+| Set | Orientation | Before | After | Change |
+|---|---|---|---|---|
+| No sprites (background only) | Not turned or flipped | 1,012 µs (988.1 fps) | 1,034 µs (967.1 fps) | +2.2% |
+| Obelix | Not turned or flipped | 2,655 µs (376.6 fps) | 2,653 µs (376.9 fps) | -0.1% |
+| Obelix | Flipped horizontally | 2,662 µs (375.7 fps) | 2,652 µs (377.1 fps) | -0.4% |
+| Obelix | Flipped vertically | 2,655 µs (376.6 fps) | 2,653 µs (376.9 fps) | -0.1% |
+| Obelix | Turned by 180 degrees | 2,655 µs (376.6 fps) | 2,661 µs (375.8 fps) | +0.2% |
+| Obelix | Turned by 90 degrees |  | 2,531 µs (395.1 fps) |  |
+| Obelix | Turned by 270 degrees |  | 2,531 µs (395.1 fps) |  |
+| Obelix | Turned by 90 degrees and flipped |  | 2,531 µs (395.1 fps) |  |
+| Normal map | Not turned or flipped | 3,284 µs (304.5 fps) | 3,274 µs (305.4 fps) | -0.3% |
+| Normal map | Flipped horizontally | 3,284 µs (304.5 fps) | 3,273 µs (305.5 fps) | -0.3% |
+| Normal map | Flipped vertically | 3,269 µs (305.9 fps) | 3,275 µs (305.3 fps) | +0.2% |
+| Normal map | Turned by 180 degrees | 3,269 µs (305.9 fps) | 3,294 µs (303.6 fps) | +0.8% |
+| Normal map | Turned by 90 degrees |  | 3,297 µs (303.3 fps) |  |
+| Normal map | Turned by 270 degrees |  | 3,296 µs (303.4 fps) |  |
+| Normal map | Turned by 90 degrees and flipped |  | 3,295 µs (303.5 fps) |  |
+| Ninja | Not turned or flipped | 3,335 µs (299.9 fps) | 3,525 µs (283.7 fps) | +5.7% |
+| Ninja | Flipped horizontally |  | 3,530 µs (283.3 fps) |  |
+| Ninja | Flipped vertically |  | 3,525 µs (283.7 fps) |  |
+| Ninja | Turned by 180 degrees |  | 3,557 µs (281.1 fps) |  |
+| Ninja | Turned by 90 degrees |  | 3,244 µs (308.3 fps) |  |
+| Ninja | Turned by 270 degrees |  | 3,241 µs (308.5 fps) |  |
+| Ninja | Turned by 90 degrees and flipped |  | 3,241 µs (308.5 fps) |  |
+
+### T-Display S3
+
+| Set | Orientation | Before | After | Change |
+|---|---|---|---|---|
+| No sprites (background only) | Not turned or flipped | 6,086 µs (164.3 fps) | 6,100 µs (163.9 fps) | +0.2% |
+| Obelix | Not turned or flipped | 18,652 µs (53.6 fps) | 18,518 µs (54.0 fps) | -0.7% |
+| Obelix | Flipped horizontally | 18,601 µs (53.8 fps) | 18,517 µs (54.0 fps) | -0.5% |
+| Obelix | Flipped vertically | 18,637 µs (53.7 fps) | 18,513 µs (54.0 fps) | -0.7% |
+| Obelix | Turned by 180 degrees | 18,637 µs (53.7 fps) | 18,595 µs (53.8 fps) | -0.2% |
+| Obelix | Turned by 90 degrees |  | 18,007 µs (55.5 fps) |  |
+| Obelix | Turned by 270 degrees |  | 18,038 µs (55.4 fps) |  |
+| Obelix | Turned by 90 degrees and flipped |  | 18,009 µs (55.5 fps) |  |
+| Normal map | Not turned or flipped | 23,591 µs (42.4 fps) | 23,514 µs (42.5 fps) | -0.3% |
+| Normal map | Flipped horizontally | 23,538 µs (42.5 fps) | 23,514 µs (42.5 fps) | -0.1% |
+| Normal map | Flipped vertically | 23,552 µs (42.5 fps) | 23,512 µs (42.5 fps) | -0.2% |
+| Normal map | Turned by 180 degrees | 23,586 µs (42.4 fps) | 23,692 µs (42.2 fps) | +0.4% |
+| Normal map | Turned by 90 degrees |  | 23,649 µs (42.3 fps) |  |
+| Normal map | Turned by 270 degrees |  | 23,660 µs (42.3 fps) |  |
+| Normal map | Turned by 90 degrees and flipped |  | 23,609 µs (42.4 fps) |  |
+| Ninja | Not turned or flipped | 20,916 µs (47.8 fps) | 22,035 µs (45.4 fps) | +5.3% |
+| Ninja | Flipped horizontally |  | 22,057 µs (45.3 fps) |  |
+| Ninja | Flipped vertically |  | 22,033 µs (45.4 fps) |  |
+| Ninja | Turned by 180 degrees |  | 22,297 µs (44.8 fps) |  |
+| Ninja | Turned by 90 degrees |  | 20,778 µs (48.1 fps) |  |
+| Ninja | Turned by 270 degrees |  | 20,887 µs (47.9 fps) |  |
+| Ninja | Turned by 90 degrees and flipped |  | 20,780 µs (48.1 fps) |  |
+
+### What the numbers show
+
+- A `Sprite` takes the same time as before, not turned and flipped (within
+  0.8% on both boards, which is in the range that two builds differ by).
+- A `Sprite` turned by 90 or 270 degrees takes no longer than one that is not
+  turned. With the palette it is 3% to 5% shorter: Obelix is taller than wide
+  (37x55), so on its side it has 37 lines and not 55, and each line of a
+  sprite has a fixed cost. The normal map is square and shows no such gain.
+- A `LayeredSprite` that is not turned takes 5.7% longer on the Teensy 4.1 and
+  5.3% longer on the T-Display S3 than before. Without the time of the
+  empty stage, the sprites themselves take 7.2% and 7.5% longer. `renderSpan`
+  now finds the pixels of each layer for any orientation, with more
+  calculation for each layer on each line. The next section has where the
+  time goes, and the section after it the times after a change for this.
+- A `LayeredSprite` turned by 90 or 270 degrees is 6% to 8% shorter than one that
+  is not turned: the ninja is taller than wide, so turned on its side it has
+  fewer lines, and each line of a layer has a fixed cost.
+
+### Where the added time of a `LayeredSprite` goes
+
+Measured on the T-Display S3 with an experimental copy of the SDK (not kept),
+in which a variable selects a variant of `LayeredSprite::renderSpan` and
+`_transformed` at run time, so that all variants are in one firmware. Each
+variant replaces one part of the new code with the code from before the
+change. The scene is the 63 ninjas, not turned; a time is the mean of two
+passes of 50 renders in opposite order, which differed by at most 0.1%. In
+one render `renderSpan` is called 2,016 times (63 sprites of 32 lines), looks
+at 8,064 layers, draws 2,520 of them and writes 30,492 pixels.
+
+| Variant | Time of a render | Difference |
+|---|---|---|
+| All as before the change | 21,200 µs (47.2 fps) | |
+| New `_transformed`, old `renderSpan` | 21,418 µs (46.7 fps) | +218 µs |
+| The same, with a write to a volatile variable for each call (a control for the next row) | 21,446 µs (46.6 fps) | +28 µs |
+| New start of `renderSpan`, old code for each layer | 21,822 µs (45.8 fps) | +376 µs |
+| New code, with the old test that a layer is on the line first | 22,180 µs (45.1 fps) | +358 µs |
+| All new | 22,353 µs (44.7 fps) | +173 µs |
+
+The whole difference is 1,153 µs in this firmware (1,119 µs between the two
+separate builds above). Its parts:
+
+| Part of the new code | Added time | Share | For each |
+|---|---|---|---|
+| The start of `renderSpan`: the test of `_supported`, and the position in the sprite of the first pixel of the run (4 multiplications of `int8_t` members) | 376 µs | 33% | 186 ns (45 cycles) for each call |
+| A layer that is drawn: which of the two directions changes along the run, the first and the last pixel, the step in the data (2 multiplications) and the position in the data (4 multiplications, 2 before) | 358 µs | 31% | 142 ns (34 cycles) for each layer drawn |
+| `_transformed`: `Matrix::snapToRightAngles` for each sprite in each render | 218 µs | 19% | 3.4 µs for each sprite |
+| A layer that is not on the line: its position is calculated in both directions before the test | 173 µs | 15% | 31 ns (7.5 cycles) for each such layer |
+
+`Matrix::snapToRightAngles` alone, in a loop of 20,000 calls: 3.36 µs for
+each call on the T-Display S3 (63 sprites: 212 µs, which agrees with the
+218 µs above) and 0.37 µs on the Teensy 4.1 (63 sprites: 24 µs). On the
+ESP32-S3 it calls `floorf`, which is a function of the C library there (no
+instruction), 6 times. A `Sprite` calls it as well, once for each sprite in
+each render.
+
+On the Teensy 4.1 only the part of `snapToRightAngles` could be measured (24 µs
+of the 190 µs). The times of the variants there depend on the build: with one
+more variant in the `switch`, which no measured variant runs, the times of
+three variants changed by about 160 µs, and the whole difference was 157 µs
+in one build and 320 µs in the next. So the parts of `renderSpan` on the
+Teensy 4.1 are not known, and the 190 µs itself is within the range that the
+arrangement of the code changes the time by.
+
+### After one path for each orientation
+
+`LayeredSprite::renderSpan` now has the code for the layers once for each of
+the 8 orientations (a template with the orientation as parameters), in which
+the multiplications by the values of the matrix and the tests of them are
+gone, and `_transformed` chooses the path once for each render.
+`Matrix::snapToRightAngles` no longer calls `floorf`. The same sketch and
+scenes as above; "first version" is commit `4ffd74e`.
+
+T-Display S3, one build of each version:
+
+| Scene | Before (`23c064e`) | First version | Now | Now against the first version |
+|---|---|---|---|---|
+| Ninja, not turned or flipped | 20,916 µs (47.8 fps) | 22,035 µs (45.4 fps) | 21,016 µs (47.6 fps) | -4.6% |
+| Ninja, flipped horizontally |  | 22,057 µs (45.3 fps) | 21,231 µs (47.1 fps) | -3.7% |
+| Ninja, flipped vertically |  | 22,033 µs (45.4 fps) | 21,183 µs (47.2 fps) | -3.9% |
+| Ninja, turned by 180 degrees |  | 22,297 µs (44.8 fps) | 21,480 µs (46.6 fps) | -3.7% |
+| Ninja, turned by 90 degrees |  | 20,778 µs (48.1 fps) | 20,024 µs (49.9 fps) | -3.6% |
+| Ninja, turned by 270 degrees |  | 20,887 µs (47.9 fps) | 20,140 µs (49.7 fps) | -3.6% |
+| Obelix, not turned or flipped | 18,652 µs (53.6 fps) | 18,518 µs (54.0 fps) | 18,449 µs (54.2 fps) | -0.4% |
+| Obelix, turned by 90 degrees |  | 18,007 µs (55.5 fps) | 17,950 µs (55.7 fps) | -0.3% |
+| Normal map, not turned or flipped | 23,591 µs (42.4 fps) | 23,514 µs (42.5 fps) | 23,426 µs (42.7 fps) | -0.4% |
+| Normal map, turned by 90 degrees |  | 23,649 µs (42.3 fps) | 23,552 µs (42.5 fps) | -0.4% |
+
+On the T-Display S3 the ninja that is not turned now takes 0.5% longer than
+before the transform was used (100 µs), which is within the 0.5 ms that two
+builds differ by, and every orientation of it takes 3.6% to 4.6% less than in
+the first version. `snapToRightAngles` alone takes about 1.3 µs for each call
+there (3.4 µs with `floorf`), which is 84 µs for 63 sprites.
+
+Not done: `snapToRightAngles` does not keep its last result. Without
+`floorf`, what is left of it is comparisons of `float` values, and a kept
+result would replace about 12 of them with 4. That is at most about 50 µs of
+the 21,016 µs on the T-Display S3 and 15 µs on the Teensy 4.1, for 16 bytes
+more in each sprite.
+
+### Teensy 4.1: the position of the code changes the time
+
+On the Teensy 4.1 the time of this scene depends on where the compiler and
+the linker place the code, so one build of each version does not compare two
+versions. Each version was therefore built 8 times, with 0 to 7 `nop`
+instructions at the start of `LayeredSprite::renderSpan`, which moves the
+code after them by 2 bytes for each instruction (environments `teensy41-pad-old`
+and `teensy41-pad-new` of the sketch, ninjas only). The 63 ninjas, not turned:
+
+| Version | Shortest of 8 builds | Median | Longest |
+|---|---|---|---|
+| Before (`23c064e`) | 3,327 µs (300.6 fps) | 3,346 µs (298.9 fps) | 3,362 µs (297.4 fps) |
+| One path for each orientation, chosen with a `switch` | 3,494 µs (286.2 fps) | 3,499 µs (285.8 fps) | 3,664 µs (272.9 fps) |
+| Now: the path chosen with tests of one bit each | 3,439 µs (290.8 fps) | 3,464 µs (288.7 fps) | 3,491 µs (286.5 fps) |
+
+The other orientations now (median of the 8 builds): flipped horizontally
+3,484 µs (287.0 fps), turned by 180 degrees 3,516 µs (284.4 fps), turned by
+90 degrees 3,215 µs (311.0 fps). In single builds, two paths with nearly the
+same instructions differed by up to 190 µs. The first version (`4ffd74e`) was
+not built 8 times: its single builds gave 3,525 µs, 3,744 µs and 3,747 µs.
+
+So on the Teensy 4.1 the ninja that is not turned still takes 118 µs (3.5%)
+longer than before the transform was used. What is known of the 118 µs:
+
+- 24 µs is `snapToRightAngles` (0.38 µs for each call, 63 calls).
+- The `switch` took 35 µs at the median, and 93 µs in the one build that
+  compared it with no choice of a path at all. The compiler makes a jump
+  table for it; tests of one bit each replaced it.
+- The rest, about 90 µs (27 cycles for each call of `renderSpan`), has no
+  known cause. The compiled path for a sprite that is not turned has no more
+  instructions than the code from before the change (9 in the loop over the
+  pixels, 11 before), and with aligned loops and functions
+  (`-falign-loops=16 -falign-functions=16 -falign-jumps=16`) the difference
+  was larger, not smaller (3,388 µs before, 3,747 µs with the `switch`).
+
+A `Sprite` is unchanged on the Teensy 4.1: Obelix 2,657 µs (376.4 fps) and
+the normal map 3,288 µs (304.1 fps), not turned.
