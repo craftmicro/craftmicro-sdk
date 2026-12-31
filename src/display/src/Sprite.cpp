@@ -141,7 +141,41 @@ namespace craft {
         if (!_data || index < 0 || index >= _data->animCount) _anim = nullptr;
         else _anim = &_data->animData[index];
         _repeats = _anim ? _anim->repeats : 0;
+        _applyAnchor();
         _rewind();
+    }
+
+    void LayeredSprite::_applyAnchor() {
+        if (!_anchorOrigin || !_anim) return;
+        // The origin is stored as the offset of the top left corner from it
+        if (_ox == -_anim->anchorX && _oy == -_anim->anchorY) return;
+        _ox = -_anim->anchorX;
+        _oy = -_anim->anchorY;
+        dirty();
+    }
+
+    void LayeredSprite::originX(float_t value) {
+        _anchorOrigin = false;
+        DisplayObject::originX(value);
+    }
+
+    void LayeredSprite::originY(float_t value) {
+        _anchorOrigin = false;
+        DisplayObject::originY(value);
+    }
+
+    void LayeredSprite::origin(OriginType position, bool roundToInt) {
+        _anchorOrigin = false;
+        DisplayObject::origin(position, roundToInt);
+    }
+
+    void LayeredSprite::anchorOrigin(bool use) {
+        _anchorOrigin = use;
+        _applyAnchor();
+    }
+
+    bool LayeredSprite::anchorOrigin() {
+        return _anchorOrigin;
     }
 
     int LayeredSprite::animation(const char* name) {

@@ -51,7 +51,7 @@ This screenshot of Aseprite shows a Layered Sprite being created. There is a sep
 
 ## Anchor
 
-You can set the anchor point of each animation.
+You can set the anchor point of each animation. A `LayeredSprite` uses the anchor as its origin: the sprite is placed by this point (for example between the feet of a character), and turns and flips around it. An animation without an anchor has its origin at the top left.
 
 - Create a layer called `_anchor`
 - For each loop section, draw a little 3x3 arrow pointing at the anchor point

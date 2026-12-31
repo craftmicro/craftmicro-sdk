@@ -144,127 +144,91 @@ static const SpritePart ninja_parts[] = {
 	{
 		.width = 17,
 		.height = 24,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part0_data
 	},
 	{
 		.width = 7,
 		.height = 4,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part1_data
 	},
 	{
 		.width = 9,
 		.height = 4,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part2_data
 	},
 	{
 		.width = 4,
 		.height = 9,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part3_data
 	},
 	{
 		.width = 3,
 		.height = 3,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part4_data
 	},
 	{
 		.width = 4,
 		.height = 3,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part5_data
 	},
 	{
 		.width = 2,
 		.height = 2,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part6_data
 	},
 	{
 		.width = 4,
 		.height = 9,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part7_data
 	},
 	{
 		.width = 6,
 		.height = 3,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part8_data
 	},
 	{
 		.width = 4,
 		.height = 9,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part9_data
 	},
 	{
 		.width = 8,
 		.height = 4,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part10_data
 	},
 	{
 		.width = 5,
 		.height = 8,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part11_data
 	},
 	{
 		.width = 11,
 		.height = 4,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part12_data
 	},
 	{
 		.width = 6,
 		.height = 8,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part13_data
 	},
 	{
 		.width = 7,
 		.height = 3,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part14_data
 	},
 	{
 		.width = 10,
 		.height = 3,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part15_data
 	},
 	{
 		.width = 8,
 		.height = 3,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part16_data
 	},
 	{
 		.width = 5,
 		.height = 4,
-		.anchorX = 0,
-		.anchorY = 0,
 		.partData = ninja_part17_data
 	},
 };

@@ -176,8 +176,6 @@ namespace craft {
     struct SpritePart {
         uint16_t width;                         ///< Width of the part in pixels
         uint16_t height;                        ///< Height of the part in pixels
-        int16_t anchorX;                        ///< X coordinate of the anchor of the part
-        int16_t anchorY;                        ///< Y coordinate of the anchor of the part
         const uint8_t* partData;                ///< Pixel data (palette indexes)
     };
 
@@ -211,8 +209,8 @@ namespace craft {
     struct SpriteAnim {
         uint8_t direction;                      ///< The order of the frames (an AnimationDirection value)
         uint8_t repeats;                        ///< Number of passes through the frames in one direction (0=infinite)
-        float_t anchorX;                        ///< X coordinate of the anchor of the animation
-        float_t anchorY;                        ///< Y coordinate of the anchor of the animation
+        float_t anchorX;                        ///< X coordinate of the anchor of the animation, from the left of the sprite. A LayeredSprite uses the anchor as its origin
+        float_t anchorY;                        ///< Y coordinate of the anchor of the animation, from the top of the sprite. (0, 0), the top left, is an animation without an anchor of its own
         uint8_t frameCount;                     ///< Number of frames
         const SpriteFrame* frameData;    ///< Frame structs
     };
@@ -231,8 +229,6 @@ namespace craft {
         const int8_t* animNames;                ///< Animation name data. For each animation: one byte with the length, then the characters of the name
         uint16_t width;                         ///< Width of the sprite in pixels
         uint16_t height;                        ///< Height of the sprite in pixels
-        int16_t anchorX;                        ///< X coordinate of the anchor of the sprite
-        int16_t anchorY;                        ///< Y coordinate of the anchor of the sprite
     };
 
     /**
@@ -251,6 +247,16 @@ namespace craft {
      * transforms of the parents count as well. The sprite turns and flips around
      * its origin. With any other rotation or scale the sprite is drawn without
      * rotation, flip or scale at the top left of its bounds.
+     *
+     * The origin of the sprite is the anchor of its active animation
+     * (SpriteAnim::anchorX and anchorY): a point of the sprite, for example
+     * between the feet of a character. The sprite is placed by this point, so
+     * `x()` and `y()` are the position of the anchor in the parent, and when the
+     * animation changes to one with another anchor, the anchor stays at that
+     * position and the picture moves. An animation whose anchor is (0, 0) has
+     * its origin at the top left, as any display object has by default. A sketch
+     * that sets the origin itself (`origin()`, `originX()`, `originY()`) keeps
+     * that origin when the animation changes, until it calls `anchorOrigin(true)`.
      *
      * @code
      * // Play an animation, then go back to another one
@@ -294,11 +300,63 @@ namespace craft {
          * @brief Set the active animation and go to its start
          *
          * The number of repeats is the one in the data of the animation. A sprite
-         * that is paused stays paused.
+         * that is paused stays paused. The origin becomes the anchor of the
+         * animation, unless the sketch has set the origin itself.
          *
          * @param index The index of the animation. The sprite draws nothing if there is no such animation
          */
         void animation(int index);
+
+        /**
+         * @brief Set the origin x coordinate within the sprite
+         *
+         * From this call on the sprite keeps the origin that the sketch sets, and no
+         * longer uses the anchor of its animations (see anchorOrigin).
+         *
+         * @param value The origin x coordinate
+         */
+        void originX(float_t value) override;
+
+        /**
+         * @brief Set the origin y coordinate within the sprite
+         *
+         * From this call on the sprite keeps the origin that the sketch sets, and no
+         * longer uses the anchor of its animations (see anchorOrigin).
+         *
+         * @param value The origin y coordinate
+         */
+        void originY(float_t value) override;
+
+        /**
+         * @brief Set the origin within the sprite to a predefined position
+         *
+         * From this call on the sprite keeps the origin that the sketch sets, and no
+         * longer uses the anchor of its animations (see anchorOrigin).
+         *
+         * @param position   The position of the origin
+         * @param roundToInt If true, rounds the x and y coordinates down to whole numbers
+         */
+        void origin(OriginType position, bool roundToInt = false) override;
+
+        // The functions of DisplayObject that read the origin
+        using DisplayObject::originX;
+        using DisplayObject::originY;
+
+        /**
+         * @brief Set whether the origin of the sprite is the anchor of its active animation
+         *
+         * It is by default, until the sketch sets the origin itself.
+         *
+         * @param use True to set the origin to the anchor of the active animation now and
+         *            at each change of the animation. False to keep the origin as it is
+         */
+        void anchorOrigin(bool use);
+
+        /**
+         * @brief Check whether the origin of the sprite is the anchor of its active animation
+         * @return True if it is. False after the sketch has set the origin itself
+         */
+        bool anchorOrigin();
 
         /**
          * @brief Set the active animation and go to its start
@@ -485,6 +543,18 @@ namespace craft {
          * @brief True if all passes have been played
          */
         bool _finished = false;
+
+        /**
+         * @brief True while the origin is the anchor of the active animation
+         *
+         * It is not changed by reset(), so new data keeps the choice of the sketch.
+         */
+        bool _anchorOrigin = true;
+
+        /**
+         * @brief Set the origin to the anchor of the active animation, if the anchor is in use
+         */
+        void _applyAnchor();
 
         /**
          * @brief Go to the first frame of the active animation and start the count of passes again

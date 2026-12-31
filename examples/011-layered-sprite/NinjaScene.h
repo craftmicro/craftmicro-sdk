@@ -51,9 +51,9 @@ public:
 
         sprite = craft::LayeredSprite::Create(&ninja, 0, true);
         parent->addChild(sprite);
-        // The origin is between the feet. The sprite is placed by this point, and
+        // The origin of the sprite is the anchor of its animation, which is between
+        // the feet in the data of the ninja. The sprite is placed by this point, and
         // turns and flips around it
-        sprite->origin(craft::OriginType::centerBottom, true);
         // Turned by 270 degrees, the feet point to the right edge of the stage
         if (vertical) sprite->rotation(270);
 

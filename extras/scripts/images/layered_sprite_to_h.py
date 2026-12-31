@@ -185,7 +185,7 @@ def convert(d, folder):
 
 	out += 'static const craft::SpritePart %s_parts[] = {\n' % name
 	for index, (part_name, w, h, left, top, pixels) in enumerate(part_list):
-		out += '\t{ .width = %d, .height = %d, .anchorX = 0, .anchorY = 0, .partData = %s_part%d_data },\n' % (w, h, name, index)
+		out += '\t{ .width = %d, .height = %d, .partData = %s_part%d_data },\n' % (w, h, name, index)
 	out += '};\n\n'
 
 	for a, (anim_name, direction, repeats, frames) in enumerate(anims):
@@ -225,9 +225,7 @@ def convert(d, folder):
 	out += '\t.animData = %s_anims,\n' % name
 	out += '\t.animNames = %s_names,\n' % name
 	out += '\t.width = %d,\n' % width
-	out += '\t.height = %d,\n' % height
-	out += '\t.anchorX = 0,\n'
-	out += '\t.anchorY = 0\n'
+	out += '\t.height = %d\n' % height
 	out += '};\n'
 
 	print('  %d parts, %d colors, %d animations, %d bytes of pixels and palette' % (len(part_list), len(palette) - 1, len(anims), size))

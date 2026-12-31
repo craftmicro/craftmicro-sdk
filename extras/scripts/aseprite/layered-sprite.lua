@@ -576,8 +576,6 @@ if outputCppHeader then
         header = header.."\t{\n"
         header = header.."\t\t.width = "..p.image.width..",\n"
         header = header.."\t\t.height = "..p.image.height..",\n"
-        header = header.."\t\t.anchorX = 0,\n"
-        header = header.."\t\t.anchorY = 0,\n"
         header = header.."\t\t.partData = "..outputIdCpp.."_part"..p.index.."_data\n"
         header = header.."\t}"
         if p.index < #output.parts then

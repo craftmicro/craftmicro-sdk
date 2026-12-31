@@ -82,12 +82,12 @@ static const uint8_t hero_part5_data[] = {
 };
 
 static const craft::SpritePart hero_parts[] = {
-	{ .width = 16, .height = 14, .anchorX = 0, .anchorY = 0, .partData = hero_part0_data },
-	{ .width = 10, .height = 3, .anchorX = 0, .anchorY = 0, .partData = hero_part1_data },
-	{ .width = 10, .height = 1, .anchorX = 0, .anchorY = 0, .partData = hero_part2_data },
-	{ .width = 16, .height = 7, .anchorX = 0, .anchorY = 0, .partData = hero_part3_data },
-	{ .width = 8, .height = 3, .anchorX = 0, .anchorY = 0, .partData = hero_part4_data },
-	{ .width = 5, .height = 13, .anchorX = 0, .anchorY = 0, .partData = hero_part5_data },
+	{ .width = 16, .height = 14, .partData = hero_part0_data },
+	{ .width = 10, .height = 3, .partData = hero_part1_data },
+	{ .width = 10, .height = 1, .partData = hero_part2_data },
+	{ .width = 16, .height = 7, .partData = hero_part3_data },
+	{ .width = 8, .height = 3, .partData = hero_part4_data },
+	{ .width = 5, .height = 13, .partData = hero_part5_data },
 };
 
 // Animation "Stand", frame 0: part, orientation, x, y, start, stride x, stride y
@@ -196,7 +196,5 @@ static const craft::LayeredSpriteData hero = {
 	.animData = hero_anims,
 	.animNames = hero_names,
 	.width = 16,
-	.height = 18,
-	.anchorX = 0,
-	.anchorY = 0
+	.height = 18
 };
