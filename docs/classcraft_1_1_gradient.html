@@ -81,10 +81,11 @@ Inheritance diagram for craft::Gradient:</div>
  <div class="center">
   <img src="classcraft_1_1_gradient.png" usemap="#craft_3A_3AGradient_map" alt=""/>
   <map id="craft_3A_3AGradient_map" name="craft_3A_3AGradient_map">
-<area href="classcraft_1_1_i_drawable.html" title="The interface that the renderer uses to read pixels from an object (display objects,..." alt="craft::IDrawable" shape="rect" coords="145,0,280,24"/>
-<area href="classcraft_1_1_conical_gradient.html" title="A gradient whose color changes with the angle around a center point." alt="craft::ConicalGradient" shape="rect" coords="0,112,135,136"/>
-<area href="classcraft_1_1_linear_gradient.html" title="A gradient whose color changes along the straight line between two points." alt="craft::LinearGradient" shape="rect" coords="145,112,280,136"/>
-<area href="classcraft_1_1_radial_gradient.html" title="A gradient whose color changes with the distance from a center point." alt="craft::RadialGradient" shape="rect" coords="290,112,425,136"/>
+<area href="classcraft_1_1_i_drawable.html" title="The interface that the renderer uses to read pixels from an object (display objects,..." alt="craft::IDrawable" shape="rect" coords="223,0,362,24"/>
+<area href="classcraft_1_1_conical_gradient.html" title="A gradient whose color changes with the angle around a center point." alt="craft::ConicalGradient" shape="rect" coords="0,112,139,136"/>
+<area href="classcraft_1_1_elliptical_gradient.html" title="A gradient whose color changes with the distance from a center point, with rings that are ellipses." alt="craft::EllipticalGradient" shape="rect" coords="149,112,288,136"/>
+<area href="classcraft_1_1_linear_gradient.html" title="A gradient whose color changes along the straight line between two points." alt="craft::LinearGradient" shape="rect" coords="298,112,437,136"/>
+<area href="classcraft_1_1_radial_gradient.html" title="A gradient whose color changes with the distance from a center point." alt="craft::RadialGradient" shape="rect" coords="447,112,586,136"/>
   </map>
 </div></div>
 <table class="memberdecls">
@@ -332,7 +333,7 @@ static const int16_t&#160;</td><td class="memItemRight"><b>lutSize</b> = 256</td
 
 <p>Reimplemented from <a class="el" href="classcraft_1_1_i_drawable.html#a9eb29acd021114d475cd46760787c9b1">craft::IDrawable</a>.</p>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_conical_gradient.html#a9a6ce59578494f7fe52d96cacb39f12e">craft::ConicalGradient</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#ab61974afc95ae7ee6ba095cb1d465918">craft::LinearGradient</a>, and <a class="el" href="classcraft_1_1_radial_gradient.html#a2dcec268871fe6c9b6b55881e4d7d6a7">craft::RadialGradient</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_conical_gradient.html#a9a6ce59578494f7fe52d96cacb39f12e">craft::ConicalGradient</a>, <a class="el" href="classcraft_1_1_elliptical_gradient.html#a880b34cfe0606eee1dc9da02e968843c">craft::EllipticalGradient</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#ab61974afc95ae7ee6ba095cb1d465918">craft::LinearGradient</a>, and <a class="el" href="classcraft_1_1_radial_gradient.html#a2dcec268871fe6c9b6b55881e4d7d6a7">craft::RadialGradient</a>.</p>
 
 </div>
 </div>
@@ -395,7 +396,7 @@ static const int16_t&#160;</td><td class="memItemRight"><b>lutSize</b> = 256</td
 </div><div class="memdoc">
 
 <p>Specify the start and end points. </p>
-<p>Linear gradient: position 0.0 is at x,y and position 1.0 is at x2,y2. Radial gradient: x,y is the center and x2,y2 is a point on the outer edge. Conical gradient: x,y is the center and position 0.0 is in the direction of x2,y2. </p>
+<p>Linear gradient: position 0.0 is at x,y and position 1.0 is at x2,y2. Radial gradient: x,y is the center and x2,y2 is a point on the outer edge. Elliptical gradient: x,y is the center and x2,y2 is the end of the first radius of the outer edge (see <a class="el" href="classcraft_1_1_elliptical_gradient.html#a08d96797e076c56a9f48e78026ee9d53" title="The length of the second radius as a part of the first radius.">EllipticalGradient::ratio</a> for the second radius). Conical gradient: x,y is the center and position 0.0 is in the direction of x2,y2. </p>
 
 </div>
 </div>
@@ -424,7 +425,7 @@ static const int16_t&#160;</td><td class="memItemRight"><b>lutSize</b> = 256</td
 
 <p>Removes all stops and sets default position. </p>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_conical_gradient.html#ab087eda6b17576cf5d85164d7b22719f">craft::ConicalGradient</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#ab9138fb45fe1cee9c9c432df6eff3888">craft::LinearGradient</a>, and <a class="el" href="classcraft_1_1_radial_gradient.html#ae3c8f09e09a879aeeb366034453e2f86">craft::RadialGradient</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_conical_gradient.html#ab087eda6b17576cf5d85164d7b22719f">craft::ConicalGradient</a>, <a class="el" href="classcraft_1_1_elliptical_gradient.html#ae1a87ea54bd4a34844f5dd522fe40d78">craft::EllipticalGradient</a>, <a class="el" href="classcraft_1_1_linear_gradient.html#ab9138fb45fe1cee9c9c432df6eff3888">craft::LinearGradient</a>, and <a class="el" href="classcraft_1_1_radial_gradient.html#ae3c8f09e09a879aeeb366034453e2f86">craft::RadialGradient</a>.</p>
 
 </div>
 </div>

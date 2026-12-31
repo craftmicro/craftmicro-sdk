@@ -76,6 +76,14 @@ Dependencies</h1>
 <p>Craft Micro itself has no dependencies. However, it's likely that the hardware you are using, such as a TFT display, will require additional libraries - for example SPI or I2C.</p>
 <p>The examples use <a href="https://github.com/Bodmer/TFT_eSPI">Bodmer's TFT_eSPI library</a>.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md22"></a>
+Compiler optimization on ESP32</h1>
+<p>Compile ESP32 projects with <span class="tt">-O2</span>. The ESP32 platform compiles for small code (<span class="tt">-Os</span>) unless the project replaces the flag, and the SDK is then considerably slower. In <span class="tt">platformio.ini</span>:</p>
+<div class="fragment"><div class="line">build_unflags = -Os</div>
+<div class="line">build_flags =</div>
+<div class="line">    -O2</div>
+</div><!-- fragment --><p>Measured on a TTGO T-Display S3 (<span class="tt">espressif32@9.0.0</span>), composing a frame took 26% longer with <span class="tt">-Os</span> for the scene of <span class="tt">examples/027-shape</span> and 44% longer for a full redraw of <span class="tt">examples/012-benchmark</span>. The firmware was 14 kB larger with <span class="tt">-O2</span>. The measurements are in <span class="tt">MEASUREMENTS.md</span>.</p>
+<p>Teensy projects need no change: the Teensy platform compiles with <span class="tt">-O2</span> by default.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md23"></a>
 Minimum requirements</h1>
 <p>Tested on:</p><ul>
 <li><a href="https://www.pjrc.com/store/teensy36.html">Teensy 3.6</a></li>
@@ -94,10 +102,10 @@ Minimum requirements</h1>
 </ol>
 <p><em>Minimum requirements are as-yet untested. This section will be updated as new devices are tested.</em></p>
 <p>To keep memory usage low, this SDK does not need a full framebuffer. It composes the picture one line at a time and collects lines in a transfer buffer, which it sends to the display when full. The transfer buffer holds 4096 pixels by default (8 kB for a 16-bit display) and can be as small as one line of the display. A display adapter that sends with DMA uses two transfer buffers.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md23"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md24"></a>
 License</h1>
 <p>The software components of this project are released under the <b><a href="https://en.wikipedia.org/wiki/MIT_License">MIT license</a></b>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md24"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md25"></a>
 Acknowledgements</h1>
 <p>Code from many authors has contributed to Craft Micro. This project would not be possible without them. There are too many people to thank, but a special shout-out goes to <a href="https://www.adafruit.com/">Adafruit industries</a> for their amazing, comprehensive and well-written <a href="https://github.com/adafruit">software libraries</a>. </p>
 </div></div><!-- PageDoc -->

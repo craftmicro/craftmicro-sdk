@@ -204,8 +204,6 @@ Not done yet:
   through (a bridge, an arch) must be split by the author: the part behind in
   the character layer, the part in front in a layer over it
 - No collision: nothing stops a character from walking through a placement
-- `LayeredSprite::animation(index)` does not redraw the sprite. Example 017
-  calls `dirty()` after it
 - `layered_sprite_to_h.py` makes a `LayeredSpriteData` from tiles of an
   image. `LayeredSprite` draws no partial alpha, so the script makes every
   pixel opaque or transparent

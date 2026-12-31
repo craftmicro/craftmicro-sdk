@@ -179,7 +179,7 @@ end
 -- Step tags (animations)
 for _,tag in ipairs(tags) do
     print("  Processing animation "..tag.name)
-    animation = {name = tag.name, direction = tag.aniDir, repeats = tag.repeats, frames = {}}
+    animation = {name = tag.name, direction = tag.aniDir, repeats = tag.repeats or 0, frames = {}}
     local gotAnchor = false
     local anchor = {x=0, y=0}
 
@@ -484,9 +484,18 @@ if outputCppHeader then
         elseif index == 2 then
             return "AnimationDirection::PingPong"
         elseif index == 3 then
-            return "AnimationDirection::PongPing"
+            return "AnimationDirection::PingPongReverse"
         end
         return "AnimationDirection::Forward"
+    end
+
+    -- The SDK stores the repeat count in 8 bits (0 = forever)
+    animRepeats = function(anim)
+        if anim.repeats > 255 then
+            print("    Warning! Animation '"..anim.name.."' repeats "..anim.repeats.." times. The highest number is 255, which is used instead")
+            return 255
+        end
+        return anim.repeats
     end
     
     animOrientationEnum = function(index)
@@ -637,7 +646,7 @@ if outputCppHeader then
         header = header.."\t// Animation '"..a.name.."'\n"
         header = header.."\t{\n"
         header = header.."\t\t.direction = "..animDirectionEnum(a.direction)..",\n"
-        header = header.."\t\t.repeats = "..a.repeats..",\n"
+        header = header.."\t\t.repeats = "..animRepeats(a)..",\n"
         header = header.."\t\t.anchorX = "..math.floor(a.anchor.x + 0.5)..",\n"
         header = header.."\t\t.anchorY = "..math.floor(a.anchor.y + 0.5)..",\n"
         header = header.."\t\t.frameCount = "..#a.frames..",\n"
@@ -692,7 +701,8 @@ if outputCppHeader then
 
     header = header.."// Layered sprite\n"
     header = header.."static const LayeredSpriteData "..outputIdCpp.." = {\n"
-    header = header.."\t.paletteCount = "..#palette..",\n"
+    -- The count is stored minus 1, so that 256 entries fit in 8 bits
+    header = header.."\t.paletteCount = "..(#palette - 1)..", // Number of palette entries minus 1\n"
     header = header.."\t.paletteData = "..outputIdCpp.."_palette,\n"
     header = header.."\t.partCount = "..#output.parts..",\n"
     header = header.."\t.partData = "..outputIdCpp.."_parts,\n"

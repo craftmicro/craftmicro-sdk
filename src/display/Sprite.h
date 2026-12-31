@@ -134,6 +134,7 @@ namespace craft {
         Forward = 0,    ///< First frame to last frame, then the first frame again
         Reverse = 1,    ///< Last frame to first frame, then the last frame again
         PingPong = 2,   ///< First frame to last frame, then back to the first frame, repeatedly
+        PingPongReverse = 3, ///< Last frame to first frame, then back to the last frame, repeatedly
     } AnimationDirection;
 
     /**
@@ -177,7 +178,7 @@ namespace craft {
      */
     struct SpriteAnim {
         uint8_t direction;                      ///< The order of the frames (an AnimationDirection value)
-        uint8_t repeats;                        ///< Number of times to repeat (0=infinite)
+        uint8_t repeats;                        ///< Number of passes through the frames in one direction (0=infinite)
         float_t anchorX;                        ///< X coordinate of the anchor of the animation
         float_t anchorY;                        ///< Y coordinate of the anchor of the animation
         uint8_t frameCount;                     ///< Number of frames
@@ -189,8 +190,8 @@ namespace craft {
      * The data is usually `const` data in a generated header.
      */
     struct LayeredSpriteData {
-        uint8_t paletteCount;                   ///< Number of palette entries
-        const color8888* paletteData;           ///< Palette entries (ARGB colors)
+        uint8_t paletteCount;                   ///< Number of palette entries minus 1 (0-255 for 1 to 256 entries), as in a Pixmap
+        const color8888* paletteData;           ///< Palette entries (ARGB colors), paletteCount + 1 of them
         uint8_t partCount;                      ///< Number of parts
         const SpritePart* partData;          ///< Part structs
         uint8_t animCount;                      ///< Number of animations
@@ -205,6 +206,18 @@ namespace craft {
     /**
      * @brief A display object that plays a layered animation made of reusable parts.
      * The parts, frames and animations are in a LayeredSpriteData.
+     *
+     * An animation plays the number of passes in SpriteAnim::repeats. A pass shows
+     * each frame once, in one direction: PingPong with 2 repeats goes to the last
+     * frame and back to the first. The sprite then stays on the last frame that it
+     * showed, and isFinished() is true:
+     *
+     * @code
+     * // Play an animation, then go back to another one
+     * ninja->animation(scratch);
+     * // and in loop()
+     * if (ninja->isFinished()) ninja->animation(stand);
+     * @endcode
      */
     class LayeredSprite : public DisplayObject, public MemoryPool<LayeredSprite> {
     public:
@@ -238,17 +251,22 @@ namespace craft {
         void set(const LayeredSpriteData* data, uint8_t animation = 0, bool start = false);
 
         /**
-         * @brief Set the active animation
+         * @brief Set the active animation and go to its start
          *
-         * @param index The index of the animation
+         * The number of repeats is the one in the data of the animation. A sprite
+         * that is paused stays paused.
+         *
+         * @param index The index of the animation. The sprite draws nothing if there is no such animation
          */
         void animation(int index);
 
         /**
-         * @brief Set the active animation
+         * @brief Set the active animation and go to its start
+         *
+         * The animation does not change if the name is not found.
          *
          * @param name The animation name
-         * @return int The index of the animation
+         * @return int The index of the animation, or -1 if the name is not found
          */
         int animation(const char* name);
 
@@ -256,7 +274,8 @@ namespace craft {
          * @brief Go to a time in the animation
          *
          * Goes to the first frame of the animation and then moves forward by the
-         * time. seek(0) starts the animation again.
+         * time, which can finish it. seek(0) starts the animation again, also after it
+         * has finished.
          *
          * @param time The time from the start of the animation, in seconds
          */
@@ -265,7 +284,8 @@ namespace craft {
         /**
          * @brief Move the animation forward from where it is now
          *
-         * update calls this for every render while the sprite is playing.
+         * update calls this for every render while the sprite is playing. It does
+         * nothing after the animation has finished.
          *
          * @param dt The time to move forward by, in seconds
          */
@@ -278,8 +298,37 @@ namespace craft {
 
         /**
          * @brief Resume the animation from the current position
+         *
+         * An animation that has finished is not played again: use seek(0) for that.
          */
         void resume();
+
+        /**
+         * @brief Get the number of passes that the animation plays
+         * @return The number of passes, or 0 if the animation loops forever
+         */
+        uint8_t repeats();
+
+        /**
+         * @brief Set the number of passes that the animation plays
+         *
+         * This replaces the number in the data until the next call of animation(). If
+         * that many passes have already been played, the animation finishes at the end
+         * of the current pass. Passes that were played while the number was 0 are not
+         * counted. An animation that has finished is not started again.
+         *
+         * @param count The number of passes, or 0 to loop forever
+         */
+        void repeats(uint8_t count);
+
+        /**
+         * @brief Check if the animation has played all of its passes
+         *
+         * It has finished when the last frame has been shown for its full duration.
+         *
+         * @return True from then until animation() or seek() is called
+         */
+        bool isFinished();
 
         /**
          * prepare to render the next line
@@ -306,8 +355,8 @@ namespace craft {
         /**
          * @brief Get the index of the animation by name
          * String comparison is slow. Use it once and cache the index.
-         * @param name The animation name
-         * @return int The index
+         * @param name The whole name of the animation, with the same upper and lower case letters
+         * @return int The index, or -1 if there is no animation with this name
          */
         int animationIndex(const char* name);
 
@@ -340,9 +389,29 @@ namespace craft {
         float_t _framePos = 0;
 
         /**
-         * @brief Flag to indicate whether the animation is playing
+         * @brief Flag to indicate whether the animation is playing. It stays true when the animation finishes
          */
         bool _playing = false;
+
+        /**
+         * @brief The number of passes to play, or 0 to loop forever
+         */
+        uint8_t _repeats = 0;
+        /**
+         * @brief The number of passes that have been played. Not counted while _repeats is 0
+         */
+        uint8_t _passes = 0;
+        /**
+         * @brief True if all passes have been played
+         */
+        bool _finished = false;
+
+        /**
+         * @brief Go to the first frame of the active animation and start the count of passes again
+         *
+         * Redraws the sprite if the frame changes.
+         */
+        void _rewind();
     };
 
 } // namespace craft

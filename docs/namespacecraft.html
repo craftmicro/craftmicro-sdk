@@ -104,6 +104,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classcraft_1_1_display.html" title="Base class for a display adapter. A subclass sends the pixels to the display hardware.">Display</a> list that stores a list of display objects in render order.  <a href="classcraft_1_1_display_list.html#details">More...</a><br /></td></tr>
 <tr class="memitem:DisplayObject" id="r_DisplayObject"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html">DisplayObject</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The base class for all display objects. A display object has a position, a size and child objects, and is drawn by the <a class="el" href="classcraft_1_1_stage.html" title="The root display object. It holds the tree of display objects and renders the changed areas to the di...">Stage</a>.  <a href="classcraft_1_1_display_object.html#details">More...</a><br /></td></tr>
+<tr class="memitem:EllipticalGradient" id="r_EllipticalGradient"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_elliptical_gradient.html">EllipticalGradient</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A gradient whose color changes with the distance from a center point, with rings that are ellipses.  <a href="classcraft_1_1_elliptical_gradient.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Filter" id="r_Filter"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_filter.html">Filter</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Base class for filters.  <a href="classcraft_1_1_filter.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Font" id="r_Font"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_font.html">Font</a></td></tr>
@@ -204,12 +206,28 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The prefabs, tile stacks and effects that are made from one tilesheet.  <a href="structcraft_1_1_prefab_map_data.html#details">More...</a><br /></td></tr>
 <tr class="memitem:RadialGradient" id="r_RadialGradient"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_radial_gradient.html">RadialGradient</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A gradient whose color changes with the distance from a center point.  <a href="classcraft_1_1_radial_gradient.html#details">More...</a><br /></td></tr>
+<tr class="memitem:Rasteriser" id="r_Rasteriser"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_rasteriser.html">Rasteriser</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws a vector shape (<a class="el" href="structcraft_1_1_shape_data.html" title="A vector shape: areas with straight and curved edges.">ShapeData</a>) one line at a time, with anti-aliased edges.  <a href="classcraft_1_1_rasteriser.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Rect" id="r_Rect"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_rect.html">Rect</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A rectangle with floating point coordinates.  <a href="classcraft_1_1_rect.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ShadeFilter" id="r_ShadeFilter"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_shade_filter.html">ShadeFilter</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A filter that lightens or darkens each pixel by a fixed amount.  <a href="classcraft_1_1_shade_filter.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Shape" id="r_Shape"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_shape.html">Shape</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object for a polygon that is defined by an array of points.  <a href="classcraft_1_1_shape.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object that draws a vector drawing (a <a class="el" href="structcraft_1_1_shape_data.html" title="A vector shape: areas with straight and curved edges.">ShapeData</a>).  <a href="classcraft_1_1_shape.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ShapeData" id="r_ShapeData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_shape_data.html">ShapeData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A vector shape: areas with straight and curved edges.  <a href="structcraft_1_1_shape_data.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ShapeEdgeData" id="r_ShapeEdgeData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_shape_edge_data.html">ShapeEdgeData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An edge of a shape: a straight line or a quadratic curve between two points.  <a href="structcraft_1_1_shape_edge_data.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ShapeFillData" id="r_ShapeFillData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_shape_fill_data.html">ShapeFillData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A fill of a shape.  <a href="structcraft_1_1_shape_fill_data.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ShapeGradientData" id="r_ShapeGradientData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_shape_gradient_data.html">ShapeGradientData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A gradient of a shape: where it lies in the shape, and its colors.  <a href="structcraft_1_1_shape_gradient_data.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ShapeGradientStopData" id="r_ShapeGradientStopData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_shape_gradient_stop_data.html">ShapeGradientStopData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A stop of a gradient: the color at one position along the gradient.  <a href="structcraft_1_1_shape_gradient_stop_data.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ShapeLayerData" id="r_ShapeLayerData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_shape_layer_data.html">ShapeLayerData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A layer of a shape: a group of edges.  <a href="structcraft_1_1_shape_layer_data.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ShapePointData" id="r_ShapePointData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_shape_point_data.html">ShapePointData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A point of a shape.  <a href="structcraft_1_1_shape_point_data.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Sprite" id="r_Sprite"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_sprite.html">Sprite</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object that draws one tile of a <a class="el" href="classcraft_1_1_pixmap.html" title="Class for accessing a pixmap.">Pixmap</a>. The tile can be flipped and rotated with <span class="tt"><a class="el" href="classcraft_1_1_sprite.html#ad76e06b9782ce4134ee7ae6145089f6f">transform</a></span>, and is drawn with the blend mode in <span class="tt"><a class="el" href="classcraft_1_1_sprite.html#a383197033faa13bcccac72de04384fc5">blendMode</a></span>.  <a href="classcraft_1_1_sprite.html#details">More...</a><br /></td></tr>
 <tr class="memitem:SpriteAnim" id="r_SpriteAnim"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_sprite_anim.html">SpriteAnim</a></td></tr>
@@ -347,6 +365,11 @@ Enumerations</h2></td></tr>
 <tr class="memitem:a023ea014f7645610bf05623826e7df8f" id="r_a023ea014f7645610bf05623826e7df8f"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a023ea014f7645610bf05623826e7df8f">PlacementFlag</a> { <a class="el" href="#a023ea014f7645610bf05623826e7df8fa3cd5b644c1fe365a60302eb7cfc24c29">FlipX</a> = 0b00000001
  }</td></tr>
 <tr class="memdesc:a023ea014f7645610bf05623826e7df8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flags of a placement (<a class="el" href="structcraft_1_1_placement_data.html#a8bb5555eed267d043ad0b014457c7bad">PlacementData::flags</a>).  <a href="#a023ea014f7645610bf05623826e7df8f">More...</a><br /></td></tr>
+<tr class="memitem:ab3611ab2b7127f0a2d4b66e90660e95f" id="r_ab3611ab2b7127f0a2d4b66e90660e95f"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ab3611ab2b7127f0a2d4b66e90660e95f">ShapeFillType</a> { <a class="el" href="#ab3611ab2b7127f0a2d4b66e90660e95fae41480b6bbfbf7407974a88d3d34f4fa">Solid</a> = 0
+, <a class="el" href="#ab3611ab2b7127f0a2d4b66e90660e95fa32a843da6ea40ab3b17a3421ccdf671b">Linear</a> = 1
+, <a class="el" href="#ab3611ab2b7127f0a2d4b66e90660e95fafdc32a55217f1ca054f1f2b51ef4f6ec">Radial</a> = 2
+ }</td></tr>
+<tr class="memdesc:ab3611ab2b7127f0a2d4b66e90660e95f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The kinds of fill (<a class="el" href="structcraft_1_1_shape_fill_data.html#a7df1ffbedd91e3204c1374b79ca5b36d">ShapeFillData::type</a>).  <a href="#ab3611ab2b7127f0a2d4b66e90660e95f">More...</a><br /></td></tr>
 <tr class="memitem:a2f4f9586721aaecb4a1b1c0f0687d00a" id="r_a2f4f9586721aaecb4a1b1c0f0687d00a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a2f4f9586721aaecb4a1b1c0f0687d00a">TileMapLayerFlag</a> { <a class="el" href="#a2f4f9586721aaecb4a1b1c0f0687d00aafaa90538de35640e4b1e31ccf35b6eb5">Opaque</a> = 0b00000001
  }</td></tr>
 <tr class="memdesc:a2f4f9586721aaecb4a1b1c0f0687d00a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flags of one layer of a tile map (<a class="el" href="structcraft_1_1_tile_map_layer_data.html#a4e14e4fb7592de8861dadcebae9767cc">TileMapLayerData::flags</a>).  <a href="#a2f4f9586721aaecb4a1b1c0f0687d00a">More...</a><br /></td></tr>
@@ -379,6 +402,11 @@ Enumerations</h2></td></tr>
 <tr class="memitem:a171b19903f4667ff426a0594a74d845a" id="r_a171b19903f4667ff426a0594a74d845a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a171b19903f4667ff426a0594a74d845a">LightType</a> { <a class="el" href="#a171b19903f4667ff426a0594a74d845aab04a8341537fac392bfd17776491d03c">Directional</a>
  }</td></tr>
 <tr class="memdesc:a171b19903f4667ff426a0594a74d845a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The type of a light.  <a href="#a171b19903f4667ff426a0594a74d845a">More...</a><br /></td></tr>
+<tr class="memitem:a077dc41b7a123e7a4da681e555606c78" id="r_a077dc41b7a123e7a4da681e555606c78"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a077dc41b7a123e7a4da681e555606c78">Antialias</a> : uint8_t { <a class="el" href="#a077dc41b7a123e7a4da681e555606c78a334c4a4c42fdb79d7ebc3e73b517e6f8">none</a>
+, <a class="el" href="#a077dc41b7a123e7a4da681e555606c78a66446c254b2d2be2044cfd9466220b72">atRest</a>
+, <a class="el" href="#a077dc41b7a123e7a4da681e555606c78af9f90eeaf400d228facde6bc48da5cfb">always</a>
+ }</td></tr>
+<tr class="memdesc:a077dc41b7a123e7a4da681e555606c78"><td class="mdescLeft">&#160;</td><td class="mdescRight">When a <a class="el" href="classcraft_1_1_shape.html" title="A display object that draws a vector drawing (a ShapeData).">Shape</a> is drawn with antialiasing (<a class="el" href="classcraft_1_1_shape.html#a8e978e6d4f0acc46b18524ef89d12b93" title="Set when the drawing is drawn with antialiasing.">Shape::antialias</a>).  <a href="#a077dc41b7a123e7a4da681e555606c78">More...</a><br /></td></tr>
 <tr class="memitem:acde3217ed6518c41781f2df782d764c2" id="r_acde3217ed6518c41781f2df782d764c2"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#acde3217ed6518c41781f2df782d764c2">BlendMode</a> { <b>Normal</b>
 , <b>Stamp</b>
  }</td></tr>
@@ -390,6 +418,7 @@ Enumerations</h2></td></tr>
 <tr class="memitem:a2cfdfdade2c8b65d66a2bbade34d88a7" id="r_a2cfdfdade2c8b65d66a2bbade34d88a7"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#a2cfdfdade2c8b65d66a2bbade34d88a7">AnimationDirection</a> { <a class="el" href="#a2cfdfdade2c8b65d66a2bbade34d88a7ab222c2596868a5fb58af4d8b1d6b44e8">Forward</a> = 0
 , <a class="el" href="#a2cfdfdade2c8b65d66a2bbade34d88a7afe09cd7df12e3ab4ab5d44e7328e80e8">Reverse</a> = 1
 , <a class="el" href="#a2cfdfdade2c8b65d66a2bbade34d88a7a253e45541b3844da750898e16fa094f7">PingPong</a> = 2
+, <a class="el" href="#a2cfdfdade2c8b65d66a2bbade34d88a7ade9f076cee252cd719a94d503c98ae31">PingPongReverse</a> = 3
  }</td></tr>
 <tr class="memdesc:a2cfdfdade2c8b65d66a2bbade34d88a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The order in which a <a class="el" href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">LayeredSprite</a> animation shows its frames.  <a href="#a2cfdfdade2c8b65d66a2bbade34d88a7">More...</a><br /></td></tr>
 <tr class="memitem:a54dadec1cabcefdc7d30c694ebbe5c9a" id="r_a54dadec1cabcefdc7d30c694ebbe5c9a"><td class="memItemLeft"><a id="a54dadec1cabcefdc7d30c694ebbe5c9a" name="a54dadec1cabcefdc7d30c694ebbe5c9a"></a>enum class &#160;</td><td class="memItemRight"><a class="el" href="#a54dadec1cabcefdc7d30c694ebbe5c9a">TextAlign</a> { <b>left</b>
@@ -653,6 +682,10 @@ template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a9d2abb30c851b28e2241f603bc22c64b" id="r_a9d2abb30c851b28e2241f603bc22c64b"><td class="memItemLeft"><a class="el" href="#acb8e51fb68d776f740437b8755cf056d">color8565</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9d2abb30c851b28e2241f603bc22c64b">to8565</a> (uint8_t r, uint8_t g, uint8_t b, uint8_t a)</td></tr>
 <tr class="memitem:a37b88685b91f21117f77972fc26d8607" id="r_a37b88685b91f21117f77972fc26d8607"><td class="memItemLeft"><a class="el" href="#a3bb478f41b15c6cf61df3d04a1366fec">color5565</a>&#160;</td><td class="memItemRight"><a class="el" href="#a37b88685b91f21117f77972fc26d8607">to5565</a> (uint8_t r, uint8_t g, uint8_t b, uint8_t a)</td></tr>
 <tr class="memitem:a2965f9b371af350450f20febceddb0a8" id="r_a2965f9b371af350450f20febceddb0a8"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a2965f9b371af350450f20febceddb0a8">to565Swapped</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c)</td></tr>
+<tr class="memitem:a4e0a528a4e2a5ed433d56b8c1299d27a" id="r_a4e0a528a4e2a5ed433d56b8c1299d27a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4e0a528a4e2a5ed433d56b8c1299d27a">convertSpan565</a> (<a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a> *dst, const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *src, int32_t count)</td></tr>
+<tr class="memdesc:a4e0a528a4e2a5ed433d56b8c1299d27a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a run of 32-bit ARGB pixels to RGB565.  <br /></td></tr>
+<tr class="memitem:aa1ac374e977bedeec06ec130b4017a45" id="r_aa1ac374e977bedeec06ec130b4017a45"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa1ac374e977bedeec06ec130b4017a45">convertSpan565Swapped</a> (uint16_t *dst, const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *src, int32_t count)</td></tr>
+<tr class="memdesc:aa1ac374e977bedeec06ec130b4017a45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a run of 32-bit ARGB pixels to RGB565 with the two bytes exchanged.  <br /></td></tr>
 <tr class="memitem:aca4196f70f9324e790dc0dc5be91114d" id="r_aca4196f70f9324e790dc0dc5be91114d"><td class="memItemLeft"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a>&#160;</td><td class="memItemRight"><a class="el" href="#aca4196f70f9324e790dc0dc5be91114d">to565a8</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, uint8_t &amp;alpha)</td></tr>
 <tr class="memitem:ad120d2bbfa0cfcce646bb9621682fbc4" id="r_ad120d2bbfa0cfcce646bb9621682fbc4"><td class="memItemLeft"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad120d2bbfa0cfcce646bb9621682fbc4">to565a5</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, uint8_t &amp;alpha)</td></tr>
 <tr class="memitem:ab1ac734af7b6a9c279ccea9e2fcc6ef5" id="r_ab1ac734af7b6a9c279ccea9e2fcc6ef5"><td class="memItemLeft"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab1ac734af7b6a9c279ccea9e2fcc6ef5">to565</a> (<a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> c)</td></tr>
@@ -702,6 +735,7 @@ template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a1ffa6d27f288c2f9f0cd0dbd139ebacf" id="r_a1ffa6d27f288c2f9f0cd0dbd139ebacf"><td class="memItemLeft"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1ffa6d27f288c2f9f0cd0dbd139ebacf">blend888</a> (<a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> fg, <a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> bg, <a class="el" href="#a513465efdcc0aec52e0a5522aa0bda2a">alpha_t</a> alpha)</td></tr>
 <tr class="memitem:a296bd2c1a5ba9671a528baeceac52dbf" id="r_a296bd2c1a5ba9671a528baeceac52dbf"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a296bd2c1a5ba9671a528baeceac52dbf">blend8888</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> fg, <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> bg, <a class="el" href="#a513465efdcc0aec52e0a5522aa0bda2a">alpha_t</a> alpha)</td></tr>
 <tr class="memitem:a2cefc4f04236847849ebd0b3718474bb" id="r_a2cefc4f04236847849ebd0b3718474bb"><td class="memItemLeft"><a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2cefc4f04236847849ebd0b3718474bb">lerp888</a> (<a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> a, <a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> b, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> t)</td></tr>
+<tr class="memitem:a0be3dd066c640933d6fe4de80088fca9" id="r_a0be3dd066c640933d6fe4de80088fca9"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0be3dd066c640933d6fe4de80088fca9">lerp8888</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> a, <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> b, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> t)</td></tr>
 <tr class="memitem:ab5b843111c509d8df50ac80263b391e0" id="r_ab5b843111c509d8df50ac80263b391e0"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab5b843111c509d8df50ac80263b391e0">tintA8</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, <a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> t, uint8_t amount)</td></tr>
 <tr class="memitem:a4e5ca42ddde21f593547dfb2a65bf7b8" id="r_a4e5ca42ddde21f593547dfb2a65bf7b8"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4e5ca42ddde21f593547dfb2a65bf7b8">stamp</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, <a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> s)</td></tr>
 <tr class="memitem:aa79f49c53c40cbdfae6053f5db6ca8c1" id="r_aa79f49c53c40cbdfae6053f5db6ca8c1"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa79f49c53c40cbdfae6053f5db6ca8c1">tint</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> t, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> amount)</td></tr>
@@ -710,6 +744,18 @@ template&lt;typename T&gt; </td></tr>
 <tr class="memdesc:a8ac02ce4e8eb92b2ae0d06944c14fd05"><td class="mdescLeft">&#160;</td><td class="mdescRight">Darken a colour The alpha of the orginal color is preserved.  <br /></td></tr>
 <tr class="memitem:ae333712fbdd9acca9e4412c4fdb62730" id="r_ae333712fbdd9acca9e4412c4fdb62730"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae333712fbdd9acca9e4412c4fdb62730">lighten</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> amount)</td></tr>
 <tr class="memdesc:ae333712fbdd9acca9e4412c4fdb62730"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lighten a colour The alpha of the orginal color is preserved.  <br /></td></tr>
+<tr class="memitem:a5bb23b02405e0683d4fa9f4294137fa5" id="r_a5bb23b02405e0683d4fa9f4294137fa5"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a5bb23b02405e0683d4fa9f4294137fa5">gradientRoot</a> (float value)</td></tr>
+<tr class="memdesc:a5bb23b02405e0683d4fa9f4294137fa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The square root of a value from 0.0 to 1.0, to within 0.18 percent.  <br /></td></tr>
+<tr class="memitem:a49507bb7dc4ea1821802c4db924a5986" id="r_a49507bb7dc4ea1821802c4db924a5986"><td class="memItemLeft">int64_t&#160;</td><td class="memItemRight"><a class="el" href="#a49507bb7dc4ea1821802c4db924a5986">gradientFixed</a> (<a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> position)</td></tr>
+<tr class="memdesc:a49507bb7dc4ea1821802c4db924a5986"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a position along a linear gradient to 48.16 fixed point in entries of the table.  <br /></td></tr>
+<tr class="memitem:a1eb9a77b2b1ce844e3965a81a411abdf" id="r_a1eb9a77b2b1ce844e3965a81a411abdf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1eb9a77b2b1ce844e3965a81a411abdf">gradientSpanLinear</a> (const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *table, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> origin, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> step, int32_t first, int32_t count, <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *out)</td></tr>
+<tr class="memdesc:a1eb9a77b2b1ce844e3965a81a411abdf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write a run of pixels of a linear gradient.  <br /></td></tr>
+<tr class="memitem:a0b718f7a9524071de52027bfb594126d" id="r_a0b718f7a9524071de52027bfb594126d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0b718f7a9524071de52027bfb594126d">gradientSpanRadial</a> (const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *table, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> originX, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> originY, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> stepX, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> stepY, int32_t first, int32_t count, <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *out)</td></tr>
+<tr class="memdesc:a0b718f7a9524071de52027bfb594126d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write a run of pixels of a radial gradient.  <br /></td></tr>
+<tr class="memitem:a54be1b2ad3ed080005e352affc7fa36d" id="r_a54be1b2ad3ed080005e352affc7fa36d"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a54be1b2ad3ed080005e352affc7fa36d">gradientColorLinear</a> (const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *table, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> origin, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> step, int32_t pixel)</td></tr>
+<tr class="memdesc:a54be1b2ad3ed080005e352affc7fa36d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The color of one pixel of a linear gradient.  <br /></td></tr>
+<tr class="memitem:a602f26aed769fbaeac978c5fd0bcf1ea" id="r_a602f26aed769fbaeac978c5fd0bcf1ea"><td class="memItemLeft"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a>&#160;</td><td class="memItemRight"><a class="el" href="#a602f26aed769fbaeac978c5fd0bcf1ea">gradientColorRadial</a> (const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *table, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> originX, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> originY, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> stepX, <a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a> stepY, int32_t pixel)</td></tr>
+<tr class="memdesc:a602f26aed769fbaeac978c5fd0bcf1ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">The color of one pixel of a radial gradient.  <br /></td></tr>
 <tr class="memitem:ae8984482da8ced8f69fe49ca318cbf96" id="r_ae8984482da8ced8f69fe49ca318cbf96"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae8984482da8ced8f69fe49ca318cbf96">get4as5565</a> (uint8_t *p, uint16_t &amp;c, uint8_t &amp;a)</td></tr>
 <tr class="memdesc:ae8984482da8ced8f69fe49ca318cbf96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read one Grayscale4 pixel (4 bits) and convert it to RGB565.  <br /></td></tr>
 <tr class="memitem:adf5e9f3d0cc1c1af94755525402ef614" id="r_adf5e9f3d0cc1c1af94755525402ef614"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adf5e9f3d0cc1c1af94755525402ef614">get2as5565</a> (uint8_t *p, uint16_t &amp;c, uint8_t &amp;a)</td></tr>
@@ -745,7 +791,10 @@ template&lt;class T&gt; </td></tr>
 <p>Pixel formats, and functions that read stored pixels (used by <a class="el" href="classcraft_1_1_pixmap.html" title="Class for accessing a pixmap.">Pixmap</a>)</p>
 <p>Color types and functions</p>
 <p>16-bit color 565 functions</p>
-<p>32-bit color 8888 (ARGB) </p>
+<p>32-bit color 8888 (ARGB)</p>
+<p>Functions that read the colors of a gradient from a table.</p>
+<p>A gradient table holds the color of a gradient at CRAFTMICRO_GRADIENT_TABLE_SIZE positions, evenly spaced from the start of the gradient (position 0.0, the first entry) to its end (position 1.0, the last entry). A position before the start has the first color and a position after the end has the last color.</p>
+<p>Every function takes the position of pixel 0 of a line and the change of the position from one pixel to the next, and calculates the position of pixel n from those two values and n alone. A pixel therefore gets exactly the same color whether it is written alone, as part of a run, or as part of a run that starts at another pixel, which a redraw of a part of the display relies on. <a class="el" href="classcraft_1_1_rasteriser.html" title="Draws a vector shape (ShapeData) one line at a time, with anti-aliased edges.">Rasteriser</a> and <a class="el" href="classcraft_1_1_elliptical_gradient.html" title="A gradient whose color changes with the distance from a center point, with rings that are ellipses.">EllipticalGradient</a> use these functions. </p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a535cef6567707a393e38e00770ba009e" name="a535cef6567707a393e38e00770ba009e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a535cef6567707a393e38e00770ba009e">&#9670;&#160;</a></span>_pixmapGetPixel</h2>
@@ -1062,6 +1111,40 @@ template&lt;class T&gt; </td></tr>
 </td></tr>
 <tr><td class="fieldname"><a id="a2cfdfdade2c8b65d66a2bbade34d88a7a253e45541b3844da750898e16fa094f7" name="a2cfdfdade2c8b65d66a2bbade34d88a7a253e45541b3844da750898e16fa094f7"></a>PingPong&#160;</td><td class="fielddoc"><p>First frame to last frame, then back to the first frame, repeatedly. </p>
 </td></tr>
+<tr><td class="fieldname"><a id="a2cfdfdade2c8b65d66a2bbade34d88a7ade9f076cee252cd719a94d503c98ae31" name="a2cfdfdade2c8b65d66a2bbade34d88a7ade9f076cee252cd719a94d503c98ae31"></a>PingPongReverse&#160;</td><td class="fielddoc"><p>Last frame to first frame, then back to the last frame, repeatedly. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="a077dc41b7a123e7a4da681e555606c78" name="a077dc41b7a123e7a4da681e555606c78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a077dc41b7a123e7a4da681e555606c78">&#9670;&#160;</a></span>Antialias</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a077dc41b7a123e7a4da681e555606c78">craft::Antialias</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>When a <a class="el" href="classcraft_1_1_shape.html" title="A display object that draws a vector drawing (a ShapeData).">Shape</a> is drawn with antialiasing (<a class="el" href="classcraft_1_1_shape.html#a8e978e6d4f0acc46b18524ef89d12b93" title="Set when the drawing is drawn with antialiasing.">Shape::antialias</a>). </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a077dc41b7a123e7a4da681e555606c78a334c4a4c42fdb79d7ebc3e73b517e6f8" name="a077dc41b7a123e7a4da681e555606c78a334c4a4c42fdb79d7ebc3e73b517e6f8"></a>none&#160;</td><td class="fielddoc"><p>Never. Every pixel has the color that the drawing has at the centre of the pixel. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a077dc41b7a123e7a4da681e555606c78a66446c254b2d2be2044cfd9466220b72" name="a077dc41b7a123e7a4da681e555606c78a66446c254b2d2be2044cfd9466220b72"></a>atRest&#160;</td><td class="fielddoc"><p>Not in a render in which the drawing moved. It is drawn once more, with antialiasing, in the first render in which it did not move. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a077dc41b7a123e7a4da681e555606c78af9f90eeaf400d228facde6bc48da5cfb" name="a077dc41b7a123e7a4da681e555606c78af9f90eeaf400d228facde6bc48da5cfb"></a>always&#160;</td><td class="fielddoc"><p>In every render. </p>
+</td></tr>
 </table>
 
 </div>
@@ -1337,6 +1420,38 @@ template&lt;class T&gt; </td></tr>
 <p>Flags of a placement (<a class="el" href="structcraft_1_1_placement_data.html#a8bb5555eed267d043ad0b014457c7bad">PlacementData::flags</a>). </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a023ea014f7645610bf05623826e7df8fa3cd5b644c1fe365a60302eb7cfc24c29" name="a023ea014f7645610bf05623826e7df8fa3cd5b644c1fe365a60302eb7cfc24c29"></a>FlipX&#160;</td><td class="fielddoc"><p>Flip the whole prefab horizontally, inside its bounding box. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ab3611ab2b7127f0a2d4b66e90660e95f" name="ab3611ab2b7127f0a2d4b66e90660e95f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3611ab2b7127f0a2d4b66e90660e95f">&#9670;&#160;</a></span>ShapeFillType</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ab3611ab2b7127f0a2d4b66e90660e95f">craft::ShapeFillType</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The kinds of fill (<a class="el" href="structcraft_1_1_shape_fill_data.html#a7df1ffbedd91e3204c1374b79ca5b36d">ShapeFillData::type</a>). </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ab3611ab2b7127f0a2d4b66e90660e95fae41480b6bbfbf7407974a88d3d34f4fa" name="ab3611ab2b7127f0a2d4b66e90660e95fae41480b6bbfbf7407974a88d3d34f4fa"></a>Solid&#160;</td><td class="fielddoc"><p>One color. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ab3611ab2b7127f0a2d4b66e90660e95fa32a843da6ea40ab3b17a3421ccdf671b" name="ab3611ab2b7127f0a2d4b66e90660e95fa32a843da6ea40ab3b17a3421ccdf671b"></a>Linear&#160;</td><td class="fielddoc"><p>A linear gradient. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ab3611ab2b7127f0a2d4b66e90660e95fafdc32a55217f1ca054f1f2b51ef4f6ec" name="ab3611ab2b7127f0a2d4b66e90660e95fafdc32a55217f1ca054f1f2b51ef4f6ec"></a>Radial&#160;</td><td class="fielddoc"><p>A radial gradient. Its rings are circles or ellipses. </p>
 </td></tr>
 </table>
 
@@ -2730,6 +2845,78 @@ template&lt;class T&gt; </td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>int8_t &gt;0 if a is first, &lt;0 if b is first, 0 if equal </dd></dl>
+
+</div>
+</div>
+<a id="a4e0a528a4e2a5ed433d56b8c1299d27a" name="a4e0a528a4e2a5ed433d56b8c1299d27a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e0a528a4e2a5ed433d56b8c1299d27a">&#9670;&#160;</a></span>convertSpan565()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::convertSpan565 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a> *</td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Convert a run of 32-bit ARGB pixels to RGB565. </p>
+<p>Gives the same values as to565 for each pixel, in less time (MEASUREMENTS.md, "Conversion to RGB565"). It is not an inline function, because the compiler makes a slower loop for an ESP32 when it puts the code into the caller. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dst</td><td>The RGB565 pixels to write </td></tr>
+    <tr><td class="paramname">src</td><td>The ARGB 32-bit pixels. The alpha is not used </td></tr>
+    <tr><td class="paramname">count</td><td>The number of pixels </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aa1ac374e977bedeec06ec130b4017a45" name="aa1ac374e977bedeec06ec130b4017a45"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1ac374e977bedeec06ec130b4017a45">&#9670;&#160;</a></span>convertSpan565Swapped()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::convertSpan565Swapped </td>
+          <td>(</td>
+          <td class="paramtype">uint16_t *</td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Convert a run of 32-bit ARGB pixels to RGB565 with the two bytes exchanged. </p>
+<p>Gives the same values as to565Swapped for each pixel, in less time (MEASUREMENTS.md, "Conversion to RGB565"). Not an inline function, for the reason given for convertSpan565. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dst</td><td>The pixels to write, each with red in the low byte </td></tr>
+    <tr><td class="paramname">src</td><td>The ARGB 32-bit pixels. The alpha is not used </td></tr>
+    <tr><td class="paramname">count</td><td>The number of pixels </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -4999,6 +5186,324 @@ autotoc_md12</h2>
 
 </div>
 </div>
+<a id="a54be1b2ad3ed080005e352affc7fa36d" name="a54be1b2ad3ed080005e352affc7fa36d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54be1b2ad3ed080005e352affc7fa36d">&#9670;&#160;</a></span>gradientColorLinear()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> craft::gradientColorLinear </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>table</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>origin</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>step</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>pixel</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The color of one pixel of a linear gradient. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">table</td><td>The gradient table </td></tr>
+    <tr><td class="paramname">origin</td><td>The position along the gradient of the centre of pixel 0 of the line </td></tr>
+    <tr><td class="paramname">step</td><td>The change of the position from one pixel to the next </td></tr>
+    <tr><td class="paramname">pixel</td><td>The number of the pixel </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The color as ARGB, the same as gradientSpanLinear writes for that pixel </dd></dl>
+
+</div>
+</div>
+<a id="a602f26aed769fbaeac978c5fd0bcf1ea" name="a602f26aed769fbaeac978c5fd0bcf1ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a602f26aed769fbaeac978c5fd0bcf1ea">&#9670;&#160;</a></span>gradientColorRadial()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> craft::gradientColorRadial </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>table</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>originX</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>originY</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>stepX</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>stepY</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>pixel</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The color of one pixel of a radial gradient. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">table</td><td>The gradient table </td></tr>
+    <tr><td class="paramname">originX</td><td>X of the centre of pixel 0 of the line, in the positions of the gradient </td></tr>
+    <tr><td class="paramname">originY</td><td>Y of the centre of pixel 0 of the line </td></tr>
+    <tr><td class="paramname">stepX</td><td>The change of x from one pixel to the next </td></tr>
+    <tr><td class="paramname">stepY</td><td>The change of y from one pixel to the next </td></tr>
+    <tr><td class="paramname">pixel</td><td>The number of the pixel </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The color as ARGB, the same as gradientSpanRadial writes for that pixel </dd></dl>
+
+</div>
+</div>
+<a id="a49507bb7dc4ea1821802c4db924a5986" name="a49507bb7dc4ea1821802c4db924a5986"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49507bb7dc4ea1821802c4db924a5986">&#9670;&#160;</a></span>gradientFixed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int64_t craft::gradientFixed </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>position</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert a position along a linear gradient to 48.16 fixed point in entries of the table. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">position</td><td>The position (0.0 is the start, 1.0 is the end), or a change of position </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The fixed point value. A value that is not a number gives 0, and a value too large for the result gives the largest value that is used </dd></dl>
+
+</div>
+</div>
+<a id="a5bb23b02405e0683d4fa9f4294137fa5" name="a5bb23b02405e0683d4fa9f4294137fa5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bb23b02405e0683d4fa9f4294137fa5">&#9670;&#160;</a></span>gradientRoot()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float craft::gradientRoot </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The square root of a value from 0.0 to 1.0, to within 0.18 percent. </p>
+<p>A radial gradient needs one square root per pixel. The result is at most 0.44 entries of a gradient table from the exact root, so a pixel reads the right entry or the one next to it. The value is calculated without a call to the library: the bits of the value give a first estimate of 1 / root, which one step of Newton's method improves. On an ESP32-S3 this takes about 40 processor cycles where sqrtf takes about 130; on a Teensy 4.1, which has an instruction for the square root, the two take the same time. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">value</td><td>The value, 0.0 to 1.0 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The square root of the value </dd></dl>
+
+</div>
+</div>
+<a id="a1eb9a77b2b1ce844e3965a81a411abdf" name="a1eb9a77b2b1ce844e3965a81a411abdf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1eb9a77b2b1ce844e3965a81a411abdf">&#9670;&#160;</a></span>gradientSpanLinear()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::gradientSpanLinear </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>table</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>origin</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>step</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>first</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Write a run of pixels of a linear gradient. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">table</td><td>The gradient table </td></tr>
+    <tr><td class="paramname">origin</td><td>The position along the gradient of the centre of pixel 0 of the line (0.0 is the start of the gradient, 1.0 is the end) </td></tr>
+    <tr><td class="paramname">step</td><td>The change of the position from one pixel to the next </td></tr>
+    <tr><td class="paramname">first</td><td>The number of the first pixel of the run. It can be negative </td></tr>
+    <tr><td class="paramname">count</td><td>The number of pixels </td></tr>
+    <tr><td class="paramname">out</td><td>(out) The pixels as ARGB </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a0b718f7a9524071de52027bfb594126d" name="a0b718f7a9524071de52027bfb594126d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b718f7a9524071de52027bfb594126d">&#9670;&#160;</a></span>gradientSpanRadial()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::gradientSpanRadial </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>table</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>originX</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>originY</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>stepX</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>stepY</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>first</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Write a run of pixels of a radial gradient. </p>
+<p>The points are in the positions of the gradient, in which the gradient starts at (0, 0) and ends on the circle of radius 1. If the steps come from a matrix that scales the two axes by different amounts, the rings on the display are ellipses. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">table</td><td>The gradient table </td></tr>
+    <tr><td class="paramname">originX</td><td>X of the centre of pixel 0 of the line, in the positions of the gradient </td></tr>
+    <tr><td class="paramname">originY</td><td>Y of the centre of pixel 0 of the line </td></tr>
+    <tr><td class="paramname">stepX</td><td>The change of x from one pixel to the next </td></tr>
+    <tr><td class="paramname">stepY</td><td>The change of y from one pixel to the next </td></tr>
+    <tr><td class="paramname">first</td><td>The number of the first pixel of the run. It can be negative </td></tr>
+    <tr><td class="paramname">count</td><td>The number of pixels </td></tr>
+    <tr><td class="paramname">out</td><td>(out) The pixels as ARGB </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a5a7b2c25445318e9a6e78ee7fef9dcc3" name="a5a7b2c25445318e9a6e78ee7fef9dcc3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5a7b2c25445318e9a6e78ee7fef9dcc3">&#9670;&#160;</a></span>gray()</h2>
 
@@ -5141,6 +5646,49 @@ autotoc_md12</h2>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The color between the two. Its top byte is 0 </dd></dl>
+
+</div>
+</div>
+<a id="a0be3dd066c640933d6fe4de80088fca9" name="a0be3dd066c640933d6fe4de80088fca9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0be3dd066c640933d6fe4de80088fca9">&#9670;&#160;</a></span>lerp8888()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> craft::lerp8888 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a></td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a></td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a2c9327a8993924562e501b87a47321bf">float_t</a></td>          <td class="paramname"><span class="paramname"><em>t</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Interpolate between two ARGB colors, channel by channel. The alpha is interpolated as the colors are, and the colors are not multiplied by their alpha </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>First color in ARGB 32-bit </td></tr>
+    <tr><td class="paramname">b</td><td>Second color in ARGB 32-bit </td></tr>
+    <tr><td class="paramname">t</td><td>Position 0.0 - 1.0. The result is a at 0.0 and b at 1.0 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The color between the two in ARGB 32-bit </dd></dl>
 
 </div>
 </div>

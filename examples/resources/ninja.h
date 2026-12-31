@@ -847,7 +847,7 @@ static const int8_t ninja_names[] = {
 
 // Layered sprite
 static const LayeredSpriteData ninja = {
-	.paletteCount = 12,
+	.paletteCount = 11, // Number of palette entries minus 1
 	.paletteData = ninja_palette,
 	.partCount = 18,
 	.partData = ninja_parts,
