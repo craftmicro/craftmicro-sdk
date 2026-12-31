@@ -1368,3 +1368,163 @@ longer than before the transform was used. What is known of the 118 µs:
 
 A `Sprite` is unchanged on the Teensy 4.1: Obelix 2,657 µs (376.4 fps) and
 the normal map 3,288 µs (304.1 fps), not turned.
+
+## Conversion to RGB565 for a scaled display (31 December 2026)
+
+Issue 151. For a display with a `pixelScale` above 1, `Display::_drawLine`
+converted one pixel per pass with `to565` or `to565Swapped` and stored it in
+a loop of `pixelScale` passes. It now calls `convertSpan565Scaled` or
+`convertSpan565SwappedScaled` (`graphics/src/Color565.cpp`), which convert two
+pixels per pass as `convertSpan565` does and have one copy of the loop for
+each of the scales 2, 3 and 4, with the scale as a constant. Measured with
+`../sdk-testing/044-scaled-conversion` and copies of the SDK that select the
+conversion at run time (the copies are not kept). All builds use `-O2` unless
+a table says otherwise.
+
+### The conversion alone
+
+Each conversion as a function that is not inline, called 200 times for the
+pixels of one display line of 320 pixels (320 / scale pixels of the stage, in
+internal RAM), measured with the cycle counter with interrupts off. The values
+are cycles for each pixel stored, so for each pixel of the display. The
+sketch ran everything twice in opposite order; the two passes differed by at
+most 0.5% and the table gives their mean. A percentage is of the time of the
+conversion as it was. Every conversion gave the same pixels as the one as it
+was, on both boards.
+
+| Byte order | Scale | Conversion | Teensy 4.1 | ESP32-S3, `-O2` | ESP32-S3, `-Os` |
+|---|---|---|---|---|---|
+| Low byte first | 2 | As before: one pixel per pass, stored in a loop of `scale` passes | 9.63 (100%) | 12.18 (100%) | 25.71 (100%) |
+| Low byte first | 2 | First method: `convertSpan565` or `convertSpan565Swapped` into the start of the row, then spread out from the last pixel | 9.55 (99%) | 13.81 (113%) | 22.54 (88%) |
+| Low byte first | 2 | First method, with a loop of its own for scale 2 that spreads two pixels per pass | 6.09 (63%) | 6.84 (56%) | 10.49 (41%) |
+| Low byte first | 2 | Second method: two pixels per pass, each stored in a loop of `scale` passes | 9.19 (95%) | 11.27 (93%) | 16.46 (64%) |
+| Low byte first | 2 | As before, with one copy of the loop for each scale, the scale a constant | 6.87 (71%) | 8.66 (71%) | 15.66 (61%) |
+| Low byte first | 2 | **Second method, with one copy of the loop for each scale, the scale a constant (chosen)** | 3.41 (35%) | 5.23 (43%) | 6.95 (27%) |
+| Low byte first | 3 | As before: one pixel per pass, stored in a loop of `scale` passes | 6.79 (100%) | 8.82 (100%) | 20.52 (100%) |
+| Low byte first | 3 | First method: `convertSpan565` or `convertSpan565Swapped` into the start of the row, then spread out from the last pixel | 7.11 (105%) | 9.96 (113%) | 18.10 (88%) |
+| Low byte first | 3 | Second method: two pixels per pass, each stored in a loop of `scale` passes | 6.69 (99%) | 8.25 (94%) | 14.03 (68%) |
+| Low byte first | 3 | As before, with one copy of the loop for each scale, the scale a constant | 4.47 (66%) | 4.54 (52%) | 10.84 (53%) |
+| Low byte first | 3 | **Second method, with one copy of the loop for each scale, the scale a constant (chosen)** | 2.51 (37%) | 3.92 (44%) | 5.04 (25%) |
+| Low byte first | 4 | As before: one pixel per pass, stored in a loop of `scale` passes | 5.63 (100%) | 7.16 (100%) | 17.93 (100%) |
+| Low byte first | 4 | First method: `convertSpan565` or `convertSpan565Swapped` into the start of the row, then spread out from the last pixel | 5.88 (104%) | 8.04 (112%) | 15.89 (89%) |
+| Low byte first | 4 | Second method: two pixels per pass, each stored in a loop of `scale` passes | 5.57 (99%) | 6.75 (94%) | 12.82 (72%) |
+| Low byte first | 4 | As before, with one copy of the loop for each scale, the scale a constant | 3.87 (69%) | 4.92 (69%) | 8.43 (47%) |
+| Low byte first | 4 | **Second method, with one copy of the loop for each scale, the scale a constant (chosen)** | 2.29 (41%) | 3.23 (45%) | 4.21 (24%) |
+| High byte first | 2 | As before: one pixel per pass, stored in a loop of `scale` passes | 8.63 (100%) | 14.65 (100%) | 27.67 (100%) |
+| High byte first | 2 | First method: `convertSpan565` or `convertSpan565Swapped` into the start of the row, then spread out from the last pixel | 10.48 (121%) | 14.34 (98%) | 23.52 (85%) |
+| High byte first | 2 | First method, with a loop of its own for scale 2 that spreads two pixels per pass | 7.02 (81%) | 7.36 (50%) | 11.48 (41%) |
+| High byte first | 2 | Second method: two pixels per pass, each stored in a loop of `scale` passes | 9.46 (110%) | 12.02 (82%) | 17.71 (64%) |
+| High byte first | 2 | As before, with one copy of the loop for each scale, the scale a constant | 7.61 (88%) | 10.64 (73%) | 17.66 (64%) |
+| High byte first | 2 | **Second method, with one copy of the loop for each scale, the scale a constant (chosen)** | 3.93 (46%) | 5.75 (39%) | 7.70 (28%) |
+| High byte first | 3 | As before: one pixel per pass, stored in a loop of `scale` passes | 6.13 (100%) | 10.48 (100%) | 21.83 (100%) |
+| High byte first | 3 | First method: `convertSpan565` or `convertSpan565Swapped` into the start of the row, then spread out from the last pixel | 7.73 (126%) | 10.32 (98%) | 18.76 (86%) |
+| High byte first | 3 | Second method: two pixels per pass, each stored in a loop of `scale` passes | 6.88 (112%) | 8.77 (84%) | 15.20 (70%) |
+| High byte first | 3 | As before, with one copy of the loop for each scale, the scale a constant | 4.47 (73%) | 6.20 (59%) | 12.16 (56%) |
+| High byte first | 3 | **Second method, with one copy of the loop for each scale, the scale a constant (chosen)** | 3.19 (52%) | 4.29 (41%) | 5.54 (25%) |
+| High byte first | 4 | As before: one pixel per pass, stored in a loop of `scale` passes | 5.13 (100%) | 8.39 (100%) | 18.91 (100%) |
+| High byte first | 4 | First method: `convertSpan565` or `convertSpan565Swapped` into the start of the row, then spread out from the last pixel | 6.35 (124%) | 8.32 (99%) | 16.38 (87%) |
+| High byte first | 4 | Second method: two pixels per pass, each stored in a loop of `scale` passes | 5.71 (111%) | 7.13 (85%) | 13.95 (74%) |
+| High byte first | 4 | As before, with one copy of the loop for each scale, the scale a constant | 4.37 (85%) | 4.92 (59%) | 9.42 (50%) |
+| High byte first | 4 | **Second method, with one copy of the loop for each scale, the scale a constant (chosen)** | 2.56 (50%) | 3.50 (42%) | 4.48 (24%) |
+
+The issue names two methods. Neither is faster than the code as it was when
+the scale is a variable: on the Teensy 4.1 the first takes 99% to 126% of
+the time and the second 95% to 112%. The reason is the loop of `scale` passes
+around the stores of each pixel, which both keep (the first method in the
+function that spreads the pixels out). That loop, and not the conversion, is
+the larger part of the time: the code as it was, with the scale as a
+constant, takes 66% to 88% of its time on the Teensy 4.1 and 52% to 73% on
+the ESP32-S3. With a constant scale the compiler writes the stores one after
+the other.
+
+The chosen functions therefore have one copy of the loop for each of the
+scales 2, 3 and 4 (a template with the scale as its parameter, in
+`Color565.cpp`). They take 35% to 52% of the time on the Teensy 4.1, 39% to
+45% on the ESP32-S3 with `-O2` and 24% to 28% with `-Os`. The first method
+with a loop of its own for scale 2 is slower than that (63% to 81% on the
+Teensy 4.1), because it reads and writes every pixel twice. A scale of 5 or
+more uses the second method with the scale as a variable; it was measured at
+the scales 2 to 4 only (the rows "Second method: two pixels per pass, each
+stored in a loop"), where it is up to 12% slower than the code as it was on
+the Teensy 4.1 with the high byte first and 6% to 36% faster on the
+ESP32-S3.
+
+### Whole renders
+
+One firmware with a copy of the SDK after the change that has a switch back
+to the conversion as it was (the loop in `_drawLine`). `Null_display.h`,
+320x240, so no time to send. The whole stage is redrawn; mean of 20 renders,
+two passes in opposite order, which differed by at most 0.4% for
+`examples/012-benchmark` and by at most 5.8% (22 µs) for the empty stage on
+the Teensy 4.1. A firmware for each scale. At the scales 3 and 4 the stage is
+less than 120 pixels high, so `examples/012-benchmark` has its compact
+layout, and its times are not comparable with those at scale 2.
+
+Teensy 4.1:
+
+| Scene | Scale | Stage | Pixels sent | Byte order | Before | Now | Change |
+|---|---|---|---|---|---|---|---|
+| Empty stage | 2 | 160x120 | 76,800 | Low byte first | 800 µs (1,250.0 fps) | 410 µs (2,436.1 fps) | -48.7% |
+| Empty stage | 2 | 160x120 | 76,800 | High byte first | 758 µs (1,320.1 fps) | 432 µs (2,317.5 fps) | -43.0% |
+| Empty stage | 3 | 106x80 | 76,320 | Low byte first | 480 µs (2,081.2 fps) | 302 µs (3,305.8 fps) | -37.0% |
+| Empty stage | 3 | 106x80 | 76,320 | High byte first | 464 µs (2,157.5 fps) | 314 µs (3,189.8 fps) | -32.4% |
+| Empty stage | 4 | 80x60 | 76,800 | Low byte first | 378 µs (2,645.5 fps) | 274 µs (3,649.6 fps) | -27.5% |
+| Empty stage | 4 | 80x60 | 76,800 | High byte first | 356 µs (2,812.9 fps) | 262 µs (3,824.1 fps) | -26.4% |
+| `examples/012-benchmark` | 2 | 160x120 | 76,800 | Low byte first | 4,062 µs (246.2 fps) | 3,674 µs (272.2 fps) | -9.6% |
+| `examples/012-benchmark` | 2 | 160x120 | 76,800 | High byte first | 4,023 µs (248.6 fps) | 3,698 µs (270.5 fps) | -8.1% |
+| `examples/012-benchmark` | 3 | 106x80 | 76,320 | Low byte first | 1,963 µs (509.4 fps) | 1,788 µs (559.4 fps) | -8.9% |
+| `examples/012-benchmark` | 3 | 106x80 | 76,320 | High byte first | 1,956 µs (511.4 fps) | 1,807 µs (553.4 fps) | -7.6% |
+| `examples/012-benchmark` | 4 | 80x60 | 76,800 | Low byte first | 1,476 µs (677.7 fps) | 1,374 µs (727.8 fps) | -6.9% |
+| `examples/012-benchmark` | 4 | 80x60 | 76,800 | High byte first | 1,469 µs (680.7 fps) | 1,375 µs (727.3 fps) | -6.4% |
+
+T-Display S3, `-O2`:
+
+| Scene | Scale | Stage | Pixels sent | Byte order | Before | Now | Change |
+|---|---|---|---|---|---|---|---|
+| Empty stage | 2 | 160x120 | 76,800 | Low byte first | 4,263 µs (234.6 fps) | 2,086 µs (479.3 fps) | -51.1% |
+| Empty stage | 2 | 160x120 | 76,800 | High byte first | 4,628 µs (216.1 fps) | 2,210 µs (452.4 fps) | -52.2% |
+| Empty stage | 3 | 106x80 | 76,320 | Low byte first | 2,322 µs (430.8 fps) | 1,324 µs (755.3 fps) | -43.0% |
+| Empty stage | 3 | 106x80 | 76,320 | High byte first | 2,486 µs (402.3 fps) | 1,385 µs (722.0 fps) | -44.3% |
+| Empty stage | 4 | 80x60 | 76,800 | Low byte first | 1,636 µs (611.1 fps) | 1,050 µs (951.9 fps) | -35.8% |
+| Empty stage | 4 | 80x60 | 76,800 | High byte first | 1,730 µs (578.2 fps) | 1,080 µs (925.5 fps) | -37.5% |
+| `examples/012-benchmark` | 2 | 160x120 | 76,800 | Low byte first | 30,119 µs (33.2 fps) | 28,080 µs (35.6 fps) | -6.8% |
+| `examples/012-benchmark` | 2 | 160x120 | 76,800 | High byte first | 30,538 µs (32.7 fps) | 28,060 µs (35.6 fps) | -8.1% |
+| `examples/012-benchmark` | 3 | 106x80 | 76,320 | Low byte first | 13,566 µs (73.7 fps) | 12,658 µs (79.0 fps) | -6.7% |
+| `examples/012-benchmark` | 3 | 106x80 | 76,320 | High byte first | 13,735 µs (72.8 fps) | 12,708 µs (78.7 fps) | -7.5% |
+| `examples/012-benchmark` | 4 | 80x60 | 76,800 | Low byte first | 10,519 µs (95.1 fps) | 9,968 µs (100.3 fps) | -5.2% |
+| `examples/012-benchmark` | 4 | 80x60 | 76,800 | High byte first | 10,606 µs (94.3 fps) | 10,060 µs (99.4 fps) | -5.2% |
+
+T-Display S3, `-Os`:
+
+| Scene | Scale | Stage | Pixels sent | Byte order | Before | Now | Change |
+|---|---|---|---|---|---|---|---|
+| Empty stage | 2 | 160x120 | 76,800 | Low byte first | 4,622 µs (216.4 fps) | 3,448 µs (290.0 fps) | -25.4% |
+| Empty stage | 2 | 160x120 | 76,800 | High byte first | 5,332 µs (187.5 fps) | 3,628 µs (275.6 fps) | -31.9% |
+| Empty stage | 3 | 106x80 | 76,320 | Low byte first | 2,486 µs (402.3 fps) | 1,928 µs (518.8 fps) | -22.5% |
+| Empty stage | 3 | 106x80 | 76,320 | High byte first | 2,800 µs (357.1 fps) | 2,008 µs (498.1 fps) | -28.3% |
+| Empty stage | 4 | 80x60 | 76,800 | Low byte first | 1,731 µs (577.7 fps) | 1,410 µs (709.2 fps) | -18.5% |
+| Empty stage | 4 | 80x60 | 76,800 | High byte first | 1,909 µs (523.8 fps) | 1,442 µs (693.2 fps) | -24.4% |
+| `examples/012-benchmark` | 2 | 160x120 | 76,800 | Low byte first | 35,105 µs (28.5 fps) | 33,855 µs (29.5 fps) | -3.6% |
+| `examples/012-benchmark` | 2 | 160x120 | 76,800 | High byte first | 35,776 µs (28.0 fps) | 34,144 µs (29.3 fps) | -4.6% |
+| `examples/012-benchmark` | 3 | 106x80 | 76,320 | Low byte first | 15,349 µs (65.2 fps) | 14,794 µs (67.6 fps) | -3.6% |
+| `examples/012-benchmark` | 3 | 106x80 | 76,320 | High byte first | 15,658 µs (63.9 fps) | 14,928 µs (67.0 fps) | -4.7% |
+| `examples/012-benchmark` | 4 | 80x60 | 76,800 | Low byte first | 11,549 µs (86.6 fps) | 11,248 µs (88.9 fps) | -2.6% |
+| `examples/012-benchmark` | 4 | 80x60 | 76,800 | High byte first | 11,754 µs (85.1 fps) | 11,284 µs (88.6 fps) | -4.0% |
+
+With `-Os` the time before depends on the build: in the first copy of the
+SDK (the one with all the conversions of the table above) the compiler
+called `to565` once for every pixel, and the empty stage at scale 2 with the
+low byte first took 6,424 µs (155.7 fps). In the copy of this table it put
+`to565` into the loop, and the same render took 4,622 µs (216.4 fps). The
+time after the change was 3,453 µs (289.6 fps) and 3,449 µs (289.9 fps) in
+the two copies.
+
+The SDK itself (no switch), scale 2, a build of its own: the empty stage
+takes 414 µs (2,415.5 fps) with the low byte first and 436 µs (2,293.6 fps)
+with the high byte first on the Teensy 4.1, and 2,074 µs (482.2 fps) and
+2,198 µs (455.0 fps) on the T-Display S3. `examples/012-benchmark` takes
+3,683 µs (271.5 fps) and 3,711 µs (269.5 fps) on the Teensy 4.1, and 28,071
+µs (35.6 fps) and 28,205 µs (35.5 fps) on the T-Display S3.
+
+Not measured: a display with a framebuffer, a scale above 4, and a real
+display (both boards' displays were not used; the sketch sends nothing).
