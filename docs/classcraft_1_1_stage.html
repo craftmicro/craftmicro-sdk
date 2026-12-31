@@ -162,6 +162,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a1239efed649eeba288213e5e5019aa50 pub_methods_classcraft_1_1_display_object" id="r_a1239efed649eeba288213e5e5019aa50"><td class="memItemLeft">virtual <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a1239efed649eeba288213e5e5019aa50">rotation</a> ()</td></tr>
 <tr class="memitem:ae9795a67762a66fcb81b2a1a26c476cc pub_methods_classcraft_1_1_display_object" id="r_ae9795a67762a66fcb81b2a1a26c476cc"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ae9795a67762a66fcb81b2a1a26c476cc">transform</a> (<a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *t)</td></tr>
 <tr class="memdesc:ae9795a67762a66fcb81b2a1a26c476cc pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the global transform of the display object.  <br /></td></tr>
+<tr class="memitem:a4649624a96ec65f2bf6997ac5ffe03e3 pub_methods_classcraft_1_1_display_object" id="r_a4649624a96ec65f2bf6997ac5ffe03e3"><td class="memItemLeft">virtual uint8_t&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a4649624a96ec65f2bf6997ac5ffe03e3">drawnAreas</a> (<a class="el" href="classcraft_1_1_clip_rect.html">ClipRect</a> *areas, uint8_t capacity, bool clean)</td></tr>
+<tr class="memdesc:a4649624a96ec65f2bf6997ac5ffe03e3 pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The areas of the stage that hold every pixel that the object draws.  <br /></td></tr>
 <tr class="memitem:ab7a45203bc24068c892ac1460bb7ae16 pub_methods_classcraft_1_1_display_object" id="r_ab7a45203bc24068c892ac1460bb7ae16"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ab7a45203bc24068c892ac1460bb7ae16">globalToLocalX</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> x)</td></tr>
 <tr class="memdesc:ab7a45203bc24068c892ac1460bb7ae16 pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a global X coordinate to a local coord.  <br /></td></tr>
 <tr class="memitem:a9fb6dd3ccf5a8a553260964944b01009 pub_methods_classcraft_1_1_display_object" id="r_a9fb6dd3ccf5a8a553260964944b01009"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a9fb6dd3ccf5a8a553260964944b01009">globalToLocalY</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> y)</td></tr>
@@ -235,6 +237,8 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a28bc28611d5b2000efabffe086a0a770" id="r_a28bc28611d5b2000efabffe086a0a770"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a28bc28611d5b2000efabffe086a0a770">_addDirty</a> (<a class="el" href="classcraft_1_1_clip_rect.html">ClipRect</a> *area)</td></tr>
 <tr class="memdesc:a28bc28611d5b2000efabffe086a0a770"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add an area to the dirty areas. Merges it with areas that are close to it.  <br /></td></tr>
+<tr class="memitem:a9f0497b258ad807dd0b425b79e66aa8d" id="r_a9f0497b258ad807dd0b425b79e66aa8d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9f0497b258ad807dd0b425b79e66aa8d">_addDirtyAreas</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *object, bool clean)</td></tr>
+<tr class="memdesc:a9f0497b258ad807dd0b425b79e66aa8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add the areas that an object draws on to the dirty areas.  <br /></td></tr>
 <tr class="memitem:a50db4fab09703da7aa78f93e5545ed08" id="r_a50db4fab09703da7aa78f93e5545ed08"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a50db4fab09703da7aa78f93e5545ed08">_renderArea</a> (<a class="el" href="classcraft_1_1_display.html">Display</a> *display, <a class="el" href="classcraft_1_1_clip_rect.html">ClipRect</a> *area)</td></tr>
 <tr class="memdesc:a50db4fab09703da7aa78f93e5545ed08"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render one rectangular area of the stage to the display.  <br /></td></tr>
 <tr class="memitem:a927165687f2479edf3074e962cf2a5cd" id="r_a927165687f2479edf3074e962cf2a5cd"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a927165687f2479edf3074e962cf2a5cd">_isSolid</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *object)</td></tr>
@@ -381,6 +385,44 @@ Protected Attributes</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">area</td><td>The area in stage pixels. Can extend past the display </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a9f0497b258ad807dd0b425b79e66aa8d" name="a9f0497b258ad807dd0b425b79e66aa8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f0497b258ad807dd0b425b79e66aa8d">&#9670;&#160;</a></span>_addDirtyAreas()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Stage::_addDirtyAreas </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *</td>          <td class="paramname"><span class="paramname"><em>object</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>clean</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Add the areas that an object draws on to the dirty areas. </p>
+<p>Adds the areas that the object gives (<a class="el" href="classcraft_1_1_display_object.html#a4649624a96ec65f2bf6997ac5ffe03e3" title="The areas of the stage that hold every pixel that the object draws.">DisplayObject::drawnAreas</a>). If it gives none, adds its bounds. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">object</td><td>The object </td></tr>
+    <tr><td class="paramname">clean</td><td>true for where the object was drawn last, false for where it is now </td></tr>
   </table>
   </dd>
 </dl>

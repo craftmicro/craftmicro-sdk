@@ -86,7 +86,7 @@ Inheritance diagram for craft::DisplayObject:</div>
 <area href="classcraft_1_1_i_drawable.html" title="The interface that the renderer uses to read pixels from an object (display objects,..." alt="craft::IDrawable" shape="rect" coords="134,0,258,24"/>
 <area href="classcraft_1_1_box.html" title="A display object that draws a rectangle filled with a color or a gradient." alt="craft::Box" shape="rect" coords="201,112,325,136"/>
 <area href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,..." alt="craft::LayeredSprite" shape="rect" coords="201,168,325,192"/>
-<area href="classcraft_1_1_shape.html" title="A display object for a polygon that is defined by an array of points." alt="craft::Shape" shape="rect" coords="201,224,325,248"/>
+<area href="classcraft_1_1_shape.html" title="A display object that draws a vector drawing (a ShapeData)." alt="craft::Shape" shape="rect" coords="201,224,325,248"/>
 <area href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap. The tile can be flipped and rotated with transform,..." alt="craft::Sprite" shape="rect" coords="201,280,325,304"/>
 <area href="classcraft_1_1_stage.html" title="The root display object. It holds the tree of display objects and renders the changed areas to the di..." alt="craft::Stage" shape="rect" coords="201,336,325,360"/>
 <area href="classcraft_1_1_text.html" title="A display object that draws a text string with a packed BDF font. The text area has a width and a hei..." alt="craft::Text" shape="rect" coords="201,392,325,416"/>
@@ -169,6 +169,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a27768ecc7c72f33d525f9669b68de30c" id="r_a27768ecc7c72f33d525f9669b68de30c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a27768ecc7c72f33d525f9669b68de30c">update</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> dt, boolean isRenderUpdate=false)</td></tr>
 <tr class="memitem:ae9795a67762a66fcb81b2a1a26c476cc" id="r_ae9795a67762a66fcb81b2a1a26c476cc"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ae9795a67762a66fcb81b2a1a26c476cc">transform</a> (<a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *t)</td></tr>
 <tr class="memdesc:ae9795a67762a66fcb81b2a1a26c476cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the global transform of the display object.  <br /></td></tr>
+<tr class="memitem:a4649624a96ec65f2bf6997ac5ffe03e3" id="r_a4649624a96ec65f2bf6997ac5ffe03e3"><td class="memItemLeft">virtual uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a4649624a96ec65f2bf6997ac5ffe03e3">drawnAreas</a> (<a class="el" href="classcraft_1_1_clip_rect.html">ClipRect</a> *areas, uint8_t capacity, bool clean)</td></tr>
+<tr class="memdesc:a4649624a96ec65f2bf6997ac5ffe03e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The areas of the stage that hold every pixel that the object draws.  <br /></td></tr>
 <tr class="memitem:ab7a45203bc24068c892ac1460bb7ae16" id="r_ab7a45203bc24068c892ac1460bb7ae16"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab7a45203bc24068c892ac1460bb7ae16">globalToLocalX</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> x)</td></tr>
 <tr class="memdesc:ab7a45203bc24068c892ac1460bb7ae16"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a global X coordinate to a local coord.  <br /></td></tr>
 <tr class="memitem:a9fb6dd3ccf5a8a553260964944b01009" id="r_a9fb6dd3ccf5a8a553260964944b01009"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9fb6dd3ccf5a8a553260964944b01009">globalToLocalY</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> y)</td></tr>
@@ -854,6 +856,54 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
 
 </div>
 </div>
+<a id="a4649624a96ec65f2bf6997ac5ffe03e3" name="a4649624a96ec65f2bf6997ac5ffe03e3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4649624a96ec65f2bf6997ac5ffe03e3">&#9670;&#160;</a></span>drawnAreas()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual uint8_t craft::DisplayObject::drawnAreas </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classcraft_1_1_clip_rect.html">ClipRect</a> *</td>          <td class="paramname"><span class="paramname"><em>areas</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>capacity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>clean</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The areas of the stage that hold every pixel that the object draws. </p>
+<p>The stage calls this for an object that has changed, to find what to redraw. An object whose pixels fill only a part of its global bounds (a <a class="el" href="classcraft_1_1_shape.html" title="A display object that draws a vector drawing (a ShapeData).">Shape</a> that is turned, for example) can give smaller areas here. The stage then redraws those areas and not the whole bounds. The default gives no areas.</p>
+<p>In one render the stage asks for the areas where the object was drawn last (clean is true) before it asks for the areas where the object is now (clean is false, after transform), so an object needs to keep one list only. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">areas</td><td>(out) The areas, in the coordinates of the stage </td></tr>
+    <tr><td class="paramname">capacity</td><td>The number of areas that there is room for </td></tr>
+    <tr><td class="paramname">clean</td><td>true for the areas that were given at the last call with clean false </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The number of areas. 0 means all of globalBounds (all of cleanBounds if clean is true) </dd></dl>
+
+<p>Reimplemented in <a class="el" href="classcraft_1_1_shape.html#a918f3e9da5e797a7748ef1c61157c720">craft::Shape</a>.</p>
+
+</div>
+</div>
 <a id="a9e5fe2b5967c8cf8bc40c3217e76cfb3" name="a9e5fe2b5967c8cf8bc40c3217e76cfb3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9e5fe2b5967c8cf8bc40c3217e76cfb3">&#9670;&#160;</a></span>firstChild()</h2>
 
@@ -1277,6 +1327,8 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
   </dd>
 </dl>
 
+<p>Reimplemented in <a class="el" href="classcraft_1_1_shape.html#ac8d541bc234b176c3bcd7029cdd1ceda">craft::Shape</a>.</p>
+
 </div>
 </div>
 <a id="a0c44a7516288a2b9da4caf2f80f47add" name="a0c44a7516288a2b9da4caf2f80f47add"></a>
@@ -1576,7 +1628,7 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
 <p>Reset back to default settings</p>
 <p>Reset the object back to default settings </p>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#a5ffd423e02e139f9eecf0c28a935eafe">craft::Box</a>, <a class="el" href="classcraft_1_1_layered_sprite.html#aff380794ab333977301dcb8404c896d7">craft::LayeredSprite</a>, <a class="el" href="classcraft_1_1_menu.html#a002c2eb200caf6899a5e136142b577d3">craft::Menu</a>, <a class="el" href="classcraft_1_1_shape.html#a1d9ddb295e8205f976fc8e9e11fdcfce">craft::Shape</a>, <a class="el" href="classcraft_1_1_sprite.html#a00d3efe324bab0f954ff03a549f495dd">craft::Sprite</a>, <a class="el" href="classcraft_1_1_tile_map_layer.html#a64cdd8e68a119782c396956aefd27051">craft::TileMapLayer</a>, <a class="el" href="classcraft_1_1_widget.html#a966680b609c6853dd591dddc1681139f">craft::Widget</a>, and <a class="el" href="classcraft_1_1_window.html#aee5ec644fc24afd8861be4d31527dd59">craft::Window</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_box.html#a5ffd423e02e139f9eecf0c28a935eafe">craft::Box</a>, <a class="el" href="classcraft_1_1_layered_sprite.html#aff380794ab333977301dcb8404c896d7">craft::LayeredSprite</a>, <a class="el" href="classcraft_1_1_menu.html#a002c2eb200caf6899a5e136142b577d3">craft::Menu</a>, <a class="el" href="classcraft_1_1_sprite.html#a00d3efe324bab0f954ff03a549f495dd">craft::Sprite</a>, <a class="el" href="classcraft_1_1_tile_map_layer.html#a64cdd8e68a119782c396956aefd27051">craft::TileMapLayer</a>, <a class="el" href="classcraft_1_1_widget.html#a966680b609c6853dd591dddc1681139f">craft::Widget</a>, and <a class="el" href="classcraft_1_1_window.html#aee5ec644fc24afd8861be4d31527dd59">craft::Window</a>.</p>
 
 </div>
 </div>
@@ -1826,7 +1878,7 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_shape.html#a3b7f8f589ba5bd6ac9da93939da35655">craft::Shape</a>, and <a class="el" href="classcraft_1_1_text.html#a168cb86e6ad82aeaa9cf2f3dac4e4ccc">craft::Text</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_shape.html#a702768a2947f2edc1730ea41d167a584">craft::Shape</a>, and <a class="el" href="classcraft_1_1_text.html#a168cb86e6ad82aeaa9cf2f3dac4e4ccc">craft::Text</a>.</p>
 
 </div>
 </div>

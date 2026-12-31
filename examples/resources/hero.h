@@ -188,7 +188,7 @@ static const int8_t hero_names[] = {
 };
 
 static const craft::LayeredSpriteData hero = {
-	.paletteCount = 13,
+	.paletteCount = 12, // Number of palette entries minus 1
 	.paletteData = hero_palette,
 	.partCount = 6,
 	.partData = hero_parts,

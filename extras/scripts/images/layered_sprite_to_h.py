@@ -52,14 +52,17 @@ from PIL import Image
 # the first is at the bottom. A frame has "layers" or the name of a "pose", and
 # optionally "offset": [x, y], which moves all its layers, and "flipX": true,
 # which mirrors the whole frame inside the width of the sprite. "direction" is
-# "forward" (the default), "reverse" or "pingpong".
+# "forward" (the default), "reverse", "pingpong" (first frame to last frame and
+# back) or "pingpong-reverse" (last frame to first frame and back). "repeats" is
+# the number of passes through the frames in one direction, from 1 to 255, after
+# which the animation stops. 0 (the default) loops forever.
 #
 # The transparent border of each tile is not stored. Colors are stored in a
 # palette of at most 256 colors. A pixel with an alpha under 128 is transparent
 # and every other pixel is opaque, because LayeredSprite draws no partial alpha.
 
 FLIP_H = 1
-DIRECTIONS = {'forward': 'Forward', 'reverse': 'Reverse', 'pingpong': 'PingPong'}
+DIRECTIONS = {'forward': 'Forward', 'reverse': 'Reverse', 'pingpong': 'PingPong', 'pingpong-reverse': 'PingPongReverse'}
 
 
 def fail(message):
@@ -131,7 +134,10 @@ def convert(d, folder):
 	for anim_name, anim in d['animations'].items():
 		direction = anim.get('direction', 'forward')
 		if direction not in DIRECTIONS:
-			fail('Animation "%s": "direction" must be forward, reverse or pingpong' % anim_name)
+			fail('Animation "%s": "direction" must be forward, reverse, pingpong or pingpong-reverse' % anim_name)
+		repeats = int(anim.get('repeats', 0))
+		if not 0 <= repeats <= 255:
+			fail('Animation "%s": "repeats" must be from 0 to 255' % anim_name)
 		frames = []
 		for number, frame in enumerate(anim['frames']):
 			where = 'Animation "%s", frame %d' % (anim_name, number + 1)
@@ -150,7 +156,7 @@ def convert(d, folder):
 			frames.append((float(frame.get('duration', 0.1)), layers))
 		if not 1 <= len(frames) <= 255:
 			fail('Animation "%s" needs 1 to 255 frames' % anim_name)
-		anims.append((anim_name, DIRECTIONS[direction], int(anim.get('repeats', 0)), frames))
+		anims.append((anim_name, DIRECTIONS[direction], repeats, frames))
 	if not 1 <= len(anims) <= 255:
 		fail('The sprite needs 1 to 255 animations')
 
@@ -210,7 +216,8 @@ def convert(d, folder):
 	out += '};\n\n'
 
 	out += 'static const craft::LayeredSpriteData %s = {\n' % name
-	out += '\t.paletteCount = %d,\n' % len(palette)
+	# The count is stored minus 1, so that 256 entries fit in 8 bits
+	out += '\t.paletteCount = %d, // Number of palette entries minus 1\n' % (len(palette) - 1)
 	out += '\t.paletteData = %s_palette,\n' % name
 	out += '\t.partCount = %d,\n' % len(part_list)
 	out += '\t.partData = %s_parts,\n' % name

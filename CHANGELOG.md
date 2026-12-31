@@ -48,6 +48,18 @@
   - `World` no longer redraws its whole view when characters pass each other or when a character is added or removed. `World` and `TileMapLayer` redraw only the area of a placement that is added or removed
   - Fixed: a child that was drawn outside the bounds of its parent was not erased when it was removed
   - Fixed: an object without a width or height was given an area of 2 x 2 pixels
+- Added the repeats of an animation to `LayeredSprite` (issue #79). An animation plays the number of passes in `SpriteAnim::repeats` (0 = forever), and then stays on its last frame. Before, every animation looped forever
+  - `isFinished()` is true when the last frame has been shown for its full duration, until `animation()` or `seek()` is called. `resume()` does not play a finished animation again
+  - `repeats(count)` replaces the number in the data until the next call of `animation()`
+  - Added `AnimationDirection::PingPongReverse` (last frame to first frame and back). `layered-sprite.lua` exported it with a name that did not exist. `layered_sprite_to_h.py` accepts it as `pingpong-reverse`
+  - Changed: `animation()` starts the new animation at the start of its first frame and redraws the sprite. Before, it kept the time that the old frame had been shown, and a sketch had to call `dirty()`
+  - Fixed: `advance` and `seek` calculated the time that is left after a frame wrongly, so a time longer than one frame ended on the wrong frame
+  - Fixed: crash in `advance` and `seek` when the sprite has no active animation, and wrong frames in an animation of more than 127 frames
+  - Fixed: `animation(name)` and `animationIndex(name)` also accepted a name that only starts with the name of an animation ("Standing" gave "Stand")
+  - Fixed: `layered-sprite.lua` failed on a drawing without tags
+  - `layered-sprite.lua` writes at most 255 repeats and prints a warning for a higher number, and `layered_sprite_to_h.py` gives an error
+  - `examples/011-layered-sprite` plays the three animations of the ninja in turn, and also runs on a Teensy
+- Changed: `LayeredSpriteData::paletteCount` is the number of palette entries minus 1, as in a `Pixmap`. A palette of 256 colors did not fit in its 8 bits, and the exported header did not compile. `layered-sprite.lua` and `layered_sprite_to_h.py` write the new value. In a header that was exported before, subtract 1 from `.paletteCount` or export it again: the compiler does not report the old value. The SDK does not read this field yet, so a sprite with the old value is drawn correctly
 - Changed: `LayeredSprite::position(dt, advance)` is now two methods, `seek(time)` (from the start of the animation) and `advance(dt)` (from the current frame). The old name hid `DisplayObject::position(x, y)`, so `sprite->position(x, y)` set the time of the animation instead of the place of the sprite
 - Changed: `PlySprite` is now `LayeredSprite`, and the names of its data lost "Ply": `LayeredSpriteData` (was `PlySpriteData`), `SpriteAnim`, `SpriteFrame`, `SpriteLayer` and `SpritePart`. The Aseprite script is now `layered-sprite.lua` and the example is `examples/011-layered-sprite`. A header that the old script exported must be exported again, or the names in it changed by hand
 - `pixmap_to_h.py` can write a pixmap with a palette (`i-auto` in the name of the image), reads images that have a palette or a transparent color, and can convert one image named on the command line

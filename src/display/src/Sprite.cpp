@@ -118,6 +118,9 @@ namespace craft {
         _framePos = 0;
         _frameIndex = 0;
         _animForward = true;
+        _repeats = 0;
+        _passes = 0;
+        _finished = false;
     }
 
     void LayeredSprite::set(const LayeredSpriteData* data, uint8_t animation, bool start) {
@@ -133,23 +136,10 @@ namespace craft {
     }
 
     void LayeredSprite::animation(int index) {
-        if (index < 0 || index >= _data->animCount) {
-            _anim = nullptr;
-            _frame = nullptr;
-            _frameIndex = 0;
-            _animForward = true;
-            return;
-        }
-        _anim = &_data->animData[index];
-        if (_anim->direction == AnimationDirection::Reverse) {
-            _frameIndex = _anim->frameCount - 1;
-            _animForward = false;
-        }
-        else {
-            _frameIndex = 0;
-            _animForward = true;
-        }
-        _frame = &_anim->frameData[_frameIndex];
+        if (!_data || index < 0 || index >= _data->animCount) _anim = nullptr;
+        else _anim = &_data->animData[index];
+        _repeats = _anim ? _anim->repeats : 0;
+        _rewind();
     }
 
     int LayeredSprite::animation(const char* name) {
@@ -158,70 +148,70 @@ namespace craft {
         return index;
     }
 
-    void LayeredSprite::seek(float_t time) {
-        // Go to the first frame of the animation, which is the last frame of the
-        // data if the animation plays in reverse
-        int8_t newIndex;
+    void LayeredSprite::_rewind() {
+        const SpriteFrame* frame = _frame;
+        _frame = nullptr;
+        _frameIndex = 0;
         _framePos = 0;
-        if (_anim->direction == AnimationDirection::Reverse) {
-            newIndex = _anim->frameCount - 1;
-            _animForward = false;
-        }
-        else {
-            newIndex = 0;
-            _animForward = true;
-        }
-        if (newIndex != _frameIndex) {
-            _frameIndex = newIndex;
+        _animForward = true;
+        _passes = 0;
+        _finished = false;
+        if (_anim && _anim->frameCount > 0) {
+            if (_anim->direction == AnimationDirection::Reverse || _anim->direction == AnimationDirection::PingPongReverse) {
+                _frameIndex = _anim->frameCount - 1;
+                _animForward = false;
+            }
             _frame = &_anim->frameData[_frameIndex];
-            dirty();
         }
+        if (_frame != frame) dirty();
+    }
+
+    void LayeredSprite::seek(float_t time) {
+        _rewind();
         advance(time);
     }
 
-    void LayeredSprite::advance(float_t pos) {
-        int8_t newIndex = _frameIndex;
-        float_t r;
-        while (pos > 0) {
-            r = (_frame->duration - _framePos) - pos;
-            if (r < 0) {
-                if (_animForward) {
-                    newIndex++;
-                    if (newIndex >= _anim->frameCount) {
-                        if (_anim->direction == AnimationDirection::PingPong) {
-                            newIndex = _anim->frameCount - 2;
-                            if (newIndex < 0) newIndex = 0;
-                            _animForward = false;
-                        }
-                        else {
-                            newIndex = 0;
-                        }
-                    }
+    void LayeredSprite::advance(float_t dt) {
+        if (!_frame || _finished) return;
+        int16_t count = _anim->frameCount;
+        int16_t index = _frameIndex;
+        // The number of frames without a duration that were passed one after the other
+        int16_t skipped = 0;
+        while (dt > 0) {
+            float_t left = _anim->frameData[index].duration - _framePos;
+            if (dt < left) {
+                _framePos += dt;
+                break;
+            }
+            // The frame has been shown for its full duration
+            if (left > 0) {
+                dt -= left;
+                skipped = 0;
+            }
+            // If no frame has a duration, a looping animation never uses up the time
+            else if (_repeats == 0 && ++skipped > count * 2) break;
+
+            int16_t next = index + (_animForward ? 1 : -1);
+            if (next < 0 || next >= count) {
+                // The end of a pass
+                if (_repeats > 0 && ++_passes >= _repeats) {
+                    _finished = true;
+                    break;
+                }
+                if (_anim->direction == AnimationDirection::PingPong || _anim->direction == AnimationDirection::PingPongReverse) {
+                    // Turn around. The frame at the turn is shown once
+                    _animForward = !_animForward;
+                    next = count > 1 ? index + (_animForward ? 1 : -1) : index;
                 }
                 else {
-                    newIndex--;
-                    if (newIndex < 0) {
-                        if (_anim->direction == AnimationDirection::PingPong) {
-                            newIndex = 1;
-                            if (_anim->frameCount < 2) newIndex = 0;
-                            _animForward = true;
-                        }
-                        else {
-                            newIndex = _anim->frameCount - 1;
-                        }
-                    }
+                    next = _animForward ? 0 : count - 1;
                 }
-                _frame = &_anim->frameData[newIndex];
-                _framePos = 0;
-                pos += r;
             }
-            else {
-                _framePos += pos;
-                pos = -1.0f;
-            }
+            index = next;
+            _framePos = 0;
         }
-        if (newIndex != _frameIndex) {
-            _frameIndex = newIndex;
+        if (index != _frameIndex) {
+            _frameIndex = index;
             _frame = &_anim->frameData[_frameIndex];
             dirty();
         }
@@ -235,6 +225,18 @@ namespace craft {
         _playing = true;
     }
 
+    uint8_t LayeredSprite::repeats() {
+        return _repeats;
+    }
+
+    void LayeredSprite::repeats(uint8_t count) {
+        _repeats = count;
+    }
+
+    bool LayeredSprite::isFinished() {
+        return _finished;
+    }
+
     void LayeredSprite::update(float_t dt, boolean isRenderUpdate) {
         // Update self
         if (isRenderUpdate) {
@@ -246,20 +248,14 @@ namespace craft {
     }
 
     int LayeredSprite::animationIndex(const char* name) {
-        int offset = 0;
-        int len = 0;
-        bool matched = true;
+        if (!_data) return -1;
+        // Each name is stored as one byte with the length, then the characters
+        const char* stored = (const char*)_data->animNames;
         for (int a = 0; a < _data->animCount; a++) {
-            matched = true;
-            len = _data->animNames[offset];
-            for (int c = 0; c < len; c++) {
-                if ((name[c] == '\0') || (_data->animNames[offset + 1 + c] != name[c])) {
-                    offset += (len + 1);
-                    matched = false;
-                    break;
-                }
-            }
-            if (matched) return a;
+            uint8_t len = *stored++;
+            // The name must also end where the stored name ends
+            if (strncmp(name, stored, len) == 0 && name[len] == '\0') return a;
+            stored += len;
         }
         return -1;
     }

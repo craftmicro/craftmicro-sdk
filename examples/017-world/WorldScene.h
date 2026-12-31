@@ -136,6 +136,5 @@ private:
         if (animation == _animation) return;
         _animation = animation;
         hero->animation(animation);
-        hero->dirty();
     }
 };

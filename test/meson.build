@@ -29,6 +29,7 @@ test_files = [
     './data/Pixmap.cpp',
     './display/TileMapLayer.cpp',
     './display/Dirty.cpp',
+    './display/LayeredSprite.cpp',
     './core/Messenger.cpp',
     './core/Tween.cpp',
     './display/World.cpp',
