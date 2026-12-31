@@ -57,10 +57,11 @@ namespace {
         std::vector<uint16_t> previousCopy;
         const uint16_t* previous = nullptr;
         bool previousUnchanged = true;
-        BlockDisplay(int w, int h, bool twoBuffers, bool swap) {
+        BlockDisplay(int w, int h, bool twoBuffers, bool swap, int scale = 1) {
             pixelFormat = PixelFormat::RGB565;
             width = w;
             height = h;
+            pixelScale = scale;
             bufferPixels = w * 2;
             doubleBuffer = twoBuffers;
             swapBytes = swap;
@@ -127,6 +128,59 @@ TEST_CASE("RGB565 pixels with the high byte first") {
     REQUIRE(display.all[16] == 0xE007);
     REQUIRE(display.all[32] == 0x1F00);
     REQUIRE(display.all[48] == 0xE0FF);
+}
+
+namespace {
+    // An RGB565 display with a framebuffer
+    class Framebuffer565Display : public Display {
+    public:
+        std::vector<uint16_t> pixels;
+        Framebuffer565Display(int w, int h, int scale, bool swap) {
+            pixelFormat = PixelFormat::RGB565;
+            width = w;
+            height = h;
+            pixelScale = scale;
+            swapBytes = swap;
+            pixels.resize(w * h);
+            framebuffer = pixels.data();
+        }
+    };
+}
+
+TEST_CASE("RGB565 display with a pixel scale") {
+    // A stage of 5 x 2 pixels (an odd width, so the last pixel of a line is
+    // converted alone) with a different color in every pixel
+    const int W = 5, H = 2;
+    for (int scale : { 2, 3, 4, 5 }) {
+        for (bool swap : { false, true }) {
+            for (bool useFramebuffer : { false, true }) {
+                CAPTURE(scale, swap, useFramebuffer);
+                BlockDisplay blocks(W * scale, H * scale, false, swap, scale);
+                Framebuffer565Display framed(W * scale, H * scale, scale, swap);
+                Display* display = useFramebuffer ? (Display*)&framed : (Display*)&blocks;
+                App app(display);
+                color888 colors[W * H];
+                for (int i = 0; i < W * H; i++) {
+                    colors[i] = 0x123457u * (i + 3) & 0xffffff;
+                    Box* box = Box::Create(i % W, i / W, 1, 1);
+                    box->color = colors[i];
+                    app.stage->addChild(box);
+                }
+                app.update();
+                const std::vector<uint16_t>& pixels = useFramebuffer ? framed.pixels : blocks.all;
+                REQUIRE((int)pixels.size() == W * scale * H * scale);
+                bool same = true;
+                for (int y = 0; y < H * scale; y++) {
+                    for (int x = 0; x < W * scale; x++) {
+                        color8888 c = 0xff000000 | colors[(y / scale) * W + (x / scale)];
+                        uint16_t expected = swap ? to565Swapped(c) : to565(c);
+                        same = same && (pixels[y * W * scale + x] == expected);
+                    }
+                }
+                REQUIRE(same);
+            }
+        }
+    }
 }
 
 TEST_CASE("App without a display") {

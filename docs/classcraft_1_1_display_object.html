@@ -87,7 +87,7 @@ Inheritance diagram for craft::DisplayObject:</div>
 <area href="classcraft_1_1_box.html" title="A display object that draws a rectangle filled with a color or a gradient." alt="craft::Box" shape="rect" coords="201,112,325,136"/>
 <area href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,..." alt="craft::LayeredSprite" shape="rect" coords="201,168,325,192"/>
 <area href="classcraft_1_1_shape.html" title="A display object that draws a vector drawing (a ShapeData)." alt="craft::Shape" shape="rect" coords="201,224,325,248"/>
-<area href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap. The tile can be flipped and rotated with transform,..." alt="craft::Sprite" shape="rect" coords="201,280,325,304"/>
+<area href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap." alt="craft::Sprite" shape="rect" coords="201,280,325,304"/>
 <area href="classcraft_1_1_stage.html" title="The root display object. It holds the tree of display objects and renders the changed areas to the di..." alt="craft::Stage" shape="rect" coords="201,336,325,360"/>
 <area href="classcraft_1_1_text.html" title="A display object that draws a text string with a packed BDF font. The text area has a width and a hei..." alt="craft::Text" shape="rect" coords="201,392,325,416"/>
 <area href="classcraft_1_1_tile_map_layer.html" title="A display object that draws one layer of a TileMap (a tiled level)." alt="craft::TileMapLayer" shape="rect" coords="201,448,325,472"/>
@@ -167,8 +167,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a1e9e3e460f397ebfe5502513cc57dd4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adjust the rotation by a value in degrees.  <br /></td></tr>
 <tr class="memitem:a1239efed649eeba288213e5e5019aa50" id="r_a1239efed649eeba288213e5e5019aa50"><td class="memItemLeft">virtual <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1239efed649eeba288213e5e5019aa50">rotation</a> ()</td></tr>
 <tr class="memitem:a27768ecc7c72f33d525f9669b68de30c" id="r_a27768ecc7c72f33d525f9669b68de30c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a27768ecc7c72f33d525f9669b68de30c">update</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> dt, boolean isRenderUpdate=false)</td></tr>
-<tr class="memitem:ae9795a67762a66fcb81b2a1a26c476cc" id="r_ae9795a67762a66fcb81b2a1a26c476cc"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ae9795a67762a66fcb81b2a1a26c476cc">transform</a> (<a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *t)</td></tr>
-<tr class="memdesc:ae9795a67762a66fcb81b2a1a26c476cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the global transform of the display object.  <br /></td></tr>
+<tr class="memitem:adcbbfe6b3d9b794c03adc037c117ba52" id="r_adcbbfe6b3d9b794c03adc037c117ba52"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adcbbfe6b3d9b794c03adc037c117ba52">transform</a> (<a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *parent)</td></tr>
+<tr class="memdesc:adcbbfe6b3d9b794c03adc037c117ba52"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the global matrix and the global bounds of the display object.  <br /></td></tr>
+<tr class="memitem:a2751483e9c6eb3647e76ad17769c99dc" id="r_a2751483e9c6eb3647e76ad17769c99dc"><td class="memItemLeft">const <a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a2751483e9c6eb3647e76ad17769c99dc">transform</a> ()</td></tr>
+<tr class="memdesc:a2751483e9c6eb3647e76ad17769c99dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global matrix of the display object.  <br /></td></tr>
 <tr class="memitem:a4649624a96ec65f2bf6997ac5ffe03e3" id="r_a4649624a96ec65f2bf6997ac5ffe03e3"><td class="memItemLeft">virtual uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a4649624a96ec65f2bf6997ac5ffe03e3">drawnAreas</a> (<a class="el" href="classcraft_1_1_clip_rect.html">ClipRect</a> *areas, uint8_t capacity, bool clean)</td></tr>
 <tr class="memdesc:a4649624a96ec65f2bf6997ac5ffe03e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The areas of the stage that hold every pixel that the object draws.  <br /></td></tr>
 <tr class="memitem:ab7a45203bc24068c892ac1460bb7ae16" id="r_ab7a45203bc24068c892ac1460bb7ae16"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab7a45203bc24068c892ac1460bb7ae16">globalToLocalX</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> x)</td></tr>
@@ -243,6 +245,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a70e9c0be696454bb5e085526c976f6ac" id="r_a70e9c0be696454bb5e085526c976f6ac"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a70e9c0be696454bb5e085526c976f6ac">_link</a> (<a class="el" href="#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child, <a class="el" href="#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *sibling)</td></tr>
 <tr class="memitem:ac63c2a274799b546bd4e72f0abf1ceba" id="r_ac63c2a274799b546bd4e72f0abf1ceba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac63c2a274799b546bd4e72f0abf1ceba">_unlink</a> (<a class="el" href="#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child)</td></tr>
 <tr class="memitem:a00476ca92f1d3bcbf745fb86668cbda2" id="r_a00476ca92f1d3bcbf745fb86668cbda2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a00476ca92f1d3bcbf745fb86668cbda2">_removeAllChildren</a> (bool free, bool redraw)</td></tr>
+<tr class="memitem:a6305bf7443c5e12a324ae226070af2f0" id="r_a6305bf7443c5e12a324ae226070af2f0"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a6305bf7443c5e12a324ae226070af2f0">_transformed</a> ()</td></tr>
+<tr class="memdesc:a6305bf7443c5e12a324ae226070af2f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by <a class="el" href="#a2751483e9c6eb3647e76ad17769c99dc" title="The global matrix of the display object.">transform()</a> after it has calculated the global matrix (_transform).  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -265,7 +269,7 @@ Protected Attributes</h2></td></tr>
 <tr class="memdesc:ab8667c4b5dbe5c84d894d8213e0f07ef"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classcraft_1_1_rect.html" title="A rectangle with floating point coordinates.">Rect</a> describing the bounds in local space.  <br /></td></tr>
 <tr class="memitem:ab924b34462b450accf83d535a2419fcd" id="r_ab924b34462b450accf83d535a2419fcd"><td class="memItemLeft"><a id="ab924b34462b450accf83d535a2419fcd" name="ab924b34462b450accf83d535a2419fcd"></a>
 <a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *&#160;</td><td class="memItemRight"><b>_transform</b></td></tr>
-<tr class="memdesc:ab924b34462b450accf83d535a2419fcd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global transform Calculated during each render cycle. <br /></td></tr>
+<tr class="memdesc:ab924b34462b450accf83d535a2419fcd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global matrix Calculated by <a class="el" href="#a2751483e9c6eb3647e76ad17769c99dc" title="The global matrix of the display object.">transform()</a> before each render. <br /></td></tr>
 <tr class="memitem:a835e76ff00d189a43b429e4646d60bd0" id="r_a835e76ff00d189a43b429e4646d60bd0"><td class="memItemLeft"><a class="el" href="#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a835e76ff00d189a43b429e4646d60bd0">_parent</a> = 0</td></tr>
 <tr class="memitem:a29c2d8db77ee9b50fd05c18233d9a859" id="r_a29c2d8db77ee9b50fd05c18233d9a859"><td class="memItemLeft"><a class="el" href="#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a29c2d8db77ee9b50fd05c18233d9a859">_children</a> = 0</td></tr>
 <tr class="memitem:a639c86742a09abf2447edc875e0e9d36" id="r_a639c86742a09abf2447edc875e0e9d36"><td class="memItemLeft"><a class="el" href="#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a639c86742a09abf2447edc875e0e9d36">_childrenTop</a> = 0</td></tr>
@@ -574,6 +578,36 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Set the object to be redrawn completely, whether it is visible or not </p>
+
+</div>
+</div>
+<a id="a6305bf7443c5e12a324ae226070af2f0" name="a6305bf7443c5e12a324ae226070af2f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6305bf7443c5e12a324ae226070af2f0">&#9670;&#160;</a></span>_transformed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::DisplayObject::_transformed </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Called by <a class="el" href="#a2751483e9c6eb3647e76ad17769c99dc" title="The global matrix of the display object.">transform()</a> after it has calculated the global matrix (_transform). </p>
+<p>Sets globalBounds. The default sets it to the local bounds transformed by the global matrix. Override this to draw by the matrix, to set other bounds, or to change the matrix that the children are placed by. </p>
+
+<p>Reimplemented in <a class="el" href="classcraft_1_1_layered_sprite.html#a5659e732e0884920a05c8903e59c3ebd">craft::LayeredSprite</a>, <a class="el" href="classcraft_1_1_shape.html#aa7b3e331a456fe7a1f431cdfd99d90fd">craft::Shape</a>, <a class="el" href="classcraft_1_1_sprite.html#a1c578b61ac1be69fe0f565dab6b528b4">craft::Sprite</a>, and <a class="el" href="classcraft_1_1_text.html#ac031b73c35da4e41ef3704a043ede951">craft::Text</a>.</p>
 
 </div>
 </div>
@@ -1327,7 +1361,7 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classcraft_1_1_shape.html#ac8d541bc234b176c3bcd7029cdd1ceda">craft::Shape</a>.</p>
+<p>Reimplemented in <a class="el" href="classcraft_1_1_layered_sprite.html#aba14e07caaaacdc3d51fd6b92a465e24">craft::LayeredSprite</a>, and <a class="el" href="classcraft_1_1_shape.html#ac8d541bc234b176c3bcd7029cdd1ceda">craft::Shape</a>.</p>
 
 </div>
 </div>
@@ -1354,6 +1388,8 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
 </table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> The origin x coordinate </dd></dl>
+
+<p>Reimplemented in <a class="el" href="classcraft_1_1_layered_sprite.html#a0c44a7516288a2b9da4caf2f80f47add">craft::LayeredSprite</a>.</p>
 
 </div>
 </div>
@@ -1388,6 +1424,8 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
   </dd>
 </dl>
 
+<p>Reimplemented in <a class="el" href="classcraft_1_1_layered_sprite.html#a561ddf385cac74900f0a215d23b34cdd">craft::LayeredSprite</a>.</p>
+
 </div>
 </div>
 <a id="a9b59b8dddea00ba23e97106615260e7b" name="a9b59b8dddea00ba23e97106615260e7b"></a>
@@ -1413,6 +1451,8 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
 </table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> The origin y coordinate </dd></dl>
+
+<p>Reimplemented in <a class="el" href="classcraft_1_1_layered_sprite.html#a9b59b8dddea00ba23e97106615260e7b">craft::LayeredSprite</a>.</p>
 
 </div>
 </div>
@@ -1446,6 +1486,8 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
   </table>
   </dd>
 </dl>
+
+<p>Reimplemented in <a class="el" href="classcraft_1_1_layered_sprite.html#af119bf4c8065900bd9166f2eaafa3d76">craft::LayeredSprite</a>.</p>
 
 </div>
 </div>
@@ -1847,38 +1889,50 @@ class&#160;</td><td class="memItemRight"><b>Stage</b></td></tr>
 
 </div>
 </div>
-<a id="ae9795a67762a66fcb81b2a1a26c476cc" name="ae9795a67762a66fcb81b2a1a26c476cc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae9795a67762a66fcb81b2a1a26c476cc">&#9670;&#160;</a></span>transform()</h2>
+<a id="a2751483e9c6eb3647e76ad17769c99dc" name="a2751483e9c6eb3647e76ad17769c99dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2751483e9c6eb3647e76ad17769c99dc">&#9670;&#160;</a></span>transform() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classcraft_1_1_matrix.html">Matrix</a> * craft::DisplayObject::transform </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The global matrix of the display object. </p>
+<p>It converts a position in the object, from the position of the object (the coordinates in which its children are placed), to a position on the stage. The stage calculates it before each render, so a change of a position, rotation or scale (of this object or a parent) shows in it after the next render.</p>
+<dl class="section return"><dt>Returns</dt><dd>The matrix. It cannot be changed: set the position, rotation and scale </dd></dl>
+
+</div>
+</div>
+<a id="adcbbfe6b3d9b794c03adc037c117ba52" name="adcbbfe6b3d9b794c03adc037c117ba52"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adcbbfe6b3d9b794c03adc037c117ba52">&#9670;&#160;</a></span>transform() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
       <table class="memname">
         <tr>
           <td class="memname">void craft::DisplayObject::transform </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *</td>          <td class="paramname"><span class="paramname"><em>t</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *</td>          <td class="paramname"><span class="paramname"><em>parent</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
-<p>Set the global transform of the display object. </p>
+<p>Calculate the global matrix and the global bounds of the display object. </p>
+<p>The stage calls this for every object before it renders. The global matrix is the matrix of the parent with the position, rotation and scale of this object applied. A class that draws by the matrix, or whose global bounds are not the transformed local bounds, overrides <a class="el" href="#a6305bf7443c5e12a324ae226070af2f0" title="Called by transform() after it has calculated the global matrix (_transform).">_transformed()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">t</td><td>The parent transformation matrix </td></tr>
+    <tr><td class="paramname">parent</td><td>The global matrix of the parent </td></tr>
   </table>
   </dd>
 </dl>
-
-<p>Reimplemented in <a class="el" href="classcraft_1_1_shape.html#a702768a2947f2edc1730ea41d167a584">craft::Shape</a>, and <a class="el" href="classcraft_1_1_text.html#a168cb86e6ad82aeaa9cf2f3dac4e4ccc">craft::Text</a>.</p>
 
 </div>
 </div>

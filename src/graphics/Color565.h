@@ -266,6 +266,32 @@ namespace craft {
     void convertSpan565Swapped(uint16_t* dst, const color8888* src, int32_t count);
 
     /**
+     * @brief Convert a run of 32-bit ARGB pixels to RGB565 and store each one several times
+     *
+     * For a display that draws every pixel as a square of several display pixels.
+     * Gives the values of to565. The scales 2, 3 and 4 have a loop of their own
+     * each and take less than half the time of a larger scale for each pixel
+     * stored (MEASUREMENTS.md, "Conversion to RGB565 for a scaled display").
+     * @param	dst			The RGB565 pixels to write (count x scale)
+     * @param	src			The ARGB 32-bit pixels. The alpha is not used
+     * @param	count		The number of pixels to read
+     * @param	scale		The number of times each pixel is stored, 1 or more
+     **/
+    void convertSpan565Scaled(color565* dst, const color8888* src, int32_t count, int32_t scale);
+
+    /**
+     * @brief Convert a run of 32-bit ARGB pixels to RGB565 with the two bytes exchanged
+     * and store each one several times
+     *
+     * As convertSpan565Scaled, with the values of to565Swapped.
+     * @param	dst			The pixels to write (count x scale), each with red in the low byte
+     * @param	src			The ARGB 32-bit pixels. The alpha is not used
+     * @param	count		The number of pixels to read
+     * @param	scale		The number of times each pixel is stored, 1 or more
+     **/
+    void convertSpan565SwappedScaled(uint16_t* dst, const color8888* src, int32_t count, int32_t scale);
+
+    /**
      * Convert 32-bit ARGB to 16-bit RGB565 format and 8-bit alpha
      * @param	c			The ARGB 32-bit colour
      * @param	alpha 		(out) The 8-bit alpha (0-255)

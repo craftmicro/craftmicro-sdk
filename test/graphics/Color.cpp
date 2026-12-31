@@ -211,3 +211,46 @@ TEST_CASE("A run of 32-bit ARGB to RGB565 gives the values of to565 and to565Swa
         CHECK(untouched);
     }
 }
+
+TEST_CASE("A run of 32-bit ARGB to RGB565 for a scaled display stores each pixel scale times") {
+    // Every scale from 1 to 6 (2, 3 and 4 have code of their own) and every count
+    // from 0 to 9: each pixel has the value of to565 or to565Swapped, scale times,
+    // and nothing else is written
+    const int MAX = 9 * 6;
+    for (int scale = 1; scale <= 6; scale++) {
+        for (int count = 0; count <= 9; count++) {
+            CAPTURE(scale, count);
+            color8888 in[9];
+            for (int i = 0; i < 9; i++) in[i] = 0xff000000 | (0x123457u * (i + 3));
+            uint16_t outPlain[MAX + 2], outSwapped[MAX + 2];
+            for (int i = 0; i < MAX + 2; i++) outPlain[i] = outSwapped[i] = 0xaaaa;
+            convertSpan565Scaled(outPlain + 1, in, count, scale);
+            convertSpan565SwappedScaled(outSwapped + 1, in, count, scale);
+            bool same = true;
+            for (int i = 0; i < count * scale; i++) {
+                same = same && (outPlain[i + 1] == to565(in[i / scale])) && (outSwapped[i + 1] == to565Swapped(in[i / scale]));
+            }
+            CHECK(same);
+            bool untouched = (outPlain[0] == 0xaaaa) && (outSwapped[0] == 0xaaaa);
+            for (int i = count * scale + 1; i < MAX + 2; i++) untouched = untouched && (outPlain[i] == 0xaaaa) && (outSwapped[i] == 0xaaaa);
+            CHECK(untouched);
+        }
+    }
+
+    // Every color at scale 2 and 3, in runs of 4096 pixels
+    const int RUN = 4096;
+    std::vector<color8888> src(RUN);
+    std::vector<uint16_t> plain(RUN * 3), swapped(RUN * 3);
+    uint32_t wrong = 0;
+    for (uint32_t first = 0; first < 0x1000000; first += RUN) {
+        int scale = 2 + ((first / RUN) & 1);
+        for (int i = 0; i < RUN; i++) src[i] = (first + i) | 0xff000000;
+        convertSpan565Scaled(plain.data(), src.data(), RUN, scale);
+        convertSpan565SwappedScaled(swapped.data(), src.data(), RUN, scale);
+        for (int i = 0; i < RUN * scale; i++) {
+            if (plain[i] != to565(src[i / scale])) wrong++;
+            if (swapped[i] != to565Swapped(src[i / scale])) wrong++;
+        }
+    }
+    CHECK(wrong == 0);
+}

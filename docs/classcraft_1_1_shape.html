@@ -63,6 +63,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
+<a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="#pro-static-attribs">Static Protected Attributes</a> &#124;
 <a href="classcraft_1_1_shape-members.html">List of all members</a>  </div>
@@ -100,8 +101,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aeb786bcc3f4c06deb0b963f78cf40a4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">When the drawing is drawn with antialiasing.  <br /></td></tr>
 <tr class="memitem:ac8d541bc234b176c3bcd7029cdd1ceda" id="r_ac8d541bc234b176c3bcd7029cdd1ceda"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac8d541bc234b176c3bcd7029cdd1ceda">origin</a> (<a class="el" href="namespacecraft.html#a59bde65f663d4ba9cb0344782440f773">OriginType</a> position, bool roundToInt=false) override</td></tr>
 <tr class="memdesc:ac8d541bc234b176c3bcd7029cdd1ceda"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the point of the drawing that is placed at the position of the object.  <br /></td></tr>
-<tr class="memitem:a702768a2947f2edc1730ea41d167a584" id="r_a702768a2947f2edc1730ea41d167a584"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a702768a2947f2edc1730ea41d167a584">transform</a> (<a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *t) override</td></tr>
-<tr class="memdesc:a702768a2947f2edc1730ea41d167a584"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the global transform of the display object, and its bounds on the stage.  <br /></td></tr>
 <tr class="memitem:a918f3e9da5e797a7748ef1c61157c720" id="r_a918f3e9da5e797a7748ef1c61157c720"><td class="memItemLeft">uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a918f3e9da5e797a7748ef1c61157c720">drawnAreas</a> (<a class="el" href="classcraft_1_1_clip_rect.html">ClipRect</a> *areas, uint8_t capacity, bool clean) override</td></tr>
 <tr class="memdesc:a918f3e9da5e797a7748ef1c61157c720"><td class="mdescLeft">&#160;</td><td class="mdescRight">The areas of the stage that hold every pixel of the drawing.  <br /></td></tr>
 <tr class="memitem:afcf3adfd4c173ac316dfcbca44d7bb37" id="r_afcf3adfd4c173ac316dfcbca44d7bb37"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afcf3adfd4c173ac316dfcbca44d7bb37">beginLine</a> (int16_t ry) override</td></tr>
@@ -173,6 +172,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a1e9e3e460f397ebfe5502513cc57dd4b pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adjust the rotation by a value in degrees.  <br /></td></tr>
 <tr class="memitem:a1239efed649eeba288213e5e5019aa50 pub_methods_classcraft_1_1_display_object" id="r_a1239efed649eeba288213e5e5019aa50"><td class="memItemLeft">virtual <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a1239efed649eeba288213e5e5019aa50">rotation</a> ()</td></tr>
 <tr class="memitem:a27768ecc7c72f33d525f9669b68de30c pub_methods_classcraft_1_1_display_object" id="r_a27768ecc7c72f33d525f9669b68de30c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a27768ecc7c72f33d525f9669b68de30c">update</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> dt, boolean isRenderUpdate=false)</td></tr>
+<tr class="memitem:adcbbfe6b3d9b794c03adc037c117ba52 pub_methods_classcraft_1_1_display_object" id="r_adcbbfe6b3d9b794c03adc037c117ba52"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#adcbbfe6b3d9b794c03adc037c117ba52">transform</a> (<a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *parent)</td></tr>
+<tr class="memdesc:adcbbfe6b3d9b794c03adc037c117ba52 pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the global matrix and the global bounds of the display object.  <br /></td></tr>
+<tr class="memitem:a2751483e9c6eb3647e76ad17769c99dc pub_methods_classcraft_1_1_display_object" id="r_a2751483e9c6eb3647e76ad17769c99dc"><td class="memItemLeft">const <a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a2751483e9c6eb3647e76ad17769c99dc">transform</a> ()</td></tr>
+<tr class="memdesc:a2751483e9c6eb3647e76ad17769c99dc pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global matrix of the display object.  <br /></td></tr>
 <tr class="memitem:ab7a45203bc24068c892ac1460bb7ae16 pub_methods_classcraft_1_1_display_object" id="r_ab7a45203bc24068c892ac1460bb7ae16"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ab7a45203bc24068c892ac1460bb7ae16">globalToLocalX</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> x)</td></tr>
 <tr class="memdesc:ab7a45203bc24068c892ac1460bb7ae16 pub_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a global X coordinate to a local coord.  <br /></td></tr>
 <tr class="memitem:a9fb6dd3ccf5a8a553260964944b01009 pub_methods_classcraft_1_1_display_object" id="r_a9fb6dd3ccf5a8a553260964944b01009"><td class="memItemLeft"><a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a9fb6dd3ccf5a8a553260964944b01009">globalToLocalY</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> y)</td></tr>
@@ -218,6 +221,24 @@ Static Public Member Functions</h2></td></tr>
 <tr class="inherit_header pub_static_methods_classcraft_1_1_memory_pool"><td colspan="2">Static Public Member Functions inherited from <a class="el" href="classcraft_1_1_memory_pool.html">craft::MemoryPool&lt; Shape &gt;</a></td></tr>
 <tr class="memitem:aedd0fc162a5df00e31cc79b90fee65b2 pub_static_methods_classcraft_1_1_memory_pool" id="r_aedd0fc162a5df00e31cc79b90fee65b2"><td class="memItemLeft">static <a class="el" href="classcraft_1_1_shape.html">Shape</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_memory_pool.html#aedd0fc162a5df00e31cc79b90fee65b2">Create</a> ()</td></tr>
 <tr class="memitem:a4f9e29bebbef3adc234cb509a43997eb pub_static_methods_classcraft_1_1_memory_pool" id="r_a4f9e29bebbef3adc234cb509a43997eb"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_memory_pool.html#a4f9e29bebbef3adc234cb509a43997eb">Destroy</a> ()</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
+Protected Member Functions</h2></td></tr>
+<tr class="memitem:aa7b3e331a456fe7a1f431cdfd99d90fd" id="r_aa7b3e331a456fe7a1f431cdfd99d90fd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa7b3e331a456fe7a1f431cdfd99d90fd">_transformed</a> () override</td></tr>
+<tr class="memdesc:aa7b3e331a456fe7a1f431cdfd99d90fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Give the global matrix to the rasteriser and set the bounds on the stage to those of the drawing.  <br /></td></tr>
+<tr class="inherit_header pro_methods_classcraft_1_1_display_object"><td colspan="2">Protected Member Functions inherited from <a class="el" href="classcraft_1_1_display_object.html">craft::DisplayObject</a></td></tr>
+<tr class="memitem:ae67c6dec5f641051e84065f037e702ed pro_methods_classcraft_1_1_display_object" id="r_ae67c6dec5f641051e84065f037e702ed"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ae67c6dec5f641051e84065f037e702ed">_add</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *sibling)</td></tr>
+<tr class="memitem:a58573901cca94e41716f381d543b4f2f pro_methods_classcraft_1_1_display_object" id="r_a58573901cca94e41716f381d543b4f2f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a58573901cca94e41716f381d543b4f2f">_added</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child)</td></tr>
+<tr class="memdesc:a58573901cca94e41716f381d543b4f2f pro_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called whenever a child is added to this display object Override this to perform actions on display objects added using any of the 'add' methods.  <br /></td></tr>
+<tr class="memitem:a4b5b3e2e18a58a90861a5a7e910816b0 pro_methods_classcraft_1_1_display_object" id="r_a4b5b3e2e18a58a90861a5a7e910816b0"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a4b5b3e2e18a58a90861a5a7e910816b0">_removed</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child)</td></tr>
+<tr class="memdesc:a4b5b3e2e18a58a90861a5a7e910816b0 pro_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called whenever a child is removed from this display object Override this to perform actions on display objects removed using any of the 'remove' methods.  <br /></td></tr>
+<tr class="memitem:a0c72439d276e6a0eacec5ad001f075c9 pro_methods_classcraft_1_1_display_object" id="r_a0c72439d276e6a0eacec5ad001f075c9"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a0c72439d276e6a0eacec5ad001f075c9">_isPartlyDirty</a> ()</td></tr>
+<tr class="memitem:a93477b54f45a22d3ad8f757ba61198e5 pro_methods_classcraft_1_1_display_object" id="r_a93477b54f45a22d3ad8f757ba61198e5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a93477b54f45a22d3ad8f757ba61198e5">_setDirty</a> ()</td></tr>
+<tr class="memitem:aaab0c3e110df86cc30b0fc5a33702714 pro_methods_classcraft_1_1_display_object" id="r_aaab0c3e110df86cc30b0fc5a33702714"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#aaab0c3e110df86cc30b0fc5a33702714">_setClean</a> ()</td></tr>
+<tr class="memitem:a3a409d268a749f4b88b6511ccda181ba pro_methods_classcraft_1_1_display_object" id="r_a3a409d268a749f4b88b6511ccda181ba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a3a409d268a749f4b88b6511ccda181ba">_vacate</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *object)</td></tr>
+<tr class="memitem:a70e9c0be696454bb5e085526c976f6ac pro_methods_classcraft_1_1_display_object" id="r_a70e9c0be696454bb5e085526c976f6ac"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a70e9c0be696454bb5e085526c976f6ac">_link</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child, <a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *sibling)</td></tr>
+<tr class="memitem:ac63c2a274799b546bd4e72f0abf1ceba pro_methods_classcraft_1_1_display_object" id="r_ac63c2a274799b546bd4e72f0abf1ceba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ac63c2a274799b546bd4e72f0abf1ceba">_unlink</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child)</td></tr>
+<tr class="memitem:a00476ca92f1d3bcbf745fb86668cbda2 pro_methods_classcraft_1_1_display_object" id="r_a00476ca92f1d3bcbf745fb86668cbda2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a00476ca92f1d3bcbf745fb86668cbda2">_removeAllChildren</a> (bool free, bool redraw)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -286,7 +307,7 @@ int16_t&#160;</td><td class="memItemRight"><b>_bandRight</b> [<a class="el" href
 <tr class="memdesc:ab8667c4b5dbe5c84d894d8213e0f07ef pro_attribs_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classcraft_1_1_rect.html" title="A rectangle with floating point coordinates.">Rect</a> describing the bounds in local space.  <br /></td></tr>
 <tr class="memitem:ab924b34462b450accf83d535a2419fcd pro_attribs_classcraft_1_1_display_object" id="r_ab924b34462b450accf83d535a2419fcd"><td class="memItemLeft">
 <a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *&#160;</td><td class="memItemRight"><b>_transform</b></td></tr>
-<tr class="memdesc:ab924b34462b450accf83d535a2419fcd pro_attribs_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global transform Calculated during each render cycle. <br /></td></tr>
+<tr class="memdesc:ab924b34462b450accf83d535a2419fcd pro_attribs_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">The global matrix Calculated by <a class="el" href="classcraft_1_1_display_object.html#a2751483e9c6eb3647e76ad17769c99dc" title="The global matrix of the display object.">transform()</a> before each render. <br /></td></tr>
 <tr class="memitem:a835e76ff00d189a43b429e4646d60bd0 pro_attribs_classcraft_1_1_display_object" id="r_a835e76ff00d189a43b429e4646d60bd0"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a835e76ff00d189a43b429e4646d60bd0">_parent</a> = 0</td></tr>
 <tr class="memitem:a29c2d8db77ee9b50fd05c18233d9a859 pro_attribs_classcraft_1_1_display_object" id="r_a29c2d8db77ee9b50fd05c18233d9a859"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a29c2d8db77ee9b50fd05c18233d9a859">_children</a> = 0</td></tr>
 <tr class="memitem:a639c86742a09abf2447edc875e0e9d36 pro_attribs_classcraft_1_1_display_object" id="r_a639c86742a09abf2447edc875e0e9d36"><td class="memItemLeft"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a639c86742a09abf2447edc875e0e9d36">_childrenTop</a> = 0</td></tr>
@@ -337,19 +358,6 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 <tr class="memitem:acbf44905cd6c094b41b6ca948c134ff7 pub_attribs_classcraft_1_1_display_object" id="r_acbf44905cd6c094b41b6ca948c134ff7"><td class="memItemLeft">
 <a class="el" href="classcraft_1_1_filter.html">Filter</a> *&#160;</td><td class="memItemRight"><b>filters</b> = nullptr</td></tr>
 <tr class="memdesc:acbf44905cd6c094b41b6ca948c134ff7 pub_attribs_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Filters to apply during rendering. <br /></td></tr>
-<tr class="inherit_header pro_methods_classcraft_1_1_display_object"><td colspan="2">Protected Member Functions inherited from <a class="el" href="classcraft_1_1_display_object.html">craft::DisplayObject</a></td></tr>
-<tr class="memitem:ae67c6dec5f641051e84065f037e702ed pro_methods_classcraft_1_1_display_object" id="r_ae67c6dec5f641051e84065f037e702ed"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ae67c6dec5f641051e84065f037e702ed">_add</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *sibling)</td></tr>
-<tr class="memitem:a58573901cca94e41716f381d543b4f2f pro_methods_classcraft_1_1_display_object" id="r_a58573901cca94e41716f381d543b4f2f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a58573901cca94e41716f381d543b4f2f">_added</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child)</td></tr>
-<tr class="memdesc:a58573901cca94e41716f381d543b4f2f pro_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called whenever a child is added to this display object Override this to perform actions on display objects added using any of the 'add' methods.  <br /></td></tr>
-<tr class="memitem:a4b5b3e2e18a58a90861a5a7e910816b0 pro_methods_classcraft_1_1_display_object" id="r_a4b5b3e2e18a58a90861a5a7e910816b0"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a4b5b3e2e18a58a90861a5a7e910816b0">_removed</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child)</td></tr>
-<tr class="memdesc:a4b5b3e2e18a58a90861a5a7e910816b0 pro_methods_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called whenever a child is removed from this display object Override this to perform actions on display objects removed using any of the 'remove' methods.  <br /></td></tr>
-<tr class="memitem:a0c72439d276e6a0eacec5ad001f075c9 pro_methods_classcraft_1_1_display_object" id="r_a0c72439d276e6a0eacec5ad001f075c9"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a0c72439d276e6a0eacec5ad001f075c9">_isPartlyDirty</a> ()</td></tr>
-<tr class="memitem:a93477b54f45a22d3ad8f757ba61198e5 pro_methods_classcraft_1_1_display_object" id="r_a93477b54f45a22d3ad8f757ba61198e5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a93477b54f45a22d3ad8f757ba61198e5">_setDirty</a> ()</td></tr>
-<tr class="memitem:aaab0c3e110df86cc30b0fc5a33702714 pro_methods_classcraft_1_1_display_object" id="r_aaab0c3e110df86cc30b0fc5a33702714"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#aaab0c3e110df86cc30b0fc5a33702714">_setClean</a> ()</td></tr>
-<tr class="memitem:a3a409d268a749f4b88b6511ccda181ba pro_methods_classcraft_1_1_display_object" id="r_a3a409d268a749f4b88b6511ccda181ba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a3a409d268a749f4b88b6511ccda181ba">_vacate</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *object)</td></tr>
-<tr class="memitem:a70e9c0be696454bb5e085526c976f6ac pro_methods_classcraft_1_1_display_object" id="r_a70e9c0be696454bb5e085526c976f6ac"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a70e9c0be696454bb5e085526c976f6ac">_link</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child, <a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *sibling)</td></tr>
-<tr class="memitem:ac63c2a274799b546bd4e72f0abf1ceba pro_methods_classcraft_1_1_display_object" id="r_ac63c2a274799b546bd4e72f0abf1ceba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ac63c2a274799b546bd4e72f0abf1ceba">_unlink</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child)</td></tr>
-<tr class="memitem:a00476ca92f1d3bcbf745fb86668cbda2 pro_methods_classcraft_1_1_display_object" id="r_a00476ca92f1d3bcbf745fb86668cbda2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a00476ca92f1d3bcbf745fb86668cbda2">_removeAllChildren</a> (bool free, bool redraw)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A display object that draws a vector drawing (a <a class="el" href="structcraft_1_1_shape_data.html" title="A vector shape: areas with straight and curved edges.">ShapeData</a>). </p>
@@ -358,6 +366,35 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 <p>Limits: every point of the drawing must be less than 2048 pixels from the position of the object after the scale and rotation, or the object is not drawn (see isValid). A change of scale or rotation, or a move by a part of a pixel, calculates every point again; a move by whole pixels does not.</p>
 <p>Memory is allocated when the drawing is set and freed when the object is recycled: see <a class="el" href="classcraft_1_1_rasteriser.html" title="Draws a vector shape (ShapeData) one line at a time, with anti-aliased edges.">Rasteriser</a>. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="aa7b3e331a456fe7a1f431cdfd99d90fd" name="aa7b3e331a456fe7a1f431cdfd99d90fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7b3e331a456fe7a1f431cdfd99d90fd">&#9670;&#160;</a></span>_transformed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Shape::_transformed </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Give the global matrix to the rasteriser and set the bounds on the stage to those of the drawing. </p>
+
+<p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#a6305bf7443c5e12a324ae226070af2f0">craft::DisplayObject</a>.</p>
+
+</div>
+</div>
 <a id="aeb786bcc3f4c06deb0b963f78cf40a4d" name="aeb786bcc3f4c06deb0b963f78cf40a4d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aeb786bcc3f4c06deb0b963f78cf40a4d">&#9670;&#160;</a></span>antialias() <span class="overload">[1/2]</span></h2>
 
@@ -742,41 +779,6 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>false if there was not enough memory, or the drawing cannot be drawn. The object then draws nothing </dd></dl>
-
-</div>
-</div>
-<a id="a702768a2947f2edc1730ea41d167a584" name="a702768a2947f2edc1730ea41d167a584"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a702768a2947f2edc1730ea41d167a584">&#9670;&#160;</a></span>transform()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void craft::Shape::transform </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classcraft_1_1_matrix.html">Matrix</a> *</td>          <td class="paramname"><span class="paramname"><em>t</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Set the global transform of the display object, and its bounds on the stage. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">t</td><td>The parent transformation matrix </td></tr>
-  </table>
-  </dd>
-</dl>
-
-<p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#ae9795a67762a66fcb81b2a1a26c476cc">craft::DisplayObject</a>.</p>
 
 </div>
 </div>

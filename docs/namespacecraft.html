@@ -229,7 +229,7 @@ Classes</h2></td></tr>
 <tr class="memitem:ShapePointData" id="r_ShapePointData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_shape_point_data.html">ShapePointData</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A point of a shape.  <a href="structcraft_1_1_shape_point_data.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Sprite" id="r_Sprite"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_sprite.html">Sprite</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object that draws one tile of a <a class="el" href="classcraft_1_1_pixmap.html" title="Class for accessing a pixmap.">Pixmap</a>. The tile can be flipped and rotated with <span class="tt"><a class="el" href="classcraft_1_1_sprite.html#ad76e06b9782ce4134ee7ae6145089f6f">transform</a></span>, and is drawn with the blend mode in <span class="tt"><a class="el" href="classcraft_1_1_sprite.html#a383197033faa13bcccac72de04384fc5">blendMode</a></span>.  <a href="classcraft_1_1_sprite.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A display object that draws one tile of a <a class="el" href="classcraft_1_1_pixmap.html" title="Class for accessing a pixmap.">Pixmap</a>.  <a href="classcraft_1_1_sprite.html#details">More...</a><br /></td></tr>
 <tr class="memitem:SpriteAnim" id="r_SpriteAnim"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_sprite_anim.html">SpriteAnim</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One animation of a <a class="el" href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">LayeredSprite</a>: a list of frames and the direction to play them in.  <a href="structcraft_1_1_sprite_anim.html#details">More...</a><br /></td></tr>
 <tr class="memitem:SpriteFrame" id="r_SpriteFrame"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcraft_1_1_sprite_frame.html">SpriteFrame</a></td></tr>
@@ -686,6 +686,10 @@ template&lt;typename T&gt; </td></tr>
 <tr class="memdesc:a4e0a528a4e2a5ed433d56b8c1299d27a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a run of 32-bit ARGB pixels to RGB565.  <br /></td></tr>
 <tr class="memitem:aa1ac374e977bedeec06ec130b4017a45" id="r_aa1ac374e977bedeec06ec130b4017a45"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa1ac374e977bedeec06ec130b4017a45">convertSpan565Swapped</a> (uint16_t *dst, const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *src, int32_t count)</td></tr>
 <tr class="memdesc:aa1ac374e977bedeec06ec130b4017a45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a run of 32-bit ARGB pixels to RGB565 with the two bytes exchanged.  <br /></td></tr>
+<tr class="memitem:a306149288c398ff250ef6bcb335ad940" id="r_a306149288c398ff250ef6bcb335ad940"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a306149288c398ff250ef6bcb335ad940">convertSpan565Scaled</a> (<a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a> *dst, const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *src, int32_t count, int32_t scale)</td></tr>
+<tr class="memdesc:a306149288c398ff250ef6bcb335ad940"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a run of 32-bit ARGB pixels to RGB565 and store each one several times.  <br /></td></tr>
+<tr class="memitem:a96c5adbbfc8faf73b53ade3b64c231e6" id="r_a96c5adbbfc8faf73b53ade3b64c231e6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a96c5adbbfc8faf73b53ade3b64c231e6">convertSpan565SwappedScaled</a> (uint16_t *dst, const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *src, int32_t count, int32_t scale)</td></tr>
+<tr class="memdesc:a96c5adbbfc8faf73b53ade3b64c231e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a run of 32-bit ARGB pixels to RGB565 with the two bytes exchanged and store each one several times.  <br /></td></tr>
 <tr class="memitem:aca4196f70f9324e790dc0dc5be91114d" id="r_aca4196f70f9324e790dc0dc5be91114d"><td class="memItemLeft"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a>&#160;</td><td class="memItemRight"><a class="el" href="#aca4196f70f9324e790dc0dc5be91114d">to565a8</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, uint8_t &amp;alpha)</td></tr>
 <tr class="memitem:ad120d2bbfa0cfcce646bb9621682fbc4" id="r_ad120d2bbfa0cfcce646bb9621682fbc4"><td class="memItemLeft"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad120d2bbfa0cfcce646bb9621682fbc4">to565a5</a> (<a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> c, uint8_t &amp;alpha)</td></tr>
 <tr class="memitem:ab1ac734af7b6a9c279ccea9e2fcc6ef5" id="r_ab1ac734af7b6a9c279ccea9e2fcc6ef5"><td class="memItemLeft"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab1ac734af7b6a9c279ccea9e2fcc6ef5">to565</a> (<a class="el" href="#a6aa894cf17dbb4f37159c79d13b2db53">color888</a> c)</td></tr>
@@ -1168,7 +1172,7 @@ template&lt;class T&gt; </td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Blend modes supported by <a class="el" href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap. The tile can be flipped and rotated with transform,...">Sprite</a> </p>
+<p>Blend modes supported by <a class="el" href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap.">Sprite</a> </p>
 
 </div>
 </div>
@@ -1566,7 +1570,7 @@ template&lt;class T&gt; </td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Transformations supported by <a class="el" href="classcraft_1_1_sprite.html" title="A display object that draws one tile of a Pixmap. The tile can be flipped and rotated with transform,...">Sprite</a> E.g. rotate = Rotate90 | FlipH </p>
+<p>Flags for the orientation of a layer of a <a class="el" href="classcraft_1_1_layered_sprite.html" title="A display object that plays a layered animation made of reusable parts. The parts,...">LayeredSprite</a> (<a class="el" href="structcraft_1_1_sprite_layer.html#af8dd20f4573cd57ab3d67a462002288d" title="Orientation of the part (Transform flags).">SpriteLayer::orientation</a>) E.g. rotate = Rotate90 | FlipH </p>
 
 </div>
 </div>
@@ -2884,6 +2888,48 @@ template&lt;class T&gt; </td></tr>
 
 </div>
 </div>
+<a id="a306149288c398ff250ef6bcb335ad940" name="a306149288c398ff250ef6bcb335ad940"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a306149288c398ff250ef6bcb335ad940">&#9670;&#160;</a></span>convertSpan565Scaled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::convertSpan565Scaled </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#af85ee23e342b19b7641843cf0056471d">color565</a> *</td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>scale</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Convert a run of 32-bit ARGB pixels to RGB565 and store each one several times. </p>
+<p>For a display that draws every pixel as a square of several display pixels. Gives the values of to565. The scales 2, 3 and 4 have a loop of their own each and take less than half the time of a larger scale for each pixel stored (MEASUREMENTS.md, "Conversion to RGB565 for a scaled display"). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dst</td><td>The RGB565 pixels to write (count x scale) </td></tr>
+    <tr><td class="paramname">src</td><td>The ARGB 32-bit pixels. The alpha is not used </td></tr>
+    <tr><td class="paramname">count</td><td>The number of pixels to read </td></tr>
+    <tr><td class="paramname">scale</td><td>The number of times each pixel is stored, 1 or more </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="aa1ac374e977bedeec06ec130b4017a45" name="aa1ac374e977bedeec06ec130b4017a45"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa1ac374e977bedeec06ec130b4017a45">&#9670;&#160;</a></span>convertSpan565Swapped()</h2>
 
@@ -2914,6 +2960,48 @@ template&lt;class T&gt; </td></tr>
     <tr><td class="paramname">dst</td><td>The pixels to write, each with red in the low byte </td></tr>
     <tr><td class="paramname">src</td><td>The ARGB 32-bit pixels. The alpha is not used </td></tr>
     <tr><td class="paramname">count</td><td>The number of pixels </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a96c5adbbfc8faf73b53ade3b64c231e6" name="a96c5adbbfc8faf73b53ade3b64c231e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a96c5adbbfc8faf73b53ade3b64c231e6">&#9670;&#160;</a></span>convertSpan565SwappedScaled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::convertSpan565SwappedScaled </td>
+          <td>(</td>
+          <td class="paramtype">uint16_t *</td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>scale</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Convert a run of 32-bit ARGB pixels to RGB565 with the two bytes exchanged and store each one several times. </p>
+<p>As convertSpan565Scaled, with the values of to565Swapped. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dst</td><td>The pixels to write (count x scale), each with red in the low byte </td></tr>
+    <tr><td class="paramname">src</td><td>The ARGB 32-bit pixels. The alpha is not used </td></tr>
+    <tr><td class="paramname">count</td><td>The number of pixels to read </td></tr>
+    <tr><td class="paramname">scale</td><td>The number of times each pixel is stored, 1 or more </td></tr>
   </table>
   </dd>
 </dl>

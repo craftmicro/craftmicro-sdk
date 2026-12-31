@@ -68,25 +68,12 @@ namespace craft {
             uint16_t* row = _hasFramebuffer
                 ? (uint16_t*)framebuffer + (y * scale * width + _x)
                 : (uint16_t*)_buffer + (_bandCount * scale * _w);
-            uint16_t* p = row;
-            if (swapBytes && (scale == 1)) {
-                convertSpan565Swapped(p, line, count);
+            if (scale == 1) {
+                if (swapBytes) convertSpan565Swapped(row, line, count);
+                else convertSpan565(row, line, count);
             }
-            else if (swapBytes) {
-                while (count--) {
-                    uint16_t c = to565Swapped(*line++);
-                    for (int i = 0; i < scale; i++) *p++ = c;
-                }
-            }
-            else if (scale == 1) {
-                convertSpan565(p, line, count);
-            }
-            else {
-                while (count--) {
-                    uint16_t c = to565(*line++);
-                    for (int i = 0; i < scale; i++) *p++ = c;
-                }
-            }
+            else if (swapBytes) convertSpan565SwappedScaled(row, line, count, scale);
+            else convertSpan565Scaled(row, line, count, scale);
             for (int i = 1; i < scale; i++) memcpy(row + i * stride, row, _w * 2);
         }
         else if (pixelFormat == PixelFormat::RGB888) {
