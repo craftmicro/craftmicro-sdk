@@ -40,15 +40,20 @@ namespace craft {
      * (`origin(OriginType::center)`) to transform the tile in place.
      *
      * `sampling` sets how the tile is read when it is scaled or turned. With
-     * Sampling::nearest (the default) each pixel of the display takes the color
-     * of the one pixel of the tile that its centre is in; colors are not blended,
-     * so an enlarged or turned tile has hard pixel edges. With
-     * Sampling::bilinear each pixel of the display mixes the 4 pixels of the
-     * tile that are nearest to its centre, which gives smooth edges inside the
-     * tile and a smooth outline (the tile is mixed with transparent pixels around
-     * it, never with a neighbouring tile of the pixmap, and its bounds are half a
-     * pixel of the tile larger on each side). Bilinear sampling takes more time.
-     * At a scale below about 0.5 pixels of the tile are left out with either
+     * Sampling::bilinear (the default) each pixel of the display mixes the 4
+     * pixels of the tile that are nearest to its centre, which gives smooth edges
+     * inside the tile and a smooth outline (the tile is mixed with transparent
+     * pixels around it, never with a neighbouring tile of the pixmap, and its
+     * bounds are half a pixel of the tile larger on each side). The position
+     * between two pixels of the tile has 4 steps. Sampling::bilinearFine is the
+     * same with 256 steps: it takes more time (most for a sprite that is turned,
+     * least for one that is only enlarged), and the difference shows only in a
+     * tile with soft gradients that is enlarged many times, where
+     * Sampling::bilinear has bands. With Sampling::nearest each pixel of the
+     * display takes the color of the one pixel of the tile that its centre is
+     * in; colors are not blended, so an enlarged or turned tile has hard pixel
+     * edges. It is the fastest, and the choice for pixel art that must stay sharp.
+     * At a scale below about 0.5 pixels of the tile are left out with every
      * setting, so a picture with fine detail can flicker while it moves.
      *
      * A rotation by a multiple of 90 degrees with a scale of 1 or -1 in each
@@ -108,7 +113,7 @@ namespace craft {
 
         /**
          * @brief Set how the tile is read when it is scaled or turned
-         * @param value Sampling::nearest (the default) or Sampling::bilinear (see the description of the class)
+         * @param value Sampling::bilinear (the default), Sampling::bilinearFine or Sampling::nearest (see the description of the class)
          */
         void sampling(Sampling value);
 
@@ -164,7 +169,7 @@ namespace craft {
             rightAngles,    ///< A rotation by a multiple of 90 degrees with a scale of 1 or -1: steps of whole pixels in the data
             scaled,         ///< A scale without rotation: each line of the display shows one row of the tile
             affine,         ///< Any other matrix: each line of the display crosses rows of the tile
-            bilinear,       ///< Any matrix that is not at right angles, with Sampling::bilinear
+            bilinear,       ///< Any matrix that is not at right angles, with Sampling::bilinear or Sampling::bilinearFine
             nothing,        ///< The matrix cannot be drawn (see the description of the class)
         };
 
@@ -198,7 +203,7 @@ namespace craft {
         /**
          * How the tile is read when it is scaled or turned
          */
-        Sampling _sampling = Sampling::nearest;
+        Sampling _sampling = Sampling::bilinear;
 
         /**
          * The first pixel of the line of _span whose 4 pixels of the tile are all inside the tile (DrawMode::bilinear)

@@ -217,9 +217,32 @@ namespace craft {
          * @param dv The number to add to the row after each pixel, in 16.16 fixed point. Can be negative
          * @param count The number of pixels to get. Every u must be 0 or more and below width + 1, and every v 0 or more and below height + 1
          * @param inside True if all 4 pixels of every pixel of the run are inside the area (every u is from 1 to below width, every v from 1 to below height). The run is then read without tests
+         * @param fine   True for 256 steps from one pixel to the next (Sampling::bilinearFine), false for 4 (Sampling::bilinear). With 4 steps a pixel with a share of 0 is not read
          * @param out (out) The colors of the pixels. Must have space for 'count' colors
          */
-        void getPixelsBilinear(uint32_t offset, int32_t width, int32_t height, int32_t u, int32_t v, int32_t du, int32_t dv, int32_t count, bool inside, color8888* out);
+        void getPixelsBilinear(uint32_t offset, int32_t width, int32_t height, int32_t u, int32_t v, int32_t du, int32_t dv, int32_t count, bool inside, bool fine, color8888* out);
+
+        /**
+         * @brief Get a run of pixels along one row of an area of the pixmap data, each mixed from the 4 nearest pixels
+         *
+         * Bilinear sampling for an area that is scaled but not turned: every pixel of
+         * the run then mixes the same two rows of the area by the same fraction.
+         * The two pixels of a column are mixed once for each column that the run
+         * uses, and a pixel of the run mixes the results of two columns. Positions
+         * are as for getPixelsBilinear, and a column or row outside the area is
+         * transparent.
+         *
+         * @param offset The offset of the top left pixel of the area, in pixels, from the start of the pixel data
+         * @param width The width of the area in pixels, which is also the number of pixels from one row to the next
+         * @param height The height of the area in pixels
+         * @param u The column of the first pixel plus 1, in 16.16 fixed point
+         * @param v The row of every pixel plus 1, in 16.16 fixed point. 0 or more and below height + 1
+         * @param du The number to add to the column after each pixel, in 16.16 fixed point. Can be negative
+         * @param count The number of pixels to get. The columns can be outside the area
+         * @param fine   True for 256 steps from one pixel to the next (Sampling::bilinearFine), false for 4 (Sampling::bilinear). With 4 steps a pixel with a share of 0 is not read
+         * @param out (out) The colors of the pixels. Must have space for 'count' colors
+         */
+        void getPixelsBilinearScaled(uint32_t offset, int32_t width, int32_t height, int32_t u, int32_t v, int32_t du, int32_t count, bool fine, color8888* out);
 
     private:
         // Pixel accessor
@@ -233,6 +256,27 @@ namespace craft {
 
         // Mask for palette index
         uint8_t _paletteIndexMask = 0;
+
+        /**
+         * @brief Get a run of pixels with bilinear sampling, for one number of steps from one pixel to the next
+         *
+         * The code of getPixelsBilinear. Defined in Pixmap.cpp, which is the only
+         * file that uses it. The parameters are those of getPixelsBilinear.
+         *
+         * @tparam Mix How the fraction of a position is taken and how colors are mixed: the struct for Sampling::bilinear or for Sampling::bilinearFine
+         * @param offset The offset of the top left pixel of the area, in pixels, from the start of the pixel data
+         * @param width The width of the area in pixels
+         * @param height The height of the area in pixels
+         * @param u The column of the first pixel plus 1, in 16.16 fixed point
+         * @param v The row of the first pixel plus 1, in 16.16 fixed point
+         * @param du The number to add to the column after each pixel, in 16.16 fixed point
+         * @param dv The number to add to the row after each pixel, in 16.16 fixed point
+         * @param count The number of pixels to get
+         * @param inside True if all 4 pixels of every pixel of the run are inside the area
+         * @param out (out) The colors of the pixels
+         */
+        template <typename Mix>
+        void _getPixelsBilinearAs(uint32_t offset, int32_t width, int32_t height, int32_t u, int32_t v, int32_t du, int32_t dv, int32_t count, bool inside, color8888* out);
     };
 
 }
