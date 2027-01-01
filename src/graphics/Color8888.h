@@ -472,7 +472,7 @@ namespace craft {
     }
 
     /**
-     * @brief Mix the 4 pixels around a position (bilinear sampling)
+     * @brief Mix the 4 pixels around a position in 256 steps (Sampling::bilinearFine)
      *
      * The colors have straight alpha. They are mixed with premultiplied alpha, so
      * that the color of a transparent pixel does not change the result.
@@ -485,7 +485,7 @@ namespace craft {
      * @param fy  The position between top (0) and bottom (256), 0 to 255
      * @return The mixed color, with straight alpha
      */
-    inline color8888 bilinear8888(color8888 c00, color8888 c01, color8888 c10, color8888 c11, uint32_t fx, uint32_t fy) {
+    inline color8888 bilinearFine8888(color8888 c00, color8888 c01, color8888 c10, color8888 c11, uint32_t fx, uint32_t fy) {
         if ((c00 & c01 & c10 & c11) >> 24 == 255) {
             // All opaque: the alpha stays 255 and no channel needs the alpha
             return mix8888(mix8888(c00, c01, fx), mix8888(c10, c11, fx), fy);
@@ -494,6 +494,93 @@ namespace craft {
         color8888 top = mix8888(premultiply8888(c00), premultiply8888(c01), fx);
         color8888 bottom = mix8888(premultiply8888(c10), premultiply8888(c11), fx);
         return unpremultiply8888(mix8888(top, bottom, fy));
+    }
+
+    /**
+     * The number of bits of a position between two pixels that bilinear
+     * sampling uses (Sampling::bilinear): 2 bits are 4 steps from one pixel
+     * to the next.
+     */
+    const uint32_t BILINEAR_BITS = 2;
+
+    /**
+     * @brief Mix two colors, alpha included, in steps of a quarter
+     *
+     * Each of the four channels is mixed on its own, so to mix colors that are
+     * partly transparent give colors with premultiplied alpha.
+     *
+     * @param a The color at a fraction of 0
+     * @param b The other color
+     * @param f The fraction of b in quarters, 0 to 3
+     * @return The mixed color
+     */
+    inline color8888 mixQuarters8888(color8888 a, color8888 b, uint32_t f) {
+        uint32_t arb = a & 0xff00ff, aag = (a >> 8) & 0xff00ff;
+        uint32_t rb = (((arb << BILINEAR_BITS) + ((b & 0xff00ff) - arb) * f) >> BILINEAR_BITS) & 0xff00ff;
+        uint32_t ag = (((aag << BILINEAR_BITS) + (((b >> 8) & 0xff00ff) - aag) * f) >> BILINEAR_BITS) & 0xff00ff;
+        return (ag << 8) | rb;
+    }
+
+    /**
+     * @brief Mix 4 colors, alpha included, in steps of a quarter in each direction
+     *
+     * A channel that is mixed twice in quarters still fits in 16 bits, so the
+     * result of the first mix is not divided before the second mix. Each of the
+     * four channels is mixed on its own, as in mixQuarters8888.
+     *
+     * @param c00 The top left color
+     * @param c01 The top right color
+     * @param c10 The bottom left color
+     * @param c11 The bottom right color
+     * @param fx  The fraction between left and right in quarters, 0 to 3
+     * @param fy  The fraction between top and bottom in quarters, 0 to 3
+     * @return The mixed color
+     */
+    inline color8888 mixQuarters8888(color8888 c00, color8888 c01, color8888 c10, color8888 c11, uint32_t fx, uint32_t fy) {
+        const uint32_t bits = BILINEAR_BITS;
+        uint32_t a = c00 & 0xff00ff, b = c10 & 0xff00ff;
+        uint32_t top = (a << bits) + ((c01 & 0xff00ff) - a) * fx;
+        uint32_t bottom = (b << bits) + ((c11 & 0xff00ff) - b) * fx;
+        uint32_t rb = (((top << bits) + (bottom - top) * fy) >> (bits * 2)) & 0xff00ff;
+        a = (c00 >> 8) & 0xff00ff;
+        b = (c10 >> 8) & 0xff00ff;
+        top = (a << bits) + (((c01 >> 8) & 0xff00ff) - a) * fx;
+        bottom = (b << bits) + (((c11 >> 8) & 0xff00ff) - b) * fx;
+        uint32_t ag = (((top << bits) + (bottom - top) * fy) >> (bits * 2)) & 0xff00ff;
+        return (ag << 8) | rb;
+    }
+
+    /**
+     * @brief Mix the 4 pixels around a position in steps of a quarter (Sampling::bilinear)
+     *
+     * As bilinearFine8888, with fractions of 2 bits.
+     *
+     * @param c00 The top left pixel
+     * @param c01 The top right pixel
+     * @param c10 The bottom left pixel
+     * @param c11 The bottom right pixel
+     * @param fx  The position between left and right in quarters, 0 to 3
+     * @param fy  The position between top and bottom in quarters, 0 to 3
+     * @return The mixed color, with straight alpha
+     */
+    inline color8888 bilinear8888(color8888 c00, color8888 c01, color8888 c10, color8888 c11, uint32_t fx, uint32_t fy) {
+        if ((c00 & c01 & c10 & c11) >> 24 == 255) return mixQuarters8888(c00, c01, c10, c11, fx, fy);
+        if ((c00 | c01 | c10 | c11) >> 24 == 0) return 0;
+        return unpremultiply8888(mixQuarters8888(premultiply8888(c00), premultiply8888(c01), premultiply8888(c10), premultiply8888(c11), fx, fy));
+    }
+
+    /**
+     * @brief Mix 2 pixels in steps of a quarter (Sampling::bilinear at a position that is on a row or a column of pixels)
+     *
+     * @param a The pixel at a fraction of 0
+     * @param b The other pixel
+     * @param f The fraction of b in quarters, 0 to 3
+     * @return The mixed color, with straight alpha
+     */
+    inline color8888 bilinear8888(color8888 a, color8888 b, uint32_t f) {
+        if ((a & b) >> 24 == 255) return mixQuarters8888(a, b, f);
+        if ((a | b) >> 24 == 0) return 0;
+        return unpremultiply8888(mixQuarters8888(premultiply8888(a), premultiply8888(b), f));
     }
 
     /**

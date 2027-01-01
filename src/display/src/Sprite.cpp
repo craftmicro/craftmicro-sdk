@@ -11,7 +11,7 @@ namespace craft {
     void Sprite::reset() {
         Pixmap::reset();
         tileIndex = 0;
-        _sampling = Sampling::nearest;
+        _sampling = Sampling::bilinear;
     }
 
     void Sprite::sampling(Sampling value) {
@@ -80,7 +80,7 @@ namespace craft {
         // The bounds are the pixels whose centres are in the bounding box of the
         // transformed tile. With bilinear sampling a pixel whose centre is up to half
         // a pixel of the tile outside the tile still has a part of an edge pixel
-        bool bilinear = _sampling == Sampling::bilinear;
+        bool bilinear = _sampling != Sampling::nearest;
         float_t margin = bilinear ? (float_t)0.5 : (float_t)0;
         Rect box = Rect(_ox - margin, _oy - margin, (float_t)tw + margin * 2, (float_t)th + margin * 2);
         box.transform(_transform);
@@ -158,7 +158,15 @@ namespace craft {
             // is the same in a run that starts anywhere
             int32_t u = _span.lineU + first * _span.duX;
             int32_t tile = tileIndex * th * tw;
-            if (_drawMode == DrawMode::bilinear) {
+            const bool fine = _sampling == Sampling::bilinearFine;
+            if (_drawMode == DrawMode::bilinear && _span.isRowAligned() && _span.duX >= -65536 && _span.duX <= 65536) {
+                // A scale of 1 or more without rotation: the whole run mixes the same
+                // two rows, and most pixels need at most one column of the tile that
+                // the pixel before did not need. (At a smaller scale every pixel needs
+                // two new columns, and the code for any transform is faster)
+                getPixelsBilinearScaled(tile, tw, th, u, _span.lineV, _span.duX, inside, fine, out);
+            }
+            else if (_drawMode == DrawMode::bilinear) {
                 // Up to three runs: pixels at the edge of the tile, pixels whose 4
                 // pixels are all inside the tile, and pixels at the other edge
                 int32_t du = _span.duX, dv = _span.dvX;
@@ -166,12 +174,12 @@ namespace craft {
                 int32_t from = _insideFirst > first ? _insideFirst : first;
                 int32_t to = _insideLast < last ? _insideLast : last;
                 if (to < from) {
-                    getPixelsBilinear(tile, tw, th, u, lineV + first * dv, du, dv, inside, false, out);
+                    getPixelsBilinear(tile, tw, th, u, lineV + first * dv, du, dv, inside, false, fine, out);
                 }
                 else {
-                    if (from > first) getPixelsBilinear(tile, tw, th, u, lineV + first * dv, du, dv, from - first, false, out);
-                    getPixelsBilinear(tile, tw, th, lineU + from * du, lineV + from * dv, du, dv, to - from + 1, true, out + (from - first));
-                    if (to < last) getPixelsBilinear(tile, tw, th, lineU + (to + 1) * du, lineV + (to + 1) * dv, du, dv, last - to, false, out + (to + 1 - first));
+                    if (from > first) getPixelsBilinear(tile, tw, th, u, lineV + first * dv, du, dv, from - first, false, fine, out);
+                    getPixelsBilinear(tile, tw, th, lineU + from * du, lineV + from * dv, du, dv, to - from + 1, true, fine, out + (from - first));
+                    if (to < last) getPixelsBilinear(tile, tw, th, lineU + (to + 1) * du, lineV + (to + 1) * dv, du, dv, last - to, false, fine, out + (to + 1 - first));
                 }
             }
             else if (_drawMode == DrawMode::scaled) {

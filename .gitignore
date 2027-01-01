@@ -25,3 +25,6 @@ desktop.ini
 # Ignore backup files (for example from doxygen -u)
 *.bak
 *.orig
+
+# Claude Code session files (plans, local settings)
+.claude/

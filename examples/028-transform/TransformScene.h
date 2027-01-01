@@ -27,9 +27,10 @@
  *
  * After every full turn of the group the sampling of the three sprites changes
  * between Sampling::nearest (each pixel of the display takes the color of one
- * pixel of the picture: hard pixel edges) and Sampling::bilinear (each pixel
- * of the display mixes the 4 nearest pixels of the picture: smooth edges, and
- * more time for each render). The first turn is drawn with nearest sampling.
+ * pixel of the picture: hard pixel edges) and Sampling::bilinear, the default
+ * of a sprite (each pixel of the display mixes the 4 nearest pixels of the
+ * picture: smooth edges, and more time for each render). The first turn is
+ * drawn with nearest sampling.
  */
 class TransformScene {
 public:
@@ -116,6 +117,8 @@ protected:
     craft::Sprite* place(const craft::PixmapData* pixmap, float_t angle) {
         using namespace craft;
         Sprite* sprite = Sprite::Create(pixmap);
+        // A sprite has bilinear sampling unless it is set. The first turn shows nearest
+        sprite->sampling(craft::Sampling::nearest);
         // The sprite is placed and turned by the middle of its top edge
         sprite->origin(OriginType::centerTop);
         sprite->rotation(angle);
