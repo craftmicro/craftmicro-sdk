@@ -125,9 +125,12 @@ namespace craft {
         b = 0.0; c = 0.0; tx = 0.0; ty = 0.0;
     }
 
-    void Matrix::invert() {
+    bool Matrix::invert() {
         float_t det = a * d - b * c;
-        float_t dd = (0.0 == det) ? 1.0 : 1.0 / det;
+        // Written so that a determinant that is not a number also fails
+        if (!(det > 0 || det < 0)) return false;
+        float_t dd = (float_t)1.0 / det;
+        if (!(dd > 0 || dd < 0)) return false;
 
         float_t ta = a;
         float_t tb = b;
@@ -143,6 +146,7 @@ namespace craft {
 
         tx = -(a * ttx + c * tty);
         ty = -(b * ttx + d * tty);
+        return true;
     }
 
     /**

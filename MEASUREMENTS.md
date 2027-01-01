@@ -1751,3 +1751,159 @@ time of a stage that is full of such sprites, not a time for each pixel.
   Bands (`DisplayObject::drawnAreas`), which a `Shape` has, are not written
   for a `Sprite`; they would reduce the pixels that are redrawn and sent, not
   the time to compose a line inside the bounds.
+
+## LayeredSprite with any scale and rotation (1 January 2027)
+
+A `LayeredSprite` is drawn with any scale and rotation of its global transform,
+with nearest neighbour sampling (issue 171). The code that a `Sprite` had for
+this was moved into `Matrix::invert`, `ClipRect::setPixelCentres` and
+`AffineSpan`, which both classes now use, so the `Sprite` was measured again.
+Measured with `../sdk-testing/043-sprite-benchmark` as in "Sprites with any
+scale and rotation": a stage of 320x240 pixels composed into a display that
+discards the pixels, the whole stage redrawn in every render, each time the
+mean of 50 renders. Before is the SDK at commit `b734a59`, after is the code of
+issue 171, each in its own firmware. Ninja is 63 `LayeredSprite`s of 24x32
+pixels with their origin at their centre.
+
+On the Teensy 4.1 each version was built twice (the environments `teensy41-new`
+and `teensy41-new-align`, which place the code differently), because the
+position of the code changes the time there. The tables give the mean of the
+two builds.
+
+The firmware of the SDK before the change must be built with
+`-DLAYERED_RIGHT_ANGLES`, which leaves out the transforms of the Ninja set
+that are not right angles. Without it that firmware stopped the Teensy 4.1 at
+startup: the red LED flashed 9 times, which the bootloader chip shows for a
+processor that it cannot take control of, usually after a fault early in
+startup. The cause in the SDK was not examined; the code that drew a
+`LayeredSprite` with a transform that was not supported is removed by this
+change. The same firmware ran on the T-Display S3.
+
+### Teensy 4.1: right angles, before and after
+
+| Set | Orientation | Before | After | Change |
+|---|---|---|---|---|
+| Obelix | Not turned | 2,685 µs (372.4 fps) | 2,716 µs (368.2 fps) | +1.2% |
+| Obelix | Flipped horizontally | 2,684 µs (372.5 fps) | 2,716 µs (368.3 fps) | +1.2% |
+| Obelix | Flipped vertically | 2,685 µs (372.4 fps) | 2,716 µs (368.2 fps) | +1.2% |
+| Obelix | Turned by 180 degrees | 2,694 µs (371.3 fps) | 2,724 µs (367.1 fps) | +1.1% |
+| Obelix | Turned by 90 degrees | 2,548 µs (392.5 fps) | 2,572 µs (388.8 fps) | +0.9% |
+| Obelix | Turned by 270 degrees | 2,548 µs (392.4 fps) | 2,572 µs (388.8 fps) | +0.9% |
+| Obelix | Turned by 90 degrees and flipped | 2,549 µs (392.3 fps) | 2,572 µs (388.8 fps) | +0.9% |
+| Normal map | Not turned | 3,332 µs (300.1 fps) | 3,372 µs (296.6 fps) | +1.2% |
+| Normal map | Flipped horizontally | 3,330 µs (300.3 fps) | 3,370 µs (296.8 fps) | +1.2% |
+| Normal map | Flipped vertically | 3,332 µs (300.1 fps) | 3,370 µs (296.7 fps) | +1.2% |
+| Normal map | Turned by 180 degrees | 3,350 µs (298.5 fps) | 3,389 µs (295.1 fps) | +1.2% |
+| Normal map | Turned by 90 degrees | 3,352 µs (298.4 fps) | 3,390 µs (294.9 fps) | +1.2% |
+| Normal map | Turned by 270 degrees | 3,351 µs (298.4 fps) | 3,390 µs (295.0 fps) | +1.1% |
+| Normal map | Turned by 90 degrees and flipped | 3,351 µs (298.4 fps) | 3,390 µs (295.0 fps) | +1.1% |
+| Ninja | Not turned | 3,480 µs (287.3 fps) | 3,540 µs (282.5 fps) | +1.7% |
+| Ninja | Flipped horizontally | 3,486 µs (286.9 fps) | 3,510 µs (284.9 fps) | +0.7% |
+| Ninja | Flipped vertically | 3,502 µs (285.6 fps) | 3,546 µs (282.0 fps) | +1.2% |
+| Ninja | Turned by 180 degrees | 3,508 µs (285.1 fps) | 3,594 µs (278.3 fps) | +2.5% |
+| Ninja | Turned by 90 degrees | 3,200 µs (312.5 fps) | 3,284 µs (304.5 fps) | +2.7% |
+| Ninja | Turned by 270 degrees | 3,231 µs (309.5 fps) | 3,332 µs (300.2 fps) | +3.1% |
+| Ninja | Turned by 90 degrees and flipped | 3,290 µs (303.9 fps) | 3,278 µs (305.1 fps) | -0.4% |
+
+The largest difference between the two builds of one version was 27 µs for
+Obelix, 65 µs for Normal map and 167 µs for Ninja.
+
+### T-Display S3: right angles, before and after
+
+| Set | Orientation | Before | After | Change |
+|---|---|---|---|---|
+| Obelix | Not turned | 18,454 µs (54.2 fps) | 18,518 µs (54.0 fps) | +0.3% |
+| Obelix | Flipped horizontally | 18,472 µs (54.1 fps) | 18,506 µs (54.0 fps) | +0.2% |
+| Obelix | Flipped vertically | 18,459 µs (54.2 fps) | 18,515 µs (54.0 fps) | +0.3% |
+| Obelix | Turned by 180 degrees | 18,578 µs (53.8 fps) | 18,620 µs (53.7 fps) | +0.2% |
+| Obelix | Turned by 90 degrees | 17,935 µs (55.8 fps) | 17,980 µs (55.6 fps) | +0.3% |
+| Obelix | Turned by 270 degrees | 18,005 µs (55.5 fps) | 18,047 µs (55.4 fps) | +0.2% |
+| Obelix | Turned by 90 degrees and flipped | 17,927 µs (55.8 fps) | 17,976 µs (55.6 fps) | +0.3% |
+| Normal map | Not turned | 23,389 µs (42.8 fps) | 23,469 µs (42.6 fps) | +0.3% |
+| Normal map | Flipped horizontally | 23,396 µs (42.7 fps) | 23,454 µs (42.6 fps) | +0.2% |
+| Normal map | Flipped vertically | 23,406 µs (42.7 fps) | 23,470 µs (42.6 fps) | +0.3% |
+| Normal map | Turned by 180 degrees | 23,600 µs (42.4 fps) | 23,678 µs (42.2 fps) | +0.3% |
+| Normal map | Turned by 90 degrees | 23,555 µs (42.5 fps) | 23,589 µs (42.4 fps) | +0.1% |
+| Normal map | Turned by 270 degrees | 23,657 µs (42.3 fps) | 23,688 µs (42.2 fps) | +0.1% |
+| Normal map | Turned by 90 degrees and flipped | 23,538 µs (42.5 fps) | 23,598 µs (42.4 fps) | +0.3% |
+| Ninja | Not turned | 20,865 µs (47.9 fps) | 20,956 µs (47.7 fps) | +0.4% |
+| Ninja | Flipped horizontally | 21,125 µs (47.3 fps) | 21,215 µs (47.1 fps) | +0.4% |
+| Ninja | Flipped vertically | 21,047 µs (47.5 fps) | 21,141 µs (47.3 fps) | +0.4% |
+| Ninja | Turned by 180 degrees | 21,391 µs (46.7 fps) | 21,488 µs (46.5 fps) | +0.5% |
+| Ninja | Turned by 90 degrees | 19,959 µs (50.1 fps) | 20,040 µs (49.9 fps) | +0.4% |
+| Ninja | Turned by 270 degrees | 20,059 µs (49.9 fps) | 20,144 µs (49.6 fps) | +0.4% |
+| Ninja | Turned by 90 degrees and flipped | 19,948 µs (50.1 fps) | 19,985 µs (50.0 fps) | +0.2% |
+
+### Sprite with any scale and rotation, before and after
+
+| Board | Set | Transform | Before | After | Change |
+|---|---|---|---|---|---|
+| Teensy 4.1 | Obelix | Scale 1.01 | 2,990 µs (334.5 fps) | 3,042 µs (328.7 fps) | +1.8% |
+| Teensy 4.1 | Obelix | Turned by 1 degree | 3,476 µs (287.7 fps) | 3,506 µs (285.3 fps) | +0.9% |
+| Teensy 4.1 | Obelix | Turned by 45 degrees | 4,420 µs (226.3 fps) | 4,430 µs (225.7 fps) | +0.2% |
+| Teensy 4.1 | Obelix | Scale 0.5 | 1,722 µs (580.6 fps) | 1,757 µs (569.2 fps) | +2.0% |
+| Teensy 4.1 | Obelix | Scale 2 | 6,542 µs (152.8 fps) | 6,627 µs (150.9 fps) | +1.3% |
+| Teensy 4.1 | Obelix | Turned by 30 degrees, scale 2 | 10,334 µs (96.8 fps) | 10,335 µs (96.8 fps) | +0.0% |
+| Teensy 4.1 | Normal map | Scale 1.01 | 3,598 µs (278.0 fps) | 3,654 µs (273.7 fps) | +1.6% |
+| Teensy 4.1 | Normal map | Turned by 1 degree | 4,081 µs (245.0 fps) | 4,132 µs (242.0 fps) | +1.3% |
+| Teensy 4.1 | Normal map | Turned by 45 degrees | 5,553 µs (180.1 fps) | 5,556 µs (180.0 fps) | +0.1% |
+| Teensy 4.1 | Normal map | Scale 0.5 | 2,012 µs (497.0 fps) | 2,054 µs (487.0 fps) | +2.1% |
+| Teensy 4.1 | Normal map | Scale 2 | 8,296 µs (120.5 fps) | 8,380 µs (119.3 fps) | +1.0% |
+| Teensy 4.1 | Normal map | Turned by 30 degrees, scale 2 | 13,278 µs (75.3 fps) | 13,257 µs (75.4 fps) | -0.2% |
+| T-Display S3 | Obelix | Scale 1.01 | 20,528 µs (48.7 fps) | 20,599 µs (48.5 fps) | +0.3% |
+| T-Display S3 | Obelix | Turned by 1 degree | 21,140 µs (47.3 fps) | 21,189 µs (47.2 fps) | +0.2% |
+| T-Display S3 | Obelix | Turned by 45 degrees | 29,229 µs (34.2 fps) | 29,315 µs (34.1 fps) | +0.3% |
+| T-Display S3 | Obelix | Scale 0.5 | 10,705 µs (93.4 fps) | 10,732 µs (93.2 fps) | +0.3% |
+| T-Display S3 | Obelix | Scale 2 | 49,943 µs (20.0 fps) | 50,064 µs (20.0 fps) | +0.2% |
+| T-Display S3 | Obelix | Turned by 30 degrees, scale 2 | 72,220 µs (13.8 fps) | 72,409 µs (13.8 fps) | +0.3% |
+| T-Display S3 | Normal map | Scale 1.01 | 25,889 µs (38.6 fps) | 25,953 µs (38.5 fps) | +0.2% |
+| T-Display S3 | Normal map | Turned by 1 degree | 28,282 µs (35.4 fps) | 28,354 µs (35.3 fps) | +0.3% |
+| T-Display S3 | Normal map | Turned by 45 degrees | 38,793 µs (25.8 fps) | 38,894 µs (25.7 fps) | +0.3% |
+| T-Display S3 | Normal map | Scale 0.5 | 12,788 µs (78.2 fps) | 12,854 µs (77.8 fps) | +0.5% |
+| T-Display S3 | Normal map | Scale 2 | 67,075 µs (14.9 fps) | 67,288 µs (14.9 fps) | +0.3% |
+| T-Display S3 | Normal map | Turned by 30 degrees, scale 2 | 102,202 µs (9.8 fps) | 102,664 µs (9.7 fps) | +0.5% |
+
+### LayeredSprite with any scale and rotation
+
+"Render minus background" is the time of the render minus the time of the
+render without sprites in the same firmware. At a scale of 2 and at 45 degrees
+the bounds of neighbouring sprites overlap and reach past the edge of the
+stage, as for the `Sprite` sets.
+
+| Board | Transform | Render | Render minus background | Compared with not turned |
+|---|---|---|---|---|
+| Teensy 4.1 | Not turned or scaled (the code for right angles) | 3,540 µs (282.5 fps) | 2,506 µs | 1.00 times |
+| Teensy 4.1 | Scale 1.01 | 4,804 µs (208.1 fps) | 3,772 µs | 1.50 times |
+| Teensy 4.1 | Turned by 1 degree | 5,312 µs (188.3 fps) | 4,278 µs | 1.71 times |
+| Teensy 4.1 | Turned by 45 degrees | 6,258 µs (159.8 fps) | 5,224 µs | 2.08 times |
+| Teensy 4.1 | Scale 0.5 | 2,703 µs (370.0 fps) | 1,670 µs | 0.67 times |
+| Teensy 4.1 | Scale 2 | 10,512 µs (95.1 fps) | 9,480 µs | 3.78 times |
+| Teensy 4.1 | Turned by 30 degrees, scale 2 | 14,494 µs (69.0 fps) | 13,461 µs | 5.37 times |
+| T-Display S3 | Not turned or scaled (the code for right angles) | 20,956 µs (47.7 fps) | 14,870 µs | 1.00 times |
+| T-Display S3 | Scale 1.01 | 21,662 µs (46.2 fps) | 15,576 µs | 1.05 times |
+| T-Display S3 | Turned by 1 degree | 21,769 µs (45.9 fps) | 15,683 µs | 1.05 times |
+| T-Display S3 | Turned by 45 degrees | 29,228 µs (34.2 fps) | 23,142 µs | 1.56 times |
+| T-Display S3 | Scale 0.5 | 11,675 µs (85.7 fps) | 5,589 µs | 0.38 times |
+| T-Display S3 | Scale 2 | 45,081 µs (22.2 fps) | 38,995 µs | 2.62 times |
+| T-Display S3 | Turned by 30 degrees, scale 2 | 70,003 µs (14.3 fps) | 63,917 µs | 4.30 times |
+
+### What the numbers show
+
+- The code for right angles takes the same time as before. On the T-Display S3
+  the changes are +0.1% to +0.5%. On the Teensy 4.1 they are -0.4% to
+  +3.1% in the mean of two builds. The largest changes are in the Ninja set
+  (+0.7% to +3.1%, at most 100 µs), whose `renderSpan` now tests the draw mode
+  first. That is less than the difference between the two builds of one
+  version (167 µs), so these measurements do not show whether the code for
+  right angles of a `LayeredSprite` is slower on the Teensy 4.1 or not.
+- A `Sprite` with a scale or a rotation takes the same time through `AffineSpan`
+  as with the code it had of its own: -0.2% to +2.1% on the Teensy 4.1 and
+  +0.2% to +0.5% on the T-Display S3.
+- A `LayeredSprite` with a transform that is not a right angle takes 1.50
+  times (scale 1.01) and 1.71 times (turned by 1 degree) the time of one that
+  is not turned on the Teensy 4.1, and 1.05 and 1.05 times on the T-Display S3.
+  On the Teensy 4.1 that is a larger increase than for a `Sprite` (1.11 to 1.47 times): each
+  layer is clipped with divisions for each line, and each pixel takes two
+  multiplications by the strides of the layer. A scale without rotation has no
+  code of its own in a `LayeredSprite`, and it is not faster than a rotation by
+  1 degree on the T-Display S3.

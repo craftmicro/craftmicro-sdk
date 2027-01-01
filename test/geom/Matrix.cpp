@@ -84,3 +84,47 @@ TEST_CASE("Matrix::snapToRightAngles", "[matrix]") {
         REQUIRE(std::isnan(m.tx));
     }
 }
+
+TEST_CASE("Matrix::invert", "[matrix]") {
+    typedef craft::float_t F;
+
+    SECTION("the inverse takes a transformed point back") {
+        Matrix m(F(2), F(0.5), Math::degToRad(F(30)), F(12), F(-7));
+        Point p(F(3), F(4));
+        m.transform(&p);
+        Matrix inverse;
+        inverse.copy(&m);
+        REQUIRE(inverse.invert());
+        inverse.transform(&p);
+        REQUIRE(std::fabs(p.x - 3) < 0.0001);
+        REQUIRE(std::fabs(p.y - 4) < 0.0001);
+    }
+
+    SECTION("a matrix without an inverse is not changed") {
+        for (int which = 0; which < 3; which++) {
+            // A scale of 0 in x, in y, and a value that is not a number
+            Matrix m(which == 0 ? F(0) : F(2), which == 1 ? F(0) : F(3), Math::degToRad(F(30)), F(12), F(-7));
+            if (which == 2) m.a = NAN;
+            Matrix before;
+            before.copy(&m);
+            REQUIRE_FALSE(m.invert());
+            REQUIRE((m.b == before.b && m.c == before.c && m.d == before.d && m.tx == before.tx && m.ty == before.ty));
+            if (which != 2) REQUIRE(m.a == before.a);
+        }
+    }
+}
+
+TEST_CASE("Matrix: the scale is along the axes of the object", "[matrix]") {
+    typedef craft::float_t F;
+    // Twice as wide, then turned by 90 degrees: the point (1, 0) of the object is
+    // 2 along its own x axis, which points down on the display
+    Matrix m(F(2), F(1), Math::degToRad(F(90)), F(0), F(0));
+    Point p(F(1), F(0));
+    m.transform(&p);
+    REQUIRE(std::fabs(p.x) < 0.0001);
+    REQUIRE(std::fabs(p.y - 2) < 0.0001);
+    Point q(F(0), F(1));
+    m.transform(&q);
+    REQUIRE(std::fabs(q.x + 1) < 0.0001);
+    REQUIRE(std::fabs(q.y) < 0.0001);
+}

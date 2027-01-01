@@ -36,6 +36,7 @@ test_files = [
     './display/Render.cpp',
     './display/Shape.cpp',
     './display/Sprite.cpp',
+    './graphics/AffineSpan.cpp',
     './graphics/Bitmap.cpp',
     './graphics/Color.cpp',
     './graphics/Rasteriser.cpp',
@@ -43,6 +44,7 @@ test_files = [
     './input/Input.cpp',
     './utils/FixedPointMath.cpp',
     './utils/Math.cpp',
+    './geom/ClipRect.cpp',
     './geom/Matrix.cpp',
     './utils/MemoryPool.cpp',
 ]

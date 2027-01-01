@@ -2,6 +2,7 @@
 
 #include "display/DisplayObject.h"
 #include "data/Pixmap.h"
+#include "graphics/AffineSpan.h"
 
 namespace craft {
 
@@ -168,73 +169,9 @@ namespace craft {
         int32_t _dataStepY = 0;
 
         /**
-         * The line for which _lineU, _lineV, _lineFirst and _lineLast are set, or NO_LINE
+         * The positions in the tile of the pixels of the bounds (DrawMode::scaled and affine)
          */
-        int32_t _lineY = NO_LINE;
-
-        /**
-         * A value of _lineY that is not a line
-         */
-        static const int32_t NO_LINE = INT32_MIN;
-
-        /**
-         * X position in the tile, in 16.16 fixed point, of the centre of the top left
-         * pixel of the bounds (DrawMode::scaled and affine)
-         */
-        int32_t _u0 = 0;
-
-        /**
-         * Y position in the tile, in 16.16 fixed point, of the centre of the top left
-         * pixel of the bounds (DrawMode::scaled and affine)
-         */
-        int32_t _v0 = 0;
-
-        /**
-         * Change of the x position in the tile for each pixel to the right on the display, in 16.16 fixed point
-         */
-        int32_t _duX = 0;
-
-        /**
-         * Change of the y position in the tile for each pixel to the right on the display, in 16.16 fixed point
-         */
-        int32_t _dvX = 0;
-
-        /**
-         * Change of the x position in the tile for each line down on the display, in 16.16 fixed point
-         */
-        int32_t _duY = 0;
-
-        /**
-         * Change of the y position in the tile for each line down on the display, in 16.16 fixed point
-         */
-        int32_t _dvY = 0;
-
-        /**
-         * X position in the tile of the centre of the first pixel of the line _lineY, in 16.16 fixed point
-         */
-        int32_t _lineU = 0;
-
-        /**
-         * Y position in the tile of the centre of the first pixel of the line _lineY, in 16.16 fixed point
-         */
-        int32_t _lineV = 0;
-
-        /**
-         * The first pixel of the line _lineY, from the left of the bounds, whose centre is in the tile
-         */
-        int32_t _lineFirst = 0;
-
-        /**
-         * The last pixel of the line _lineY, from the left of the bounds, whose centre
-         * is in the tile. It is before _lineFirst if no pixel of the line is
-         */
-        int32_t _lineLast = -1;
-
-        /**
-         * Calculate _lineU, _lineV, _lineFirst and _lineLast for a line (DrawMode::scaled and affine)
-         * @param ry The line, from the top of the bounds
-         */
-        void _setLine(int32_t ry);
+        AffineSpan _span;
 
     };
 
@@ -319,13 +256,16 @@ namespace craft {
      * frame and back to the first. The sprite then stays on the last frame that it
      * showed, and isFinished() is true:
      *
-     * The sprite can be turned by a multiple of 90 degrees and flipped with the
-     * transform of the display object, as a Sprite can: `rotation(90)`,
-     * `rotation(180)`, `rotation(270)`, `scale(-1, 1)` (flipped horizontally),
-     * `scale(1, -1)` (flipped vertically), and any combination of these. The
-     * transforms of the parents count as well. The sprite turns and flips around
-     * its origin. With any other rotation or scale the sprite is drawn without
-     * rotation, flip or scale at the top left of its bounds.
+     * The sprite is drawn with the transform of the display object, as a Sprite
+     * is: any `rotation` and any `scale`, and the transforms of the parents count
+     * as well. A negative scale flips the sprite: `scale(-1, 1)` horizontally,
+     * `scale(1, -1)` vertically. The sprite turns, scales and flips around its
+     * origin. Each pixel of the display takes the color of the one pixel of the
+     * sprite that its centre is in (nearest neighbour sampling). A rotation by a
+     * multiple of 90 degrees with a scale of 1 or -1 in each direction is drawn
+     * fastest. A sprite whose scale is 0 in either direction, or so small that
+     * one pixel of the display covers more than 16000 pixels of the sprite, draws
+     * nothing.
      *
      * The origin of the sprite is the anchor of its active animation
      * (SpriteAnim::anchorX and anchorY): a point of the sprite, for example
@@ -508,13 +448,6 @@ namespace craft {
         bool isFinished();
 
         /**
-         * @return true if the sprite is drawn with the rotation and the flips of the
-         * transform. False if the transform is not supported. Valid after the stage
-         * has been rendered with the current transform
-         */
-        bool isTransformSupported();
-
-        /**
          * prepare to render the next line
          * @param ry The y position in local coordinates
          */
@@ -546,18 +479,33 @@ namespace craft {
 
     protected:
         /**
-         * @brief Set the orientation of the sprite and the global bounds from the global matrix
+         * @brief Set how the sprite is drawn, and the global bounds, from the global matrix
          *
          * If the matrix is a rotation by a multiple of 90 degrees with a scale of
          * 1 or -1 in each direction, its values are made exact, so that the bounds
-         * hold exactly the pixels of the sprite.
+         * hold exactly the pixels of the sprite. For any other matrix the bounds
+         * hold the pixels whose centres can be in the transformed sprite.
          */
         void _transformed() override;
 
         /**
-         * @brief True if the transform is one of the 8 supported orientations
+         * @brief How the sprite is drawn, chosen by _transformed from the global matrix
          */
-        bool _supported = true;
+        enum class DrawMode : uint8_t {
+            rightAngles,    ///< A rotation by a multiple of 90 degrees with a scale of 1 or -1: one of the 8 orientations
+            affine,         ///< Any other matrix: the position in the sprite is stepped in fixed point
+            nothing,        ///< The matrix cannot be drawn (see the description of the class)
+        };
+
+        /**
+         * @brief How the sprite is drawn
+         */
+        DrawMode _drawMode = DrawMode::rightAngles;
+
+        /**
+         * @brief The positions in the sprite of the pixels of the bounds (DrawMode::affine)
+         */
+        AffineSpan _span;
 
         /**
          * @brief The number of the orientation, 0 to 7, set by _transformed

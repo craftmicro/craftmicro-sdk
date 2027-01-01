@@ -122,6 +122,41 @@ namespace craft {
         }
 
         /**
+         * Set the rect to the pixels whose centres are inside the supplied rect
+         *
+         * The centre of pixel (x, y) is at (x + 0.5, y + 0.5). set(Rect*) instead
+         * takes every pixel from the whole part of each corner. This is used for the
+         * bounds of an object that colors a pixel by the position of its centre.
+         *
+         * @param rect  The rect
+         * @param limit Every corner of the rect must be between -limit and limit
+         * @return false if a corner is outside the limit or is not a number. The rect is then cleared
+         */
+        bool setPixelCentres(Rect* rect, float_t limit = 30000) {
+            // Written so that a value that is not a number also fails
+            if (!(rect->p1.x > -limit && rect->p2.x < limit && rect->p1.y > -limit && rect->p2.y < limit)) {
+                clear();
+                return false;
+            }
+            int16_t px = (int16_t)ceil(rect->p1.x - (float_t)0.5);
+            int16_t py = (int16_t)ceil(rect->p1.y - (float_t)0.5);
+            int16_t px2 = (int16_t)ceil(rect->p2.x - (float_t)0.5) - 1;
+            int16_t py2 = (int16_t)ceil(rect->p2.y - (float_t)0.5) - 1;
+            if (px2 < px || py2 < py) {
+                // No centre is inside: empty, at the position of the rect
+                x = px;
+                y = py;
+                x2 = x - 1;
+                y2 = y - 1;
+                width = 0;
+                height = 0;
+                return true;
+            }
+            set(px, py, px2, py2);
+            return true;
+        }
+
+        /**
          * Set the top-left and bottom-right corners of rect.
          * Adjusts width and height.
          * @param px   	X coordinate of top-left corner

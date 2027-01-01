@@ -34,37 +34,9 @@ namespace craft {
 
     void Sprite::_resetOrientation() {
         _drawMode = DrawMode::rightAngles;
-        _lineY = NO_LINE;
         _dataStart = 0;
         _dataStepX = 1;
         _dataStepY = pixmapData ? pixmapData->tileWidth : 0;
-    }
-
-    /**
-     * The largest position in a tile, and the largest step of the position for one
-     * pixel of the display, that a transformed sprite is drawn with. Positions are
-     * kept in 16.16 fixed point in 32 bits, and this limit leaves room for the sum
-     * of two of them
-     */
-    static const int32_t SPRITE_POSITION_LIMIT = 16000;
-
-    /**
-     * @brief Check that a position or step in a tile can be kept in 16.16 fixed point
-     * @param value The value, in pixels of the tile
-     * @return false if it is too large or not a number
-     */
-    static inline bool spritePositionFits(float_t value) {
-        // Written so that a value that is not a number also fails
-        return (value > -(float_t)SPRITE_POSITION_LIMIT) && (value < (float_t)SPRITE_POSITION_LIMIT);
-    }
-
-    /**
-     * @brief Convert a position or step in a tile to 16.16 fixed point, rounded to the nearest value
-     * @param value The value, in pixels of the tile. spritePositionFits must be true for it
-     * @return The value in 16.16 fixed point
-     */
-    static inline int32_t spriteFixed(float_t value) {
-        return (int32_t)floor(value * (float_t)65536 + (float_t)0.5);
     }
 
     void Sprite::_transformed() {
@@ -96,97 +68,27 @@ namespace craft {
         if (!pixmapData) return;
         int32_t tw = pixmapData->tileWidth;
         int32_t th = pixmapData->tileHeight;
-        if (tw >= SPRITE_POSITION_LIMIT || th >= SPRITE_POSITION_LIMIT) return;
+        if (tw >= AffineSpan::LIMIT || th >= AffineSpan::LIMIT) return;
 
-        // The bounding box of the transformed tile, and from it the pixels whose
-        // centre (x + 0.5, y + 0.5) is inside the box
+        // The bounds are the pixels whose centres are in the bounding box of the
+        // transformed tile
         Rect box = Rect(_ox, _oy, (float_t)tw, (float_t)th);
         box.transform(_transform);
-        const float_t limit = 30000;
-        if (!(box.p1.x > -limit && box.p2.x < limit && box.p1.y > -limit && box.p2.y < limit)) return;
-        int32_t x = (int32_t)ceil(box.p1.x - (float_t)0.5);
-        int32_t y = (int32_t)ceil(box.p1.y - (float_t)0.5);
-        int32_t x2 = (int32_t)ceil(box.p2.x - (float_t)0.5) - 1;
-        int32_t y2 = (int32_t)ceil(box.p2.y - (float_t)0.5) - 1;
-        if (x2 < x || y2 < y) return;
+        ClipRect bounds;
+        if (!bounds.setPixelCentres(&box) || bounds.isEmpty()) return;
 
-        // The inverse of the matrix gives the position in the tile of a position
-        // on the display:
-        //   u = ia * (x - tx) + ic * (y - ty) - origin x
-        //   v = ib * (x - tx) + id * (y - ty) - origin y
-        float_t det = _transform->a * _transform->d - _transform->b * _transform->c;
-        if (det == 0) return;
-        float_t ia = _transform->d / det;
-        float_t ib = -_transform->b / det;
-        float_t ic = -_transform->c / det;
-        float_t id = _transform->a / det;
-        float_t cx = (float_t)x + (float_t)0.5 - _transform->tx;
-        float_t cy = (float_t)y + (float_t)0.5 - _transform->ty;
-        float_t u0 = ia * cx + ic * cy - _ox;
-        float_t v0 = ib * cx + id * cy - _oy;
-
-        // The position changes linearly over the bounds, so it fits in fixed point
-        // everywhere if it fits at the four corners
-        float_t w = (float_t)(x2 - x), h = (float_t)(y2 - y);
-        if (!spritePositionFits(ia) || !spritePositionFits(ib) || !spritePositionFits(ic) || !spritePositionFits(id)) return;
-        if (!spritePositionFits(u0) || !spritePositionFits(u0 + w * ia) || !spritePositionFits(u0 + h * ic) || !spritePositionFits(u0 + w * ia + h * ic)) return;
-        if (!spritePositionFits(v0) || !spritePositionFits(v0 + w * ib) || !spritePositionFits(v0 + h * id) || !spritePositionFits(v0 + w * ib + h * id)) return;
-
-        _u0 = spriteFixed(u0);
-        _v0 = spriteFixed(v0);
-        _duX = spriteFixed(ia);
-        _dvX = spriteFixed(ib);
-        _duY = spriteFixed(ic);
-        _dvY = spriteFixed(id);
-        globalBounds->set((int16_t)x, (int16_t)y, (int16_t)x2, (int16_t)y2);
-        _drawMode = (_dvX == 0 && _duY == 0) ? DrawMode::scaled : DrawMode::affine;
-    }
-
-    /**
-     * @brief Limit a range of pixels of a line to those whose position in the tile is inside the tile, in one direction
-     *
-     * The position of pixel x is p + x * dp, and it is inside if it is at least 0 and below the limit.
-     *
-     * @param p     The position of pixel 0, in 16.16 fixed point
-     * @param dp    The change of the position for each pixel, in 16.16 fixed point
-     * @param limit The size of the tile in this direction, in 16.16 fixed point
-     * @param first (in, out) The first pixel of the range
-     * @param last  (in, out) The last pixel of the range. It is before the first if the range is empty
-     */
-    static inline void spriteClipLine(int32_t p, int32_t dp, int32_t limit, int32_t& first, int32_t& last) {
-        if (dp == 0) {
-            if (p < 0 || p >= limit) last = first - 1;
-            return;
-        }
-        if (dp < 0) {
-            // The same line, counted from the other end of the tile
-            p = limit - 1 - p;
-            dp = -dp;
-        }
-        // The first pixel at 0 or more: -p / dp, rounded up
-        int32_t n = -p;
-        int32_t lo = n / dp;
-        if (lo * dp < n) lo++;
-        // The last pixel below the limit: (limit - 1 - p) / dp, rounded down
-        n = limit - 1 - p;
-        int32_t hi = n / dp;
-        if (hi * dp > n) hi--;
-        if (lo > first) first = lo;
-        if (hi < last) last = hi;
-    }
-
-    void Sprite::_setLine(int32_t ry) {
-        _lineY = ry;
-        _lineU = _u0 + ry * _duY;
-        _lineV = _v0 + ry * _dvY;
-        _lineFirst = 0;
-        _lineLast = globalBounds->width - 1;
-        spriteClipLine(_lineU, _duX, (int32_t)pixmapData->tileWidth << 16, _lineFirst, _lineLast);
-        spriteClipLine(_lineV, _dvX, (int32_t)pixmapData->tileHeight << 16, _lineFirst, _lineLast);
+        // The inverse of the matrix gives the position in the object of a position
+        // on the display, and the tile has its top left at (_ox, _oy) in the object
+        Matrix inverse;
+        inverse.copy(_transform);
+        if (!inverse.invert()) return;
+        if (!_span.set(&inverse, bounds.x, bounds.y, bounds.width, bounds.height, _ox, _oy)) return;
+        globalBounds->set(&bounds);
+        _drawMode = _span.isRowAligned() ? DrawMode::scaled : DrawMode::affine;
     }
 
     void Sprite::beginLine(int16_t ry) {
-        if (_drawMode == DrawMode::scaled || _drawMode == DrawMode::affine) _setLine(ry);
+        if (_drawMode == DrawMode::scaled || _drawMode == DrawMode::affine) _span.line(ry, globalBounds->width, pixmapData->tileWidth, pixmapData->tileHeight);
     }
 
     void Sprite::calcPixel(int16_t rx, int16_t ry) {
@@ -208,9 +110,9 @@ namespace craft {
             int32_t first = 0, last = -1;
             if (_drawMode != DrawMode::nothing) {
                 // A caller can ask for a line without a call of beginLine
-                if (ry != _lineY) _setLine(ry);
-                first = _lineFirst > rx ? _lineFirst : rx;
-                last = _lineLast < rx + count - 1 ? _lineLast : rx + count - 1;
+                if (ry != _span.lineY) _span.line(ry, globalBounds->width, tw, th);
+                first = _span.lineFirst > rx ? _span.lineFirst : rx;
+                last = _span.lineLast < rx + count - 1 ? _span.lineLast : rx + count - 1;
             }
             if (last < first) {
                 for (int32_t i = 0; i < count; i++) out[i] = 0;
@@ -224,13 +126,13 @@ namespace craft {
             count = (int16_t)inside;
             // The position is calculated from the start of the line, so that a pixel
             // is the same in a run that starts anywhere
-            int32_t u = _lineU + first * _duX;
+            int32_t u = _span.lineU + first * _span.duX;
             int32_t tile = tileIndex * th * tw;
             if (_drawMode == DrawMode::scaled) {
-                getPixelsScaled(tile + (_lineV >> 16) * tw, u, _duX, inside, out);
+                getPixelsScaled(tile + (_span.lineV >> 16) * tw, u, _span.duX, inside, out);
             }
             else {
-                getPixelsAffine(tile, tw, u, _lineV + first * _dvX, _duX, _dvX, inside, out);
+                getPixelsAffine(tile, tw, u, _span.lineV + first * _span.dvX, _span.duX, _span.dvX, inside, out);
             }
         }
         if (blendMode == BlendMode::Stamp) {
@@ -254,7 +156,7 @@ namespace craft {
     }
 
     void LayeredSprite::reset() {
-        _supported = true;
+        _drawMode = DrawMode::rightAngles;
         _orientation = 0;
         _startU = 0;
         _startV = 0;
@@ -441,35 +343,58 @@ namespace craft {
         return -1;
     }
 
-    bool LayeredSprite::isTransformSupported() {
-        return _supported;
-    }
-
     void LayeredSprite::_transformed() {
-        // With exact values, the corners of the bounds are whole pixels from the
-        // position, and the children are placed by an exact matrix as well
-        _supported = _transform->snapToRightAngles();
-        DisplayObject::_transformed();
-
-        // The pixel (rx, ry) of the bounds shows the pixel (u, v) of the sprite:
-        //   u = a * rx + b * ry + u0
-        //   v = c * rx + d * ry + v0
-        // (the inverse of the transform; u0 and v0 make the lowest value 0).
-        // The 8 orientations are numbered here, once for each render, so that
-        // renderSpan can use code in which a, b, c and d are constants
         _orientation = 0;
         _startU = 0;
         _startV = 0;
-        if (!_supported || !_data) return;
-        int32_t a = (int32_t)_transform->a, b = (int32_t)_transform->b;
-        int32_t c = (int32_t)_transform->c, d = (int32_t)_transform->d;
-        if (a != 0) _orientation = (a < 0 ? 1 : 0) | (d < 0 ? 2 : 0);
-        else _orientation = 4 | (b < 0 ? 1 : 0) | (c < 0 ? 2 : 0);
-        if (a + b < 0) _startU = _data->width - 1;
-        if (c + d < 0) _startV = _data->height - 1;
+        _drawMode = DrawMode::rightAngles;
+        // With exact values, the corners of the bounds are whole pixels from the
+        // position, and the children are placed by an exact matrix as well
+        if (_transform->snapToRightAngles()) {
+            DisplayObject::_transformed();
+
+            // The pixel (rx, ry) of the bounds shows the pixel (u, v) of the sprite:
+            //   u = a * rx + b * ry + u0
+            //   v = c * rx + d * ry + v0
+            // (the inverse of the transform; u0 and v0 make the lowest value 0).
+            // The 8 orientations are numbered here, once for each render, so that
+            // renderSpan can use code in which a, b, c and d are constants
+            if (!_data) return;
+            int32_t a = (int32_t)_transform->a, b = (int32_t)_transform->b;
+            int32_t c = (int32_t)_transform->c, d = (int32_t)_transform->d;
+            if (a != 0) _orientation = (a < 0 ? 1 : 0) | (d < 0 ? 2 : 0);
+            else _orientation = 4 | (b < 0 ? 1 : 0) | (c < 0 ? 2 : 0);
+            if (a + b < 0) _startU = _data->width - 1;
+            if (c + d < 0) _startV = _data->height - 1;
+            return;
+        }
+
+        // Any other matrix. Nothing is drawn until every check has passed
+        _drawMode = DrawMode::nothing;
+        globalBounds->clear();
+        if (!_data) return;
+        if (_data->width >= AffineSpan::LIMIT || _data->height >= AffineSpan::LIMIT) return;
+
+        // The bounds are the pixels whose centres are in the bounding box of the
+        // transformed sprite
+        Rect box = Rect(_ox, _oy, (float_t)_data->width, (float_t)_data->height);
+        box.transform(_transform);
+        ClipRect bounds;
+        if (!bounds.setPixelCentres(&box) || bounds.isEmpty()) return;
+
+        // The inverse of the matrix gives the position in the object of a position
+        // on the display, and the sprite has its top left at (_ox, _oy) in the object
+        Matrix inverse;
+        inverse.copy(_transform);
+        if (!inverse.invert()) return;
+        if (!_span.set(&inverse, bounds.x, bounds.y, bounds.width, bounds.height, _ox, _oy)) return;
+        globalBounds->set(&bounds);
+        _drawMode = DrawMode::affine;
     }
 
-    void LayeredSprite::beginLine(int16_t ry) {}
+    void LayeredSprite::beginLine(int16_t ry) {
+        if (_drawMode == DrawMode::affine) _span.line(ry, globalBounds->width, _data->width, _data->height);
+    }
 
     void LayeredSprite::calcPixel(int16_t rx, int16_t ry) {
         renderSpan(rx, ry, 1, &_rc);
@@ -558,16 +483,73 @@ namespace craft {
         }
     }
 
+    /**
+     * Draw the layers of a frame onto a run of pixels of one line, for a sprite
+     * with any scale and rotation.
+     *
+     * As in drawLayers, each layer is drawn in turn: the run is limited to the
+     * pixels whose centre is in the rectangle of the layer, and the position in
+     * the layer is then stepped in fixed point along those pixels.
+     *
+     * @param data  The data of the sprite
+     * @param frame The frame to draw
+     * @param span  The positions in the sprite, with line() called for this line
+     * @param first The first pixel of the run, from the left of the bounds
+     * @param last  The last pixel of the run
+     * @param out   (out) The pixel of `first`. The caller has set the run to 0
+     */
+    static void drawLayersAffine(const LayeredSpriteData* data, const SpriteFrame* frame, const AffineSpan& span, int32_t first, int32_t last, color8888* out) {
+        const color8888* palette = data->paletteData;
+        const int32_t duX = span.duX, dvX = span.dvX;
+        for (int i = 0; i < frame->layerCount; i++) {
+            const SpriteLayer* layer = &frame->layerData[i];
+            const SpritePart* part = &data->partData[layer->partIndex];
+            int32_t partWidth = part->width;
+            int32_t partHeight = part->height;
+            if (layer->orientation & Transform::Rotate90) {
+                partWidth = part->height;
+                partHeight = part->width;
+            }
+            // The position in the layer of pixel 0 of the line, and the pixels of the
+            // run that are inside the layer
+            int32_t lu = span.lineU - ((int32_t)layer->x << 16);
+            int32_t lv = span.lineV - ((int32_t)layer->y << 16);
+            int32_t from = first, to = last;
+            affineClip(lu, duX, partWidth << 16, from, to);
+            if (from > to) continue;
+            affineClip(lv, dvX, partHeight << 16, from, to);
+            if (from > to) continue;
+
+            // The data of the part is read through the orientation of the layer:
+            // strideX and strideY are the steps in the data for one pixel of the layer
+            const uint8_t* p = part->partData + layer->start;
+            const int32_t strideX = layer->strideX, strideY = layer->strideY;
+            lu += from * duX;
+            lv += from * dvX;
+            color8888* o = out + (from - first);
+            for (int32_t k = from; k <= to; k++) {
+                color8888 c = palette[p[(lv >> 16) * strideY + (lu >> 16) * strideX]];
+                if (c >> 24) *o = c | 0xff000000;
+                lu += duX;
+                lv += dvX;
+                o++;
+            }
+        }
+    }
+
     void LayeredSprite::renderSpan(int16_t rx, int16_t ry, int16_t count, color8888* out) {
         for (int16_t i = 0; i < count; i++) out[i] = 0;
         if (!_frame) return;
         int32_t n = count;
-        if (!_supported) {
-            // The bounds are those of the transformed sprite, which can be larger than
-            // the sprite. The sprite is drawn at their top left, and nothing elsewhere
-            if (rx < 0 || ry < 0 || ry >= _data->height) return;
-            n = min(n, (int32_t)_data->width - rx);
-            if (n <= 0) return;
+        if (_drawMode != DrawMode::rightAngles) {
+            if (_drawMode == DrawMode::nothing) return;
+            // A caller can ask for a line without a call of beginLine
+            if (ry != _span.lineY) _span.line(ry, globalBounds->width, _data->width, _data->height);
+            // The pixels of the run whose centre is in the sprite
+            int32_t first = _span.lineFirst > rx ? _span.lineFirst : rx;
+            int32_t last = _span.lineLast < rx + n - 1 ? _span.lineLast : rx + n - 1;
+            if (last >= first) drawLayersAffine(_data, _frame, _span, first, last, out + (first - rx));
+            return;
         }
         // _orientation is set in _transformed: bit 2 is set if the sprite is on its
         // side, and bits 0 and 1 are the signs. Tests of one bit each and not a
