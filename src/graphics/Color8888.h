@@ -412,6 +412,91 @@ namespace craft {
     }
 
     /**
+     * @brief Convert a color with straight alpha to a color with premultiplied alpha
+     *
+     * @param c The color, with red, green and blue not multiplied by the alpha
+     * @return The color with red, green and blue multiplied by the alpha
+     */
+    inline color8888 premultiply8888(color8888 c) {
+        uint32_t a = c >> 24;
+        if (a == 255) return c;
+        // (a + 1) / 256 in place of a / 255: exact for an alpha of 0 and of 255
+        uint32_t m = a + 1;
+        uint32_t rb = (((c & 0xff00ff) * m) >> 8) & 0xff00ff;
+        uint32_t g = (((c & 0x00ff00) * m) >> 8) & 0x00ff00;
+        return (a << 24) | rb | g;
+    }
+
+    /**
+     * @brief Convert a color with premultiplied alpha to a color with straight alpha
+     *
+     * @param c The color, with red, green and blue multiplied by the alpha
+     * @return The color with red, green and blue not multiplied by the alpha. 0 if the alpha is 0
+     */
+    inline color8888 unpremultiply8888(color8888 c) {
+        uint32_t a = c >> 24;
+        if (a == 255) return c;
+        if (a == 0) return 0;
+        // One division for the three channels
+        uint32_t inverse = (255 << 16) / a;
+        uint32_t r = (((c >> 16) & 255) * inverse + 32768) >> 16;
+        uint32_t g = (((c >> 8) & 255) * inverse + 32768) >> 16;
+        uint32_t b = ((c & 255) * inverse + 32768) >> 16;
+        if (r > 255) r = 255;
+        if (g > 255) g = 255;
+        if (b > 255) b = 255;
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    /**
+     * @brief Mix two colors, alpha included, by a fraction of 256
+     *
+     * Each of the four channels is mixed on its own, so to mix colors that are
+     * partly transparent give colors with premultiplied alpha.
+     *
+     * @param a The color at a fraction of 0
+     * @param b The other color
+     * @param f The fraction of b, 0 to 256 (256 = all b)
+     * @return The mixed color
+     */
+    inline color8888 mix8888(color8888 a, color8888 b, uint32_t f) {
+        // Two channels in one multiplication. a * (256 - f) + b * f is calculated as
+        // a * 256 + (b - a) * f. The difference can be negative in either channel;
+        // the sum is the same in unsigned arithmetic, and each channel of the sum
+        // fits in its 16 bits
+        uint32_t arb = a & 0xff00ff;
+        uint32_t aag = (a >> 8) & 0xff00ff;
+        uint32_t rb = (((arb << 8) + ((b & 0xff00ff) - arb) * f) >> 8) & 0xff00ff;
+        uint32_t ag = ((aag << 8) + (((b >> 8) & 0xff00ff) - aag) * f) & 0xff00ff00;
+        return ag | rb;
+    }
+
+    /**
+     * @brief Mix the 4 pixels around a position (bilinear sampling)
+     *
+     * The colors have straight alpha. They are mixed with premultiplied alpha, so
+     * that the color of a transparent pixel does not change the result.
+     *
+     * @param c00 The top left pixel
+     * @param c01 The top right pixel
+     * @param c10 The bottom left pixel
+     * @param c11 The bottom right pixel
+     * @param fx  The position between left (0) and right (256), 0 to 255
+     * @param fy  The position between top (0) and bottom (256), 0 to 255
+     * @return The mixed color, with straight alpha
+     */
+    inline color8888 bilinear8888(color8888 c00, color8888 c01, color8888 c10, color8888 c11, uint32_t fx, uint32_t fy) {
+        if ((c00 & c01 & c10 & c11) >> 24 == 255) {
+            // All opaque: the alpha stays 255 and no channel needs the alpha
+            return mix8888(mix8888(c00, c01, fx), mix8888(c10, c11, fx), fy);
+        }
+        if ((c00 | c01 | c10 | c11) >> 24 == 0) return 0;
+        color8888 top = mix8888(premultiply8888(c00), premultiply8888(c01), fx);
+        color8888 bottom = mix8888(premultiply8888(c10), premultiply8888(c11), fx);
+        return unpremultiply8888(mix8888(top, bottom, fy));
+    }
+
+    /**
      * Draw an ARGB pixel over an opaque pixel. The alpha of the ARGB pixel is the
      * amount of it in the result. Uses integers only.
      * @param	fg		Color to draw in ARGB 32-bit

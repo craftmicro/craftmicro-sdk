@@ -24,6 +24,12 @@
  * with easing functions, the scale of the group and the horizontal scale of
  * Obelix. The scale of an object is along its own axes, so Obelix gets wider
  * and narrower at the angle that he stands at, and his feet stay on the circle.
+ *
+ * After every full turn of the group the sampling of the three sprites changes
+ * between Sampling::nearest (each pixel of the display takes the color of one
+ * pixel of the picture: hard pixel edges) and Sampling::bilinear (each pixel
+ * of the display mixes the 4 nearest pixels of the picture: smooth edges, and
+ * more time for each render). The first turn is drawn with nearest sampling.
  */
 class TransformScene {
 public:
@@ -96,6 +102,9 @@ protected:
     bool _growing = false;
     /// True while Obelix gets wider
     bool _widening = false;
+    /// True while the sprites are drawn with bilinear sampling. It changes at the
+    /// start of every turn, the first included, so the first turn is nearest
+    bool _bilinear = true;
 
     /**
      * @brief Add a sprite to the group, with its feet on the circle
@@ -121,11 +130,17 @@ protected:
     }
 
     /**
-     * @brief Start the next turn of the group: one turn in 12 seconds, at a constant speed
+     * @brief Start the next turn of the group: one turn in 12 seconds, at a constant
+     * speed, with the other sampling than in the turn before
      * @param data The scene
      */
     static void turnDone(void* data) {
         TransformScene* scene = (TransformScene*)data;
+        scene->_bilinear = !scene->_bilinear;
+        const craft::Sampling sampling = scene->_bilinear ? craft::Sampling::bilinear : craft::Sampling::nearest;
+        scene->asterix->sampling(sampling);
+        scene->obelix->sampling(sampling);
+        scene->dogmatix->sampling(sampling);
         // easeNone changes the value by the same amount in every frame
         scene->_app->tweens->addTween(&scene->_turn, 0, 360, 12, craft::easeNone, turnDone, scene);
     }

@@ -43,6 +43,13 @@
   - `examples/028-transform` shows three sprites on the inside of a circle, in a group that turns and changes its scale, while one sprite changes its own width
 - Changed: the scale of a display object is applied before its rotation, so it is along the axes of the object itself: `scale(2, 1)` doubles the width of the object at every rotation. Before, the scale was applied after the rotation, along the axes of the parent, so an object with a rotation and a scale that differs in x and y was drawn skewed. `Matrix::Matrix(scaleX, scaleY, rotation, ...)` and `Matrix::apply` have the new order. A scale that is the same in x and y, and an object without rotation, are drawn as before
   - An object that is turned by 90 or 270 degrees and flipped must swap its flip: replace `scale(1, -1)` with `scale(-1, 1)` and the other way round. `examples/003-sprite` and `examples/011-layered-sprite` are changed in this way and draw the same picture as before
+- Added: bilinear sampling for a `Sprite` that is scaled or turned (issue 170). `Sprite::sampling(Sampling::bilinear)` mixes the 4 pixels of the tile that are nearest to the centre of each display pixel, with premultiplied alpha, so the color of a transparent pixel does not show at an edge. `Sampling::nearest` stays the default
+  - The tile is mixed with transparent pixels around it, never with a neighbouring tile, so its outline is smooth and its bounds are half a pixel of the tile larger on each side
+  - A sprite at a right angle (a rotation by a multiple of 90 degrees with a scale of 1 or -1) is never mixed
+  - With the blend mode Stamp the alpha is the mixed blue channel multiplied by the mixed alpha
+  - Removed: the field `Sprite::smoothing`, which no code used
+  - Added `graphics/Sampling.h` (`Sampling`), `Pixmap::getPixelsBilinear`, and `premultiply8888`, `unpremultiply8888`, `mix8888` and `bilinear8888` in `graphics/Color8888.h`
+  - `examples/028-transform` changes between nearest and bilinear sampling after every full turn
 - Changed: a `LayeredSprite` is drawn with any scale and rotation of its transform and of the transforms of its parents, as a `Sprite` is (issue 171), with nearest neighbour sampling. Rotations by a multiple of 90 degrees with a scale of 1 or -1 are drawn by the same code as before
   - Removed: `LayeredSprite::isTransformSupported()`. A sprite whose scale is 0 in either direction, or so small that one pixel of the display covers more than 16000 pixels of the sprite, draws nothing
   - `examples/029-layered-sprite-transform` shows a ninja that walks around the inside of a circle: its parent turns while it walks, is flipped after each full circle, and changes its scale between 0.5 and 1.5

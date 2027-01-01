@@ -11,6 +11,13 @@ namespace craft {
     void Sprite::reset() {
         Pixmap::reset();
         tileIndex = 0;
+        _sampling = Sampling::nearest;
+    }
+
+    void Sprite::sampling(Sampling value) {
+        if (value == _sampling) return;
+        _sampling = value;
+        dirty();
     }
 
     void Sprite::set(const PixmapData* pixmapData, uint16_t tileIndex) {
@@ -71,24 +78,44 @@ namespace craft {
         if (tw >= AffineSpan::LIMIT || th >= AffineSpan::LIMIT) return;
 
         // The bounds are the pixels whose centres are in the bounding box of the
-        // transformed tile
-        Rect box = Rect(_ox, _oy, (float_t)tw, (float_t)th);
+        // transformed tile. With bilinear sampling a pixel whose centre is up to half
+        // a pixel of the tile outside the tile still has a part of an edge pixel
+        bool bilinear = _sampling == Sampling::bilinear;
+        float_t margin = bilinear ? (float_t)0.5 : (float_t)0;
+        Rect box = Rect(_ox - margin, _oy - margin, (float_t)tw + margin * 2, (float_t)th + margin * 2);
         box.transform(_transform);
         ClipRect bounds;
         if (!bounds.setPixelCentres(&box) || bounds.isEmpty()) return;
 
         // The inverse of the matrix gives the position in the object of a position
-        // on the display, and the tile has its top left at (_ox, _oy) in the object
+        // on the display, and the tile has its top left at (_ox, _oy) in the object.
+        // With bilinear sampling the position is that of the top left of the 4
+        // pixels, which is half a pixel less, plus 1 (Pixmap::getPixelsBilinear):
+        // together the position from half a pixel before the tile
         Matrix inverse;
         inverse.copy(_transform);
         if (!inverse.invert()) return;
-        if (!_span.set(&inverse, bounds.x, bounds.y, bounds.width, bounds.height, _ox, _oy)) return;
+        if (!_span.set(&inverse, bounds.x, bounds.y, bounds.width, bounds.height, _ox - margin, _oy - margin)) return;
         globalBounds->set(&bounds);
-        _drawMode = _span.isRowAligned() ? DrawMode::scaled : DrawMode::affine;
+        if (bilinear) _drawMode = DrawMode::bilinear;
+        else _drawMode = _span.isRowAligned() ? DrawMode::scaled : DrawMode::affine;
+    }
+
+    void Sprite::_setLine(int32_t ry) {
+        int32_t tw = pixmapData->tileWidth;
+        int32_t th = pixmapData->tileHeight;
+        // Positions from 0 to below the size plus 1 have at least one of their 4
+        // pixels in the tile. Positions from 1 to below the size have all 4 in it
+        _span.line(ry, globalBounds->width, tw + 1, th + 1);
+        _insideFirst = _span.lineFirst;
+        _insideLast = _span.lineLast;
+        affineClip(_span.lineU - 65536, _span.duX, (tw - 1) << 16, _insideFirst, _insideLast);
+        affineClip(_span.lineV - 65536, _span.dvX, (th - 1) << 16, _insideFirst, _insideLast);
     }
 
     void Sprite::beginLine(int16_t ry) {
         if (_drawMode == DrawMode::scaled || _drawMode == DrawMode::affine) _span.line(ry, globalBounds->width, pixmapData->tileWidth, pixmapData->tileHeight);
+        else if (_drawMode == DrawMode::bilinear) _setLine(ry);
     }
 
     void Sprite::calcPixel(int16_t rx, int16_t ry) {
@@ -110,7 +137,10 @@ namespace craft {
             int32_t first = 0, last = -1;
             if (_drawMode != DrawMode::nothing) {
                 // A caller can ask for a line without a call of beginLine
-                if (ry != _span.lineY) _span.line(ry, globalBounds->width, tw, th);
+                if (ry != _span.lineY) {
+                    if (_drawMode == DrawMode::bilinear) _setLine(ry);
+                    else _span.line(ry, globalBounds->width, tw, th);
+                }
                 first = _span.lineFirst > rx ? _span.lineFirst : rx;
                 last = _span.lineLast < rx + count - 1 ? _span.lineLast : rx + count - 1;
             }
@@ -128,7 +158,23 @@ namespace craft {
             // is the same in a run that starts anywhere
             int32_t u = _span.lineU + first * _span.duX;
             int32_t tile = tileIndex * th * tw;
-            if (_drawMode == DrawMode::scaled) {
+            if (_drawMode == DrawMode::bilinear) {
+                // Up to three runs: pixels at the edge of the tile, pixels whose 4
+                // pixels are all inside the tile, and pixels at the other edge
+                int32_t du = _span.duX, dv = _span.dvX;
+                int32_t lineU = _span.lineU, lineV = _span.lineV;
+                int32_t from = _insideFirst > first ? _insideFirst : first;
+                int32_t to = _insideLast < last ? _insideLast : last;
+                if (to < from) {
+                    getPixelsBilinear(tile, tw, th, u, lineV + first * dv, du, dv, inside, false, out);
+                }
+                else {
+                    if (from > first) getPixelsBilinear(tile, tw, th, u, lineV + first * dv, du, dv, from - first, false, out);
+                    getPixelsBilinear(tile, tw, th, lineU + from * du, lineV + from * dv, du, dv, to - from + 1, true, out + (from - first));
+                    if (to < last) getPixelsBilinear(tile, tw, th, lineU + (to + 1) * du, lineV + (to + 1) * dv, du, dv, last - to, false, out + (to + 1 - first));
+                }
+            }
+            else if (_drawMode == DrawMode::scaled) {
                 getPixelsScaled(tile + (_span.lineV >> 16) * tw, u, _span.duX, inside, out);
             }
             else {
@@ -138,9 +184,19 @@ namespace craft {
         if (blendMode == BlendMode::Stamp) {
             // The blue channel of the pixmap is the alpha of the stamp color
             color8888 c = color & 0xffffff;
-            while (count--) {
-                *out = ((*out & 255) << 24) | c;
-                out++;
+            if (_drawMode == DrawMode::bilinear) {
+                // The mixed pixel also has an alpha below 255 where the tile is mixed
+                // with the transparent pixels around it
+                while (count--) {
+                    uint32_t p = *out;
+                    *out++ = ((((p & 255) * ((p >> 24) + 1)) >> 8) << 24) | c;
+                }
+            }
+            else {
+                while (count--) {
+                    *out = ((*out & 255) << 24) | c;
+                    out++;
+                }
             }
         }
     }

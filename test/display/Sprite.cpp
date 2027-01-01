@@ -672,3 +672,247 @@ TEST_CASE("Sprite: a large scale and a sprite that is partly off the display", "
         }
     }
 }
+
+namespace {
+    // A pixmap of 5 x 4 pixels with colors in the data (ARGB8888). Some pixels
+    // are transparent and have a bright color, which must not show in a mixed
+    // pixel, and some are half transparent
+    struct AlphaPixmap {
+        std::vector<uint8_t> data;
+        PixmapData pixmapData;
+
+        AlphaPixmap() {
+            const int w = 5, h = 4;
+            for (int i = 0; i < w * h; i++) {
+                int x = i % w, y = i / w;
+                uint8_t alpha = 255;
+                if ((x + y * 2) % 5 == 1) alpha = 0;
+                else if ((x * 2 + y) % 5 == 3) alpha = 128;
+                if (alpha == 0) data.insert(data.end(), { 0, 0xff, 0x00, 0xff });
+                else data.insert(data.end(), { alpha, uint8_t(0x20 + x * 0x30), uint8_t(0xe0 - y * 0x35), uint8_t(0x40 + ((x + y) % 3) * 0x50) });
+            }
+            pixmapData = {
+                (uint32_t(CRAFTMICRO_PIXMAP_MAGIC) << 8) | CRAFTMICRO_PIXMAP_VERSION, uint32_t(PixelFormat::ARGB8888), 0,
+                uint16_t(w), uint16_t(h), uint16_t(w), uint16_t(h), nullptr, data.data()
+            };
+        }
+    };
+
+    const color888 BILINEAR_BACKGROUND = 0x204060;
+
+    // Compare the display with what a sprite with bilinear sampling must show,
+    // calculated here in double precision from the global matrix of the sprite:
+    // the 4 pixels of the tile around the centre of each display pixel, mixed
+    // with premultiplied alpha, with transparent pixels outside the tile, over
+    // the background. Each channel can differ by `tolerance`.
+    // Returns the number of pixels that are not the background
+    int requireBilinear(TestDisplay& display, Sprite* sprite, const PixmapData* data, int tile, int tolerance = 3) {
+        const Matrix* m = sprite->transform();
+        double det = double(m->a) * m->d - double(m->b) * m->c;
+        Pixmap pixmap(data);
+        const int tw = data->tileWidth, th = data->tileHeight;
+        int covered = 0, worst = 0, worstX = -1, worstY = -1;
+        for (int y = 0; y < display.height; y++) {
+            for (int x = 0; x < display.width; x++) {
+                double gx = x + 0.5 - m->tx, gy = y + 0.5 - m->ty;
+                double u = (m->d * gx - m->c * gy) / det + sprite->originX() - 0.5;
+                double v = (-m->b * gx + m->a * gy) / det + sprite->originY() - 0.5;
+                int x0 = int(std::floor(u)), y0 = int(std::floor(v));
+                double fx = u - x0, fy = v - y0;
+                double sum[4] = { 0, 0, 0, 0 };
+                for (int corner = 0; corner < 4; corner++) {
+                    int px = x0 + (corner & 1), py = y0 + (corner >> 1);
+                    if (px < 0 || py < 0 || px >= tw || py >= th) continue;
+                    double weight = ((corner & 1) ? fx : 1 - fx) * ((corner >> 1) ? fy : 1 - fy);
+                    color8888 c = pixmap.getPixel((tile * th + py) * tw + px);
+                    double alpha = (c >> 24) / 255.0;
+                    sum[0] += weight * alpha;
+                    for (int channel = 0; channel < 3; channel++) sum[1 + channel] += weight * alpha * ((c >> (16 - channel * 8)) & 255);
+                }
+                if (sum[0] > 0.02) covered++;
+                color888 got = display.at(x, y);
+                for (int channel = 0; channel < 3; channel++) {
+                    int shift = 16 - channel * 8;
+                    double want = sum[1 + channel] + (1 - sum[0]) * ((BILINEAR_BACKGROUND >> shift) & 255);
+                    int difference = int(std::fabs(want - double((got >> shift) & 255)) + 0.5);
+                    if (difference > worst) {
+                        worst = difference;
+                        worstX = x;
+                        worstY = y;
+                    }
+                }
+            }
+        }
+        CAPTURE(worstX, worstY);
+        REQUIRE(worst <= tolerance);
+        return covered;
+    }
+}
+
+TEST_CASE("Sprite: bilinear sampling at any scale and rotation", "[sprite]") {
+    // 0: colors in the data, 1: a palette with indexes of 4 bits, 2: a palette with
+    // indexes of 3 bits, 3: colors in the data, some transparent
+    for (int kind : { 0, 1, 2, 3 }) {
+        for (const TransformCase& c : TRANSFORMS) {
+            for (int tile : { 0, 1 }) {
+                if (kind == 3 && tile == 1) continue;
+                CAPTURE(kind, c.x, c.y, c.rotation, c.scaleX, c.scaleY, c.centre, tile);
+                TestPixmap small(kind == 1);
+                PackedPixmap packed(7, 5, 2);
+                AlphaPixmap withAlpha;
+                const PixmapData* data = (kind == 2) ? &packed.pixmapData : (kind == 3) ? &withAlpha.pixmapData : &small.pixmapData;
+                TestDisplay display(BIG_W, BIG_H);
+                App app(&display);
+                app.stage->backgroundColor(BILINEAR_BACKGROUND);
+                Sprite* sprite = Sprite::Create(data, tile);
+                sprite->sampling(Sampling::bilinear);
+                REQUIRE(sprite->sampling() == Sampling::bilinear);
+                applyCase(sprite, c);
+                app.stage->addChild(sprite);
+                app.update();
+                REQUIRE(requireBilinear(display, sprite, data, tile) > 0);
+            }
+        }
+    }
+}
+
+TEST_CASE("Sprite: bilinear sampling mixes the pixels of an enlarged tile", "[sprite]") {
+    // Two pixels, black and white, 4 times as wide: between the centres of the two
+    // pixels the color changes in even steps, and outside them the tile is mixed
+    // with the background (here black, so the white side gets darker)
+    const uint8_t pixels[] = { 0xff, 0, 0, 0, 0xff, 0xff, 0xff, 0xff };
+    PixmapData data = {
+        (uint32_t(CRAFTMICRO_PIXMAP_MAGIC) << 8) | CRAFTMICRO_PIXMAP_VERSION, uint32_t(PixelFormat::ARGB8888), 0,
+        2, 1, 2, 1, nullptr, pixels
+    };
+    TestDisplay display(DISPLAY_W, DISPLAY_H);
+    App app(&display);
+    app.stage->backgroundColor(0x000000);
+    Sprite* sprite = Sprite::Create(&data);
+    sprite->sampling(Sampling::bilinear);
+    sprite->position(2, 4);
+    sprite->scale(4, 1.0001);
+    app.stage->addChild(sprite);
+    app.update();
+    // Display pixel x has its centre at (x + 0.5 - 2) / 4 in the tile. The centres
+    // of the tile pixels are at 0.5 and 1.5: display pixels 3.5 and 7.5
+    int previous = -1;
+    for (int x = 4; x <= 7; x++) {
+        int red = display.at(x, 4) >> 16;
+        REQUIRE(red > previous);
+        previous = red;
+    }
+    REQUIRE((display.at(4, 4) >> 16) == Approx(32).margin(3));
+    REQUIRE((display.at(7, 4) >> 16) == Approx(223).margin(3));
+    // The tile ends at display pixel 10. Half a tile pixel (2 display pixels)
+    // outside it the white side still shows, weaker with each pixel
+    for (int x = 8; x <= 10; x++) REQUIRE((display.at(x, 4) >> 16) > (display.at(x + 1, 4) >> 16));
+    REQUIRE((display.at(11, 4) >> 16) == Approx(32).margin(3));
+    // The black side ends 2 display pixels before the tile, and shows nothing on black
+    REQUIRE(display.at(0, 4) == 0);
+    // Nearest sampling has two colors only
+    sprite->sampling(Sampling::nearest);
+    app.update();
+    for (int x = 0; x < DISPLAY_W; x++) {
+        color888 want = (x >= 6 && x < 10) ? 0xffffff : 0x000000;
+        REQUIRE(display.at(x, 4) == want);
+    }
+}
+
+TEST_CASE("Sprite: bilinear sampling does not change a sprite at a right angle", "[sprite]") {
+    for (craft::float_t rotation : { 0.0, 90.0, 180.0, 270.0 }) {
+        PackedPixmap pixmap(7, 5, 1);
+        std::vector<uint8_t> pictures[2];
+        for (int bilinear = 0; bilinear < 2; bilinear++) {
+            TestDisplay display(BIG_W, BIG_H);
+            App app(&display);
+            app.stage->backgroundColor(BILINEAR_BACKGROUND);
+            Sprite* sprite = Sprite::Create(&pixmap.pixmapData);
+            if (bilinear) sprite->sampling(Sampling::bilinear);
+            sprite->origin(OriginType::center);
+            sprite->position(20, 16);
+            sprite->rotation(rotation);
+            sprite->scale(-1, 1);
+            app.stage->addChild(sprite);
+            app.update();
+            pictures[bilinear] = display.pixels;
+        }
+        REQUIRE(pictures[0] == pictures[1]);
+    }
+}
+
+TEST_CASE("Sprite: a redraw of one area of a sprite with bilinear sampling", "[sprite]") {
+    for (const TransformCase& c : TRANSFORMS) {
+        CAPTURE(c.x, c.y, c.rotation, c.scaleX, c.scaleY, c.centre);
+        AlphaPixmap pixmap;
+        TestDisplay display(BIG_W, BIG_H);
+        App app(&display);
+        app.stage->backgroundColor(BILINEAR_BACKGROUND);
+        Sprite* sprite = Sprite::Create(&pixmap.pixmapData);
+        sprite->sampling(Sampling::bilinear);
+        applyCase(sprite, c);
+        app.stage->addChild(sprite);
+        app.update();
+        std::vector<uint8_t> full = display.pixels;
+
+        // Boxes over parts of the sprite are shown and then hidden. The stage then
+        // draws only those areas again, in runs that start anywhere in a line
+        int left = std::max<int>(sprite->globalBounds->x, 0), right = std::min<int>(sprite->globalBounds->x2, BIG_W - 1);
+        int top = std::max<int>(sprite->globalBounds->y, 0), bottom = std::min<int>(sprite->globalBounds->y2, BIG_H - 1);
+        for (int part = 0; part < 4; part++) {
+            Box* box = Box::Create(left + (right - left) * part / 4, top + (bottom - top) * part / 4, 2, 2);
+            box->color = 0x123456;
+            app.stage->addChild(box);
+            app.update();
+            box->visible(false);
+            app.update();
+            REQUIRE(display.pixels == full);
+        }
+
+        // The sampling changes the picture, and changing it back gives the first picture
+        sprite->sampling(Sampling::nearest);
+        app.update();
+        REQUIRE(display.pixels != full);
+        sprite->sampling(Sampling::bilinear);
+        app.update();
+        REQUIRE(display.pixels == full);
+    }
+}
+
+TEST_CASE("Sprite: stamp blend mode with bilinear sampling", "[sprite]") {
+    // The blue channel is the alpha of the stamp color: a tile of one pixel with
+    // full blue, 4 times the size. Its middle has the stamp color, and its outline
+    // is mixed with the background
+    const uint8_t pixels[] = { 0xff, 0, 0, 0xff };
+    PixmapData data = {
+        (uint32_t(CRAFTMICRO_PIXMAP_MAGIC) << 8) | CRAFTMICRO_PIXMAP_VERSION, uint32_t(PixelFormat::ARGB8888), 0,
+        1, 1, 1, 1, nullptr, pixels
+    };
+    TestDisplay display(DISPLAY_W, DISPLAY_H);
+    App app(&display);
+    app.stage->backgroundColor(0x000000);
+    Sprite* sprite = Sprite::Create(&data);
+    sprite->sampling(Sampling::bilinear);
+    sprite->blendMode = BlendMode::Stamp;
+    sprite->color = 0x00c800;
+    sprite->origin(OriginType::center);
+    sprite->position(6, 5);
+    sprite->scale(4, 4);
+    app.stage->addChild(sprite);
+    app.update();
+    // The centre of the tile pixel is at (6, 5), between 4 display pixels that are
+    // 1/8 of a tile pixel from it in each direction: (7/8)^2 of the stamp color
+    int middle = (display.at(5, 4) >> 8) & 255;
+    REQUIRE(middle == Approx(200 * 0.765625).margin(3));
+    // Towards the outline the stamp color gets weaker, and it ends 4 pixels from the centre
+    REQUIRE(((display.at(6, 4) >> 8) & 255) == middle);
+    int previous = middle;
+    for (int x = 7; x <= 9; x++) {
+        int green = (display.at(x, 4) >> 8) & 255;
+        REQUIRE(green < previous);
+        REQUIRE(green > 0);
+        REQUIRE((display.at(x, 4) & 0xff00ff) == 0);
+        previous = green;
+    }
+    REQUIRE(display.at(10, 4) == 0);
+}
