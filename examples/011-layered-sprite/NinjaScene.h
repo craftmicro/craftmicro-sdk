@@ -145,9 +145,10 @@ private:
         }
         else {
             sprite->position(_edge, position);
-            // Turned by 270 degrees, the ninja faces up. The scale is applied after
-            // the rotation, so a scale of -1 in y flips it on the display to face down
-            sprite->scale(1, -_direction);
+            // Turned by 270 degrees, the ninja faces up. The scale is applied before
+            // the rotation, so a scale of -1 in x flips the ninja itself, as for the
+            // ninja that is not turned, and the turned ninja then faces down
+            sprite->scale(-_direction, 1);
         }
     }
 };

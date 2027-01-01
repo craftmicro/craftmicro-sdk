@@ -193,10 +193,11 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Construct a new <a class="el" href="classcraft_1_1_matrix.html" title="A class that describes a transformation matrix.">Matrix</a> object with the specified transformations. </p>
+<p>A point is scaled first, then rotated, then translated, so the scale is along the axes of what is transformed, at every rotation.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">scaleX</td><td>Scale along the X axis </td></tr>
-    <tr><td class="paramname">scaleY</td><td>Scale along the Y axis </td></tr>
+    <tr><td class="paramname">scaleX</td><td>Scale along the X axis, before the rotation </td></tr>
+    <tr><td class="paramname">scaleY</td><td>Scale along the Y axis, before the rotation </td></tr>
     <tr><td class="paramname">rotation</td><td>Rotation in radians </td></tr>
     <tr><td class="paramname">tx</td><td>Translation along the X axis </td></tr>
     <tr><td class="paramname">ty</td><td>Translation along the Y axis </td></tr>
@@ -254,10 +255,11 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Apply the transformations to the current matrix. </p>
+<p>As in the constructor, the scale is applied before the rotation.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">scaleX</td><td>Scale along the X axis </td></tr>
-    <tr><td class="paramname">scaleY</td><td>Scale along the Y axis </td></tr>
+    <tr><td class="paramname">scaleX</td><td>Scale along the X axis, before the rotation </td></tr>
+    <tr><td class="paramname">scaleY</td><td>Scale along the Y axis, before the rotation </td></tr>
     <tr><td class="paramname">rotation</td><td>Rotation in radians </td></tr>
     <tr><td class="paramname">tx</td><td>Translation along the X axis </td></tr>
     <tr><td class="paramname">ty</td><td>Translation along the Y axis </td></tr>

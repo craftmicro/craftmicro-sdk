@@ -513,14 +513,14 @@ TEST_CASE("LayeredSprite: rotations by 90 degrees and flips", "[layeredsprite]")
         { 270, 1, 1, 5, 1, ".HJ CGI BEK ADL" },
         { 0, -1, 1, 1, 5, ".CBA HGED JIKL" },
         { 0, 1, -1, 5, 2, "LKIJ DEGH ABC." },
-        // The scale is applied after the rotation, so these are the picture of a
-        // rotation by 90 degrees, flipped on the display
-        { 90, -1, 1, 5, 5, "ADL BEK CGI .HJ" },
-        { 90, 1, -1, 2, 1, "JH. IGC KEB LDA" },
+        // The scale is applied before the rotation, so these are the flipped
+        // sprite, turned by 90 degrees
+        { 90, -1, 1, 2, 1, "JH. IGC KEB LDA" },
+        { 90, 1, -1, 5, 5, "ADL BEK CGI .HJ" },
         // The same orientations given in other ways
         { -90, 1, 1, 5, 1, ".HJ CGI BEK ADL" },
         { 0, -1, -1, 1, 2, "JIKL HGED .CBA" },
-        { 270, 1, -1, 5, 5, "ADL BEK CGI .HJ" },
+        { 270, 1, -1, 2, 1, "JH. IGC KEB LDA" },
     };
     for (const Orientation& o : orientations) {
         CAPTURE(o.rotation, o.scaleX, o.scaleY);

@@ -64,8 +64,10 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pub-attribs">Public Attributes</a> &#124;
+<a href="#pro-types">Protected Types</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
+<a href="#pro-static-attribs">Static Protected Attributes</a> &#124;
 <a href="classcraft_1_1_sprite-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">craft::Sprite Class Reference</div></div>
 </div><!--header-->
@@ -95,7 +97,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a00d3efe324bab0f954ff03a549f495dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reset the sprite back to defaults.  <br /></td></tr>
 <tr class="memitem:ab5eecc5b07125d79352e06d03edc09c8" id="r_ab5eecc5b07125d79352e06d03edc09c8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab5eecc5b07125d79352e06d03edc09c8">update</a> (<a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a> dt, boolean isRenderUpdate=false) override</td></tr>
 <tr class="memitem:a2283e062d6cc71b814b924b930153c0f" id="r_a2283e062d6cc71b814b924b930153c0f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2283e062d6cc71b814b924b930153c0f">set</a> (const <a class="el" href="structcraft_1_1_pixmap_data.html">PixmapData</a> *pixmapData, uint16_t tileIndex=0)</td></tr>
-<tr class="memitem:aa1a7b91e5f9c23ecf1a3a66c594dac0b" id="r_aa1a7b91e5f9c23ecf1a3a66c594dac0b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aa1a7b91e5f9c23ecf1a3a66c594dac0b">isTransformSupported</a> ()</td></tr>
 <tr class="memitem:a99527e9b6f923a0ff5896685d7be068f" id="r_a99527e9b6f923a0ff5896685d7be068f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a99527e9b6f923a0ff5896685d7be068f">beginLine</a> (int16_t ry) override</td></tr>
 <tr class="memitem:a5552ac67b873e1d9bbb734f066017ab2" id="r_a5552ac67b873e1d9bbb734f066017ab2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5552ac67b873e1d9bbb734f066017ab2">calcPixel</a> (int16_t rx, int16_t ry) override</td></tr>
 <tr class="memitem:a775697c195eff39957a82c519fe022c0" id="r_a775697c195eff39957a82c519fe022c0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a775697c195eff39957a82c519fe022c0">renderSpan</a> (int16_t rx, int16_t ry, int16_t count, <a class="el" href="namespacecraft.html#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *out) override</td></tr>
@@ -114,6 +115,10 @@ void&#160;</td><td class="memItemRight"><b>reset</b> ()</td></tr>
 <tr class="memdesc:a6cb75263504fff56e8b871a4ce862d61 pub_methods_classcraft_1_1_pixmap"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a pixel from the pixmap data by offset.  <br /></td></tr>
 <tr class="memitem:a770fc2c3aa2d5dc7b4cbd63e213a663f pub_methods_classcraft_1_1_pixmap" id="r_a770fc2c3aa2d5dc7b4cbd63e213a663f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pixmap.html#a770fc2c3aa2d5dc7b4cbd63e213a663f">getPixels</a> (uint32_t offset, int32_t step, int32_t count, <a class="el" href="namespacecraft.html#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *out)</td></tr>
 <tr class="memdesc:a770fc2c3aa2d5dc7b4cbd63e213a663f pub_methods_classcraft_1_1_pixmap"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a run of pixels from the pixmap data.  <br /></td></tr>
+<tr class="memitem:a2d24933566347392f00762b27ee8fcb9 pub_methods_classcraft_1_1_pixmap" id="r_a2d24933566347392f00762b27ee8fcb9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pixmap.html#a2d24933566347392f00762b27ee8fcb9">getPixelsScaled</a> (uint32_t offset, int32_t u, int32_t du, int32_t count, <a class="el" href="namespacecraft.html#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *out)</td></tr>
+<tr class="memdesc:a2d24933566347392f00762b27ee8fcb9 pub_methods_classcraft_1_1_pixmap"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a run of pixels from one row of the pixmap data, at positions that change by a fraction of a pixel.  <br /></td></tr>
+<tr class="memitem:abddf0f4e02318523daaa5222c2ca77e0 pub_methods_classcraft_1_1_pixmap" id="r_abddf0f4e02318523daaa5222c2ca77e0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_pixmap.html#abddf0f4e02318523daaa5222c2ca77e0">getPixelsAffine</a> (uint32_t offset, int32_t stride, int32_t u, int32_t v, int32_t du, int32_t dv, int32_t count, <a class="el" href="namespacecraft.html#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *out)</td></tr>
+<tr class="memdesc:abddf0f4e02318523daaa5222c2ca77e0 pub_methods_classcraft_1_1_pixmap"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a run of pixels along any straight line through an area of the pixmap data.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classcraft_1_1_display_object"><td colspan="2">Public Member Functions inherited from <a class="el" href="classcraft_1_1_display_object.html">craft::DisplayObject</a></td></tr>
 <tr class="memitem:a1351034da3cf05918a80cdd76ace3dbc pub_methods_classcraft_1_1_display_object" id="r_a1351034da3cf05918a80cdd76ace3dbc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> ()</td></tr>
 <tr class="memitem:a322ab1c8f60d490790e487e7d01f68b4 pub_methods_classcraft_1_1_display_object" id="r_a322ab1c8f60d490790e487e7d01f68b4"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a322ab1c8f60d490790e487e7d01f68b4">~DisplayObject</a> ()</td></tr>
@@ -260,11 +265,20 @@ int&#160;</td><td class="memItemRight"><b>type</b> = 0</td></tr>
 <a class="el" href="classcraft_1_1_filter.html">Filter</a> *&#160;</td><td class="memItemRight"><b>filters</b> = nullptr</td></tr>
 <tr class="memdesc:acbf44905cd6c094b41b6ca948c134ff7 pub_attribs_classcraft_1_1_display_object"><td class="mdescLeft">&#160;</td><td class="mdescRight">Filters to apply during rendering. <br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-types" class="groupheader"><a id="pro-types" name="pro-types"></a>
+Protected Types</h2></td></tr>
+<tr class="memitem:ae3bdd16e09e4865a0d6bd0c2cf7c31f7" id="r_ae3bdd16e09e4865a0d6bd0c2cf7c31f7"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7">DrawMode</a> : uint8_t { <a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7a9875733c1f2e50e5f5ca386ce78185ac">rightAngles</a>
+, <a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7ad911a99b29da8f775787b05c41a9e3ab">scaled</a>
+, <a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7a0877ad41eb90f8787b48ea22b0aea241">affine</a>
+, <a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7a3e47b75000b0924b6c9ba5759a7cf15d">nothing</a>
+ }</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a1c578b61ac1be69fe0f565dab6b528b4" id="r_a1c578b61ac1be69fe0f565dab6b528b4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1c578b61ac1be69fe0f565dab6b528b4">_transformed</a> () override</td></tr>
-<tr class="memdesc:a1c578b61ac1be69fe0f565dab6b528b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the orientation of the tile and the global bounds from the global matrix.  <br /></td></tr>
+<tr class="memdesc:a1c578b61ac1be69fe0f565dab6b528b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set how the tile is drawn, and the global bounds, from the global matrix.  <br /></td></tr>
 <tr class="memitem:a2dd099c21f2139978f1be3ff352fa774" id="r_a2dd099c21f2139978f1be3ff352fa774"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2dd099c21f2139978f1be3ff352fa774">_resetOrientation</a> ()</td></tr>
+<tr class="memitem:a3e1daba1eb72a9b5b572c12de85ca43e" id="r_a3e1daba1eb72a9b5b572c12de85ca43e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3e1daba1eb72a9b5b572c12de85ca43e">_setLine</a> (int32_t ry)</td></tr>
 <tr class="inherit_header pro_methods_classcraft_1_1_display_object"><td colspan="2">Protected Member Functions inherited from <a class="el" href="classcraft_1_1_display_object.html">craft::DisplayObject</a></td></tr>
 <tr class="memitem:ae67c6dec5f641051e84065f037e702ed pro_methods_classcraft_1_1_display_object" id="r_ae67c6dec5f641051e84065f037e702ed"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#ae67c6dec5f641051e84065f037e702ed">_add</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *sibling)</td></tr>
 <tr class="memitem:a58573901cca94e41716f381d543b4f2f pro_methods_classcraft_1_1_display_object" id="r_a58573901cca94e41716f381d543b4f2f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a58573901cca94e41716f381d543b4f2f">_added</a> (<a class="el" href="classcraft_1_1_display_object.html#a1351034da3cf05918a80cdd76ace3dbc">DisplayObject</a> *child)</td></tr>
@@ -281,10 +295,21 @@ Protected Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
-<tr class="memitem:a908b17164da34e1d99550e4611893570" id="r_a908b17164da34e1d99550e4611893570"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a908b17164da34e1d99550e4611893570">_supported</a> = true</td></tr>
+<tr class="memitem:aaa57d776bc610758115e28d015c0d6f3" id="r_aaa57d776bc610758115e28d015c0d6f3"><td class="memItemLeft"><a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7">DrawMode</a>&#160;</td><td class="memItemRight"><a class="el" href="#aaa57d776bc610758115e28d015c0d6f3">_drawMode</a> = <a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7a9875733c1f2e50e5f5ca386ce78185ac">DrawMode::rightAngles</a></td></tr>
 <tr class="memitem:a4f91958bc01746909d7e93bc7e0c1d31" id="r_a4f91958bc01746909d7e93bc7e0c1d31"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a4f91958bc01746909d7e93bc7e0c1d31">_dataStart</a> = 0</td></tr>
 <tr class="memitem:a8c21fc89f68daf574d8536562e7fa7ef" id="r_a8c21fc89f68daf574d8536562e7fa7ef"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a8c21fc89f68daf574d8536562e7fa7ef">_dataStepX</a> = 1</td></tr>
 <tr class="memitem:a673854491fbbc4dbcf11e370468fae20" id="r_a673854491fbbc4dbcf11e370468fae20"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a673854491fbbc4dbcf11e370468fae20">_dataStepY</a> = 0</td></tr>
+<tr class="memitem:a78ba0c70b9227f10641111dbd323f653" id="r_a78ba0c70b9227f10641111dbd323f653"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a78ba0c70b9227f10641111dbd323f653">_lineY</a> = <a class="el" href="#aded208c254d8c0832435373513f6509a">NO_LINE</a></td></tr>
+<tr class="memitem:af0516f808e919b72f16d05dd594f2c91" id="r_af0516f808e919b72f16d05dd594f2c91"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#af0516f808e919b72f16d05dd594f2c91">_u0</a> = 0</td></tr>
+<tr class="memitem:a3d96aff37dbcfdbf341030c3ed7c421b" id="r_a3d96aff37dbcfdbf341030c3ed7c421b"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a3d96aff37dbcfdbf341030c3ed7c421b">_v0</a> = 0</td></tr>
+<tr class="memitem:ad7fe96ea4b084fb66c9a4d6ca4e0570d" id="r_ad7fe96ea4b084fb66c9a4d6ca4e0570d"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#ad7fe96ea4b084fb66c9a4d6ca4e0570d">_duX</a> = 0</td></tr>
+<tr class="memitem:aeb0227669e0c28410b4c3026b5c04a96" id="r_aeb0227669e0c28410b4c3026b5c04a96"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#aeb0227669e0c28410b4c3026b5c04a96">_dvX</a> = 0</td></tr>
+<tr class="memitem:aacccc7143eae0b4dd935d52737702854" id="r_aacccc7143eae0b4dd935d52737702854"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#aacccc7143eae0b4dd935d52737702854">_duY</a> = 0</td></tr>
+<tr class="memitem:a30ba025d9d1b637e939d4eec81ed3097" id="r_a30ba025d9d1b637e939d4eec81ed3097"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a30ba025d9d1b637e939d4eec81ed3097">_dvY</a> = 0</td></tr>
+<tr class="memitem:ab19b3dc9ac3406248616d31bdfc2971f" id="r_ab19b3dc9ac3406248616d31bdfc2971f"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#ab19b3dc9ac3406248616d31bdfc2971f">_lineU</a> = 0</td></tr>
+<tr class="memitem:ada10ed713c3ccc5bafab8e5495b6457a" id="r_ada10ed713c3ccc5bafab8e5495b6457a"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#ada10ed713c3ccc5bafab8e5495b6457a">_lineV</a> = 0</td></tr>
+<tr class="memitem:ae6bf6c9e31b149b01ff765306f9c0cf0" id="r_ae6bf6c9e31b149b01ff765306f9c0cf0"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#ae6bf6c9e31b149b01ff765306f9c0cf0">_lineFirst</a> = 0</td></tr>
+<tr class="memitem:af4facd461575ccf8c9dd4f93a9239855" id="r_af4facd461575ccf8c9dd4f93a9239855"><td class="memItemLeft">int32_t&#160;</td><td class="memItemRight"><a class="el" href="#af4facd461575ccf8c9dd4f93a9239855">_lineLast</a> = -1</td></tr>
 <tr class="inherit_header pro_attribs_classcraft_1_1_display_object"><td colspan="2">Protected Attributes inherited from <a class="el" href="classcraft_1_1_display_object.html">craft::DisplayObject</a></td></tr>
 <tr class="memitem:a4ec6821c3578c50da5f814ff1a7d05d6 pro_attribs_classcraft_1_1_display_object" id="r_a4ec6821c3578c50da5f814ff1a7d05d6"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a4ec6821c3578c50da5f814ff1a7d05d6">_dirty</a> = true</td></tr>
 <tr class="memitem:a47d193b9c398d8a81a79524d020dfd8f pro_attribs_classcraft_1_1_display_object" id="r_a47d193b9c398d8a81a79524d020dfd8f"><td class="memItemLeft"><a class="el" href="structcraft_1_1_display_object_1_1_partial_dirty.html">PartialDirty</a> *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_display_object.html#a47d193b9c398d8a81a79524d020dfd8f">_partialDirty</a> = nullptr</td></tr>
@@ -319,8 +344,9 @@ Protected Attributes</h2></td></tr>
 <a class="el" href="namespacecraft.html#a2c9327a8993924562e501b87a47321bf">float_t</a>&#160;</td><td class="memItemRight"><b>_ra</b> = 1.0</td></tr>
 <tr class="memdesc:afd5eea134e8ab81a8617e6e5346e9c60 pro_attribs_classcraft_1_1_i_drawable"><td class="mdescLeft">&#160;</td><td class="mdescRight">The alpha from the previous call to calcPixel. <br /></td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
-Additional Inherited Members</h2></td></tr>
+<tr class="heading"><td colspan="2"><h2 id="header-pro-static-attribs" class="groupheader"><a id="pro-static-attribs" name="pro-static-attribs"></a>
+Static Protected Attributes</h2></td></tr>
+<tr class="memitem:aded208c254d8c0832435373513f6509a" id="r_aded208c254d8c0832435373513f6509a"><td class="memItemLeft">static const int32_t&#160;</td><td class="memItemRight"><a class="el" href="#aded208c254d8c0832435373513f6509a">NO_LINE</a> = INT32_MIN</td></tr>
 <tr class="inherit_header pro_static_attribs_classcraft_1_1_memory_pool"><td colspan="2">Static Protected Attributes inherited from <a class="el" href="classcraft_1_1_memory_pool.html">craft::MemoryPool&lt; Sprite &gt;</a></td></tr>
 <tr class="memitem:adf2dc29cb1d8df4238d65be33211f73a pro_static_attribs_classcraft_1_1_memory_pool" id="r_adf2dc29cb1d8df4238d65be33211f73a"><td class="memItemLeft">static FreeBlock *&#160;</td><td class="memItemRight"><a class="el" href="classcraft_1_1_memory_pool.html#adf2dc29cb1d8df4238d65be33211f73a">_pool</a></td></tr>
 <tr class="memdesc:adf2dc29cb1d8df4238d65be33211f73a pro_static_attribs_classcraft_1_1_memory_pool"><td class="mdescLeft">&#160;</td><td class="mdescRight">The first recycled block of memory, or null if the pool is empty.  <br /></td></tr>
@@ -328,9 +354,44 @@ Additional Inherited Members</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A display object that draws one tile of a <a class="el" href="classcraft_1_1_pixmap.html" title="Class for accessing a pixmap.">Pixmap</a>. </p>
 <p>The tile is drawn with the blend mode in <span class="tt"><a class="el" href="#a383197033faa13bcccac72de04384fc5">blendMode</a></span>.</p>
-<p>The tile can be turned by a multiple of 90 degrees and flipped with the transform of the display object: <span class="tt">rotation(90)</span>, <span class="tt">rotation(180)</span>, <span class="tt">rotation(270)</span>, <span class="tt"><a class="el" href="classcraft_1_1_display_object.html#ab5c74dc401d3f65785fec6d006b32471" title="Set the scale.">scale</a>(-1, 1)</span> (flipped horizontally), <span class="tt"><a class="el" href="classcraft_1_1_display_object.html#ab5c74dc401d3f65785fec6d006b32471" title="Set the scale.">scale</a>(1, -1)</span> (flipped vertically), and any combination of these. The transforms of the parents count as well. The tile turns and flips around the origin of the sprite, so with the default origin (the top left corner) a flipped tile is drawn on the other side of the position of the sprite. Set the origin to the centre (<span class="tt">origin(OriginType::center)</span>) to turn and flip the tile in place.</p>
-<p>No other transform is supported. With any other rotation or scale the tile is drawn without rotation, flip or scale at the top left of the bounds of the sprite. </p>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<p>The tile is drawn with the transform of the display object: any <span class="tt"><a class="el" href="classcraft_1_1_display_object.html#a545179d342efc2edd10f39dd57aff293" title="Set the rotation, in degrees.">rotation</a></span> and any <span class="tt"><a class="el" href="classcraft_1_1_display_object.html#ab5c74dc401d3f65785fec6d006b32471" title="Set the scale.">scale</a></span>, and the transforms of the parents count as well. A negative scale flips the tile: <span class="tt"><a class="el" href="classcraft_1_1_display_object.html#ab5c74dc401d3f65785fec6d006b32471" title="Set the scale.">scale</a>(-1, 1)</span> horizontally, <span class="tt"><a class="el" href="classcraft_1_1_display_object.html#ab5c74dc401d3f65785fec6d006b32471" title="Set the scale.">scale</a>(1, -1)</span> vertically. The tile turns, scales and flips around the origin of the sprite, so with the default origin (the top left corner) a flipped tile is drawn on the other side of the position of the sprite. Set the origin to the centre (<span class="tt">origin(OriginType::center)</span>) to transform the tile in place.</p>
+<p>Each pixel of the display takes the color of the one pixel of the tile that its centre is in (nearest neighbour sampling); colors are not blended. At a scale below about 0.5 pixels of the tile are left out, so a picture with fine detail can flicker while it moves.</p>
+<p>A rotation by a multiple of 90 degrees with a scale of 1 or -1 in each direction is drawn fastest, and a scale without rotation is drawn faster than a rotation by another angle. A sprite whose scale is 0 in either direction, or so small that one pixel of the display covers more than 16000 pixels of the tile, draws nothing. </p>
+</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
+<a id="ae3bdd16e09e4865a0d6bd0c2cf7c31f7" name="ae3bdd16e09e4865a0d6bd0c2cf7c31f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7">&#9670;&#160;</a></span>DrawMode</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7">craft::Sprite::DrawMode</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>How the tile is drawn, chosen by _transformed from the global matrix </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ae3bdd16e09e4865a0d6bd0c2cf7c31f7a9875733c1f2e50e5f5ca386ce78185ac" name="ae3bdd16e09e4865a0d6bd0c2cf7c31f7a9875733c1f2e50e5f5ca386ce78185ac"></a>rightAngles&#160;</td><td class="fielddoc"><p>A rotation by a multiple of 90 degrees with a scale of 1 or -1: steps of whole pixels in the data. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ae3bdd16e09e4865a0d6bd0c2cf7c31f7ad911a99b29da8f775787b05c41a9e3ab" name="ae3bdd16e09e4865a0d6bd0c2cf7c31f7ad911a99b29da8f775787b05c41a9e3ab"></a>scaled&#160;</td><td class="fielddoc"><p>A scale without rotation: each line of the display shows one row of the tile. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ae3bdd16e09e4865a0d6bd0c2cf7c31f7a0877ad41eb90f8787b48ea22b0aea241" name="ae3bdd16e09e4865a0d6bd0c2cf7c31f7a0877ad41eb90f8787b48ea22b0aea241"></a>affine&#160;</td><td class="fielddoc"><p>Any other matrix: each line of the display crosses rows of the tile. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ae3bdd16e09e4865a0d6bd0c2cf7c31f7a3e47b75000b0924b6c9ba5759a7cf15d" name="ae3bdd16e09e4865a0d6bd0c2cf7c31f7a3e47b75000b0924b6c9ba5759a7cf15d"></a>nothing&#160;</td><td class="fielddoc"><p>The matrix cannot be drawn (see the description of the class). </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a2dd099c21f2139978f1be3ff352fa774" name="a2dd099c21f2139978f1be3ff352fa774"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2dd099c21f2139978f1be3ff352fa774">&#9670;&#160;</a></span>_resetOrientation()</h2>
 
@@ -357,6 +418,37 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a3e1daba1eb72a9b5b572c12de85ca43e" name="a3e1daba1eb72a9b5b572c12de85ca43e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e1daba1eb72a9b5b572c12de85ca43e">&#9670;&#160;</a></span>_setLine()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Sprite::_setLine </td>
+          <td>(</td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>ry</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Calculate _lineU, _lineV, _lineFirst and _lineLast for a line (<a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7ad911a99b29da8f775787b05c41a9e3ab" title="A scale without rotation: each line of the display shows one row of the tile.">DrawMode::scaled</a> and affine) </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">ry</td><td>The line, from the top of the bounds </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a1c578b61ac1be69fe0f565dab6b528b4" name="a1c578b61ac1be69fe0f565dab6b528b4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1c578b61ac1be69fe0f565dab6b528b4">&#9670;&#160;</a></span>_transformed()</h2>
 
@@ -380,8 +472,8 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Set the orientation of the tile and the global bounds from the global matrix. </p>
-<p>If the matrix is a rotation by a multiple of 90 degrees with a scale of 1 or -1 in each direction, its values are made exact, so that the bounds hold exactly the pixels of the tile. </p>
+<p>Set how the tile is drawn, and the global bounds, from the global matrix. </p>
+<p>If the matrix is a rotation by a multiple of 90 degrees with a scale of 1 or -1 in each direction, its values are made exact, so that the bounds hold exactly the pixels of the tile. For any other matrix the bounds hold the pixels whose centres can be in the transformed tile. </p>
 
 <p>Reimplemented from <a class="el" href="classcraft_1_1_display_object.html#a6305bf7443c5e12a324ae226070af2f0">craft::DisplayObject</a>.</p>
 
@@ -492,24 +584,6 @@ Additional Inherited Members</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The new or recycled object </dd></dl>
-
-</div>
-</div>
-<a id="aa1a7b91e5f9c23ecf1a3a66c594dac0b" name="aa1a7b91e5f9c23ecf1a3a66c594dac0b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa1a7b91e5f9c23ecf1a3a66c594dac0b">&#9670;&#160;</a></span>isTransformSupported()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool craft::Sprite::isTransformSupported </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>true if the tile is drawn with the rotation and the flips of the transform. False if the transform is not supported. Valid after the stage has been rendered with the current transform </dd></dl>
 
 </div>
 </div>
@@ -678,7 +752,7 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Offset in the tile, in pixels, of the pixel that is drawn at the top left of the bounds </p>
+<p>Offset in the tile, in pixels, of the pixel that is drawn at the top left of the bounds (<a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7a9875733c1f2e50e5f5ca386ce78185ac" title="A rotation by a multiple of 90 degrees with a scale of 1 or -1: steps of whole pixels in the data.">DrawMode::rightAngles</a>) </p>
 
 </div>
 </div>
@@ -701,7 +775,7 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Change of the offset in the tile for each pixel to the right on the display </p>
+<p>Change of the offset in the tile for each pixel to the right on the display (<a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7a9875733c1f2e50e5f5ca386ce78185ac" title="A rotation by a multiple of 90 degrees with a scale of 1 or -1: steps of whole pixels in the data.">DrawMode::rightAngles</a>) </p>
 
 </div>
 </div>
@@ -724,12 +798,12 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Change of the offset in the tile for each line down on the display </p>
+<p>Change of the offset in the tile for each line down on the display (<a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7a9875733c1f2e50e5f5ca386ce78185ac" title="A rotation by a multiple of 90 degrees with a scale of 1 or -1: steps of whole pixels in the data.">DrawMode::rightAngles</a>) </p>
 
 </div>
 </div>
-<a id="a908b17164da34e1d99550e4611893570" name="a908b17164da34e1d99550e4611893570"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a908b17164da34e1d99550e4611893570">&#9670;&#160;</a></span>_supported</h2>
+<a id="aaa57d776bc610758115e28d015c0d6f3" name="aaa57d776bc610758115e28d015c0d6f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa57d776bc610758115e28d015c0d6f3">&#9670;&#160;</a></span>_drawMode</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -738,7 +812,7 @@ Additional Inherited Members</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">bool craft::Sprite::_supported = true</td>
+          <td class="memname"><a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7">DrawMode</a> craft::Sprite::_drawMode = <a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7a9875733c1f2e50e5f5ca386ce78185ac">DrawMode::rightAngles</a></td>
         </tr>
       </table>
   </td>
@@ -747,7 +821,260 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>True if the transform is one of the 8 supported orientations </p>
+<p>How the tile is drawn </p>
+
+</div>
+</div>
+<a id="ad7fe96ea4b084fb66c9a4d6ca4e0570d" name="ad7fe96ea4b084fb66c9a4d6ca4e0570d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7fe96ea4b084fb66c9a4d6ca4e0570d">&#9670;&#160;</a></span>_duX</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Sprite::_duX = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Change of the x position in the tile for each pixel to the right on the display, in 16.16 fixed point </p>
+
+</div>
+</div>
+<a id="aacccc7143eae0b4dd935d52737702854" name="aacccc7143eae0b4dd935d52737702854"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aacccc7143eae0b4dd935d52737702854">&#9670;&#160;</a></span>_duY</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Sprite::_duY = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Change of the x position in the tile for each line down on the display, in 16.16 fixed point </p>
+
+</div>
+</div>
+<a id="aeb0227669e0c28410b4c3026b5c04a96" name="aeb0227669e0c28410b4c3026b5c04a96"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb0227669e0c28410b4c3026b5c04a96">&#9670;&#160;</a></span>_dvX</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Sprite::_dvX = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Change of the y position in the tile for each pixel to the right on the display, in 16.16 fixed point </p>
+
+</div>
+</div>
+<a id="a30ba025d9d1b637e939d4eec81ed3097" name="a30ba025d9d1b637e939d4eec81ed3097"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30ba025d9d1b637e939d4eec81ed3097">&#9670;&#160;</a></span>_dvY</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Sprite::_dvY = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Change of the y position in the tile for each line down on the display, in 16.16 fixed point </p>
+
+</div>
+</div>
+<a id="ae6bf6c9e31b149b01ff765306f9c0cf0" name="ae6bf6c9e31b149b01ff765306f9c0cf0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae6bf6c9e31b149b01ff765306f9c0cf0">&#9670;&#160;</a></span>_lineFirst</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Sprite::_lineFirst = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The first pixel of the line _lineY, from the left of the bounds, whose centre is in the tile </p>
+
+</div>
+</div>
+<a id="af4facd461575ccf8c9dd4f93a9239855" name="af4facd461575ccf8c9dd4f93a9239855"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4facd461575ccf8c9dd4f93a9239855">&#9670;&#160;</a></span>_lineLast</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Sprite::_lineLast = -1</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The last pixel of the line _lineY, from the left of the bounds, whose centre is in the tile. It is before _lineFirst if no pixel of the line is </p>
+
+</div>
+</div>
+<a id="ab19b3dc9ac3406248616d31bdfc2971f" name="ab19b3dc9ac3406248616d31bdfc2971f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab19b3dc9ac3406248616d31bdfc2971f">&#9670;&#160;</a></span>_lineU</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Sprite::_lineU = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>X position in the tile of the centre of the first pixel of the line _lineY, in 16.16 fixed point </p>
+
+</div>
+</div>
+<a id="ada10ed713c3ccc5bafab8e5495b6457a" name="ada10ed713c3ccc5bafab8e5495b6457a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada10ed713c3ccc5bafab8e5495b6457a">&#9670;&#160;</a></span>_lineV</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Sprite::_lineV = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Y position in the tile of the centre of the first pixel of the line _lineY, in 16.16 fixed point </p>
+
+</div>
+</div>
+<a id="a78ba0c70b9227f10641111dbd323f653" name="a78ba0c70b9227f10641111dbd323f653"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78ba0c70b9227f10641111dbd323f653">&#9670;&#160;</a></span>_lineY</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Sprite::_lineY = <a class="el" href="#aded208c254d8c0832435373513f6509a">NO_LINE</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The line for which _lineU, _lineV, _lineFirst and _lineLast are set, or NO_LINE </p>
+
+</div>
+</div>
+<a id="af0516f808e919b72f16d05dd594f2c91" name="af0516f808e919b72f16d05dd594f2c91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af0516f808e919b72f16d05dd594f2c91">&#9670;&#160;</a></span>_u0</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Sprite::_u0 = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>X position in the tile, in 16.16 fixed point, of the centre of the top left pixel of the bounds (<a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7ad911a99b29da8f775787b05c41a9e3ab" title="A scale without rotation: each line of the display shows one row of the tile.">DrawMode::scaled</a> and affine) </p>
+
+</div>
+</div>
+<a id="a3d96aff37dbcfdbf341030c3ed7c421b" name="a3d96aff37dbcfdbf341030c3ed7c421b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d96aff37dbcfdbf341030c3ed7c421b">&#9670;&#160;</a></span>_v0</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int32_t craft::Sprite::_v0 = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Y position in the tile, in 16.16 fixed point, of the centre of the top left pixel of the bounds (<a class="el" href="#ae3bdd16e09e4865a0d6bd0c2cf7c31f7ad911a99b29da8f775787b05c41a9e3ab" title="A scale without rotation: each line of the display shows one row of the tile.">DrawMode::scaled</a> and affine) </p>
 
 </div>
 </div>
@@ -778,6 +1105,29 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Color (used for some blend modes) </p>
+
+</div>
+</div>
+<a id="aded208c254d8c0832435373513f6509a" name="aded208c254d8c0832435373513f6509a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aded208c254d8c0832435373513f6509a">&#9670;&#160;</a></span>NO_LINE</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const int32_t craft::Sprite::NO_LINE = INT32_MIN</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>A value of _lineY that is not a line </p>
 
 </div>
 </div>

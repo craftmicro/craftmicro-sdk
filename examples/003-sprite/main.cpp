@@ -18,8 +18,9 @@ App* app;
  * @param x        The position of the group: the point on the ground between Asterix and Obelix
  * @param y        The position of the group
  * @param rotation The rotation in degrees, clockwise. Must be a multiple of 90
- * @param scaleX   -1 to flip the group horizontally on the display, or 1
- * @param scaleY   -1 to flip the group vertically on the display, or 1
+ * @param scaleX   -1 to flip the group horizontally, or 1. The group is flipped before it
+ *                 is turned, so its own left and right are swapped at every rotation
+ * @param scaleY   -1 to flip the group vertically (its own top and bottom), or 1
  */
 void addGroup(float_t x, float_t y, float_t rotation, float_t scaleX, float_t scaleY) {
     // The container draws nothing itself. Its position is the point that the group turns around
@@ -72,8 +73,8 @@ void setup() {
     // Top edge: turned by 180 degrees, and flipped horizontally
     addGroup(w / 2, margin, 180, -1, 1);
 
-    // Right edge: turned by 270 degrees, and flipped vertically
-    addGroup(w - margin, h / 2, 270, 1, -1);
+    // Right edge: turned by 270 degrees, and flipped horizontally
+    addGroup(w - margin, h / 2, 270, -1, 1);
 }
 
 void loop() {
