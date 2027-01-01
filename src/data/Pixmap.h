@@ -198,6 +198,29 @@ namespace craft {
          */
         void getPixelsAffine(uint32_t offset, int32_t stride, int32_t u, int32_t v, int32_t du, int32_t dv, int32_t count, color8888* out);
 
+        /**
+         * @brief Get a run of pixels along any straight line through an area of the pixmap data, each mixed from the 4 nearest pixels
+         *
+         * Bilinear sampling. The positions are those of the top left of the 4 pixels,
+         * plus 1: pixel i of the run mixes column (u + i * du) - 1 and the column
+         * right of it, and row (v + i * dv) - 1 and the row below it, by the fractions
+         * of the two positions. A column or row outside the area is transparent.
+         * The 1 is added so that a position of 0 or more covers the pixels that mix
+         * the first column or row with the transparent pixels outside the area.
+         *
+         * @param offset The offset of the top left pixel of the area, in pixels, from the start of the pixel data
+         * @param width The width of the area in pixels, which is also the number of pixels from one row to the next
+         * @param height The height of the area in pixels
+         * @param u The column of the first pixel plus 1, in 16.16 fixed point
+         * @param v The row of the first pixel plus 1, in 16.16 fixed point
+         * @param du The number to add to the column after each pixel, in 16.16 fixed point. Can be negative
+         * @param dv The number to add to the row after each pixel, in 16.16 fixed point. Can be negative
+         * @param count The number of pixels to get. Every u must be 0 or more and below width + 1, and every v 0 or more and below height + 1
+         * @param inside True if all 4 pixels of every pixel of the run are inside the area (every u is from 1 to below width, every v from 1 to below height). The run is then read without tests
+         * @param out (out) The colors of the pixels. Must have space for 'count' colors
+         */
+        void getPixelsBilinear(uint32_t offset, int32_t width, int32_t height, int32_t u, int32_t v, int32_t du, int32_t dv, int32_t count, bool inside, color8888* out);
+
     private:
         // Pixel accessor
         _pixmapGetPixel _getPixel;

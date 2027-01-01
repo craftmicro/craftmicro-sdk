@@ -1770,14 +1770,16 @@ and `teensy41-new-align`, which place the code differently), because the
 position of the code changes the time there. The tables give the mean of the
 two builds.
 
-The firmware of the SDK before the change must be built with
+The firmware of the SDK before the change was built with
 `-DLAYERED_RIGHT_ANGLES`, which leaves out the transforms of the Ninja set
-that are not right angles. Without it that firmware stopped the Teensy 4.1 at
-startup: the red LED flashed 9 times, which the bootloader chip shows for a
-processor that it cannot take control of, usually after a fault early in
-startup. The cause in the SDK was not examined; the code that drew a
-`LayeredSprite` with a transform that was not supported is removed by this
-change. The same firmware ran on the T-Display S3.
+that are not right angles. After the upload of that firmware without the flag
+the Teensy 4.1 did not start: the red LED flashed 9 times, which the
+bootloader chip shows for a processor that it cannot take control of, and the
+board needed its program button for the next upload. The flag is not proven
+to be the remedy: the same happened once more on the same day after an upload
+of the firmware for the measurements of issue 170, built in the environment
+`teensy41-new` from source that had run on the board some hours before (see
+"Sprites with bilinear sampling"). The cause is not known.
 
 ### Teensy 4.1: right angles, before and after
 
@@ -1907,3 +1909,133 @@ stage, as for the `Sprite` sets.
   multiplications by the strides of the layer. A scale without rotation has no
   code of its own in a `LayeredSprite`, and it is not faster than a rotation by
   1 degree on the T-Display S3.
+
+## Sprites with bilinear sampling (1 January 2027)
+
+`Sprite::sampling(Sampling::bilinear)` mixes the 4 pixels of the tile that are
+nearest to the centre of each display pixel (issue 170). Measured with
+`../sdk-testing/043-sprite-benchmark` built with `-DBILINEAR`, as in "Sprites
+with any scale and rotation": a stage of 320x240 pixels composed into a display
+that discards the pixels, the whole stage redrawn in every render, each time
+the mean of 50 renders. Obelix is 20 `Sprite`s of 37x55 pixels with a palette
+(4 bits for each pixel, with transparent pixels around the figure), Normal map
+is 48 `Sprite`s of 32x32 pixels without a palette (RGB888, all opaque).
+
+Before is the SDK at commit `f6dd4c3`, after is the code of issue 170, each in
+its own firmware. On the Teensy 4.1 each version was built twice
+(`teensy41-new` and `teensy41-new-align`) and the tables give the mean. The
+"before" times of the Teensy 4.1 are those of "LayeredSprite with any scale
+and rotation", which measured the same source. A second measurement of that
+source in `teensy41-new-align` gave the same times within 1 µs. The upload
+of its `teensy41-new` build left the Teensy 4.1 with 9 flashes of the red LED
+(the processor did not start), so that build was not measured again.
+
+### Nearest sampling and right angles, before and after
+
+| Board | Set | Transform | Before | After | Change |
+|---|---|---|---|---|---|
+| Teensy 4.1 | Obelix | Not turned or scaled | 2,716 µs (368.2 fps) | 2,687 µs (372.2 fps) | -1.1% |
+| Teensy 4.1 | Obelix | Flipped horizontally | 2,716 µs (368.3 fps) | 2,686 µs (372.4 fps) | -1.1% |
+| Teensy 4.1 | Obelix | Turned by 90 degrees | 2,572 µs (388.8 fps) | 2,548 µs (392.4 fps) | -0.9% |
+| Teensy 4.1 | Obelix | Scale 1.01 | 3,042 µs (328.7 fps) | 3,025 µs (330.6 fps) | -0.6% |
+| Teensy 4.1 | Obelix | Turned by 1 degree | 3,506 µs (285.3 fps) | 3,497 µs (286.0 fps) | -0.2% |
+| Teensy 4.1 | Obelix | Turned by 45 degrees | 4,430 µs (225.7 fps) | 4,441 µs (225.2 fps) | +0.2% |
+| Teensy 4.1 | Obelix | Scale 0.5 | 1,757 µs (569.2 fps) | 1,743 µs (573.7 fps) | -0.8% |
+| Teensy 4.1 | Obelix | Scale 2 | 6,627 µs (150.9 fps) | 6,592 µs (151.7 fps) | -0.5% |
+| Teensy 4.1 | Obelix | Turned by 30 degrees, scale 2 | 10,335 µs (96.8 fps) | 10,365 µs (96.5 fps) | +0.3% |
+| Teensy 4.1 | Normal map | Not turned or scaled | 3,372 µs (296.6 fps) | 3,344 µs (299.1 fps) | -0.8% |
+| Teensy 4.1 | Normal map | Flipped horizontally | 3,370 µs (296.8 fps) | 3,342 µs (299.3 fps) | -0.8% |
+| Teensy 4.1 | Normal map | Turned by 90 degrees | 3,390 µs (294.9 fps) | 3,362 µs (297.4 fps) | -0.8% |
+| Teensy 4.1 | Normal map | Scale 1.01 | 3,654 µs (273.7 fps) | 3,602 µs (277.6 fps) | -1.4% |
+| Teensy 4.1 | Normal map | Turned by 1 degree | 4,132 µs (242.0 fps) | 4,126 µs (242.4 fps) | -0.2% |
+| Teensy 4.1 | Normal map | Turned by 45 degrees | 5,556 µs (180.0 fps) | 5,578 µs (179.3 fps) | +0.4% |
+| Teensy 4.1 | Normal map | Scale 0.5 | 2,054 µs (487.0 fps) | 2,024 µs (494.1 fps) | -1.4% |
+| Teensy 4.1 | Normal map | Scale 2 | 8,380 µs (119.3 fps) | 8,288 µs (120.6 fps) | -1.1% |
+| Teensy 4.1 | Normal map | Turned by 30 degrees, scale 2 | 13,257 µs (75.4 fps) | 13,354 µs (74.9 fps) | +0.7% |
+| T-Display S3 | Obelix | Not turned or scaled | 18,505 µs (54.0 fps) | 18,544 µs (53.9 fps) | +0.2% |
+| T-Display S3 | Obelix | Flipped horizontally | 18,520 µs (54.0 fps) | 18,545 µs (53.9 fps) | +0.1% |
+| T-Display S3 | Obelix | Turned by 90 degrees | 18,006 µs (55.5 fps) | 18,018 µs (55.5 fps) | +0.1% |
+| T-Display S3 | Obelix | Scale 1.01 | 20,539 µs (48.7 fps) | 20,584 µs (48.6 fps) | +0.2% |
+| T-Display S3 | Obelix | Turned by 1 degree | 21,092 µs (47.4 fps) | 21,117 µs (47.4 fps) | +0.1% |
+| T-Display S3 | Obelix | Turned by 45 degrees | 29,157 µs (34.3 fps) | 29,207 µs (34.2 fps) | +0.2% |
+| T-Display S3 | Obelix | Scale 0.5 | 10,691 µs (93.5 fps) | 10,717 µs (93.3 fps) | +0.2% |
+| T-Display S3 | Obelix | Scale 2 | 50,019 µs (20.0 fps) | 50,104 µs (20.0 fps) | +0.2% |
+| T-Display S3 | Obelix | Turned by 30 degrees, scale 2 | 72,152 µs (13.9 fps) | 72,223 µs (13.8 fps) | +0.1% |
+| T-Display S3 | Normal map | Not turned or scaled | 23,451 µs (42.6 fps) | 23,509 µs (42.5 fps) | +0.2% |
+| T-Display S3 | Normal map | Flipped horizontally | 23,454 µs (42.6 fps) | 23,515 µs (42.5 fps) | +0.3% |
+| T-Display S3 | Normal map | Turned by 90 degrees | 23,600 µs (42.4 fps) | 23,652 µs (42.3 fps) | +0.2% |
+| T-Display S3 | Normal map | Scale 1.01 | 25,913 µs (38.6 fps) | 25,991 µs (38.5 fps) | +0.3% |
+| T-Display S3 | Normal map | Turned by 1 degree | 28,212 µs (35.4 fps) | 28,264 µs (35.4 fps) | +0.2% |
+| T-Display S3 | Normal map | Turned by 45 degrees | 38,664 µs (25.9 fps) | 38,757 µs (25.8 fps) | +0.2% |
+| T-Display S3 | Normal map | Scale 0.5 | 12,784 µs (78.2 fps) | 12,810 µs (78.1 fps) | +0.2% |
+| T-Display S3 | Normal map | Scale 2 | 67,206 µs (14.9 fps) | 67,348 µs (14.8 fps) | +0.2% |
+| T-Display S3 | Normal map | Turned by 30 degrees, scale 2 | 102,028 µs (9.8 fps) | 102,192 µs (9.8 fps) | +0.2% |
+
+### Bilinear sampling against nearest sampling
+
+"Sprites" is the time of the render minus the time of the render without
+sprites in the same firmware, so it is the time that the sprites add. At a
+scale of 2 and at 45 degrees the bounds of neighbouring sprites overlap and
+reach past the edge of the stage.
+
+| Board | Set | Transform | Nearest | Bilinear | Sprites, nearest | Sprites, bilinear | Bilinear against nearest |
+|---|---|---|---|---|---|---|---|
+| Teensy 4.1 | Obelix | Scale 1.01 | 3,025 µs (330.6 fps) | 9,479 µs (105.5 fps) | 2,002 µs | 8,456 µs | 4.22 times |
+| Teensy 4.1 | Obelix | Turned by 1 degree | 3,497 µs (286.0 fps) | 9,398 µs (106.4 fps) | 2,474 µs | 8,376 µs | 3.38 times |
+| Teensy 4.1 | Obelix | Turned by 45 degrees | 4,441 µs (225.2 fps) | 10,198 µs (98.1 fps) | 3,418 µs | 9,176 µs | 2.68 times |
+| Teensy 4.1 | Obelix | Scale 0.5 | 1,743 µs (573.7 fps) | 3,316 µs (301.6 fps) | 720 µs | 2,293 µs | 3.18 times |
+| Teensy 4.1 | Obelix | Scale 2 | 6,592 µs (151.7 fps) | 26,905 µs (37.2 fps) | 5,570 µs | 25,882 µs | 4.65 times |
+| Teensy 4.1 | Obelix | Turned by 30 degrees, scale 2 | 10,365 µs (96.5 fps) | 28,782 µs (34.7 fps) | 9,342 µs | 27,760 µs | 2.97 times |
+| Teensy 4.1 | Normal map | Scale 1.01 | 3,602 µs (277.6 fps) | 11,532 µs (86.7 fps) | 2,580 µs | 10,509 µs | 4.07 times |
+| Teensy 4.1 | Normal map | Turned by 1 degree | 4,126 µs (242.4 fps) | 11,468 µs (87.2 fps) | 3,104 µs | 10,446 µs | 3.37 times |
+| Teensy 4.1 | Normal map | Turned by 45 degrees | 5,578 µs (179.3 fps) | 13,450 µs (74.4 fps) | 4,556 µs | 12,427 µs | 2.73 times |
+| Teensy 4.1 | Normal map | Scale 0.5 | 2,024 µs (494.1 fps) | 3,438 µs (290.8 fps) | 1,002 µs | 2,416 µs | 2.41 times |
+| Teensy 4.1 | Normal map | Scale 2 | 8,288 µs (120.6 fps) | 32,550 µs (30.7 fps) | 7,266 µs | 31,528 µs | 4.34 times |
+| Teensy 4.1 | Normal map | Turned by 30 degrees, scale 2 | 13,354 µs (74.9 fps) | 37,143 µs (26.9 fps) | 12,332 µs | 36,120 µs | 2.93 times |
+| T-Display S3 | Obelix | Scale 1.01 | 20,584 µs (48.6 fps) | 61,413 µs (16.3 fps) | 14,499 µs | 55,328 µs | 3.82 times |
+| T-Display S3 | Obelix | Turned by 1 degree | 21,117 µs (47.4 fps) | 60,245 µs (16.6 fps) | 15,032 µs | 54,160 µs | 3.60 times |
+| T-Display S3 | Obelix | Turned by 45 degrees | 29,207 µs (34.2 fps) | 68,068 µs (14.7 fps) | 23,122 µs | 61,983 µs | 2.68 times |
+| T-Display S3 | Obelix | Scale 0.5 | 10,717 µs (93.3 fps) | 20,915 µs (47.8 fps) | 4,632 µs | 14,830 µs | 3.20 times |
+| T-Display S3 | Obelix | Scale 2 | 50,104 µs (20.0 fps) | 177,798 µs (5.6 fps) | 44,019 µs | 171,713 µs | 3.90 times |
+| T-Display S3 | Obelix | Turned by 30 degrees, scale 2 | 72,223 µs (13.8 fps) | 202,147 µs (4.9 fps) | 66,138 µs | 196,062 µs | 2.96 times |
+| T-Display S3 | Normal map | Scale 1.01 | 25,991 µs (38.5 fps) | 76,796 µs (13.0 fps) | 19,906 µs | 70,711 µs | 3.55 times |
+| T-Display S3 | Normal map | Turned by 1 degree | 28,264 µs (35.4 fps) | 74,720 µs (13.4 fps) | 22,179 µs | 68,635 µs | 3.09 times |
+| T-Display S3 | Normal map | Turned by 45 degrees | 38,757 µs (25.8 fps) | 87,425 µs (11.4 fps) | 32,672 µs | 81,340 µs | 2.49 times |
+| T-Display S3 | Normal map | Scale 0.5 | 12,810 µs (78.1 fps) | 22,400 µs (44.6 fps) | 6,725 µs | 16,315 µs | 2.43 times |
+| T-Display S3 | Normal map | Scale 2 | 67,348 µs (14.8 fps) | 227,917 µs (4.4 fps) | 61,263 µs | 221,832 µs | 3.62 times |
+| T-Display S3 | Normal map | Turned by 30 degrees, scale 2 | 102,192 µs (9.8 fps) | 261,413 µs (3.8 fps) | 96,107 µs | 255,328 µs | 2.66 times |
+
+### What the numbers show
+
+- Nearest sampling and right angles take the same time as before: the changes
+  are -1.4% to +0.7% on the Teensy 4.1 and +0.1% to +0.3% on the
+  T-Display S3, inside the difference between two builds. A first version
+  set up each line of a sprite with nearest sampling through the function
+  that bilinear sampling uses (`Sprite::_setLine`); sprites that were turned
+  by 45 degrees, which have many short lines, then took up to 3.1% longer on
+  the Teensy 4.1, so nearest sampling calls `AffineSpan::line` directly again.
+- With bilinear sampling the sprites take 3.4 to 4.2 times the time of
+  nearest sampling on the Teensy 4.1 and 3.1 to 3.8 times on the T-Display S3
+  (scale 1.01 and turned by 1 degree, which cover nearly the pixels of the
+  tile). For the Normal map set that is about 149 ns more for each pixel of a
+  sprite on the Teensy 4.1 (about 90 processor cycles at 600 MHz) and 945 ns
+  on the T-Display S3 (about 227 cycles at 240 MHz).
+- At a scale of 2 the ratio is 2.9 to 4.6 times on the Teensy 4.1 and
+  2.7 to 3.9 times on the T-Display S3. A scale without rotation has no
+  code of its own with bilinear sampling.
+- Three changes were measured on the Teensy 4.1 while the code was written
+  (Obelix and Normal map, turned by 1 degree, first version 10,152 µs and
+  14,866 µs):
+  - The two colors of a mix in one multiplication (`mix8888`), and RGB888 and
+    ARGB8888 read in the loop instead of through the function pointer of the
+    format: 10,376 µs and 12,264 µs. Kept for the Normal map set.
+  - The two palette indexes of a row read from one group of bytes, and no
+    mixing when the 4 pixels have the same color: 9,538 µs and 11,559 µs. Kept.
+  - The 4 pixels of the display pixel before kept, to read only the 2 new
+    ones: 9,399 µs and 12,418 µs. Not kept: it was slower for the Normal map
+    set, and its test for "the next column" was wrong at the end of a row.
+- The time is in the number of instructions for each pixel (4 reads, 3 mixes of
+  4 channels), not in one slow step. Ways to reduce it further that were not
+  tried: a fraction of 4 bits with a table, a loop of its own for a scale
+  without rotation (the row and its fraction are then the same along a line),
+  and mixing only where the 4 pixels differ by more than a threshold.

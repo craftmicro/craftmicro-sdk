@@ -27,9 +27,12 @@ using namespace craft;
  * sprite has its origin at the middle of its top edge and is placed its own
  * height short of the circle.
  *
- * A Sprite draws each pixel of the display with the color of the one pixel of
- * its picture that is at that place (nearest neighbour sampling), so a turned
- * or enlarged sprite has hard pixel edges.
+ * Sprite::sampling sets how a turned or scaled sprite is read. With
+ * Sampling::nearest (the default) each pixel of the display takes the color of
+ * the one pixel of the picture that is at that place, so the sprite has hard
+ * pixel edges. With Sampling::bilinear each pixel of the display mixes the 4
+ * nearest pixels of the picture, which is smoother and takes more time. The
+ * example changes between the two after every full turn.
  *
  * All three changes are tweens: the rotation at a constant speed, the two
  * scales with easing functions. TransformScene.h builds the scene and starts

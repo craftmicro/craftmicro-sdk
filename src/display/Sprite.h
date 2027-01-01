@@ -3,6 +3,7 @@
 #include "display/DisplayObject.h"
 #include "data/Pixmap.h"
 #include "graphics/AffineSpan.h"
+#include "graphics/Sampling.h"
 
 namespace craft {
 
@@ -38,14 +39,25 @@ namespace craft {
      * side of the position of the sprite. Set the origin to the centre
      * (`origin(OriginType::center)`) to transform the tile in place.
      *
-     * Each pixel of the display takes the color of the one pixel of the tile that
-     * its centre is in (nearest neighbour sampling); colors are not blended. At a
-     * scale below about 0.5 pixels of the tile are left out, so a picture with
-     * fine detail can flicker while it moves.
+     * `sampling` sets how the tile is read when it is scaled or turned. With
+     * Sampling::nearest (the default) each pixel of the display takes the color
+     * of the one pixel of the tile that its centre is in; colors are not blended,
+     * so an enlarged or turned tile has hard pixel edges. With
+     * Sampling::bilinear each pixel of the display mixes the 4 pixels of the
+     * tile that are nearest to its centre, which gives smooth edges inside the
+     * tile and a smooth outline (the tile is mixed with transparent pixels around
+     * it, never with a neighbouring tile of the pixmap, and its bounds are half a
+     * pixel of the tile larger on each side). Bilinear sampling takes more time.
+     * At a scale below about 0.5 pixels of the tile are left out with either
+     * setting, so a picture with fine detail can flicker while it moves.
      *
      * A rotation by a multiple of 90 degrees with a scale of 1 or -1 in each
-     * direction is drawn fastest, and a scale without rotation is drawn faster
-     * than a rotation by another angle. A sprite whose scale is 0 in either
+     * direction is drawn fastest and is never mixed, because each pixel of the
+     * display is then exactly one pixel of the tile. With nearest sampling a scale
+     * without rotation is drawn faster than a rotation by another angle. With
+     * the blend mode Stamp and bilinear sampling, the alpha of a pixel is the
+     * mixed blue channel multiplied by the mixed alpha, so the outline of the
+     * tile is smooth as well. A sprite whose scale is 0 in either
      * direction, or so small that one pixel of the display covers more than 16000
      * pixels of the tile, draws nothing.
      */
@@ -87,11 +99,18 @@ namespace craft {
         color888 color;
 
         /**
-         * @brief Whether to smooth/anti-alias the sprite when it is rotated
-         * Setting this to false results in faster performance. Setting it to true
-         * results in a more accurate render.
+         * @brief Get how the tile is read when it is scaled or turned
+         * @return The sampling
          */
-        bool smoothing = false;
+        Sampling sampling() const {
+            return _sampling;
+        }
+
+        /**
+         * @brief Set how the tile is read when it is scaled or turned
+         * @param value Sampling::nearest (the default) or Sampling::bilinear (see the description of the class)
+         */
+        void sampling(Sampling value);
 
         /**
          * Set the pixmap and the tileIndex that the sprite uses.
@@ -145,6 +164,7 @@ namespace craft {
             rightAngles,    ///< A rotation by a multiple of 90 degrees with a scale of 1 or -1: steps of whole pixels in the data
             scaled,         ///< A scale without rotation: each line of the display shows one row of the tile
             affine,         ///< Any other matrix: each line of the display crosses rows of the tile
+            bilinear,       ///< Any matrix that is not at right angles, with Sampling::bilinear
             nothing,        ///< The matrix cannot be drawn (see the description of the class)
         };
 
@@ -169,9 +189,33 @@ namespace craft {
         int32_t _dataStepY = 0;
 
         /**
-         * The positions in the tile of the pixels of the bounds (DrawMode::scaled and affine)
+         * The positions in the tile of the pixels of the bounds (DrawMode::scaled and
+         * affine). For DrawMode::bilinear the positions are those of
+         * Pixmap::getPixelsBilinear: half a pixel of the tile less, plus 1
          */
         AffineSpan _span;
+
+        /**
+         * How the tile is read when it is scaled or turned
+         */
+        Sampling _sampling = Sampling::nearest;
+
+        /**
+         * The first pixel of the line of _span whose 4 pixels of the tile are all inside the tile (DrawMode::bilinear)
+         */
+        int32_t _insideFirst = 0;
+
+        /**
+         * The last pixel of the line of _span whose 4 pixels of the tile are all
+         * inside the tile. It is before _insideFirst if there is none (DrawMode::bilinear)
+         */
+        int32_t _insideLast = -1;
+
+        /**
+         * @brief Set _span, _insideFirst and _insideLast for a line (DrawMode::bilinear)
+         * @param ry The line, from the top of the bounds
+         */
+        void _setLine(int32_t ry);
 
     };
 
