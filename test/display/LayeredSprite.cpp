@@ -1,7 +1,10 @@
 #include "catch.hpp"
+#include <algorithm>
+#include <cmath>
 #include <vector>
 #include <string>
 #include "core/App.h"
+#include "display/Box.h"
 #include "display/Sprite.h"
 #include "resources/hero.h"
 #include "resources/ninja.h"
@@ -531,7 +534,6 @@ TEST_CASE("LayeredSprite: rotations by 90 degrees and flips", "[layeredsprite]")
         sprite->scale(o.scaleX, o.scaleY);
         scene.app.stage->addChild(sprite);
         scene.app.update();
-        REQUIRE(sprite->isTransformSupported());
         requirePixels(scene.display, o.x, o.y, o.rows);
     }
 }
@@ -572,7 +574,6 @@ TEST_CASE("LayeredSprite: the transform of the parent counts", "[layeredsprite]"
             sprite->position(px, py);
             container->addChild(sprite);
             scene.app.update();
-            REQUIRE(sprite->isTransformSupported());
             requirePixels(scene.display, 6 - py - 3, 4 + px, "LDA KEB IGC JH.");
         }
     }
@@ -595,31 +596,291 @@ TEST_CASE("LayeredSprite: a redraw of one area of a turned sprite", "[layeredspr
     requirePixels(scene.display, 1, 2, "..K. ..E. ..B.");
 }
 
-TEST_CASE("LayeredSprite: a transform that is not supported draws the sprite without it", "[layeredsprite]") {
+namespace {
+    // A sprite of 16 x 12 pixels with one frame of 8 layers: one part of 3 x 2
+    // pixels in each of the 8 orientations of a layer. Some layers overlap, and
+    // some pixels of the part are transparent
+    struct OrientedData {
+        color8888 palette[8];
+        // Palette indexes. 0 is transparent
+        const uint8_t pixels[6] = { 1, 2, 3, 0, 4, 5 };
+        const uint8_t marker[1] = { 6 };
+        SpritePart parts[2];
+        SpriteLayer layers[9];
+        SpriteFrame frame;
+        SpriteAnim anim;
+        const int8_t names[2] = { 1, 'a' };
+        LayeredSpriteData data = {};
+
+        OrientedData() {
+            palette[0] = 0;
+            for (int i = 1; i < 8; i++) palette[i] = 0xff000000 | ((40 + i * 30) << 16) | ((250 - i * 25) << 8) | (i * 33);
+            parts[0] = { 3, 2, pixels };
+            parts[1] = { 1, 1, marker };
+            const int w = 3, h = 2;
+            for (int o = 0; o < 8; o++) {
+                bool flipH = o & Transform::FlipH, flipV = o & Transform::FlipV, turned = o & Transform::Rotate90;
+                // The pixel of the part that a pixel (lu, lv) of the layer shows:
+                //   not turned: (lu, lv), turned: (lv, h - 1 - lu); then the flips
+                // as a start offset and a step in the data for lu and for lv
+                int startX = 0, startY = 0, stepXu = 1, stepYu = 0, stepXv = 0, stepYv = 1;
+                if (turned) {
+                    startY = h - 1;
+                    stepXu = 0; stepYu = -1;
+                    stepXv = 1; stepYv = 0;
+                }
+                if (flipH) {
+                    startX = w - 1 - startX;
+                    stepXu = -stepXu; stepXv = -stepXv;
+                }
+                if (flipV) {
+                    startY = h - 1 - startY;
+                    stepYu = -stepYu; stepYv = -stepYv;
+                }
+                layers[o] = { 0, uint8_t(o), int16_t(1 + (o % 4) * 3 + (o / 4)), int16_t(1 + (o / 4) * 4 + (o % 3)),
+                    uint32_t(startY * w + startX), int16_t(stepYu * w + stepXu), int16_t(stepYv * w + stepXv) };
+            }
+            // One pixel at the bottom right, so that the sprite is not symmetrical
+            layers[8] = { 1, Transform::None, 15, 11, 0, 1, 1 };
+            frame = {};
+            frame.duration = 1;
+            frame.layerCount = 9;
+            frame.layerData = layers;
+            anim = {};
+            anim.frameCount = 1;
+            anim.frameData = &frame;
+            data.paletteCount = 7;
+            data.paletteData = palette;
+            data.partCount = 2;
+            data.partData = parts;
+            data.animCount = 1;
+            data.animData = &anim;
+            data.animNames = names;
+            data.width = 16;
+            data.height = 12;
+        }
+    };
+
+    const int WIDE_W = 72;
+    const int WIDE_H = 60;
+    // A background that no sprite has as a color
+    const color888 WIDE_BACKGROUND = 0x010203;
+
+    // The picture of a sprite that is not transformed, drawn by the code for right
+    // angles: the color of each pixel of the sprite, and the background where it
+    // is transparent
+    std::vector<color888> flatPicture(const LayeredSpriteData* data, int animation, craft::float_t time) {
+        PixelDisplay display(data->width, data->height);
+        App app(&display);
+        app.stage->backgroundColor(WIDE_BACKGROUND);
+        LayeredSprite* sprite = LayeredSprite::Create(data, animation, false);
+        sprite->seek(time);
+        // The sprite is placed by its origin
+        sprite->position(sprite->originX(), sprite->originY());
+        app.stage->addChild(sprite);
+        app.update();
+        std::vector<color888> picture;
+        for (int y = 0; y < data->height; y++) {
+            for (int x = 0; x < data->width; x++) picture.push_back(display.at(x, y));
+        }
+        return picture;
+    }
+
+    // Compare the display with what the sprite must show, calculated here in
+    // double precision from the global matrix of the sprite: each pixel of the
+    // display has the color of the pixel of the flat picture that its centre is
+    // in. A pixel whose centre is close to an edge between two pixels of the
+    // sprite is not compared, because both are correct.
+    // Returns the number of pixels inside the sprite that were compared
+    int requireTransformed(PixelDisplay& display, LayeredSprite* sprite, const LayeredSpriteData* data, const std::vector<color888>& flat) {
+        const Matrix* m = sprite->transform();
+        double det = double(m->a) * m->d - double(m->b) * m->c;
+        std::vector<int32_t> want, got;
+        int compared = 0;
+        for (int y = 0; y < display.height; y++) {
+            for (int x = 0; x < display.width; x++) {
+                double gx = x + 0.5 - m->tx, gy = y + 0.5 - m->ty;
+                double u = (m->d * gx - m->c * gy) / det + sprite->originX();
+                double v = (-m->b * gx + m->a * gy) / det + sprite->originY();
+                const double near = 0.002;
+                bool edge = std::fabs(u - std::round(u)) < near || std::fabs(v - std::round(v)) < near;
+                bool inside = u >= 0 && u < data->width && v >= 0 && v < data->height;
+                if (edge) {
+                    want.push_back(-2);
+                    got.push_back(-2);
+                    continue;
+                }
+                want.push_back(inside ? int32_t(flat[int(v) * data->width + int(u)]) : int32_t(WIDE_BACKGROUND));
+                got.push_back(int32_t(display.at(x, y)));
+                if (inside) compared++;
+            }
+        }
+        REQUIRE(got == want);
+        return compared;
+    }
+
+    struct TransformCase {
+        craft::float_t x, y, rotation, scaleX, scaleY;
+    };
+
+    const TransformCase TRANSFORMS[] = {
+        // Scale without rotation
+        { 30, 30, 0, 2, 2 },
+        { 30, 30, 0, 1, 1.5 },
+        { 30.25, 30.25, 0, 0.5, 0.5 },
+        { 36, 30, 0, -1.5, 1 },
+        { 36.3, 28.6, 0, 1.7, -1.2 },
+        // Rotation without scale
+        { 36, 30, 45, 1, 1 },
+        { 36, 30, 1, 1, 1 },
+        { 36, 30, 100, 1, 1 },
+        { 36.4, 29.7, 211, 1, 1 },
+        // Both
+        { 36, 30, 30, 2, 1.5 },
+        { 36, 30, 200, -1.3, 0.7 },
+        { 36, 30, 60, 0.4, 0.4 },
+        { 36, 30, 90, 2, 2 },
+        { 36.25, 30, 180, 1, 2 },
+        { 30, 24, 75, 3, -3 },
+    };
+}
+
+TEST_CASE("LayeredSprite: twice the size", "[layeredsprite]") {
+    TurnScene scene;
+    LayeredSprite* sprite = scene.sprite();
+    sprite->position(2, 2);
+    sprite->scale(2, 2);
+    scene.app.stage->addChild(sprite);
+    scene.app.update();
+    requirePixels(scene.display, 2, 2, "AABBCC.. AABBCC.. DDEEGGHH DDEEGGHH LLKKIIJJ LLKKIIJJ");
+}
+
+TEST_CASE("LayeredSprite: any scale and rotation", "[layeredsprite]") {
+    OrientedData oriented;
+    struct Subject {
+        const LayeredSpriteData* data;
+        int animation;
+        craft::float_t time;
+    };
+    const Subject subjects[] = {
+        // Layers in each of the 8 orientations
+        { &oriented.data, 0, 0 },
+        // Sprites of the examples, at a frame inside an animation. The ninja has an
+        // anchor, which is its origin
+        { &ninja, 2, 0.35 },
+        { &ninja, 1, 0 },
+        { &hero, 1, 0.2 },
+    };
+    for (const Subject& subject : subjects) {
+        std::vector<color888> flat = flatPicture(subject.data, subject.animation, subject.time);
+        // The flat picture must show the sprite
+        REQUIRE(std::count(flat.begin(), flat.end(), WIDE_BACKGROUND) < (long)flat.size());
+        for (const TransformCase& c : TRANSFORMS) {
+            CAPTURE(subject.data->width, subject.animation, c.x, c.y, c.rotation, c.scaleX, c.scaleY);
+            PixelDisplay display(WIDE_W, WIDE_H);
+            App app(&display);
+            app.stage->backgroundColor(WIDE_BACKGROUND);
+            LayeredSprite* sprite = LayeredSprite::Create(subject.data, subject.animation, false);
+            sprite->seek(subject.time);
+            sprite->position(c.x, c.y);
+            sprite->rotation(c.rotation);
+            sprite->scale(c.scaleX, c.scaleY);
+            app.stage->addChild(sprite);
+            app.update();
+            REQUIRE(requireTransformed(display, sprite, subject.data, flat) > 0);
+        }
+    }
+}
+
+TEST_CASE("LayeredSprite: the scale and rotation of the parent count", "[layeredsprite]") {
+    std::vector<color888> flat = flatPicture(&ninja, 2, 0);
+    PixelDisplay display(WIDE_W, WIDE_H);
+    App app(&display);
+    app.stage->backgroundColor(WIDE_BACKGROUND);
+    DisplayObject* container = new DisplayObject();
+    container->position(36, 30);
+    container->rotation(25);
+    container->scale(1.5, 1.2);
+    app.stage->addChild(container);
+    LayeredSprite* sprite = LayeredSprite::Create(&ninja, 2, false);
+    sprite->position(-3, 8);
+    sprite->rotation(20);
+    container->addChild(sprite);
+    app.update();
+    REQUIRE(requireTransformed(display, sprite, &ninja, flat) > 500);
+
+    // A flipped parent at a right angle: drawn by the code for right angles
+    container->scale(-1, 1);
+    container->rotation(70);
+    app.update();
+    REQUIRE(requireTransformed(display, sprite, &ninja, flat) > 500);
+}
+
+TEST_CASE("LayeredSprite: a redraw of one area of a transformed sprite", "[layeredsprite]") {
+    for (const TransformCase& c : TRANSFORMS) {
+        CAPTURE(c.x, c.y, c.rotation, c.scaleX, c.scaleY);
+        PixelDisplay display(WIDE_W, WIDE_H);
+        App app(&display);
+        app.stage->backgroundColor(0x000000);
+        LayeredSprite* sprite = LayeredSprite::Create(&ninja, 2, false);
+        sprite->position(c.x, c.y);
+        sprite->rotation(c.rotation);
+        sprite->scale(c.scaleX, c.scaleY);
+        app.stage->addChild(sprite);
+        app.update();
+        std::vector<uint8_t> full = display.pixels;
+
+        // A box over a part of the sprite is shown and then hidden. The stage then
+        // draws only the area of the box again, in runs that start inside the sprite
+        // (the box is in the part of the bounds that is on the display)
+        int left = std::max<int>(sprite->globalBounds->x, 0), right = std::min<int>(sprite->globalBounds->x2, WIDE_W - 1);
+        int top = std::max<int>(sprite->globalBounds->y, 0), bottom = std::min<int>(sprite->globalBounds->y2, WIDE_H - 1);
+        Box* box = Box::Create(left + (right - left) / 3, top + (bottom - top) / 3, 5, 4);
+        box->color = 0x123456;
+        app.stage->addChild(box);
+        app.update();
+        REQUIRE(display.pixels != full);
+        box->visible(false);
+        app.update();
+        REQUIRE(display.pixels == full);
+
+        // One area of the sprite is drawn again on a cleared display: every pixel
+        // is as in the full redraw, or was not drawn
+        display.clear();
+        sprite->dirty(2, 2, 6, 5);
+        app.update();
+        for (size_t i = 0; i < full.size(); i++) {
+            if (display.pixels[i] == 0) continue;
+            REQUIRE(display.pixels[i] == full[i]);
+        }
+    }
+}
+
+TEST_CASE("LayeredSprite: a scale of 0, or one that is too small, draws nothing", "[layeredsprite]") {
     struct Case {
         craft::float_t rotation, scaleX, scaleY;
-        int x, y;
     };
     const Case cases[] = {
-        // Twice the size: the bounds are 8 x 6 pixels from the position, and reach past the display
-        { 0, 2, 2, 5, 3 },
-        // Flipped and 1.5 times as wide: the bounds are 6 x 3 pixels to the left of the position
-        { 0, -1.5, 1, 0, 3 },
-        // 45 degrees: the bounds hold the turned rectangle
-        { 45, 1, 1, 3, 3 },
+        { 0, 0, 1 }, { 0, 1, 0 }, { 0, 0, 0 }, { 30, 0, 1 }, { 30, 1, 0 },
+        { 0, 0.00001, 1 }, { 30, 1, 0.00001 }, { 45, 0.00001, 0.00001 },
     };
     for (const Case& c : cases) {
         CAPTURE(c.rotation, c.scaleX, c.scaleY);
         TurnScene scene;
         LayeredSprite* sprite = scene.sprite();
-        sprite->position(6, 3);
-        if (c.scaleX == 2) sprite->position(5, 3);
+        sprite->position(5.5, 5.5);
         sprite->rotation(c.rotation);
         sprite->scale(c.scaleX, c.scaleY);
         scene.app.stage->addChild(sprite);
         scene.app.update();
-        REQUIRE_FALSE(sprite->isTransformSupported());
-        requirePixels(scene.display, c.x, c.y, "ABC. DEGH LKIJ");
+        requirePixels(scene.display, 0, 0, "");
+
+        // The sprite is drawn again when the scale is one that can be drawn
+        sprite->scale(2, 2);
+        sprite->rotation(0);
+        sprite->position(2, 2);
+        scene.app.update();
+        requirePixels(scene.display, 2, 2, "AABBCC.. AABBCC.. DDEEGGHH DDEEGGHH LLKKIIJJ LLKKIIJJ");
     }
 }
 
@@ -680,7 +941,6 @@ TEST_CASE("LayeredSprite uses the anchor of the animation as its origin", "[laye
         sprite.y(30);
         sprite.scale(-1, 1);
         sprite.transform(&identity);
-        REQUIRE(sprite.isTransformSupported());
         // The anchor is 2 pixels from the left edge and 6 from the right edge.
         // Flipped, 6 pixels are left of the position and 2 are right of it
         REQUIRE(sprite.globalBounds->x == 14);

@@ -176,8 +176,13 @@ namespace craft {
         /**
          * @brief Invert the matrix
          *
+         * The inverse of a matrix that transforms a point of an object to a point of
+         * the display transforms a point of the display to a point of the object.
+         *
+         * @return false if the matrix has no inverse (its determinant is 0, as with a
+         *         scale of 0, or is not a number). The matrix is then not changed
          */
-        void invert();
+        bool invert();
 
         /**
          * @brief Make the values exact if the matrix turns by a multiple of 90 degrees
