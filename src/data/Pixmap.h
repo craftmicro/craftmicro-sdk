@@ -166,6 +166,38 @@ namespace craft {
          */
         void getPixels(uint32_t offset, int32_t step, int32_t count, color8888* out);
 
+        /**
+         * @brief Get a run of pixels from one row of the pixmap data, at positions that change by a fraction of a pixel
+         *
+         * Pixel i of the run is the pixel at 'offset' plus the whole part of (u + i * du).
+         * Used to draw a row at another scale.
+         *
+         * @param offset The offset of the pixel at position 0 of the row, in pixels, from the start of the pixel data
+         * @param u The position of the first pixel along the row, in 16.16 fixed point
+         * @param du The number to add to the position after each pixel, in 16.16 fixed point. Can be negative
+         * @param count The number of pixels to get. Every position must be 0 or more and inside the data
+         * @param out (out) The colors of the pixels. Must have space for 'count' colors
+         */
+        void getPixelsScaled(uint32_t offset, int32_t u, int32_t du, int32_t count, color8888* out);
+
+        /**
+         * @brief Get a run of pixels along any straight line through an area of the pixmap data
+         *
+         * Pixel i of the run is the pixel in column (u + i * du) and row (v + i * dv) of
+         * the area, each rounded down to a whole number. Used to draw an area at
+         * another scale and rotation.
+         *
+         * @param offset The offset of the top left pixel of the area, in pixels, from the start of the pixel data
+         * @param stride The number of pixels from one row of the area to the next
+         * @param u The column of the first pixel, in 16.16 fixed point
+         * @param v The row of the first pixel, in 16.16 fixed point
+         * @param du The number to add to the column after each pixel, in 16.16 fixed point. Can be negative
+         * @param dv The number to add to the row after each pixel, in 16.16 fixed point. Can be negative
+         * @param count The number of pixels to get. Every column and row must be 0 or more and inside the data
+         * @param out (out) The colors of the pixels. Must have space for 'count' colors
+         */
+        void getPixelsAffine(uint32_t offset, int32_t stride, int32_t u, int32_t v, int32_t du, int32_t dv, int32_t count, color8888* out);
+
     private:
         // Pixel accessor
         _pixmapGetPixel _getPixel;

@@ -54,8 +54,11 @@ namespace craft {
         /**
          * @brief Construct a new Matrix object with the specified transformations
          *
-         * @param scaleX Scale along the X axis
-         * @param scaleY Scale along the Y axis
+         * A point is scaled first, then rotated, then translated, so the scale is
+         * along the axes of what is transformed, at every rotation.
+         *
+         * @param scaleX Scale along the X axis, before the rotation
+         * @param scaleY Scale along the Y axis, before the rotation
          * @param rotation Rotation in radians
          * @param tx Translation along the X axis
          * @param ty Translation along the Y axis
@@ -73,8 +76,10 @@ namespace craft {
         /**
          * @brief Apply the transformations to the current matrix
          *
-         * @param scaleX Scale along the X axis
-         * @param scaleY Scale along the Y axis
+         * As in the constructor, the scale is applied before the rotation.
+         *
+         * @param scaleX Scale along the X axis, before the rotation
+         * @param scaleY Scale along the Y axis, before the rotation
          * @param rotation Rotation in radians
          * @param tx Translation along the X axis
          * @param ty Translation along the Y axis

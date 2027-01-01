@@ -40,7 +40,8 @@ svg_to_h.SAMPLES = 64
 # pixels of the picture
 def object_matrix(scale_x, scale_y, degrees, x, y):
 	c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
-	return (c * scale_x, s * scale_y, -s * scale_x, c * scale_y, x, y)
+	# The scale is applied before the rotation, along the axes of the shape
+	return (c * scale_x, s * scale_x, -s * scale_y, c * scale_y, x, y)
 
 
 # Each set: the name of its list in the header, the drawing, the options (as for the

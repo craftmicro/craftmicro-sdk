@@ -19,12 +19,14 @@ namespace craft {
             c = -b;
             d = a;
         }
+        // The scale is applied before the rotation, so it is along the axes of the
+        // object itself: scaleX changes its width and scaleY its height at every angle
         if (scaleX != 1) {
             a *= scaleX;
-            c *= scaleX;
+            b *= scaleX;
         }
         if (scaleY != 1) {
-            b *= scaleY;
+            c *= scaleY;
             d *= scaleY;
         }
         this->tx = tx + (ox * a + oy * c);

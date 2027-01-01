@@ -98,6 +98,10 @@ void&#160;</td><td class="memItemRight"><b>reset</b> ()</td></tr>
 <tr class="memdesc:a6cb75263504fff56e8b871a4ce862d61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a pixel from the pixmap data by offset.  <br /></td></tr>
 <tr class="memitem:a770fc2c3aa2d5dc7b4cbd63e213a663f" id="r_a770fc2c3aa2d5dc7b4cbd63e213a663f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a770fc2c3aa2d5dc7b4cbd63e213a663f">getPixels</a> (uint32_t offset, int32_t step, int32_t count, <a class="el" href="namespacecraft.html#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *out)</td></tr>
 <tr class="memdesc:a770fc2c3aa2d5dc7b4cbd63e213a663f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a run of pixels from the pixmap data.  <br /></td></tr>
+<tr class="memitem:a2d24933566347392f00762b27ee8fcb9" id="r_a2d24933566347392f00762b27ee8fcb9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2d24933566347392f00762b27ee8fcb9">getPixelsScaled</a> (uint32_t offset, int32_t u, int32_t du, int32_t count, <a class="el" href="namespacecraft.html#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *out)</td></tr>
+<tr class="memdesc:a2d24933566347392f00762b27ee8fcb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a run of pixels from one row of the pixmap data, at positions that change by a fraction of a pixel.  <br /></td></tr>
+<tr class="memitem:abddf0f4e02318523daaa5222c2ca77e0" id="r_abddf0f4e02318523daaa5222c2ca77e0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abddf0f4e02318523daaa5222c2ca77e0">getPixelsAffine</a> (uint32_t offset, int32_t stride, int32_t u, int32_t v, int32_t du, int32_t dv, int32_t count, <a class="el" href="namespacecraft.html#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *out)</td></tr>
+<tr class="memdesc:abddf0f4e02318523daaa5222c2ca77e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a run of pixels along any straight line through an area of the pixmap data.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -197,6 +201,122 @@ Public Attributes</h2></td></tr>
     <tr><td class="paramname">offset</td><td>The offset of the first pixel, in pixels, from the start of the pixel data </td></tr>
     <tr><td class="paramname">step</td><td>The number of pixels to add to the offset after each pixel. Can be negative </td></tr>
     <tr><td class="paramname">count</td><td>The number of pixels to get </td></tr>
+    <tr><td class="paramname">out</td><td>(out) The colors of the pixels. Must have space for 'count' colors </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="abddf0f4e02318523daaa5222c2ca77e0" name="abddf0f4e02318523daaa5222c2ca77e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abddf0f4e02318523daaa5222c2ca77e0">&#9670;&#160;</a></span>getPixelsAffine()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Pixmap::getPixelsAffine </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>offset</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>stride</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>u</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>v</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>du</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>dv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Get a run of pixels along any straight line through an area of the pixmap data. </p>
+<p>Pixel i of the run is the pixel in column (u + i * du) and row (v + i * dv) of the area, each rounded down to a whole number. Used to draw an area at another scale and rotation.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">offset</td><td>The offset of the top left pixel of the area, in pixels, from the start of the pixel data </td></tr>
+    <tr><td class="paramname">stride</td><td>The number of pixels from one row of the area to the next </td></tr>
+    <tr><td class="paramname">u</td><td>The column of the first pixel, in 16.16 fixed point </td></tr>
+    <tr><td class="paramname">v</td><td>The row of the first pixel, in 16.16 fixed point </td></tr>
+    <tr><td class="paramname">du</td><td>The number to add to the column after each pixel, in 16.16 fixed point. Can be negative </td></tr>
+    <tr><td class="paramname">dv</td><td>The number to add to the row after each pixel, in 16.16 fixed point. Can be negative </td></tr>
+    <tr><td class="paramname">count</td><td>The number of pixels to get. Every column and row must be 0 or more and inside the data </td></tr>
+    <tr><td class="paramname">out</td><td>(out) The colors of the pixels. Must have space for 'count' colors </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a2d24933566347392f00762b27ee8fcb9" name="a2d24933566347392f00762b27ee8fcb9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d24933566347392f00762b27ee8fcb9">&#9670;&#160;</a></span>getPixelsScaled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void craft::Pixmap::getPixelsScaled </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>offset</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>u</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>du</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacecraft.html#a88de2b9cb12c7cdf2001fc1504be98aa">color8888</a> *</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Get a run of pixels from one row of the pixmap data, at positions that change by a fraction of a pixel. </p>
+<p>Pixel i of the run is the pixel at 'offset' plus the whole part of (u + i * du). Used to draw a row at another scale.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">offset</td><td>The offset of the pixel at position 0 of the row, in pixels, from the start of the pixel data </td></tr>
+    <tr><td class="paramname">u</td><td>The position of the first pixel along the row, in 16.16 fixed point </td></tr>
+    <tr><td class="paramname">du</td><td>The number to add to the position after each pixel, in 16.16 fixed point. Can be negative </td></tr>
+    <tr><td class="paramname">count</td><td>The number of pixels to get. Every position must be 0 or more and inside the data </td></tr>
     <tr><td class="paramname">out</td><td>(out) The colors of the pixels. Must have space for 'count' colors </td></tr>
   </table>
   </dd>

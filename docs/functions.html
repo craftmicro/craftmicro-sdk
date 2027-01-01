@@ -155,6 +155,11 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <li>_drawBegin()&#160;:&#160;<a class="el" href="classcraft_1_1_display.html#a3f1b4190be95e21cdd747ef8841ce452">craft::Display</a></li>
 <li>_drawEnd()&#160;:&#160;<a class="el" href="classcraft_1_1_display.html#ae77aa81c615e90a430a845910deef2d9">craft::Display</a></li>
 <li>_drawLine()&#160;:&#160;<a class="el" href="classcraft_1_1_display.html#ae767ec52a715f8662d2ed8a2594349fc">craft::Display</a></li>
+<li>_drawMode&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#aaa57d776bc610758115e28d015c0d6f3">craft::Sprite</a></li>
+<li>_duX&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#ad7fe96ea4b084fb66c9a4d6ca4e0570d">craft::Sprite</a></li>
+<li>_duY&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#aacccc7143eae0b4dd935d52737702854">craft::Sprite</a></li>
+<li>_dvX&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#aeb0227669e0c28410b4c3026b5c04a96">craft::Sprite</a></li>
+<li>_dvY&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#a30ba025d9d1b637e939d4eec81ed3097">craft::Sprite</a></li>
 <li>_dx&#160;:&#160;<a class="el" href="classcraft_1_1_gradient.html#a73626b76d5f3cd299abca9521356ca0b">craft::Gradient</a>, <a class="el" href="classcraft_1_1_light.html#ae9871d198fdc3570155d0f579b5c86f2">craft::Light</a>, <a class="el" href="classcraft_1_1_shape.html#a45f713258d285666f4223840b460e1fb">craft::Shape</a></li>
 <li>_dy&#160;:&#160;<a class="el" href="classcraft_1_1_gradient.html#aeaaf58cbe45566c3b9e6d2ab0618dbb7">craft::Gradient</a>, <a class="el" href="classcraft_1_1_light.html#ae6afead0f6f079cc14d14d86c5493436">craft::Light</a>, <a class="el" href="classcraft_1_1_shape.html#af74bb2d8a3386b5f940039be6058b4f2">craft::Shape</a></li>
 <li>_emit()&#160;:&#160;<a class="el" href="classcraft_1_1_rasteriser.html#aad2b2881dd62248a756ac46181a6da0d">craft::Rasteriser</a></li>
@@ -212,8 +217,13 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <li>_layers&#160;:&#160;<a class="el" href="classcraft_1_1_world.html#af19af5e25637a316d5d6af27e50fcc94">craft::World</a></li>
 <li>_line&#160;:&#160;<a class="el" href="classcraft_1_1_rasteriser.html#a31d9cb61d3fe6f282cde7352ba5c6a62">craft::Rasteriser</a>, <a class="el" href="classcraft_1_1_stage.html#a0f1ce7590bd986aa0aefd3328234afa5">craft::Stage</a></li>
 <li>_lineCapacity&#160;:&#160;<a class="el" href="classcraft_1_1_stage.html#a1fc7dcf321c2fdeb04cfd49028db4507">craft::Stage</a></li>
+<li>_lineFirst&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#ae6bf6c9e31b149b01ff765306f9c0cf0">craft::Sprite</a></li>
 <li>_lineHeight&#160;:&#160;<a class="el" href="classcraft_1_1_text.html#a71444c70cbcb19aaf96c2745aab41f50">craft::Text</a></li>
+<li>_lineLast&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#af4facd461575ccf8c9dd4f93a9239855">craft::Sprite</a></li>
 <li>_lineSpacing&#160;:&#160;<a class="el" href="classcraft_1_1_text.html#a4076386e9fd225305f133ec611c1c84a">craft::Text</a></li>
+<li>_lineU&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#ab19b3dc9ac3406248616d31bdfc2971f">craft::Sprite</a></li>
+<li>_lineV&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#ada10ed713c3ccc5bafab8e5495b6457a">craft::Sprite</a></li>
+<li>_lineY&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#a78ba0c70b9227f10641111dbd323f653">craft::Sprite</a></li>
 <li>_link()&#160;:&#160;<a class="el" href="classcraft_1_1_display_object.html#a70e9c0be696454bb5e085526c976f6ac">craft::DisplayObject</a></li>
 <li>_localBounds&#160;:&#160;<a class="el" href="classcraft_1_1_display_object.html#ab8667c4b5dbe5c84d894d8213e0f07ef">craft::DisplayObject</a></li>
 <li>_lut&#160;:&#160;<a class="el" href="classcraft_1_1_gradient.html#abb09b795803f6a34a3147b44ffd0c045">craft::Gradient</a></li>
@@ -304,6 +314,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <li>_set()&#160;:&#160;<a class="el" href="classcraft_1_1_world.html#a8226fc035513ae13d43758ed16edd057">craft::World</a></li>
 <li>_setClean()&#160;:&#160;<a class="el" href="classcraft_1_1_display_object.html#aaab0c3e110df86cc30b0fc5a33702714">craft::DisplayObject</a></li>
 <li>_setDirty()&#160;:&#160;<a class="el" href="classcraft_1_1_display_object.html#a93477b54f45a22d3ad8f757ba61198e5">craft::DisplayObject</a></li>
+<li>_setLine()&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#a3e1daba1eb72a9b5b572c12de85ca43e">craft::Sprite</a></li>
 <li>_setStops()&#160;:&#160;<a class="el" href="classcraft_1_1_gradient.html#a922593f9b6e7009c6ccfd22fd2660fd1">craft::Gradient</a></li>
 <li>_sliceCount&#160;:&#160;<a class="el" href="classcraft_1_1_world.html#aa982c944c14337653039c5fb7410cf16">craft::World</a></li>
 <li>_slices&#160;:&#160;<a class="el" href="classcraft_1_1_world.html#addfadcd440060a8bfe6356dff75c8934">craft::World</a></li>
@@ -322,7 +333,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <li>_steps&#160;:&#160;<a class="el" href="classcraft_1_1_pin_encoder.html#a8b1e9cb0d347061193f88b092170cca4">craft::PinEncoder</a></li>
 <li>_stops&#160;:&#160;<a class="el" href="classcraft_1_1_gradient.html#ac387f61c2201ed7699f0bfe6c2603c51">craft::Gradient</a></li>
 <li>_style&#160;:&#160;<a class="el" href="classcraft_1_1_widget.html#a96498a5f639f94b67e3dca100b8af11a">craft::Widget</a></li>
-<li>_supported&#160;:&#160;<a class="el" href="classcraft_1_1_layered_sprite.html#ae64fe925e24d68675c0e5a6f86d93223">craft::LayeredSprite</a>, <a class="el" href="classcraft_1_1_sprite.html#a908b17164da34e1d99550e4611893570">craft::Sprite</a></li>
+<li>_supported&#160;:&#160;<a class="el" href="classcraft_1_1_layered_sprite.html#ae64fe925e24d68675c0e5a6f86d93223">craft::LayeredSprite</a></li>
 <li>_switchPin&#160;:&#160;<a class="el" href="classcraft_1_1_pin_encoder.html#af48c99713317f9b9a994ef5cca564529">craft::PinEncoder</a></li>
 <li>_sx&#160;:&#160;<a class="el" href="classcraft_1_1_display_object.html#a8b8d9e9ba293c0d15ff4f6c4a907b723">craft::DisplayObject</a></li>
 <li>_sy&#160;:&#160;<a class="el" href="classcraft_1_1_display_object.html#ade113a24feefe0466de911b7119f9906">craft::DisplayObject</a></li>
@@ -340,9 +351,11 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <li>_transform&#160;:&#160;<a class="el" href="classcraft_1_1_display_object.html#ab924b34462b450accf83d535a2419fcd">craft::DisplayObject</a></li>
 <li>_transformed()&#160;:&#160;<a class="el" href="classcraft_1_1_display_object.html#a6305bf7443c5e12a324ae226070af2f0">craft::DisplayObject</a>, <a class="el" href="classcraft_1_1_layered_sprite.html#a5659e732e0884920a05c8903e59c3ebd">craft::LayeredSprite</a>, <a class="el" href="classcraft_1_1_shape.html#aa7b3e331a456fe7a1f431cdfd99d90fd">craft::Shape</a>, <a class="el" href="classcraft_1_1_sprite.html#a1c578b61ac1be69fe0f565dab6b528b4">craft::Sprite</a>, <a class="el" href="classcraft_1_1_text.html#ac031b73c35da4e41ef3704a043ede951">craft::Text</a></li>
 <li>_traverse()&#160;:&#160;<a class="el" href="classcraft_1_1_stage.html#a6189787373d7bbf8ad89217d0610e181">craft::Stage</a></li>
+<li>_u0&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#af0516f808e919b72f16d05dd594f2c91">craft::Sprite</a></li>
 <li>_unlink()&#160;:&#160;<a class="el" href="classcraft_1_1_display_object.html#ac63c2a274799b546bd4e72f0abf1ceba">craft::DisplayObject</a></li>
 <li>_updateButton()&#160;:&#160;<a class="el" href="classcraft_1_1_input.html#aa400acda26b92035f2023358c728e31e">craft::Input</a></li>
 <li>_updateIsKey()&#160;:&#160;<a class="el" href="classcraft_1_1_input.html#a8b9de1e4c657e21bb9ebfb38f6c89851">craft::Input</a></li>
+<li>_v0&#160;:&#160;<a class="el" href="classcraft_1_1_sprite.html#a3d96aff37dbcfdbf341030c3ed7c421b">craft::Sprite</a></li>
 <li>_vacate()&#160;:&#160;<a class="el" href="classcraft_1_1_display_object.html#a3a409d268a749f4b88b6511ccda181ba">craft::DisplayObject</a></li>
 <li>_valid&#160;:&#160;<a class="el" href="classcraft_1_1_rasteriser.html#a2a637d1ca6c8b4110c8ef02092d82c84">craft::Rasteriser</a></li>
 <li>_value&#160;:&#160;<a class="el" href="classcraft_1_1_pin_axis.html#aa3b3a55958c33b828f3f7b94cb78435c">craft::PinAxis</a></li>

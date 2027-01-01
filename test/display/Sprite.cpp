@@ -1,4 +1,6 @@
 #include "catch.hpp"
+#include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 #include "core/App.h"
@@ -118,16 +120,16 @@ namespace {
         { 270, 1, 1, { 5, 2, "CF BE AD" }, { 5, 2, "IL HK GJ" } },
         { 0, -1, 1, { 2, 5, "CBA FED" }, { 2, 5, "IHG LKJ" } },
         { 0, 1, -1, { 5, 3, "DEF ABC" }, { 5, 3, "JKL GHI" } },
-        // The scale is applied after the rotation, so these are the picture of a
-        // rotation by 90 degrees, flipped on the display
-        { 90, -1, 1, { 5, 5, "AD BE CF" }, { 5, 5, "GJ HK IL" } },
-        { 90, 1, -1, { 3, 2, "FC EB DA" }, { 3, 2, "LI KH JG" } },
+        // The scale is applied before the rotation, so these are the flipped tile
+        // (CBA FED, and DEF ABC), turned by 90 degrees
+        { 90, -1, 1, { 3, 2, "FC EB DA" }, { 3, 2, "LI KH JG" } },
+        { 90, 1, -1, { 5, 5, "AD BE CF" }, { 5, 5, "GJ HK IL" } },
         // The same orientations given in other ways
         { -90, 1, 1, { 5, 2, "CF BE AD" }, { 5, 2, "IL HK GJ" } },
         { 450, 1, 1, { 3, 5, "DA EB FC" }, { 3, 5, "JG KH LI" } },
         { 0, -1, -1, { 2, 3, "FED CBA" }, { 2, 3, "LKJ IHG" } },
         { 180, -1, 1, { 5, 3, "DEF ABC" }, { 5, 3, "JKL GHI" } },
-        { 270, 1, -1, { 5, 5, "AD BE CF" }, { 5, 5, "GJ HK IL" } },
+        { 270, 1, -1, { 3, 2, "FC EB DA" }, { 3, 2, "LI KH JG" } },
     };
 }
 
@@ -149,7 +151,6 @@ TEST_CASE("Sprite: rotations by 90 degrees and flips", "[sprite]") {
                 sprite->scale(o.scaleX, o.scaleY);
                 app.stage->addChild(sprite);
                 app.update();
-                REQUIRE(sprite->isTransformSupported());
                 requireDisplay(display, pixmap, tile ? o.second : o.first);
             }
         }
@@ -171,7 +172,7 @@ TEST_CASE("Sprite: the orientation changes when the transform changes", "[sprite
     requireDisplay(display, pixmap, { 3, 5, "DA EB FC" });
     sprite->scale(-1, 1);
     app.update();
-    requireDisplay(display, pixmap, { 5, 5, "AD BE CF" });
+    requireDisplay(display, pixmap, { 3, 2, "FC EB DA" });
     sprite->rotation(0);
     sprite->scale(1);
     app.update();
@@ -217,7 +218,6 @@ TEST_CASE("Sprite: the transform of the parent counts", "[sprite]") {
     sprite->position(1, 0);
     container->addChild(sprite);
     app.update();
-    REQUIRE(sprite->isTransformSupported());
     requireDisplay(display, pixmap, { 4, 5, "DA EB FC" });
 
     // 90 degrees of the parent and 90 degrees of the sprite
@@ -341,38 +341,334 @@ TEST_CASE("Sprite: stamp blend mode on a turned sprite", "[sprite]") {
     REQUIRE(got == want);
 }
 
-TEST_CASE("Sprite: a transform that is not supported draws the tile without it", "[sprite]") {
+namespace {
+    // A pixmap of any size with a palette of 5 colors, so that an index has 3 bits
+    // and most indexes cross from one byte into the next
+    struct PackedPixmap {
+        std::vector<uint8_t> palette;
+        std::vector<uint8_t> data;
+        PixmapData pixmapData;
+
+        PackedPixmap(int tileW, int tileH, int tiles) {
+            for (int i = 0; i < 5; i++) palette.insert(palette.end(), { 0xff, uint8_t(0x20 + i * 0x11), uint8_t(0x90 - i * 0x13), uint8_t(0x40 + i * 0x17) });
+            int count = tileW * tileH * tiles;
+            data.assign((count * 3 + 7) / 8, 0);
+            for (int i = 0; i < count; i++) {
+                // Neighbours in a row and in a column have different colors
+                int index = (i * 3 + (i / tileW)) % 5;
+                for (int bit = 0; bit < 3; bit++) {
+                    int position = i * 3 + bit;
+                    if (index & (4 >> bit)) data[position / 8] |= 0x80 >> (position & 7);
+                }
+            }
+            pixmapData = {
+                (uint32_t(CRAFTMICRO_PIXMAP_MAGIC) << 8) | CRAFTMICRO_PIXMAP_VERSION,
+                uint32_t(PixelFormat::ARGB8888) | 0x80 | (4u << 8), 0,
+                uint16_t(tileW), uint16_t(tileH * tiles), uint16_t(tileW), uint16_t(tileH),
+                palette.data(), data.data()
+            };
+        }
+    };
+
+    const int BIG_W = 40;
+    const int BIG_H = 32;
+
+    // What a sprite must show, calculated here in double precision from the global
+    // matrix of the sprite: for each pixel of the display, the pixel of the tile
+    // that the centre of the display pixel is in. -1 is the background, and -2 is
+    // a pixel whose centre is so close to an edge between two pixels of the tile
+    // that both are correct
+    std::vector<int32_t> reference(Sprite* sprite, const PixmapData* data, int tile, int w, int h) {
+        const Matrix* m = sprite->transform();
+        double det = double(m->a) * m->d - double(m->b) * m->c;
+        Pixmap pixmap(data);
+        std::vector<int32_t> want;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                double gx = x + 0.5 - m->tx, gy = y + 0.5 - m->ty;
+                double u = (m->d * gx - m->c * gy) / det + sprite->originX();
+                double v = (-m->b * gx + m->a * gy) / det + sprite->originY();
+                const double near = 0.002;
+                bool edge = std::fabs(u - std::round(u)) < near || std::fabs(v - std::round(v)) < near;
+                bool inside = u >= 0 && u < data->tileWidth && v >= 0 && v < data->tileHeight;
+                if (edge) want.push_back(-2);
+                else if (!inside) want.push_back(-1);
+                else want.push_back(pixmap.getPixel((tile * data->tileHeight + int(v)) * data->tileWidth + int(u)) & 0xffffff);
+            }
+        }
+        return want;
+    }
+
+    // Compare the display with the reference. Returns the number of pixels of the sprite that were compared
+    int requireReference(TestDisplay& display, Sprite* sprite, const PixmapData* data, int tile) {
+        std::vector<int32_t> want = reference(sprite, data, tile, display.width, display.height);
+        std::vector<int32_t> got;
+        int compared = 0;
+        for (int y = 0; y < display.height; y++) {
+            for (int x = 0; x < display.width; x++) {
+                int32_t w = want[y * display.width + x];
+                got.push_back(w == -2 ? -2 : int32_t(display.at(x, y)));
+                if (w >= 0) compared++;
+            }
+        }
+        for (int32_t& w : want) if (w == -1) w = 0;
+        REQUIRE(got == want);
+        return compared;
+    }
+
+    struct TransformCase {
+        craft::float_t x, y, rotation, scaleX, scaleY;
+        bool centre;
+    };
+
+    const TransformCase TRANSFORMS[] = {
+        // Scale without rotation
+        { 12, 10, 0, 2, 2, false },
+        { 12, 10, 0, 3, 1, false },
+        { 12, 10, 0, 1, 2.5, false },
+        // At a whole position every centre would be on an edge between two pixels of the tile
+        { 12.25, 10.25, 0, 0.5, 0.5, false },
+        { 12, 10, 0, 0.3, 0.7, false },
+        { 20, 16, 0, -1.5, 1, false },
+        { 20, 16, 0, 1.7, -2.2, true },
+        { 12.3, 10.6, 0, 1.25, 1.25, false },
+        // Rotation without scale
+        { 20, 16, 45, 1, 1, false },
+        { 20, 16, 30, 1, 1, true },
+        { 20, 16, 1, 1, 1, true },
+        { 20, 16, 100, 1, 1, true },
+        { 20, 16, 211, 1, 1, true },
+        { 20.4, 15.7, 317, 1, 1, true },
+        // Both
+        { 20, 16, 30, 2, 1.5, true },
+        { 20, 16, 200, -1.3, 0.7, true },
+        { 20, 16, 60, 0.4, 0.4, true },
+        { 20, 16, 90, 2, 2, true },
+        // (at a whole x every centre would be on an edge between two pixels of the tile)
+        { 20.25, 16, 180, 1, 2, true },
+        { 18, 12, 75, 3, -3, false },
+    };
+
+    void applyCase(Sprite* sprite, const TransformCase& c) {
+        if (c.centre) sprite->origin(OriginType::center);
+        sprite->position(c.x, c.y);
+        sprite->rotation(c.rotation);
+        sprite->scale(c.scaleX, c.scaleY);
+    }
+}
+
+TEST_CASE("Sprite: twice the size", "[sprite]") {
+    for (bool withPalette : { false, true }) {
+        CAPTURE(withPalette);
+        TestPixmap pixmap(withPalette);
+        TestDisplay display(DISPLAY_W, DISPLAY_H);
+        App app(&display);
+        app.stage->backgroundColor(0x000000);
+        Sprite* sprite = Sprite::Create(&pixmap.pixmapData, 0);
+        sprite->position(5, 5);
+        sprite->scale(2, 2);
+        app.stage->addChild(sprite);
+        app.update();
+        requireDisplay(display, pixmap, { 5, 5, "AABBCC AABBCC DDEEFF DDEEFF" });
+
+        // Three times as wide, and the second tile
+        sprite->tileIndex = 1;
+        sprite->scale(3, 1);
+        sprite->position(1, 2);
+        app.update();
+        requireDisplay(display, pixmap, { 1, 2, "GGGHHHIII JJJKKKLLL" });
+    }
+}
+
+TEST_CASE("Sprite: any scale and rotation", "[sprite]") {
+    // 0: colors in the data, 1: a palette with indexes of 4 bits, 2: a palette with indexes of 3 bits
+    for (int kind : { 0, 1, 2 }) {
+        for (const TransformCase& c : TRANSFORMS) {
+            for (int tile : { 0, 1 }) {
+                CAPTURE(kind, c.x, c.y, c.rotation, c.scaleX, c.scaleY, c.centre, tile);
+                TestPixmap small(kind == 1);
+                PackedPixmap packed(7, 5, 2);
+                const PixmapData* data = (kind == 2) ? &packed.pixmapData : &small.pixmapData;
+                TestDisplay display(BIG_W, BIG_H);
+                App app(&display);
+                app.stage->backgroundColor(0x000000);
+                Sprite* sprite = Sprite::Create(data, tile);
+                applyCase(sprite, c);
+                app.stage->addChild(sprite);
+                app.update();
+                int compared = requireReference(display, sprite, data, tile);
+                // The case must show the sprite, or it tests nothing. The tile of 3 x 2
+                // pixels can cover no centre of a pixel at a small scale
+                if (kind == 2) REQUIRE(compared > 0);
+            }
+        }
+    }
+}
+
+TEST_CASE("Sprite: the scale and rotation of the parent count", "[sprite]") {
+    PackedPixmap pixmap(7, 5, 1);
+    TestDisplay display(BIG_W, BIG_H);
+    App app(&display);
+    app.stage->backgroundColor(0x000000);
+    DisplayObject* container = new DisplayObject();
+    container->position(20, 14);
+    container->rotation(25);
+    container->scale(1.5, 2);
+    app.stage->addChild(container);
+    Sprite* sprite = Sprite::Create(&pixmap.pixmapData);
+    sprite->position(-2, 1);
+    sprite->rotation(20);
+    container->addChild(sprite);
+    app.update();
+    REQUIRE(requireReference(display, sprite, &pixmap.pixmapData, 0) > 50);
+
+    // The parent turns the sprite back to a right angle: drawn by the code for right angles
+    container->scale(1, 1);
+    container->rotation(70);
+    app.update();
+    REQUIRE(requireReference(display, sprite, &pixmap.pixmapData, 0) == 35);
+}
+
+TEST_CASE("Sprite: a redraw of one area of a transformed sprite", "[sprite]") {
+    for (const TransformCase& c : TRANSFORMS) {
+        CAPTURE(c.x, c.y, c.rotation, c.scaleX, c.scaleY, c.centre);
+        PackedPixmap pixmap(7, 5, 1);
+        TestDisplay display(BIG_W, BIG_H);
+        App app(&display);
+        app.stage->backgroundColor(0x000000);
+        Sprite* sprite = Sprite::Create(&pixmap.pixmapData);
+        applyCase(sprite, c);
+        app.stage->addChild(sprite);
+        app.update();
+        std::vector<uint8_t> full = display.pixels;
+
+        // A box over a part of the sprite is shown and then hidden. The stage then
+        // draws only the area of the box again, in runs that start inside the sprite
+        // (the box is in the part of the bounds that is on the display)
+        int left = std::max<int>(sprite->globalBounds->x, 0), right = std::min<int>(sprite->globalBounds->x2, BIG_W - 1);
+        int top = std::max<int>(sprite->globalBounds->y, 0), bottom = std::min<int>(sprite->globalBounds->y2, BIG_H - 1);
+        int bx = left + (right - left) / 3;
+        int by = top + (bottom - top) / 3;
+        Box* box = Box::Create(bx, by, 3, 2);
+        box->color = 0x123456;
+        app.stage->addChild(box);
+        app.update();
+        REQUIRE(display.pixels != full);
+        box->visible(false);
+        app.update();
+        REQUIRE(display.pixels == full);
+
+        // One area of the sprite is drawn again on a cleared display: every pixel
+        // is as in the full redraw, or was not drawn
+        display.clear();
+        sprite->dirty(1, 1, 4, 3);
+        app.update();
+        int drawn = 0;
+        for (size_t i = 0; i < full.size(); i++) {
+            if (display.pixels[i] == 0) continue;
+            REQUIRE(display.pixels[i] == full[i]);
+            drawn++;
+        }
+        if (sprite->globalBounds->width > 6 && sprite->globalBounds->height > 6) REQUIRE(drawn > 0);
+    }
+}
+
+TEST_CASE("Sprite: stamp blend mode on a scaled and a turned sprite", "[sprite]") {
+    // One tile of 3 x 2 pixels, as in the test of a turned stamp:
+    //   1 0 0
+    //   1 1 0
+    const uint8_t on[] = { 1, 0, 0, 1, 1, 0 };
+    std::vector<uint8_t> data;
+    for (uint8_t value : on) data.insert(data.end(), 4, value ? 0xff : 0);
+    PixmapData pixmapData = {
+        (uint32_t(CRAFTMICRO_PIXMAP_MAGIC) << 8) | CRAFTMICRO_PIXMAP_VERSION, uint32_t(PixelFormat::ARGB8888), 0,
+        3, 2, 3, 2, nullptr, data.data()
+    };
+    TestDisplay display(DISPLAY_W, DISPLAY_H);
+    App app(&display);
+    app.stage->backgroundColor(0x000000);
+    Sprite* sprite = Sprite::Create(&pixmapData);
+    sprite->blendMode = BlendMode::Stamp;
+    sprite->color = 0x00ff00;
+    sprite->position(2, 3);
+    sprite->scale(2, 2);
+    app.stage->addChild(sprite);
+    app.update();
+    std::vector<color888> want(DISPLAY_W * DISPLAY_H, 0), got;
+    for (int y = 0; y < 4; y++) {
+        for (int x = 0; x < 6; x++) {
+            if (on[(y / 2) * 3 + x / 2]) want[(3 + y) * DISPLAY_W + 2 + x] = 0x00ff00;
+        }
+    }
+    for (int y = 0; y < DISPLAY_H; y++) {
+        for (int x = 0; x < DISPLAY_W; x++) got.push_back(display.at(x, y));
+    }
+    REQUIRE(got == want);
+
+    // Turned by 45 degrees: only the stamp color and the background appear
+    sprite->position(6, 3);
+    sprite->rotation(45);
+    app.update();
+    int stamped = 0;
+    for (int y = 0; y < DISPLAY_H; y++) {
+        for (int x = 0; x < DISPLAY_W; x++) {
+            color888 c = display.at(x, y);
+            REQUIRE((c == 0 || c == 0x00ff00));
+            if (c) stamped++;
+        }
+    }
+    // Half of the 24 pixels of the scaled tile are on
+    REQUIRE(stamped > 6);
+    REQUIRE(stamped < 18);
+}
+
+TEST_CASE("Sprite: a scale of 0, or one that is too small, draws nothing", "[sprite]") {
     struct Case {
         craft::float_t rotation, scaleX, scaleY;
-        Expected expected;
     };
     const Case cases[] = {
-        // Twice the size: the bounds are 6 x 4 pixels from the position
-        { 0, 2, 2, { 5, 5, "ABC DEF" } },
-        // Half the size: the bounds are 1 x 1 pixel
-        { 0, 0.5, 0.5, { 5, 5, "A" } },
-        // Flipped and 1.5 times as wide: the bounds are 5 x 2 pixels to the left of the position
-        { 0, -1.5, 1, { 0, 5, "ABC DEF" } },
-        // 45 degrees: the bounds hold the turned rectangle
-        { 45, 1, 1, { 3, 5, "ABC DEF" } },
+        { 0, 0, 1 }, { 0, 1, 0 }, { 0, 0, 0 }, { 30, 0, 1 }, { 30, 1, 0 },
+        { 0, 0.00001, 1 }, { 30, 1, 0.00001 }, { 45, 0.00001, 0.00001 },
     };
-    for (bool withPalette : { false, true }) {
-        for (const Case& c : cases) {
-            CAPTURE(withPalette, c.rotation, c.scaleX, c.scaleY);
-            TestPixmap pixmap(withPalette);
-            TestDisplay display(DISPLAY_W, DISPLAY_H);
-            App app(&display);
-            app.stage->backgroundColor(0x000000);
-    app.stage->backgroundColor(0x000000);
+    for (const Case& c : cases) {
+        CAPTURE(c.rotation, c.scaleX, c.scaleY);
+        TestPixmap pixmap(true);
+        TestDisplay display(DISPLAY_W, DISPLAY_H);
+        App app(&display);
         app.stage->backgroundColor(0x000000);
-            Sprite* sprite = Sprite::Create(&pixmap.pixmapData, 0);
-            sprite->position(5, 5);
-            sprite->rotation(c.rotation);
-            sprite->scale(c.scaleX, c.scaleY);
-            app.stage->addChild(sprite);
+        Sprite* sprite = Sprite::Create(&pixmap.pixmapData, 0);
+        sprite->position(5.5, 5.5);
+        sprite->rotation(c.rotation);
+        sprite->scale(c.scaleX, c.scaleY);
+        app.stage->addChild(sprite);
+        app.update();
+        requireDisplay(display, pixmap, { 0, 0, "" });
+
+        // The sprite is drawn again when the scale is one that can be drawn
+        sprite->scale(2, 2);
+        sprite->rotation(0);
+        sprite->position(5, 5);
+        app.update();
+        requireDisplay(display, pixmap, { 5, 5, "AABBCC AABBCC DDEEFF DDEEFF" });
+    }
+}
+
+TEST_CASE("Sprite: a large scale and a sprite that is partly off the display", "[sprite]") {
+    PackedPixmap pixmap(7, 5, 1);
+    TestDisplay display(BIG_W, BIG_H);
+    App app(&display);
+    app.stage->backgroundColor(0x000000);
+    Sprite* sprite = Sprite::Create(&pixmap.pixmapData);
+    sprite->origin(OriginType::center);
+    sprite->position(20, 16);
+    app.stage->addChild(sprite);
+    for (craft::float_t scale : { 10.0, 37.5, 400.0 }) {
+        for (craft::float_t rotation : { 0.0, 33.0, 181.0 }) {
+            CAPTURE(scale, rotation);
+            sprite->scale(scale, scale);
+            sprite->rotation(rotation);
             app.update();
-            REQUIRE_FALSE(sprite->isTransformSupported());
-            requireDisplay(display, pixmap, c.expected);
+            REQUIRE(requireReference(display, sprite, &pixmap.pixmapData, 0) > BIG_W * BIG_H / 2);
         }
     }
 }

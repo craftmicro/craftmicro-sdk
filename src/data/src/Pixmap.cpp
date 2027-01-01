@@ -115,6 +115,57 @@ namespace craft {
         }
     }
 
+    void Pixmap::getPixelsScaled(uint32_t offset, int32_t u, int32_t du, int32_t count, color8888* out) {
+        const uint8_t* data = (const uint8_t*)pixmapData->data;
+        if (palette) {
+            // As in getPixels, but the bit position is calculated for every pixel,
+            // because the pixels are not at equal distances in the data
+            uint32_t width = _paletteIndexWidth;
+            uint32_t mask = _paletteIndexMask;
+            uint32_t rowBits = width * offset;
+            while (count--) {
+                uint32_t bits = rowBits + width * (uint32_t)(u >> 16);
+                uint32_t byteOffset = bits >> 3;
+                int32_t shift = 16 - (bits & 7) - width;
+                uint32_t word = data[byteOffset] << 8;
+                if (shift < 8) word |= data[byteOffset + 1];
+                *out++ = palette[(word >> shift) & mask];
+                u += du;
+            }
+        }
+        else {
+            while (count--) {
+                _getPixelAs8888((uint8_t*)data, offset + (uint32_t)(u >> 16), *out++);
+                u += du;
+            }
+        }
+    }
+
+    void Pixmap::getPixelsAffine(uint32_t offset, int32_t stride, int32_t u, int32_t v, int32_t du, int32_t dv, int32_t count, color8888* out) {
+        const uint8_t* data = (const uint8_t*)pixmapData->data;
+        if (palette) {
+            uint32_t width = _paletteIndexWidth;
+            uint32_t mask = _paletteIndexMask;
+            while (count--) {
+                uint32_t bits = width * (offset + (uint32_t)((v >> 16) * stride + (u >> 16)));
+                uint32_t byteOffset = bits >> 3;
+                int32_t shift = 16 - (bits & 7) - width;
+                uint32_t word = data[byteOffset] << 8;
+                if (shift < 8) word |= data[byteOffset + 1];
+                *out++ = palette[(word >> shift) & mask];
+                u += du;
+                v += dv;
+            }
+        }
+        else {
+            while (count--) {
+                _getPixelAs8888((uint8_t*)data, offset + (uint32_t)((v >> 16) * stride + (u >> 16)), *out++);
+                u += du;
+                v += dv;
+            }
+        }
+    }
+
     color8888 Pixmap::getPixel(uint32_t offset) {
         uint32_t result = 0;
         _getPixel((uint8_t*)pixmapData->data, palette, _getPixelAs8888, _paletteIndexWidth, _paletteIndexMask, offset, result);

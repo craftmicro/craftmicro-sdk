@@ -29,18 +29,24 @@ namespace craft {
      *
      * The tile is drawn with the blend mode in `blendMode`.
      *
-     * The tile can be turned by a multiple of 90 degrees and flipped with the
-     * transform of the display object: `rotation(90)`, `rotation(180)`,
-     * `rotation(270)`, `scale(-1, 1)` (flipped horizontally), `scale(1, -1)`
-     * (flipped vertically), and any combination of these. The transforms of the
-     * parents count as well. The tile turns and flips around the origin of the
-     * sprite, so with the default origin (the top left corner) a flipped tile is
-     * drawn on the other side of the position of the sprite. Set the origin to
-     * the centre (`origin(OriginType::center)`) to turn and flip the tile in place.
+     * The tile is drawn with the transform of the display object: any `rotation`
+     * and any `scale`, and the transforms of the parents count as well. A negative
+     * scale flips the tile: `scale(-1, 1)` horizontally, `scale(1, -1)` vertically.
+     * The tile turns, scales and flips around the origin of the sprite, so with
+     * the default origin (the top left corner) a flipped tile is drawn on the other
+     * side of the position of the sprite. Set the origin to the centre
+     * (`origin(OriginType::center)`) to transform the tile in place.
      *
-     * No other transform is supported. With any other rotation or scale the tile
-     * is drawn without rotation, flip or scale at the top left of the bounds of
-     * the sprite.
+     * Each pixel of the display takes the color of the one pixel of the tile that
+     * its centre is in (nearest neighbour sampling); colors are not blended. At a
+     * scale below about 0.5 pixels of the tile are left out, so a picture with
+     * fine detail can flicker while it moves.
+     *
+     * A rotation by a multiple of 90 degrees with a scale of 1 or -1 in each
+     * direction is drawn fastest, and a scale without rotation is drawn faster
+     * than a rotation by another angle. A sprite whose scale is 0 in either
+     * direction, or so small that one pixel of the display covers more than 16000
+     * pixels of the tile, draws nothing.
      */
     class Sprite : public Pixmap, public DisplayObject, public MemoryPool<Sprite> {
     public:
@@ -94,13 +100,6 @@ namespace craft {
         void set(const PixmapData* pixmapData, uint16_t tileIndex = 0);
 
         /**
-         * @return true if the tile is drawn with the rotation and the flips of the
-         * transform. False if the transform is not supported. Valid after the stage
-         * has been rendered with the current transform
-         */
-        bool isTransformSupported();
-
-        /**
          * prepare to render the next line
          * @param ry The y position in local coordinates
          */
@@ -124,11 +123,12 @@ namespace craft {
 
     protected:
         /**
-         * @brief Set the orientation of the tile and the global bounds from the global matrix
+         * @brief Set how the tile is drawn, and the global bounds, from the global matrix
          *
          * If the matrix is a rotation by a multiple of 90 degrees with a scale of
          * 1 or -1 in each direction, its values are made exact, so that the bounds
-         * hold exactly the pixels of the tile.
+         * hold exactly the pixels of the tile. For any other matrix the bounds hold
+         * the pixels whose centres can be in the transformed tile.
          */
         void _transformed() override;
 
@@ -138,24 +138,103 @@ namespace craft {
         void _resetOrientation();
 
         /**
-         * True if the transform is one of the 8 supported orientations
+         * How the tile is drawn, chosen by _transformed from the global matrix
          */
-        bool _supported = true;
+        enum class DrawMode : uint8_t {
+            rightAngles,    ///< A rotation by a multiple of 90 degrees with a scale of 1 or -1: steps of whole pixels in the data
+            scaled,         ///< A scale without rotation: each line of the display shows one row of the tile
+            affine,         ///< Any other matrix: each line of the display crosses rows of the tile
+            nothing,        ///< The matrix cannot be drawn (see the description of the class)
+        };
 
         /**
-         * Offset in the tile, in pixels, of the pixel that is drawn at the top left of the bounds
+         * How the tile is drawn
+         */
+        DrawMode _drawMode = DrawMode::rightAngles;
+
+        /**
+         * Offset in the tile, in pixels, of the pixel that is drawn at the top left of the bounds (DrawMode::rightAngles)
          */
         int32_t _dataStart = 0;
 
         /**
-         * Change of the offset in the tile for each pixel to the right on the display
+         * Change of the offset in the tile for each pixel to the right on the display (DrawMode::rightAngles)
          */
         int32_t _dataStepX = 1;
 
         /**
-         * Change of the offset in the tile for each line down on the display
+         * Change of the offset in the tile for each line down on the display (DrawMode::rightAngles)
          */
         int32_t _dataStepY = 0;
+
+        /**
+         * The line for which _lineU, _lineV, _lineFirst and _lineLast are set, or NO_LINE
+         */
+        int32_t _lineY = NO_LINE;
+
+        /**
+         * A value of _lineY that is not a line
+         */
+        static const int32_t NO_LINE = INT32_MIN;
+
+        /**
+         * X position in the tile, in 16.16 fixed point, of the centre of the top left
+         * pixel of the bounds (DrawMode::scaled and affine)
+         */
+        int32_t _u0 = 0;
+
+        /**
+         * Y position in the tile, in 16.16 fixed point, of the centre of the top left
+         * pixel of the bounds (DrawMode::scaled and affine)
+         */
+        int32_t _v0 = 0;
+
+        /**
+         * Change of the x position in the tile for each pixel to the right on the display, in 16.16 fixed point
+         */
+        int32_t _duX = 0;
+
+        /**
+         * Change of the y position in the tile for each pixel to the right on the display, in 16.16 fixed point
+         */
+        int32_t _dvX = 0;
+
+        /**
+         * Change of the x position in the tile for each line down on the display, in 16.16 fixed point
+         */
+        int32_t _duY = 0;
+
+        /**
+         * Change of the y position in the tile for each line down on the display, in 16.16 fixed point
+         */
+        int32_t _dvY = 0;
+
+        /**
+         * X position in the tile of the centre of the first pixel of the line _lineY, in 16.16 fixed point
+         */
+        int32_t _lineU = 0;
+
+        /**
+         * Y position in the tile of the centre of the first pixel of the line _lineY, in 16.16 fixed point
+         */
+        int32_t _lineV = 0;
+
+        /**
+         * The first pixel of the line _lineY, from the left of the bounds, whose centre is in the tile
+         */
+        int32_t _lineFirst = 0;
+
+        /**
+         * The last pixel of the line _lineY, from the left of the bounds, whose centre
+         * is in the tile. It is before _lineFirst if no pixel of the line is
+         */
+        int32_t _lineLast = -1;
+
+        /**
+         * Calculate _lineU, _lineV, _lineFirst and _lineLast for a line (DrawMode::scaled and affine)
+         * @param ry The line, from the top of the bounds
+         */
+        void _setLine(int32_t ry);
 
     };
 

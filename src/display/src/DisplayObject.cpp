@@ -504,8 +504,13 @@ namespace craft {
 
     /**
      * @brief Set the scale
-     * @param sx The new scale is x direction
-     * @param sy The new scale is y direction
+     *
+     * The scale is along the axes of the object itself, so it is applied before
+     * the rotation: sx changes the width of the object and sy its height at
+     * every rotation. A negative value flips the object in that direction.
+     *
+     * @param sx The new scale in the x direction of the object
+     * @param sy The new scale in the y direction of the object
      */
     void DisplayObject::scale(float_t sx, float_t sy) {
         _sx = sx;
